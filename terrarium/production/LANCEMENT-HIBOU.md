@@ -156,3 +156,10 @@ Teste le message « Envoie-le à ta meilleure amie 💜 » affiché à l'image (
 
 ## Vidéo 12 : 4 princes, 2D, accroche « STOP ! » (test d'accroche)
 **Vidéo** : `videos/studio/princes-stop/princes-stop-final.mp4` (mêmes mots, fond 2D et voix que « 4 princes 2D », accroche de la 1re partie « STOP ! 4 princes. Tu les trouves tous ? »). Description, hashtags et commentaire : comme la vidéo 11. **Publier seule, demain vers 9 h** ; relever à 1 h, 3 h, 24 h. Si le visionnage moyen retrouve ~8 s, l'accroche « AIDE-MOI ! » ou la 3D était en cause ; sinon, c'est l'heure ou le thème.
+
+## Vidéo 13 : « Es-tu une vraie fan ? » (4 princesses, 2D, 3e partie, test d'accroche)
+**Vidéo** : `videos/studio/vrai-fan/vrai-fan-final.mp4` · voix de synthèse : cocher « contenu généré par IA ». **Mots** : SOFIA, MERIDA, ANASTASIA, POCAHONTAS (Anna, Raya, Alice mal prononcées). **Description** :
+> Es-tu une vraie fan de dessins animés ? 👑 Trouve ces 4 princesses ! Envoie-le à ta meilleure amie 💜
+
+**Hashtags** : #quiz #princesse #dessinanime #devinette #hibou · **Commentaire épinglé** : Laquelle t'as pas trouvée ? 👇
+Test : accroche « VRAIE FAN ? » à la place de « STOP ! » et retour aux princesses (le thème qui avait fait liker). Publier seule, vers 9 h ; relever à 1 h, 3 h, 24 h.
