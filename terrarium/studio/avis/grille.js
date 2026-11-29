@@ -259,6 +259,8 @@
 .jeu.sur .regle { top: 300px; left: 80px; width: 820px; font-size: 44px !important; letter-spacing: .02em; gap: 10px; white-space: nowrap; }
 .jeu.sur .bandeau.prog { left: 80px; top: 370px; width: 820px; }
 .jeu.sur .bandeau.prog .indices p { padding-right: 20px; }
+/* Verre dépoli derrière l'indice (zone sûre) : le texte reste lisible sur les décors chargés (neige, 3D) */
+.jeu.sur .bandeau.prog::before { content: ''; position: absolute; left: 0; top: -2px; width: 820px; height: var(--ind-h, 330px); border-radius: 34px; background: linear-gradient(180deg, rgba(34,16,92,.52), rgba(34,16,92,.34)); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 2px rgba(255,255,255,.18), 0 10px 28px rgba(8,4,40,.28); }
 .jeu.sur .chronog { left: 360px; top: 700px; }
 .jeu.sur .intro-jeu p { padding: 0 180px 0 60px; font-size: 150px; }
 .jeu .compte { position: absolute; left: 0; top: 620px; width: 1080px; height: 220px; pointer-events: none; }
