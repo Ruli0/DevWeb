@@ -1,0 +1,57 @@
+{
+  "id": "noel-c",
+  "titre": "4 princesses de Noël (c)",
+  "fond": "noel2d",
+  "costume": "prince",
+  "mots": [
+    {
+      "mot": "SOFIA",
+      "indice": "Une princesse avec une amulette magique",
+      "reponse": "C'est Sofia !"
+    },
+    {
+      "mot": "TIANA",
+      "indice": "Elle est devenue grenouille",
+      "reponse": "C'est Tiana !"
+    },
+    {
+      "mot": "POCAHONTAS",
+      "indice": "Elle chante les couleurs du vent",
+      "reponse": "C'est Pocahontas !"
+    },
+    {
+      "mot": "RAIPONCE",
+      "indice": "Princesse aux cheveux de vingt mètres",
+      "reponse": "Raiponce !"
+    }
+  ],
+  "reactions": [
+    "Trop facile !",
+    "Ça se corse…",
+    "Ouh là, c'est dur !",
+    "Personne trouve celle-là !"
+  ],
+  "accroche": {
+    "texte": "ENFANCE ?",
+    "sous": "Retrouve ces 4 princesses",
+    "voix": "Tu as de bons souvenirs d'enfance ? Retrouve ces quatre princesses !",
+    "taille": 150,
+    "tailleSous": 50,
+    "duree": 3.5
+  },
+  "final": "Un like si t'as tout trouvé !",
+  "cta": "Envoie-le à ta meilleure amie 💜",
+  "etiquette": "PRINCESSE",
+  "publication": {
+    "texte": "Tu as de bons souvenirs d'enfance ? Retrouve ces quatre princesses ! 🎄👑 Envoie-le à ta meilleure amie 💜",
+    "hashtags": [
+      "#quiz",
+      "#princesse",
+      "#noel",
+      "#dessinanime",
+      "#hibou"
+    ],
+    "commentaire": "Laquelle t'as pas trouvée ? 👇"
+  },
+  "fond3dOpts": {}
+}

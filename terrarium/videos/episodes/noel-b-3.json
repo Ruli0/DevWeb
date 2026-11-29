@@ -1,0 +1,174 @@
+{
+  "version": 4,
+  "format": "avis",
+  "id": "noel-b-3",
+  "titre": "4 princesses de Noël (b), étage 3 (esmeralda)",
+  "rubrique": "voyage",
+  "numero": 83,
+  "voix": null,
+  "musique": "aucune",
+  "reglages": {
+    "musique": 0.6,
+    "musiqueSeule": 1.0,
+    "bruitages": 1.0
+  },
+  "plans": [
+    {
+      "plan": "grille",
+      "fond": "nuit",
+      "personnage": false,
+      "decor": "reve",
+      "titre": "Plus malin qu'un *nomade* ?",
+      "stades": [
+        "Touriste",
+        "Guide",
+        "Nomade"
+      ],
+      "figures": [
+        "touriste",
+        "marin",
+        "robinson"
+      ],
+      "mots": [
+        {
+          "texte": "ESMERALDA",
+          "sens": "h",
+          "ligne": 0,
+          "colonne": 0,
+          "indice": {
+            "texte": "Elle danse avec sa chèvre"
+          },
+          "reponse": {}
+        }
+      ],
+      "muet": {
+        "intro": 0.3,
+        "cadence": 3,
+        "debuts": [
+          0.25
+        ],
+        "reponses": [
+          5.75
+        ],
+        "fin": 2.85,
+        "tempo": 108,
+        "titreFixe": true,
+        "etapes": {
+          "pas": 2.0,
+          "ordre": [
+            8,
+            4
+          ]
+        }
+      },
+      "affichage": "progressif",
+      "animation": "aucune",
+      "premiereLettre": true,
+      "finaleDelai": 0.5,
+      "regle": "PRINCESSE 3/4",
+      "zoneSure": true,
+      "presentateur": {
+        "allure": "hibou2",
+        "lignes": [
+          {
+            "t": 0.25,
+            "texte": "Elle danse avec sa chèvre…",
+            "emotion": "neutre",
+            "lecture": true
+          },
+          {
+            "t": 4.27,
+            "texte": "Ouh là, c'est dur !",
+            "emotion": "panique",
+            "folie": "tremble"
+          },
+          {
+            "t": 6.32,
+            "texte": "C'est Esmeralda !",
+            "emotion": "joie"
+          }
+        ],
+        "voix": {
+          "demiTons": 2
+        },
+        "danse": false,
+        "costume": "prince"
+      },
+      "sons": [
+        {
+          "f": "hou-hou.wav",
+          "t": 4.29,
+          "v": 0.4
+        },
+        {
+          "f": "merveille.wav",
+          "t": 6.45,
+          "v": 0.4
+        }
+      ],
+      "fond3d": "mirage",
+      "fond3dOpts": {
+        "revel": 14.68,
+        "fin": 18.2
+      },
+      "fondAnime": "chateau-noel",
+      "fondAnimeOpts": {
+        "t0": 20.3,
+        "L": 38.8889,
+        "cles": [
+          [
+            0,
+            0.55
+          ],
+          [
+            12.0,
+            0.72
+          ],
+          [
+            20.3,
+            0.9
+          ],
+          [
+            28.6,
+            1.15
+          ],
+          [
+            36.0,
+            1.4
+          ],
+          [
+            37.1,
+            1.55
+          ],
+          [
+            39.1,
+            8.0
+          ]
+        ],
+        "ouvre": [
+          37.9,
+          38.9
+        ],
+        "flash": [
+          38.8,
+          39.25,
+          39.8
+        ]
+      }
+    }
+  ],
+  "publication": {
+    "texte": "Je parie que tu ne trouveras pas ces quatre princesses ! 🎄👑 Envoie-le à ta meilleure amie 💜",
+    "hashtags": [
+      "#quiz",
+      "#princesse",
+      "#noel",
+      "#dessinanime",
+      "#hibou"
+    ],
+    "commentaire": "Laquelle t'as pas trouvée ? 👇"
+  },
+  "orbe": false,
+  "ouverture": "calme",
+  "voixGeneree": true
+}
