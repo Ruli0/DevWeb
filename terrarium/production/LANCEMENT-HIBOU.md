@@ -163,3 +163,10 @@ Teste le message « Envoie-le à ta meilleure amie 💜 » affiché à l'image (
 
 **Hashtags** : #quiz #princesse #dessinanime #devinette #hibou · **Commentaire épinglé** : Laquelle t'as pas trouvée ? 👇
 Test : accroche « VRAIE FAN ? » à la place de « STOP ! » et retour aux princesses (le thème qui avait fait liker). Publier seule, vers 9 h ; relever à 1 h, 3 h, 24 h.
+
+## Vidéos 14-16 : trio de Noël (2D, décor de Noël, verre dépoli derrière l'indice)
+Décor `noel2d` (neige, aurore, lune, guirlandes lumineuses, sapins, bonhommes de neige). Mêmes hashtags : #quiz #princesse #noel #dessinanime #hibou ; commentaire épinglé : Laquelle t'as pas trouvée ? 👇 ; cocher « contenu généré par IA ».
+- **A « VRAIE FAN ? »** : `videos/studio/noel-a/noel-a-final.mp4` : ELSA, BELLE, RAIPONCE, CENDRILLON.
+- **B « JE PARIE ! »** : `videos/studio/noel-b/noel-b-final.mp4` : ARIEL, MERIDA, ESMERALDA, ANASTASIA.
+- **C « ENFANCE ? »** : `videos/studio/noel-c/noel-c-final.mp4` : SOFIA, TIANA, POCAHONTAS, RAIPONCE.
+Description type : « <accroche> 🎄👑 Envoie-le à ta meilleure amie 💜 ». Publier à ≥ 4 h d'écart ; comparer les 3 accroches (visionnage moyen, likes, partages).
