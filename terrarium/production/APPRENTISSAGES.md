@@ -116,3 +116,9 @@ D'après Jules (chiffres à relever). Même plafond que tous les formats depuis 
 - 4 princesses 2e partie (3D, « AIDE-MOI ! », 17 h 06) : 118 vues à 2 h 15, 0 like, 2,7 s, 0,71 %. 4 princes 3D : 260 vues en 16 h, 3,8 s, 2,27 %. Référence 1re partie (château 2D, « STOP ! », 9 h 06) : 487 vues, 8,6 s, 5,91 %, 27 likes.
 - Les deux 3D partagent l'accroche « AIDE-MOI ! » + prince hibou + fond 3D ; heure et nombre de vidéos du jour ont aussi changé (3 en moins de 12 h, comme le QCM v3 qui avait flopé). Cause non établie : une variable à la fois.
 - Règle : une vidéo par jour, le matin vers 9 h. Test en cours : « 4 princes » 2D avec l'accroche « STOP ! » de la 1re partie.
+
+## Relevé du 29 nov. 2026 : `vrai-fan` (« Es-tu une vraie fan ? », 2D) à ~6 h
+277 vues, 6 likes (2,2 %), 2 partages (premiers du compte), 0 commentaire, 0 enregistrement, visionnage moyen 6,0 s, 5,63 % jusqu'au bout, 0 follower ; pic ~100 vues/h vers 3-4 h puis chute (fin attendue ~400-500 vues).
+- La recette 2D + hibou retient correctement (6,0 à 6,8 s) ; les 3D restent nettement en dessous (2,7 à 3,8 s). Les likes de la 1re partie (5,5 %) ne sont pas retrouvés (2,2 %).
+- Premiers partages : le message « Envoie-le à ta meilleure amie 💜 » y est peut-être pour quelque chose (il était déjà dans les princes, donc non prouvé).
+- Suite : 2 vidéos par jour (9 h et 18 h), nouvelles héroïnes aimées des filles, une variable à la fois.
