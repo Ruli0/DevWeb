@@ -122,3 +122,9 @@ D'après Jules (chiffres à relever). Même plafond que tous les formats depuis 
 - La recette 2D + hibou retient correctement (6,0 à 6,8 s) ; les 3D restent nettement en dessous (2,7 à 3,8 s). Les likes de la 1re partie (5,5 %) ne sont pas retrouvés (2,2 %).
 - Premiers partages : le message « Envoie-le à ta meilleure amie 💜 » y est peut-être pour quelque chose (il était déjà dans les princes, donc non prouvé).
 - Suite : 2 vidéos par jour (9 h et 18 h), nouvelles héroïnes aimées des filles, une variable à la fois.
+
+## Relevé du 30 nov. 2026 : `noel-a` (« VRAIE FAN ? » version Noël, 2D) à ~17 h
+270 vues, 9 likes (3,3 %), 0 commentaire/partage/enregistrement, visionnage moyen 7,1 s, **8,54 % jusqu'au bout (record du compte)**, 0 follower ; une seule vague (publiée le soir).
+- Mieux que la même accroche sans Noël (6,0 s, 5,63 %, 2,2 % de likes) : le décor de Noël, le verre dépoli derrière l'indice et des princesses très connues (Elsa, Belle, Raiponce, Cendrillon) vont dans le bon sens, sans qu'on puisse dire lequel (trois changements ensemble).
+- Portée toujours plafonnée (~270-490) ; 0 partage cette fois.
+- Suite : publier B (« JE PARIE ! ») le matin et C (« ENFANCE ? ») plus tard dans la journée pour comparer les accroches.
