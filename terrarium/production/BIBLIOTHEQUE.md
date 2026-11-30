@@ -48,3 +48,5 @@ Spec voyage : `"costume":"prince","costumes":["elsa","belle","raiponce","cendril
 
 ## Format silhouette (11 s, une princesse)
 `python3 scripts/silhouette-voix.py <id> <accroche.wav> MOT`, `python3 scripts/silhouette-mots.py videos/voyages/silhouette-<mot>.json`, `bash scripts/silhouette-rendre.sh <id>`. Exemple : `silhouette-elsa.json` (costumes elsa/belle/raiponce/cendrillon).
+
+Costumes de déguisement disponibles (`costumeRevele`, personnage.js) : elsa, belle, raiponce, cendrillon, ariel, tiana, pocahontas, merida. Exemple : `noel-f.json`.

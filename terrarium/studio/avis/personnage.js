@@ -138,6 +138,39 @@
         couronne: '<path d="M-100 -432 Q0 -482 100 -432" fill="none" stroke="#3fb06a" stroke-width="9" stroke-linecap="round"/>' + fleur(-70, -452, 14, '#d58cff') + fleur(0, -470, 16, '#ff9fd0') + fleur(70, -452, 14, '#d58cff'),
       };
     }
+    const meche = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="#ffffff" stroke-opacity=".85" stroke-width="3"/>`;
+    const plume = (c1, c2) => `<g transform="translate(70 -462) rotate(24)"><path d="M0 0 C-16 -34 -10 -78 0 -110 C10 -78 16 -34 0 0 Z" fill="${c1}" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M0 0 V-100" stroke="${c2}" stroke-width="4"/></g>`;
+    const perles = (c, y) => [-96, -64, -32, 0, 32, 64, 96].map((x, i) => `<circle cx="${x}" cy="${y + Math.abs(x) * 0.12 + 4}" r="7" fill="${c}" stroke="#fff" stroke-width="2.5"/>`).join('');
+    if (id === 'ariel') {
+      const ecailles = [[-110, -100], [-50, -70], [20, -110], [90, -80], [-20, -40], [60, -30], [-90, -30]].map(([x, y]) => `<path d="M${x - 14} ${y} Q${x} ${y - 20} ${x + 14} ${y}" fill="none" stroke="#ffffff" stroke-opacity=".7" stroke-width="5" stroke-linecap="round"/>`).join('');
+      return {
+        cape: robe('#2fbf9a', '#bdf3e0', '#1b8f78', ecailles, 20),
+        col: col('#c58cf0', `<g transform="translate(0 -204)"><path d="M-24 8 Q-24 -22 0 -22 Q24 -22 24 8 Q0 22 -24 8 Z" fill="#ffd1e8" stroke="#fff" stroke-width="4"/><path d="M0 -22 V14 M-12 -18 L-14 10 M12 -18 L14 10" stroke="#e58fb8" stroke-width="3" fill="none"/></g>`),
+        couronne: '<path d="M-114 -400 Q-150 -340 -128 -290 M114 -400 Q150 -340 128 -290" fill="none" stroke="#e8402a" stroke-width="30" stroke-linecap="round"/>' + meche(-82, -448, 28, '#e8402a') + meche(82, -448, 28, '#e8402a') + meche(-36, -472, 30, '#f2603a') + meche(36, -472, 30, '#f2603a') + meche(0, -486, 26, '#e8402a'),
+      };
+    }
+    if (id === 'tiana') {
+      return {
+        cape: robe('#7ccf3a', '#e6ffb8', '#4d9a1a', [[-100, -90], [60, -100], [-30, -50], [100, -40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="#ffffff" fill-opacity=".75"/>`).join(''), 30),
+        col: col('#ffffff', `<path d="M-60 -214 Q0 -190 60 -214" fill="none" stroke="#7ccf3a" stroke-width="8" stroke-linecap="round"/><circle cx="0" cy="-200" r="9" fill="#ffd45c" stroke="#fff" stroke-width="3"/>`),
+        couronne: meche(0, -474, 30, '#4a2a1a') + '<path d="M-70 -432 Q0 -470 70 -432" fill="none" stroke="#dfe8ee" stroke-width="10" stroke-linecap="round"/><path d="M-22 -452 L0 -486 L22 -452 Z" fill="#7ccf3a" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>',
+      };
+    }
+    if (id === 'pocahontas') {
+      return {
+        cape: robe('#c98a4b', '#f3d3a8', '#8a5a2a', '', 10),
+        col: col('#f3d3a8', perles('#2fc2c8', -214)) + '<path d="M-104 -300 Q-150 -240 -126 -150 M104 -300 Q150 -240 126 -150" fill="none" stroke="#1c1418" stroke-width="30" stroke-linecap="round"/>',
+        couronne: '<path d="M-114 -400 Q-150 -350 -130 -300 M114 -400 Q150 -350 130 -300" fill="none" stroke="#1c1418" stroke-width="34" stroke-linecap="round"/><path d="M-100 -436 Q0 -470 100 -436" fill="none" stroke="#1c1418" stroke-width="22" stroke-linecap="round"/><path d="M-96 -440 Q0 -474 96 -440" fill="none" stroke="#2fc2c8" stroke-width="9" stroke-linecap="round"/>' + plume('#ff5d4a', '#a31d10'),
+      };
+    }
+    if (id === 'merida') {
+      const boucles = [[-104, -428], [-122, -372], [-110, -318], [104, -428], [122, -372], [110, -318], [-62, -466], [62, -466], [0, -482], [-32, -480], [34, -480]];
+      return {
+        cape: robe('#2f7f8f', '#bfe6ee', '#1a5360', '<path d="M-100 -70 L-60 -100 L-20 -70 L20 -100 L60 -70 L100 -100" fill="none" stroke="#ffd45c" stroke-width="5" stroke-linecap="round"/>', 25),
+        col: col('#d9b98a', `<path d="M-30 -208 Q0 -230 30 -208 Q0 -186 -30 -208 Z" fill="none" stroke="#7a5a2a" stroke-width="5"/>`),
+        couronne: boucles.map(([x, y], i) => meche(x, y, 26 + (i % 3) * 2, i % 2 ? '#e0501e' : '#ef6a2a')).join(''),
+      };
+    }
     // cendrillon (par défaut)
     return {
       cape: robe('#8fc8ff', '#e4f2ff', '#4a8fe0', etoile(-100, -100, 9, '#ffffff') + etoile(90, -60, 8, '#ffffff') + etoile(-40, -40, 7, '#ffffff'), 30),

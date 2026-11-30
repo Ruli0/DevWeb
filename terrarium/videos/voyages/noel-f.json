@@ -1,0 +1,68 @@
+{
+  "id": "noel-f",
+  "titre": "4 princesses de Noël (f, rapide)",
+  "fond": "noel2d",
+  "costume": "prince",
+  "mots": [
+    {
+      "mot": "ARIEL",
+      "indice": "La petite sirène rousse",
+      "reponse": "C'est Ariel !"
+    },
+    {
+      "mot": "TIANA",
+      "indice": "Elle est devenue grenouille",
+      "reponse": "C'est Tiana !"
+    },
+    {
+      "mot": "POCAHONTAS",
+      "indice": "Elle chante les couleurs du vent",
+      "reponse": "C'est Pocahontas !"
+    },
+    {
+      "mot": "MERIDA",
+      "indice": "Une princesse qui tire à l'arc",
+      "reponse": "C'est Merida !"
+    }
+  ],
+  "reactions": [
+    "Trop facile !",
+    "Ça se corse…",
+    "Ouh là, c'est dur !",
+    "Personne trouve celle-là !"
+  ],
+  "accroche": {
+    "texte": "VRAIE FAN ?",
+    "sous": "Trouve ces 4 princesses",
+    "voix": "Es-tu une vraie fan de dessins animés ? Trouve ces quatre princesses !",
+    "taille": 150,
+    "tailleSous": 46,
+    "duree": 3.5
+  },
+  "final": "Un like si t'as tout trouvé !",
+  "cta": "Envoie-le à ta meilleure amie 💜",
+  "etiquette": "PRINCESSE",
+  "publication": {
+    "texte": "Trouve ces 4 princesses avant la fin ! 👑🌊 Le hibou se déguise à chaque réponse. Envoie-le à ta meilleure amie 💜",
+    "hashtags": [
+      "#quiz",
+      "#princesse",
+      "#dessinanime",
+      "#disney",
+      "#hibou"
+    ],
+    "commentaire": "Combien de princesses as-tu trouvées ? 👇"
+  },
+  "fond3dOpts": {},
+  "costumes": [
+    "ariel",
+    "tiana",
+    "pocahontas",
+    "merida"
+  ],
+  "rapide": {
+    "pas": 1.4,
+    "compact": true,
+    "battements": 40
+  }
+}
