@@ -42,3 +42,6 @@ Largeur utile **x 80 → 900**, rien au-dessus de y 290 ni sous y 1480 ; `node s
 
 ## Mode musical des voyages de mots
 Spec `videos/voyages/*.json` avec `"musical": true` : lettres = notes de l'accord (sons-avis.js `note-<midi>.wav`), horaires calés sur la grille (`grille.js horaires(..., rythme)`), battements du hibou/lumières/anneau. Exemple : `musique-a.json`.
+
+## Déguisement à la révélation et mode rapide
+Spec voyage : `"costume":"prince","costumes":["elsa","belle","raiponce","cendrillon"],"rapide":{"pas":1.5,"battements":59}` (exemple `noel-d.json`). Nouveau costume : ajouter un cas dans `costumeRevele` (personnage.js).

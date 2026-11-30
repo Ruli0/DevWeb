@@ -173,3 +173,6 @@ Description type : « <accroche> 🎄👑 Envoie-le à ta meilleure amie 💜 »
 
 ## Vidéo 17 — « Écoute la musique » (musique-a)
 Fichier : `videos/studio/musique-a/musique-a-final.mp4` (38,95 s, boucle parfaite). Contenu généré par IA (voix) à cocher. Légende : « Écoute la musique et trouve ces quatre princesses 🎶👑 Envoie-le à ta meilleure amie 💜 ». À juger à 24–48 h (test : la musique liée aux lettres retient-elle plus ?).
+
+## Vidéo 18 — Princesses v2 (noel-d)
+`videos/studio/noel-d/noel-d-final.mp4` (32,8 s, boucle). Voix IA : cocher « contenu généré par IA ». Légende : « Le hibou se déguise en chaque princesse ! Es-tu une vraie fan de dessins animés ? 🎄👑 Envoie-le à ta meilleure amie 💜 » — #quiz #princesse #noel #dessinanime #hibou. Commentaire : « Laquelle t'as pas trouvée ? 👇 ». À juger à 24–48 h (rythme + déguisements).

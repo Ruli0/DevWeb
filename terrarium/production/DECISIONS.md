@@ -484,3 +484,6 @@ Relevé de « 4 princesses » : 90 % des spectateurs sont des femmes, 100 % de n
 
 ## n° 106 — Vidéo « qui réagit à la musique » (musique-a)
 Chaque lettre posée joue une note de cloche (`note-<midi>.wav`) prise dans l'accord en cours de « Rêverie » (108 bpm), lettres et indices calés sur la grille des croches (option `rythme`, `musical: true` dans la spec du voyage). Le hibou, les lumières du décor et l'anneau du décompte battent sur le temps. Vérifié numériquement (notes dans l'accord, écart à la grille 0–23 ms) ; rendu musical non écouté. Alternative écartée : sons « tac » identiques (aucun lien avec la musique). Lettres plus lentes (0,28 s au lieu de 0,22 s).
+
+## n° 107 — Princesses v2 (noel-d) : déguisement à la révélation, décor féerique, rythme rapide
+Mode musique abandonné (« pas fou »). Le hibou prince se déguise en la princesse à la révélation (`presentateur.revele`, costumes elsa/belle/raiponce/cendrillon dans `personnage.js costumeRevele`, éclat + confettis). Décor Noël : bokeh, étoiles filantes, poudre d'or, gros flocons. Option `rapide {pas 1.5, battements 59}` : ~4 s entre indice et réponse, vidéo 32,8 s (au lieu de 38,9), anneau du décompte démarre à 4. Voix existantes réutilisées. Non écouté / non testé sur téléphone.
