@@ -14,6 +14,8 @@ for k in range(1, len(E)):
     off += E[k - 1]['duree'] - X
     f.append(f"{v}[{k}:v]xfade=transition=fade:duration={X}:offset={off:.4f}[v{k}]"); v = f'[v{k}]'
     f.append(f"{a}[{k}:a]acrossfade=d={X}:c1=tri:c2=tri[a{k}]"); a = f'[a{k}]'
+if len(E) == 1:   # un seul étage (silhouette) : rien à enchaîner
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', *ins, '-map', '0:v', '-map', '0:a', '-r', '60', '-c:v', 'libx264', '-crf', '16', '-preset', 'slow', '-c:a', 'pcm_s16le', f'{D}/sans-musique.mkv'], check=True); sys.exit(0)
 subprocess.run(['ffmpeg', '-v', 'error', '-y', *ins, '-filter_complex', ';'.join(f), '-map', v, '-map', a, '-r', '60', '-c:v', 'libx264', '-crf', '16', '-preset', 'slow', '-c:a', 'pcm_s16le', f'{D}/sans-musique.mkv'], check=True)
 PY
 TOT=$(python3 -c "import json;print(json.load(open('$P'))['total'])")
