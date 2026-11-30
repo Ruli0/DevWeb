@@ -338,12 +338,22 @@ function montage(ep, voixFournie) {
   plans.filter((x) => x.id === 'grille' && !x.p.qcm).forEach((x) => {
     const G = require('./grille.js'), g = G.construire(x.p.mots), neuves = G.nouvelles(g, x.p.mots.length);
     x.p.mots.forEach((m, k) => {
-      const H = G.horaires(x.t0 + m.reponse.t, neuves[k].length - (x.p.premiereLettre && k === 0 ? 1 : 0) - (x.p.muetCfg && x.p.muetCfg.etapes && k === 0 ? x.p.muetCfg.etapes.ordre.length : 0), x.t0 + (m.reponse.f == null ? m.reponse.t : m.reponse.f));
-      H.pose.forEach((t, j) => sons.push({ f: `lettre-${Math.min(8, j + 1)}.wav`, t: arrondi(t - 0.02), v: arrondi(0.3 * reglages.bruitages) }));
-      sons.push({ f: 'trouve.wav', t: arrondi(H.fin + 0.12), v: arrondi(0.34 * reglages.bruitages) });
+      const H = G.horaires(x.t0 + m.reponse.t, neuves[k].length - (x.p.premiereLettre && k === 0 ? 1 : 0) - (x.p.muetCfg && x.p.muetCfg.etapes && k === 0 ? x.p.muetCfg.etapes.ordre.length : 0), x.t0 + (m.reponse.f == null ? m.reponse.t : m.reponse.f), x.p.rythme);
+      // Mode « rythme » (decision 106) : chaque lettre est une note de cloche prise dans l'accord en cours de la Rêverie (108 bpm, 4 accords par mesure),
+      // en arpège montant ; le mot trouvé joue l'accord entier. Toutes les notes sont consonantes avec la musique, quel que soit l'instant.
+      const R = x.p.rythme, SUITE = [[53, 57, 60, 64], [57, 60, 64, 67], [50, 53, 57, 60], [48, 52, 55, 59]], ARP = [0, 1, 2, 3, 2, 1, 2, 3], MESURE = 4 * 60 / 108;
+      const accordA = (t) => SUITE[Math.floor((t + R.t0 + 1e-6) / MESURE) % 4];
+      if (R) {
+        H.pose.forEach((t, j) => sons.push({ f: `note-${accordA(t)[ARP[j % 8]] + 24}.wav`, t: arrondi(t - 0.02), v: arrondi(0.46 * reglages.bruitages) }));
+        [0, 2, 3].forEach((n) => sons.push({ f: `note-${accordA(H.fin + 0.3)[n] + 24}.wav`, t: arrondi(H.fin + 0.28), v: arrondi(0.3 * reglages.bruitages) }));
+      } else {
+        H.pose.forEach((t, j) => sons.push({ f: `lettre-${Math.min(8, j + 1)}.wav`, t: arrondi(t - 0.02), v: arrondi(0.3 * reglages.bruitages) }));
+        sons.push({ f: 'trouve.wav', t: arrondi(H.fin + 0.12), v: arrondi(0.34 * reglages.bruitages) });
+      }
       const et = x.p.muetCfg && x.p.muetCfg.etapes && k === 0 ? x.p.muetCfg.etapes : null;
       // Mode « une lettre de plus » : un chrono par étape (son « ding » tombe sur la nouvelle lettre), un son à chaque lettre-indice.
-      if (et) { const d0 = x.t0 + m.indice.t; for (let j = 0; j <= et.ordre.length; j += 1) sons.push({ f: `chrono-${et.pas}.wav`, t: arrondi(d0 + j * et.pas), v: arrondi(0.45 * reglages.bruitages) }); et.ordre.forEach((_, j) => sons.push({ f: 'lettre-2.wav', t: arrondi(d0 + et.pas * (j + 1) - 0.02), v: arrondi(0.3 * reglages.bruitages) })); }
+      if (et && R) { const d0 = x.t0 + m.indice.t; et.ordre.forEach((_, j) => { const t = d0 + et.pas * (j + 1); sons.push({ f: `note-${accordA(t)[[0, 2][j % 2]] + 24}.wav`, t: arrondi(t - 0.02), v: arrondi(0.4 * reglages.bruitages) }); }); }   // lettres-indices : fondamentale puis quinte de l'accord, sans tic-tac (il ne serait pas sur le temps)
+      else if (et) { const d0 = x.t0 + m.indice.t; for (let j = 0; j <= et.ordre.length; j += 1) sons.push({ f: `chrono-${et.pas}.wav`, t: arrondi(d0 + j * et.pas), v: arrondi(0.45 * reglages.bruitages) }); et.ordre.forEach((_, j) => sons.push({ f: 'lettre-2.wav', t: arrondi(d0 + et.pas * (j + 1) - 0.02), v: arrondi(0.3 * reglages.bruitages) })); }
       else if (!(x.p.muetCfg && x.p.muetCfg.chrono)) [3, 2, 1].forEach((r) => sons.push({ f: 'tic-jeu.wav', t: arrondi(x.t0 + m.reponse.t - r), v: arrondi(0.22 * reglages.bruitages) }));
       // Chronomètre : son « ding » tombe sur la première lettre posée (la réponse claque sur le ding).
       else sons.push({ f: `chrono-${x.p.muetCfg.chronoDuree || 5}.wav`, t: arrondi(Math.max(0, (H.pose.length ? H.pose[0] : x.t0 + m.reponse.t) - (x.p.muetCfg.chronoDuree || 5))), v: arrondi(0.5 * reglages.bruitages) });

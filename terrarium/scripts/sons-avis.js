@@ -380,6 +380,13 @@ const BRUITAGES = {
     bruit(b, (x) => 0.55 * enveloppe(x, 0.0005, 0.012), { bas: 900, haut: 4800, debut: 0, hasard: graine(150 + r), duree: 0.06 });
     return reverbe(b, 0.12);
   }])),
+  // Notes de cloche douce (fa4 à fa6) : les lettres « jouent » la mélodie (notes d'accord de la Rêverie, voir montage.js, option de plan `rythme`).
+  ...Object.fromEntries(Array.from({ length: 25 }, (_, i) => 65 + i).map((m) => [`note-${m}.wav`, () => {
+    const { tampon } = O();
+    const b = tampon(1.8);
+    TIMBRES.cloche(b, note(m), 0, 0.42, 0.9);
+    return reverbe(b, 0.18);
+  }])),
   // Un nouvel indice arrive (jeu muet) : deux notes douces qui montent.
   'indice.wav': () => {
     const { tampon } = O();

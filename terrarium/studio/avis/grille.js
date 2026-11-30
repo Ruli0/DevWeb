@@ -108,9 +108,12 @@
   // Le même calcul sert à l'image et au son. nouvelles : le nombre de cases du mot pas encore révélées par un mot précédent.
   const LETTRE = { ecart: 0.22, vol: 0.5, apresVoix: 0.5 };
   // La première lettre ne se pose jamais avant que la voix ait fini de dire la réponse (fMot : fin de la phrase de réponse, + 0,5 s : même un son en retard de 0,3 s sur l'image arrive avant).
-  function horaires(tr, nouvelles, fMot) {
-    const premiere = Math.max(tr + LETTRE.vol, (fMot || 0) + LETTRE.apresVoix);
-    const pose = Array.from({ length: nouvelles }, (_, j) => premiere + j * LETTRE.ecart);
+  // `rythme` (facultatif, { q, t0 }) : les lettres tombent sur la grille de la musique (q = double croche, t0 = début de l'étage dans la vidéo),
+  // espacées d'une croche : l'image et le son restent synchrones et chaque lettre peut jouer une note.
+  function horaires(tr, nouvelles, fMot, rythme) {
+    let premiere = Math.max(tr + LETTRE.vol, (fMot || 0) + LETTRE.apresVoix), ecart = LETTRE.ecart;
+    if (rythme) { premiere = Math.ceil((premiere + rythme.t0) / rythme.q - 1e-6) * rythme.q - rythme.t0; ecart = 2 * rythme.q; }
+    const pose = Array.from({ length: nouvelles }, (_, j) => premiere + j * ecart);
     return { pose, depart: premiere - LETTRE.vol, fin: nouvelles ? pose[nouvelles - 1] : premiere };
   }
   // Les cases nouvelles de chaque mot, dans l'ordre de lecture.

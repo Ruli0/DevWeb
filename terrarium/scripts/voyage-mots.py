@@ -40,6 +40,41 @@ ETAGES = [
        lignes=[(0.25, M[3]['indice'] + '…', 'neutre', None, True), (5.07, REAC[3], 'agace', None, False), (7.47, M[3]['reponse'], 'joie', 'emerveille', False), (8.75, spec.get('final', "Un like si t'as tout trouvé !"), 'joie', None, False)],
        sons=[('hou-hou.wav', 5.1, .4), ('merveille.wav', 7.42, .55), ('whoosh.wav', 10.7, .3)]),
 ]
+# --- Mode « musical » (décision 106) : les lettres jouent des notes alignées sur le rythme de la Rêverie (108 bpm) ---
+# Indices tous les 3 temps (étage 1) puis 4 temps ; le début de chaque étage est calé sur un temps de la musique ; les lettres tombent sur les croches
+# (option de plan `rythme`) ; le hibou, les lumières et l'anneau du décompte battent avec la musique.
+MUS = bool(spec.get('musical'))
+if MUS:
+    import math
+    bt = 60 / 108
+    al = lambda t: math.ceil(t / bt - 1e-9) * bt          # prochain temps de la musique (temps global)
+    PU = round(70 * TEMPS, 4); TO = round(PU + 0.4, 4)
+    pas1, pas = 3 * bt, 4 * bt
+    deb1 = round(al(0.4 + AC.get('duree', 2.2) + 0.15), 4); rep1 = deb1 + 3 * pas1 - 0.5; d1 = rep1 + 2.6
+    G = [0.0, d1 - X]; deb = [deb1]; rep = [rep1]; D = [d1]
+    for k in (1, 2, 3):
+        dk = round(al(G[k] + 0.25) - G[k], 4); rk = dk + 3 * pas - 0.5; deb.append(dk); rep.append(rk)
+        D.append(rk + 2.6 if k < 3 else TO - (D[0] + D[1] + D[2]) + 3 * X)
+        if k < 3: G.append(G[k] + D[k] - X)
+    assert D[3] >= rep[3] + 3.3, f"étage 4 trop court : {D[3]:.2f} s (il faut {rep[3] + 3.3:.2f})"
+    fin4 = rep[3] + 0.52
+    ETAGES = [
+      dict(m=M[0], deb=round(deb[0], 4), pas=pas1, d=round(D[0], 4),
+           lignes=[(0.4, AC['voix'], 'panique', None, False), (deb[0], M[0]['indice'] + '…', 'neutre', None, True), (deb[0] + pas1 + 0.02, REAC[0], 'defi', None, False), (rep[0] + 0.52, M[0]['reponse'], 'joie', None, False)],
+           sons=[('whoosh.wav', 2.11, .45), ('whoosh.wav', 2.2, .4), ('ailes.wav', 2.2, .3), ('ailes.wav', deb[0] + 0.52, .25), ('pouf.wav', deb[0] + 1.32, .5), ('whoosh.wav', deb[0] + pas1 + 0.02, .3), ('merveille.wav', rep[0] + 0.6, .4)]),
+      dict(m=M[1], deb=deb[1], pas=pas, d=round(D[1], 4),
+           lignes=[(deb[1], M[1]['indice'] + '…', 'neutre', None, True), (deb[1] + pas + 0.02, REAC[1], 'choc', None, False), (rep[1] + 0.52, M[1]['reponse'], 'joie', None, False)],
+           sons=[('whoosh.wav', deb[1] + pas + 0.02, .3), ('merveille.wav', rep[1] + 0.65, .4)]),
+      dict(m=M[2], deb=deb[2], pas=pas, d=round(D[2], 4),
+           lignes=[(deb[2], M[2]['indice'] + '…', 'neutre', None, True), (deb[2] + 2 * pas + 0.02, REAC[2], 'panique', 'tremble', False), (rep[2] + 0.52, M[2]['reponse'], 'joie', None, False)],
+           sons=[('hou-hou.wav', deb[2] + 2 * pas + 0.04, .4), ('merveille.wav', rep[2] + 0.65, .4)]),
+      dict(m=M[3], deb=deb[3], pas=pas, d=None,
+           lignes=[(deb[3], M[3]['indice'] + '…', 'neutre', None, True), (deb[3] + 2 * pas + 0.02, REAC[3], 'agace', None, False), (rep[3] + 0.52, M[3]['reponse'], 'joie', 'emerveille', False), (fin4 + 1.28, spec.get('final', "Un like si t'as tout trouvé !"), 'joie', None, False)],
+           sons=[('hou-hou.wav', deb[3] + 2 * pas + 0.04, .4), ('merveille.wav', rep[3] + 0.6, .55), ('whoosh.wav', fin4 + 3.0, .3)]),
+    ]
+    ETAGES = [dict(e, lignes=[(round(a, 3), b, c, d_, f) for a, b, c, d_, f in e['lignes']], sons=[(f, round(t, 3), v) for f, t, v in e['sons']]) for e in ETAGES]
+    CTA_T = round(fin4 + 0.93 + 0.28, 3)
+else: CTA_T = 8.4
 somme = sum(e['d'] for e in ETAGES[:3]) - 3 * X
 PUB = round(70 * TEMPS, 4); TOT = round(PUB + 0.4, 4)
 ETAGES[3]['d'] = round(TOT - somme, 4)
@@ -54,6 +89,7 @@ for k, e in enumerate(ETAGES):
     pl['mots'][0]['texte'] = mot; pl['mots'][0]['indice'] = {'texte': e['m']['indice']}
     o = ordre(len(mot)); nh = len(o); rep = round(e['deb'] + e['pas'] * (nh + 1) - 0.5, 4)
     pl['muet'].update({'debuts': [e['deb']], 'reponses': [rep], 'fin': round(e['d'] - rep, 4), 'etapes': {'pas': e['pas'], 'ordre': o}})
+    if MUS: pl['rythme'] = {'q': round(bt / 4, 5), 't0': G[k]}
     pl['regle'] = f'{ET} {n}/4'; pl['decor'] = 'reve'; pl['animation'] = 'aucune'; pl.pop('fondAnime', None)
     if FOND == 'chemin':
         pl['fond3d'] = 'chemin'; pl['fond3dRes'] = [720, 1280]; pl['fond3dOpts'] = dict({'t0': G[k], 'L': PUB}, **spec.get('fond3dOpts', {}))
@@ -61,7 +97,9 @@ for k, e in enumerate(ETAGES):
         pl['fondAnime'] = 'chateau-noel' if FOND == 'noel2d' else 'chateau'
         pl['fondAnimeOpts'] = {'t0': G[k], 'L': PUB, 'cles': [[0, 0.55], [G[1], 0.72], [G[2], 0.9], [G[3], 1.15], [G[3] + 7.4, 1.4], [G[3] + 8.5, 1.55], [G[3] + 10.5, 8.0]],
                                'ouvre': [round(G[3] + 9.3, 3), round(G[3] + 10.3, 3)], 'flash': [round(G[3] + 10.2, 3), round(G[3] + 10.65, 3), round(G[3] + 11.2, 3)]}
+        if MUS: pl['fondAnimeOpts']['battue'] = True
     P = pl['presentateur']; P.pop('corniche', None); P['danse'] = False
+    if MUS: P['battue'] = True
     if spec.get('costume'): P['costume'] = spec['costume']
     if spec.get('croisiere', FOND == 'chemin'): P['croisiere'] = True
     P['lignes'] = [dict({'t': t0, 'texte': tx, 'emotion': em}, **({'folie': fo} if fo else {}), **({'lecture': True} if lu else {})) for t0, tx, em, fo, lu in e['lignes']]
@@ -71,7 +109,7 @@ for k, e in enumerate(ETAGES):
             if c in AC: P['accroche'][c] = AC[c]
         P['vol'] = {'depart': 2.2, 'arrivee': 3.0, 'pose': round(4.52 + SH, 2), 'x': 855, 'y': -871, 'direct': True}
     else: P.pop('accroche', None); P.pop('vol', None); pl.pop('amorceBoucle', None)
-    if n == 4 and spec.get('cta'): P['cta'] = {'t': 8.4, 'texte': spec['cta'], 'haut': True}
+    if n == 4 and spec.get('cta'): P['cta'] = {'t': CTA_T, 'texte': spec['cta'], 'haut': True}
     else: P.pop('cta', None)
     pl['sons'] = [{'f': f, 't': t0, 'v': v} for f, t0, v in e['sons']]
     open(os.path.join(R, f'videos/episodes/{ID}-{n}.json'), 'w').write(json.dumps(d, ensure_ascii=False, indent=2) + '\n')

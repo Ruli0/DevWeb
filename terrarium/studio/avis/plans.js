@@ -128,7 +128,9 @@
       brumes.forEach((g) => { const k = +g.dataset.k, x = mod(+g.dataset.x + 1300 * (1 + (k % 2)) * T / L, 1300) - 110; g.setAttribute('cx', x.toFixed(1)); });
       oiseaux.forEach((g) => { const k = +g.dataset.k, x = mod(120 + k * 310 + 1300 * 2 * T / L, 1300) - 110, y = 520 + k * 120 + 30 * Math.sin(2 * Math.PI * 4 * T / L + k * 2), b = 0.55 + 0.45 * Math.sin(2 * Math.PI * 80 * T / L + k); g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(1 ${b.toFixed(2)})`); });
       flocons.forEach((g) => { const l = +g.dataset.l, k = +g.dataset.k, y = mod(+g.dataset.y + 1980 * [1, 2, 3][l] * T / L, 1980) - 30, x = +g.dataset.x + [14, 22, 34][l] * Math.sin(2 * Math.PI * [3, 4, 5][l] * T / L + k); g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`); });
-      lumieres.forEach((g) => { const k = +g.dataset.k, v = 0.3 + 0.7 * Math.pow(Math.abs(Math.sin(Math.PI * (6 + k % 5) * T / L + k * 1.3)), 2); g.setAttribute('opacity', v.toFixed(2)); });
+      const bt = O.battue ? ((((T / (60 / 108)) % 1) + 1) % 1) : null;   // phase du temps de la musique (global) : les lumières et l'anneau battent avec elle
+      lumieres.forEach((g) => { const k = +g.dataset.k; let v = 0.3 + 0.7 * Math.pow(Math.abs(Math.sin(Math.PI * (6 + k % 5) * T / L + k * 1.3)), 2); if (bt !== null) v = 0.22 + 0.78 * Math.exp(-4 * ((bt + (k % 4) * 0.25) % 1)); g.setAttribute('opacity', v.toFixed(2)); });
+      if (bt !== null) { const cg = q(el, '.chronog'); if (cg) cg.style.scale = (1 + 0.09 * Math.exp(-6 * bt)).toFixed(3); }
       aurores.forEach((g) => { const k = +g.dataset.k; g.setAttribute('transform', `translate(${(70 * Math.sin(2 * Math.PI * 2 * T / L + k * 2)).toFixed(1)} ${(16 * Math.sin(2 * Math.PI * 3 * T / L + k)).toFixed(1)})`); g.setAttribute('fill-opacity', (0.17 + 0.09 * Math.sin(2 * Math.PI * 4 * T / L + k * 1.7)).toFixed(3)); });
       etoiles.forEach((g) => { const k = +g.dataset.k, v = Math.pow(Math.abs(Math.sin(Math.PI * (4 + (k % 4)) * T / L + k * 1.7)), 3); g.setAttribute('opacity', (0.15 + 0.85 * v).toFixed(2)); });
     }
@@ -413,6 +415,10 @@
       const sec = (u >= 0 && u < 0.35 ? 14 * (1 - u / 0.35) * Math.sin(u * 95) : 0) + (u >= 1.55 && u < 1.8 ? 8 * (1 - (u - 1.55) / 0.25) * Math.sin(u * 90) : 0);
       if (cadre) cadre.style.translate = (sec + choc) ? `${(sec + choc).toFixed(2)}px ${(choc * 0.5).toFixed(2)}px` : '';
       if (MT && svgP) svgP.style.translate = choc ? `${(choc * 0.8).toFixed(2)}px ${(-choc * 0.4).toFixed(2)}px` : '';
+      if (p.presentateur.battue && p.rythme && svgP && !p.presentateur.croisiere) {   // il rebondit sur chaque temps de la musique (108 bpm, temps global)
+        const ph = ((((p.rythme.t0 + t) / (60 / 108)) % 1) + 1) % 1;
+        svgP.style.translate = `0px ${(-16 * (1 - kC) * Math.exp(-5 * ph)).toFixed(2)}px`;
+      }
       if (p.presentateur.croisiere && svgP) {   // il suit le chemin : dérive vers le côté où le chemin tourne, penche dans le virage, flotte
         const W = typeof self !== 'undefined' ? self : this, Tg = ((p.fond3dOpts && p.fond3dOpts.t0) || 0) + t, E = W.Avis && W.Avis.chemin ? W.Avis.chemin.etat(Tg, p.fond3dOpts) : { courbure: 0 };
         const w = (1 - kC) * (VO ? lisse((t - VO.pose + 0.2) / 0.6) : 1), ph = 2 * Math.PI * Tg / ((p.fond3dOpts && p.fond3dOpts.L) || 38.9);
@@ -853,7 +859,7 @@
             else c.ft(aRev, { opacity: 0, y: 40, scale: 0.55 }, { opacity: 1, y: 0, scale: 1, duration: k ? 0.4 : 0.3, ease: 'back.out(1.9)', stagger: k ? 0.12 : 0.07 }, tpop);
             if (k) c.ft(grille, vues[k - 1], Object.assign({ duration: 0.9, ease: 'power2.inOut' }, vues[k]), tp - 0.1);
           }
-          const H = GR.horaires(tr, aFin.length, t0 + (m.reponse.f == null ? m.reponse.t : m.reponse.f));
+          const H = GR.horaires(tr, aFin.length, t0 + (m.reponse.f == null ? m.reponse.t : m.reponse.f), p.rythme);
           if (p.lueur !== false) {
             const te = H.depart - 0.05;
             aFin.forEach((cell, i) => {
