@@ -179,3 +179,6 @@ Fichier : `videos/studio/musique-a/musique-a-final.mp4` (38,95 s, boucle parfait
 
 ## Vidéo 19 — Silhouette Elsa (silhouette-elsa)
 `videos/studio/silhouette-elsa/silhouette-elsa-final.mp4` (11,1 s, boucle). Voix IA : cocher « contenu généré par IA ». Description : « Qui se cache dans l'ombre ? 👑❄️ Un like si tu as trouvé avant la fin ! Envoie-le à ta meilleure amie 💜 » — #quiz #princesse #dessinanime #noel #hibou. Commentaire : « Tu l'as trouvée en combien de secondes ? 👇 ». À juger à 24–48 h : visionnage complet et temps moyen.
+
+## Vidéo 20 — 4 princesses rapides (noel-e)
+`videos/studio/noel-e/noel-e-final.mp4` (23,9 s, boucle). Voix IA : cocher « contenu généré par IA ». Description : « Trouve ces 4 princesses avant la fin ! 👑🎄 Le hibou se déguise à chaque réponse. Envoie-le à ta meilleure amie 💜 » — #quiz #princesse #noel #dessinanime #hibou. Commentaire : « Combien de princesses as-tu trouvées ? 👇 ».

@@ -15,10 +15,15 @@ F = os.path.join(R, 'videos/voix-ia', ident)
 for n in range(1, 5): os.makedirs(f'{F}/f{n}', exist_ok=True)
 cp = lambda src, dst: shutil.copy(os.path.join(R, src) if not os.path.isabs(src) else src, dst)
 W = [lib['mots'][m] for m in mots]
-cp(hook, f'{F}/f1/l1.wav'); cp(W[0]['clue'], f'{F}/f1/l2.wav'); cp(lib['reactions'][0], f'{F}/f1/l3.wav'); cp(W[0]['reponse'], f'{F}/f1/l4.wav')
-for i in (1, 2, 3):
-    cp(W[i]['clue'], f'{F}/f{i+1}/l1.wav'); cp(lib['reactions'][i], f'{F}/f{i+1}/l2.wav'); cp(W[i]['reponse'], f'{F}/f{i+1}/l3.wav')
-cp(lib['final'], f'{F}/f4/l4.wav')
+if 'compact' in o or '--compact' in sys.argv:   # mode compact (décision 109) : indice, réponse (et « Un like… » à la fin), sans accroche ni réactions
+    for i in range(4):
+        cp(W[i]['clue'], f'{F}/f{i+1}/l1.wav'); cp(W[i]['reponse'], f'{F}/f{i+1}/l2.wav')
+    cp(lib['final'], f'{F}/f4/l3.wav')
+else:
+    cp(hook, f'{F}/f1/l1.wav'); cp(W[0]['clue'], f'{F}/f1/l2.wav'); cp(lib['reactions'][0], f'{F}/f1/l3.wav'); cp(W[0]['reponse'], f'{F}/f1/l4.wav')
+    for i in (1, 2, 3):
+        cp(W[i]['clue'], f'{F}/f{i+1}/l1.wav'); cp(lib['reactions'][i], f'{F}/f{i+1}/l2.wav'); cp(W[i]['reponse'], f'{F}/f{i+1}/l3.wav')
+    cp(lib['final'], f'{F}/f4/l4.wav')
 sp = dict(base); sp['id'] = ident; sp['titre'] = f'4 princesses ({ident})'; sp['fond'] = o.get('fond', 'noel2d')
 if 'musical' in o or '--musical' in sys.argv: sp['musical'] = True
 sp['mots'] = [{'mot': m, 'indice': w['indice'], 'reponse': w['texte']} for m, w in zip(mots, W)]

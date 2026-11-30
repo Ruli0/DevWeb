@@ -77,7 +77,7 @@ if MUS:
     CTA_T = round(fin4 + 0.93 + 0.28, 3)
 else: CTA_T = 8.4
 # --- Mode « rapide » (décision 107) : environ 4 s entre l'indice et la réponse (pas 1,5 s) ; durées d'étage recalculées, boucle sur `battements` temps ---
-RAP = spec.get('rapide')
+RAP = spec.get('rapide'); COMPACT = bool(RAP and RAP.get('compact') and not MUS)
 if RAP and not MUS:
     pas = RAP.get('pas', 1.5); NB = RAP.get('battements', 57)
     def duree_voix(n, i, defaut):
@@ -91,7 +91,7 @@ if RAP and not MUS:
     D = [round(rep[k] + queue[k], 2) for k in range(4)]
     PUBR = round(NB * TEMPS, 4)
     D[3] = round(PUBR + 0.4 - (sum(D[:3]) - 3 * X), 2)
-    assert D[3] >= rep[3] + 3.3, f"étage 4 trop court : {D[3]} (il faut {rep[3] + 3.3:.2f}) : augmenter battements"
+    assert RAP.get('compact') or D[3] >= rep[3] + 3.3, f"étage 4 trop court : {D[3]} (il faut {rep[3] + 3.3:.2f}) : augmenter battements"
     rp = [round(r_ + 0.52, 2) for r_ in rep]
     ETAGES = [
       dict(m=M[0], deb=deb[0], pas=pas, d=D[0],
@@ -108,6 +108,19 @@ if RAP and not MUS:
            sons=[('hou-hou.wav', round(reac[3] + 0.02, 2), .4), ('merveille.wav', round(rep[3] + 0.6, 2), .55), ('whoosh.wav', round(rp[3] + 3.0, 2), .3)]),
     ]
     CTA_T = round(rp[3] + 1.28 + 0.93 + 0.28, 3)
+    if RAP.get('compact'):   # décision 109 : pas d'accroche ni de réactions, la question démarre à 0,25 s ; réponse dite dès la révélation
+        deb = [0.25] * 4; rep = [round(0.25 + 3 * pas - 0.5, 3)] * 4; rp = [round(r_ + 0.2, 2) for r_ in rep]
+        queue = [1.8, 1.8, 1.8, 3.5]
+        D = [round(rep[k] + queue[k], 2) for k in range(4)]
+        import math
+        besoin = sum(D[:3]) - 3 * X + D[3]
+        NB = max(NB, math.ceil((besoin - 0.4) / TEMPS)); RAP['battements'] = NB
+        D[3] = round(NB * TEMPS + 0.4 - (sum(D[:3]) - 3 * X), 2)
+        fin_txt = spec.get('final', "Un like si t'as tout trouvé !")
+        ETAGES = [dict(m=M[k], deb=deb[k], pas=pas, d=D[k],
+                       lignes=[(deb[k], M[k]['indice'] + '…', 'neutre', None, True), (rp[k], M[k]['reponse'], 'joie', 'emerveille' if k == 3 else None, False)] + ([(round(rp[3] + 1.28, 2), fin_txt, 'joie', None, False)] if k == 3 else []),
+                       sons=[('whoosh.wav', 0.25, .3), ('merveille.wav', round(rep[k] + 0.3, 2), .45)] + ([('whoosh.wav', round(rp[3] + 3.0, 2), .3)] if k == 3 else [])) for k in range(4)]
+        CTA_T = round(rp[3] + 2.4, 3)
 somme = sum(e['d'] for e in ETAGES[:3]) - 3 * X
 PUB = round((RAP.get('battements', 57) if (RAP and not MUS) else 70) * TEMPS, 4); TOT = round(PUB + 0.4, 4)
 ETAGES[3]['d'] = round(TOT - somme, 4)
@@ -131,6 +144,8 @@ for k, e in enumerate(ETAGES):
         pl['fondAnime'] = 'chateau-noel' if FOND == 'noel2d' else 'chateau'
         pl['fondAnimeOpts'] = {'t0': G[k], 'L': PUB, 'cles': [[0, 0.55], [G[1], 0.72], [G[2], 0.9], [G[3], 1.15], [G[3] + R4 + 0.45, 1.4], [G[3] + R4 + 1.55, 1.55], [G[3] + R4 + 3.55, 8.0]],
                                'ouvre': [round(G[3] + R4 + 2.35, 3), round(G[3] + R4 + 3.35, 3)], 'flash': [round(G[3] + R4 + 3.25, 3), round(G[3] + R4 + 3.7, 3), round(G[3] + R4 + 4.25, 3)]}
+        if COMPACT: pl['fondAnimeOpts'].update({'cles': [[0, 0.55], [G[1], 0.72], [G[2], 0.9], [G[3], 1.15], [G[3] + R4 + 0.3, 1.4], [G[3] + R4 + 1.0, 1.55], [G[3] + R4 + 2.6, 8.0]],
+                               'ouvre': [round(G[3] + R4 + 1.6, 3), round(G[3] + R4 + 2.4, 3)], 'flash': [round(G[3] + R4 + 2.3, 3), round(G[3] + R4 + 2.7, 3), round(G[3] + R4 + 3.2, 3)]})
         if MUS: pl['fondAnimeOpts']['battue'] = True
     P = pl['presentateur']; P.pop('corniche', None); P['danse'] = False
     if MUS: P['battue'] = True
@@ -138,12 +153,13 @@ for k, e in enumerate(ETAGES):
     if spec.get('costumes'): P['revele'] = spec['costumes'][k]   # le hibou prince se déguise en la princesse à la révélation
     if spec.get('croisiere', FOND == 'chemin'): P['croisiere'] = True
     P['lignes'] = [dict({'t': t0, 'texte': tx, 'emotion': em}, **({'folie': fo} if fo else {}), **({'lecture': True} if lu else {})) for t0, tx, em, fo, lu in e['lignes']]
-    if n == 1:
+    if n > 1: pl.pop('amorceBoucle', None)
+    if n == 1 and not COMPACT:
         P['accroche'] = {'texte': AC['texte'], 'sous': AC.get('sous', ''), 'fin': 2.45}
         for c in ('taille', 'tailleSous', 'glow', 'ombre', 'voile', 'opaciteVoile'):
             if c in AC: P['accroche'][c] = AC[c]
         P['vol'] = {'depart': 2.2, 'arrivee': 3.0, 'pose': round(4.52 + SH, 2), 'x': 855, 'y': -871, 'direct': True}
-    else: P.pop('accroche', None); P.pop('vol', None); pl.pop('amorceBoucle', None)
+    else: P.pop('accroche', None); P.pop('vol', None)   # étages 2 à 4 (et étage 1 en mode compact) : pas d'accroche ni de vol
     if n == 4 and spec.get('cta'): P['cta'] = {'t': CTA_T, 'texte': spec['cta'], 'haut': True}
     else: P.pop('cta', None)
     pl['sons'] = [{'f': f, 't': t0, 'v': v} for f, t0, v in e['sons']]
