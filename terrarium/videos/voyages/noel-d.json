@@ -1,0 +1,67 @@
+{
+  "id": "noel-d",
+  "titre": "4 princesses de Noël (d)",
+  "fond": "noel2d",
+  "costume": "prince",
+  "mots": [
+    {
+      "mot": "ELSA",
+      "indice": "Reine des neiges aux pouvoirs de glace",
+      "reponse": "Elsa !"
+    },
+    {
+      "mot": "BELLE",
+      "indice": "Elle tombe amoureuse d'une bête",
+      "reponse": "C'est Belle !"
+    },
+    {
+      "mot": "RAIPONCE",
+      "indice": "Princesse aux cheveux de vingt mètres",
+      "reponse": "Raiponce !"
+    },
+    {
+      "mot": "CENDRILLON",
+      "indice": "Elle perd sa pantoufle de verre",
+      "reponse": "Cendrillon !"
+    }
+  ],
+  "reactions": [
+    "Trop facile !",
+    "Ça se corse…",
+    "Ouh là, c'est dur !",
+    "Personne trouve celle-là !"
+  ],
+  "accroche": {
+    "texte": "VRAIE FAN ?",
+    "sous": "Trouve ces 4 princesses",
+    "voix": "Es-tu une vraie fan de dessins animés ? Trouve ces quatre princesses !",
+    "taille": 150,
+    "tailleSous": 46,
+    "duree": 3.5
+  },
+  "final": "Un like si t'as tout trouvé !",
+  "cta": "Envoie-le à ta meilleure amie 💜",
+  "etiquette": "PRINCESSE",
+  "publication": {
+    "texte": "Le hibou se déguise en chaque princesse ! Es-tu une vraie fan de dessins animés ? 🎄👑 Envoie-le à ta meilleure amie 💜",
+    "hashtags": [
+      "#quiz",
+      "#princesse",
+      "#noel",
+      "#dessinanime",
+      "#hibou"
+    ],
+    "commentaire": "Laquelle t'as pas trouvée ? 👇"
+  },
+  "fond3dOpts": {},
+  "costumes": [
+    "elsa",
+    "belle",
+    "raiponce",
+    "cendrillon"
+  ],
+  "rapide": {
+    "pas": 1.5,
+    "battements": 59
+  }
+}

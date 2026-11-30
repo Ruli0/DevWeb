@@ -1,0 +1,175 @@
+{
+  "version": 4,
+  "format": "avis",
+  "id": "noel-d-3",
+  "titre": "4 princesses de Noël (d), étage 3 (raiponce)",
+  "rubrique": "voyage",
+  "numero": 83,
+  "voix": null,
+  "musique": "aucune",
+  "reglages": {
+    "musique": 0.6,
+    "musiqueSeule": 1.0,
+    "bruitages": 1.0
+  },
+  "plans": [
+    {
+      "plan": "grille",
+      "fond": "nuit",
+      "personnage": false,
+      "decor": "reve",
+      "titre": "Plus malin qu'un *nomade* ?",
+      "stades": [
+        "Touriste",
+        "Guide",
+        "Nomade"
+      ],
+      "figures": [
+        "touriste",
+        "marin",
+        "robinson"
+      ],
+      "mots": [
+        {
+          "texte": "RAIPONCE",
+          "sens": "h",
+          "ligne": 0,
+          "colonne": 0,
+          "indice": {
+            "texte": "Princesse aux cheveux de vingt mètres"
+          },
+          "reponse": {}
+        }
+      ],
+      "muet": {
+        "intro": 0.3,
+        "cadence": 3,
+        "debuts": [
+          0.25
+        ],
+        "reponses": [
+          4.25
+        ],
+        "fin": 2.85,
+        "tempo": 108,
+        "titreFixe": true,
+        "etapes": {
+          "pas": 1.5,
+          "ordre": [
+            7,
+            4
+          ]
+        }
+      },
+      "affichage": "progressif",
+      "animation": "aucune",
+      "premiereLettre": true,
+      "finaleDelai": 0.5,
+      "regle": "PRINCESSE 3/4",
+      "zoneSure": true,
+      "presentateur": {
+        "allure": "hibou2",
+        "lignes": [
+          {
+            "t": 0.25,
+            "texte": "Princesse aux cheveux de vingt mètres…",
+            "emotion": "neutre",
+            "lecture": true
+          },
+          {
+            "t": 2.15,
+            "texte": "Ouh là, c'est dur !",
+            "emotion": "panique",
+            "folie": "tremble"
+          },
+          {
+            "t": 4.77,
+            "texte": "Raiponce !",
+            "emotion": "joie"
+          }
+        ],
+        "voix": {
+          "demiTons": 2
+        },
+        "danse": false,
+        "costume": "prince",
+        "revele": "raiponce"
+      },
+      "sons": [
+        {
+          "f": "hou-hou.wav",
+          "t": 2.17,
+          "v": 0.4
+        },
+        {
+          "f": "merveille.wav",
+          "t": 4.9,
+          "v": 0.4
+        }
+      ],
+      "fond3d": "mirage",
+      "fond3dOpts": {
+        "revel": 14.68,
+        "fin": 18.2
+      },
+      "fondAnime": "chateau-noel",
+      "fondAnimeOpts": {
+        "t0": 17.4,
+        "L": 32.7778,
+        "cles": [
+          [
+            0,
+            0.55
+          ],
+          [
+            10.6,
+            0.72
+          ],
+          [
+            17.4,
+            0.9
+          ],
+          [
+            24.2,
+            1.15
+          ],
+          [
+            28.9,
+            1.4
+          ],
+          [
+            30.0,
+            1.55
+          ],
+          [
+            32.0,
+            8.0
+          ]
+        ],
+        "ouvre": [
+          30.8,
+          31.8
+        ],
+        "flash": [
+          31.7,
+          32.15,
+          32.7
+        ]
+      }
+    }
+  ],
+  "publication": {
+    "texte": "Le hibou se déguise en chaque princesse ! Es-tu une vraie fan de dessins animés ? 🎄👑 Envoie-le à ta meilleure amie 💜",
+    "hashtags": [
+      "#quiz",
+      "#princesse",
+      "#noel",
+      "#dessinanime",
+      "#hibou"
+    ],
+    "commentaire": "Laquelle t'as pas trouvée ? 👇"
+  },
+  "orbe": false,
+  "ouverture": "calme",
+  "voixGeneree": true
+}

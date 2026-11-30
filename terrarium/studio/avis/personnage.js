@@ -96,8 +96,59 @@
       + '<circle cx="0" cy="-436" r="8" fill="#ff3f8e" stroke="#fff" stroke-width="2.5"/><circle cx="-26" cy="-437" r="5.5" fill="#3fa0ff" stroke="#fff" stroke-width="2.5"/><circle cx="26" cy="-437" r="5.5" fill="#3fa0ff" stroke="#fff" stroke-width="2.5"/></g>';
     return { cape, col, couronne };
   }
+  // Costumes de princesse (option presentateur.revele : id) : le hibou arrive en prince puis se déguise au moment de la révélation (plans.js).
+  // Même repère que costumePrince : { cape (derrière le corps), col (devant les ailes), couronne (dans la tête) }.
+  function costumeRevele(id) {
+    const LIS = 'stroke="#ffffff" stroke-opacity=".95" stroke-width="6" stroke-linejoin="round"';
+    const hem = 'Q-165 6 -130 -8 Q-95 8 -60 -6 Q-30 8 0 -4 Q30 8 60 -6 Q95 8 130 -8 Q165 6 200 -16';
+    const robe = (c1, c2, c3, plus, large) => {   // robe / cape qui ondule (.h2-cape2) derrière le corps
+      const L = large || 0;
+      return '<defs><mask id="h2-mcape2" maskUnits="userSpaceOnUse" x="-400" y="-400" width="800" height="500"><rect x="-400" y="-400" width="800" height="500" fill="#fff"/><ellipse cx="0" cy="-168" rx="120" ry="166" fill="#5c5c5c"/></mask></defs>'
+        + '<g mask="url(#h2-mcape2)"><g class="h2-cape2">'
+        + `<path d="M-112 -262 C${-150 - L} -230 ${-196 - L} -120 ${-200 - L} -16 ${hem} C${196 + L} -120 ${150 + L} -230 112 -262 Q0 -290 -112 -262 Z" fill="${c1}" ${LIS}/>`
+        + `<path d="M${-200 - L} -16 ${hem} L${196 + L} -58 Q100 -44 0 -52 Q-100 -44 ${-196 - L} -58 Z" fill="${c2}"/>`
+        + `<path d="M-84 -250 Q-124 -140 -146 -40 M-34 -230 Q-48 -140 -52 -60 M34 -230 Q48 -140 52 -60 M84 -250 Q124 -140 146 -40" fill="none" stroke="${c3}" stroke-opacity=".45" stroke-width="6" stroke-linecap="round"/>`
+        + `<path d="M${-200 - L} -16 ${hem}" fill="none" stroke="${c3}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>${plus || ''}</g></g>`;
+    };
+    const flocon = (x, y, s, c) => `<path d="M${x - s} ${y} H${x + s} M${x} ${y - s} V${y + s} M${x - s * 0.7} ${y - s * 0.7} L${x + s * 0.7} ${y + s * 0.7} M${x + s * 0.7} ${y - s * 0.7} L${x - s * 0.7} ${y + s * 0.7}" stroke="${c}" stroke-width="4" stroke-linecap="round" fill="none"/>`;
+    const etoile = (x, y, r, c) => `<path d="M${x} ${y - r} L${x + r * 0.3} ${y - r * 0.3} L${x + r} ${y} L${x + r * 0.3} ${y + r * 0.3} L${x} ${y + r} L${x - r * 0.3} ${y + r * 0.3} L${x - r} ${y} L${x - r * 0.3} ${y - r * 0.3} Z" fill="${c}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>`;
+    const fleur = (x, y, r, c) => [0, 72, 144, 216, 288].map((a) => `<circle cx="${(x + r * 1.15 * Math.cos(a * Math.PI / 180)).toFixed(1)}" cy="${(y + r * 1.15 * Math.sin(a * Math.PI / 180)).toFixed(1)}" r="${r}" fill="${c}" stroke="#fff" stroke-width="2.5"/>`).join('') + `<circle cx="${x}" cy="${y}" r="${(r * 0.7).toFixed(1)}" fill="#ffd45c" stroke="#fff" stroke-width="2"/>`;
+    const col = (c, plus) => `<path d="M-124 -250 Q-124 -214 -86 -206 Q-62 -196 -40 -204 Q0 -190 40 -204 Q62 -196 86 -206 Q124 -214 124 -250 Q0 -276 -124 -250 Z" fill="${c}" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>${plus || ''}`;
+    const noeud = (x, y, c, s) => `<g transform="translate(${x} ${y}) scale(${s || 1})"><path d="M0 0 L-34 -20 Q-44 0 -34 20 Z M0 0 L34 -20 Q44 0 34 20 Z" fill="${c}" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><circle r="9" fill="${c}" stroke="#fff" stroke-width="4"/></g>`;
+    if (id === 'elsa') {
+      return {
+        cape: robe('#8fd3ff', '#e4f6ff', '#4a9fe0', [[-110, -120], [110, -90], [-50, -50], [60, -150], [0, -100]].map(([x, y]) => flocon(x, y, 11, '#ffffff')).join('')),
+        col: col('#e9f8ff', `<circle cx="0" cy="-206" r="11" fill="#bfeaff" stroke="#fff" stroke-width="4"/>`) + '<path d="M104 -300 Q158 -260 132 -190 Q118 -150 128 -110" fill="none" stroke="#f3d77a" stroke-width="30" stroke-linecap="round"/><path d="M104 -300 Q158 -260 132 -190 Q118 -150 128 -110" fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width="6" stroke-dasharray="14 12" stroke-linecap="round"/>' + noeud(128, -108, '#7fd0ff', 0.7),
+        couronne: '<g transform="translate(0 -432) scale(1.18) translate(0 432)"><path d="M-48 -430 L-56 -500 L-30 -462 L-12 -520 L6 -462 L28 -508 L38 -462 L58 -496 L50 -430 Z" fill="#bfeaff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round"/><path d="M-48 -442 H50" stroke="#5fb4ee" stroke-width="5"/><circle cx="-12" cy="-520" r="6" fill="#fff"/><circle cx="28" cy="-508" r="5" fill="#fff"/></g>',
+      };
+    }
+    if (id === 'belle') {
+      return {
+        cape: robe('#ffcf3a', '#fff0a8', '#e0a020', etoile(-96, -90, 9, '#fff6c8') + etoile(96, -70, 9, '#fff6c8'), 40),
+        col: col('#ffe27a', `<g transform="translate(0 -206)"><circle r="17" fill="#e8264a" stroke="#fff" stroke-width="4"/><circle r="8" fill="#b01034"/><path d="M0 14 L-12 40 M0 14 L14 38" stroke="#2fa05a" stroke-width="6" stroke-linecap="round"/></g>`),
+        couronne: noeud(-52, -470, '#ffcf3a', 1.3) + '<path d="M-44 -440 Q0 -462 44 -440" fill="none" stroke="#e0a020" stroke-width="7" stroke-linecap="round"/>' + `<g transform="translate(44 -452)"><circle r="14" fill="#e8264a" stroke="#fff" stroke-width="3"/><circle r="6" fill="#b01034"/></g>`,
+      };
+    }
+    if (id === 'raiponce') {
+      const tresse = 'M-60 -300 C-170 -260 -190 -120 -150 -20 C-130 40 -150 70 -120 90';
+      return {
+        cape: robe('#c9a6f0', '#efe0ff', '#8a5ccf', fleur(-90, -80, 8, '#ff9fd0') + fleur(100, -100, 8, '#ff9fd0'))
+          + `<g class="h2-natte"><path d="${tresse}" fill="none" stroke="#e9b93a" stroke-width="44" stroke-linecap="round"/><path d="${tresse}" fill="none" stroke="#ffe27a" stroke-width="14" stroke-opacity=".8" stroke-dasharray="18 22" stroke-linecap="round"/>${fleur(-170, -180, 9, '#d58cff')}${fleur(-168, -80, 9, '#ff9fd0')}${fleur(-128, 12, 9, '#d58cff')}</g>`,
+        col: col('#efe0ff', fleur(0, -208, 11, '#ff9fd0')),
+        couronne: '<path d="M-100 -432 Q0 -482 100 -432" fill="none" stroke="#3fb06a" stroke-width="9" stroke-linecap="round"/>' + fleur(-70, -452, 14, '#d58cff') + fleur(0, -470, 16, '#ff9fd0') + fleur(70, -452, 14, '#d58cff'),
+      };
+    }
+    // cendrillon (par défaut)
+    return {
+      cape: robe('#8fc8ff', '#e4f2ff', '#4a8fe0', etoile(-100, -100, 9, '#ffffff') + etoile(90, -60, 8, '#ffffff') + etoile(-40, -40, 7, '#ffffff'), 30),
+      col: col('#ffffff', noeud(0, -200, '#6fb4ff', 0.9)),
+      couronne: '<g transform="translate(0 -432) scale(1.1) translate(0 432)"><path d="M-80 -432 Q0 -490 80 -432" fill="none" stroke="#e8e8f4" stroke-width="9" stroke-linecap="round"/><path d="M-30 -452 L0 -488 L30 -452 Z" fill="#cfe8ff" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><circle cx="0" cy="-466" r="7" fill="#6fb4ff" stroke="#fff" stroke-width="3"/></g>' + noeud(-70, -450, '#6fb4ff', 0.8),
+    };
+  }
   function hibou2(opts) {
     const yT = -338, K = opts && opts.costume === 'prince' ? costumePrince() : { cape: '', col: '', couronne: '' };
+    const R = opts && opts.revele ? costumeRevele(opts.revele) : null;
+    if (R) { K.cape = `<g class="h2-pr-d">${K.cape}</g><g class="h2-rv-d" opacity="0">${R.cape}</g>`; K.col = `<g class="h2-pr-f">${K.col}</g><g class="h2-rv-f" opacity="0">${R.col}</g>`; K.couronne = `<g class="h2-pr-t">${K.couronne}</g><g class="h2-rv-t" opacity="0">${R.couronne}</g>`; }
     const VERRE = 'fill="#c9ecff" fill-opacity=".34"', FONCE = 'fill="#a6d8f7" fill-opacity=".46"';
     const BORDV = 'stroke="#ffffff" stroke-opacity=".95" stroke-width="7" stroke-linejoin="round"';
     const reflet = (d, l) => `<path d="${d}" fill="none" stroke="#ffffff" stroke-opacity=".8" stroke-width="${l}" stroke-linecap="round"/>`;

@@ -1,0 +1,174 @@
+{
+  "version": 4,
+  "format": "avis",
+  "id": "noel-d-2",
+  "titre": "4 princesses de Noël (d), étage 2 (belle)",
+  "rubrique": "voyage",
+  "numero": 82,
+  "voix": null,
+  "musique": "aucune",
+  "reglages": {
+    "musique": 0.6,
+    "musiqueSeule": 1.0,
+    "bruitages": 1.0
+  },
+  "plans": [
+    {
+      "plan": "grille",
+      "fond": "nuit",
+      "personnage": false,
+      "decor": "reve",
+      "titre": "Plus malin qu'un *nomade* ?",
+      "stades": [
+        "Touriste",
+        "Guide",
+        "Nomade"
+      ],
+      "figures": [
+        "touriste",
+        "marin",
+        "robinson"
+      ],
+      "mots": [
+        {
+          "texte": "BELLE",
+          "sens": "h",
+          "ligne": 0,
+          "colonne": 0,
+          "indice": {
+            "texte": "Elle tombe amoureuse d'une bête"
+          },
+          "reponse": {}
+        }
+      ],
+      "muet": {
+        "intro": 0.3,
+        "cadence": 3,
+        "debuts": [
+          0.25
+        ],
+        "reponses": [
+          4.25
+        ],
+        "fin": 2.85,
+        "tempo": 108,
+        "titreFixe": true,
+        "etapes": {
+          "pas": 1.5,
+          "ordre": [
+            4,
+            2
+          ]
+        }
+      },
+      "affichage": "progressif",
+      "animation": "aucune",
+      "premiereLettre": true,
+      "finaleDelai": 0.5,
+      "regle": "PRINCESSE 2/4",
+      "zoneSure": true,
+      "presentateur": {
+        "allure": "hibou2",
+        "lignes": [
+          {
+            "t": 0.25,
+            "texte": "Elle tombe amoureuse d'une bête…",
+            "emotion": "neutre",
+            "lecture": true
+          },
+          {
+            "t": 2.79,
+            "texte": "Ça se corse…",
+            "emotion": "choc"
+          },
+          {
+            "t": 4.77,
+            "texte": "C'est Belle !",
+            "emotion": "joie"
+          }
+        ],
+        "voix": {
+          "demiTons": 2
+        },
+        "danse": false,
+        "costume": "prince",
+        "revele": "belle"
+      },
+      "sons": [
+        {
+          "f": "whoosh.wav",
+          "t": 2.79,
+          "v": 0.3
+        },
+        {
+          "f": "merveille.wav",
+          "t": 4.9,
+          "v": 0.4
+        }
+      ],
+      "fond3d": "mirage",
+      "fond3dOpts": {
+        "revel": 14.68,
+        "fin": 18.2
+      },
+      "fondAnime": "chateau-noel",
+      "fondAnimeOpts": {
+        "t0": 10.6,
+        "L": 32.7778,
+        "cles": [
+          [
+            0,
+            0.55
+          ],
+          [
+            10.6,
+            0.72
+          ],
+          [
+            17.4,
+            0.9
+          ],
+          [
+            24.2,
+            1.15
+          ],
+          [
+            28.9,
+            1.4
+          ],
+          [
+            30.0,
+            1.55
+          ],
+          [
+            32.0,
+            8.0
+          ]
+        ],
+        "ouvre": [
+          30.8,
+          31.8
+        ],
+        "flash": [
+          31.7,
+          32.15,
+          32.7
+        ]
+      }
+    }
+  ],
+  "publication": {
+    "texte": "Le hibou se déguise en chaque princesse ! Es-tu une vraie fan de dessins animés ? 🎄👑 Envoie-le à ta meilleure amie 💜",
+    "hashtags": [
+      "#quiz",
+      "#princesse",
+      "#noel",
+      "#dessinanime",
+      "#hibou"
+    ],
+    "commentaire": "Laquelle t'as pas trouvée ? 👇"
+  },
+  "orbe": false,
+  "ouverture": "calme",
+  "voixGeneree": true
+}

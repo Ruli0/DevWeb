@@ -7,6 +7,7 @@ accroche en gros plan, fond au choix. Premier usage : « 4 princesses, 2e partie
 Spécification JSON (tout est facultatif sauf id, mots, accroche) :
   id, titre ; fond : "chemin" (voyage 3D vers le château, studio/avis/chemin3d.js) ou "reve" (dégradé rose-violet 2D) ;
   costume : "prince" (couronne et cape) ou absent ; croisiere : vrai par défaut avec fond "chemin" (le hibou vole en continu) ;
+  costumes : 4 ids (elsa, belle, raiponce, cendrillon) : le hibou se déguise à la révélation ; rapide : { pas (1,5 s), battements (57) } ;
   mots : 4 × { mot (A-Z sans espace), indice (≤ 7 mots, lu à voix haute et affiché), reponse (« C'est Belle ! », dit par le hibou) } ;
   reactions : 4 phrases courtes (« Trop facile ! », « Ça se corse… », …) ; accroche : { texte, sous, voix, taille, tailleSous, glow, ombre, voile, opaciteVoile } ;
   final : phrase de fin du dernier étage ; cta : appel à commenter (étiquette en haut) ; etiquette : « PRINCESSE » (→ « PRINCESSE 1/4 ») ;
@@ -75,9 +76,42 @@ if MUS:
     ETAGES = [dict(e, lignes=[(round(a, 3), b, c, d_, f) for a, b, c, d_, f in e['lignes']], sons=[(f, round(t, 3), v) for f, t, v in e['sons']]) for e in ETAGES]
     CTA_T = round(fin4 + 0.93 + 0.28, 3)
 else: CTA_T = 8.4
+# --- Mode « rapide » (décision 107) : environ 4 s entre l'indice et la réponse (pas 1,5 s) ; durées d'étage recalculées, boucle sur `battements` temps ---
+RAP = spec.get('rapide')
+if RAP and not MUS:
+    pas = RAP.get('pas', 1.5); NB = RAP.get('battements', 57)
+    def duree_voix(n, i, defaut):
+        f = os.path.join(R, f'videos/voix-ia/{ID}/f{n}/l{i}.wav')
+        if not os.path.exists(f): return defaut
+        import subprocess
+        return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).decode())
+    deb = [round(3.2 + SH, 2), 0.25, 0.25, 0.25]; rep = [d_ + 3 * pas - 0.5 for d_ in deb]
+    reac = [round(deb[k] + max(pas, duree_voix(k + 1, 2 if k == 0 else 1, 2.2) + 0.08) + 0.02, 2) for k in range(4)]
+    queue = [2.85, 2.85, 2.85, 4.5]
+    D = [round(rep[k] + queue[k], 2) for k in range(4)]
+    PUBR = round(NB * TEMPS, 4)
+    D[3] = round(PUBR + 0.4 - (sum(D[:3]) - 3 * X), 2)
+    assert D[3] >= rep[3] + 3.3, f"étage 4 trop court : {D[3]} (il faut {rep[3] + 3.3:.2f}) : augmenter battements"
+    rp = [round(r_ + 0.52, 2) for r_ in rep]
+    ETAGES = [
+      dict(m=M[0], deb=deb[0], pas=pas, d=D[0],
+           lignes=[(0.4, AC['voix'], 'panique', None, False), (deb[0], M[0]['indice'] + '…', 'neutre', None, True), (reac[0], REAC[0], 'defi', None, False), (rp[0], M[0]['reponse'], 'joie', None, False)],
+           sons=[('whoosh.wav', 2.11, .45), ('whoosh.wav', 2.2, .4), ('ailes.wav', 2.2, .3), ('ailes.wav', round(deb[0] + 0.52, 2), .25), ('pouf.wav', round(deb[0] + 1.32, 2), .5), ('whoosh.wav', reac[0], .3), ('merveille.wav', round(rep[0] + 0.6, 2), .4)]),
+      dict(m=M[1], deb=deb[1], pas=pas, d=D[1],
+           lignes=[(deb[1], M[1]['indice'] + '…', 'neutre', None, True), (reac[1], REAC[1], 'choc', None, False), (rp[1], M[1]['reponse'], 'joie', None, False)],
+           sons=[('whoosh.wav', reac[1], .3), ('merveille.wav', round(rep[1] + 0.65, 2), .4)]),
+      dict(m=M[2], deb=deb[2], pas=pas, d=D[2],
+           lignes=[(deb[2], M[2]['indice'] + '…', 'neutre', None, True), (reac[2], REAC[2], 'panique', 'tremble', False), (rp[2], M[2]['reponse'], 'joie', None, False)],
+           sons=[('hou-hou.wav', round(reac[2] + 0.02, 2), .4), ('merveille.wav', round(rep[2] + 0.65, 2), .4)]),
+      dict(m=M[3], deb=deb[3], pas=pas, d=D[3],
+           lignes=[(deb[3], M[3]['indice'] + '…', 'neutre', None, True), (reac[3], REAC[3], 'agace', None, False), (rp[3], M[3]['reponse'], 'joie', 'emerveille', False), (round(rp[3] + 1.28, 2), spec.get('final', "Un like si t'as tout trouvé !"), 'joie', None, False)],
+           sons=[('hou-hou.wav', round(reac[3] + 0.02, 2), .4), ('merveille.wav', round(rep[3] + 0.6, 2), .55), ('whoosh.wav', round(rp[3] + 3.0, 2), .3)]),
+    ]
+    CTA_T = round(rp[3] + 1.28 + 0.93 + 0.28, 3)
 somme = sum(e['d'] for e in ETAGES[:3]) - 3 * X
-PUB = round(70 * TEMPS, 4); TOT = round(PUB + 0.4, 4)
+PUB = round((RAP.get('battements', 57) if (RAP and not MUS) else 70) * TEMPS, 4); TOT = round(PUB + 0.4, 4)
 ETAGES[3]['d'] = round(TOT - somme, 4)
+R4 = round(ETAGES[3]['deb'] + ETAGES[3]['pas'] * 3 - 0.5, 4)   # instant de la révélation de l'étage 4 (6,95 s au rythme d'origine)
 G, t = [], 0.0
 for e in ETAGES: G.append(round(t, 4)); t += e['d'] - X
 for k, e in enumerate(ETAGES):
@@ -95,12 +129,13 @@ for k, e in enumerate(ETAGES):
         pl['fond3d'] = 'chemin'; pl['fond3dRes'] = [720, 1280]; pl['fond3dOpts'] = dict({'t0': G[k], 'L': PUB}, **spec.get('fond3dOpts', {}))
     if FOND in ('chateau2d', 'noel2d'):   # château dessiné en SVG (voir dessins-animes.py) : la caméra s'approche à chaque mot, la porte s'ouvre à la fin
         pl['fondAnime'] = 'chateau-noel' if FOND == 'noel2d' else 'chateau'
-        pl['fondAnimeOpts'] = {'t0': G[k], 'L': PUB, 'cles': [[0, 0.55], [G[1], 0.72], [G[2], 0.9], [G[3], 1.15], [G[3] + 7.4, 1.4], [G[3] + 8.5, 1.55], [G[3] + 10.5, 8.0]],
-                               'ouvre': [round(G[3] + 9.3, 3), round(G[3] + 10.3, 3)], 'flash': [round(G[3] + 10.2, 3), round(G[3] + 10.65, 3), round(G[3] + 11.2, 3)]}
+        pl['fondAnimeOpts'] = {'t0': G[k], 'L': PUB, 'cles': [[0, 0.55], [G[1], 0.72], [G[2], 0.9], [G[3], 1.15], [G[3] + R4 + 0.45, 1.4], [G[3] + R4 + 1.55, 1.55], [G[3] + R4 + 3.55, 8.0]],
+                               'ouvre': [round(G[3] + R4 + 2.35, 3), round(G[3] + R4 + 3.35, 3)], 'flash': [round(G[3] + R4 + 3.25, 3), round(G[3] + R4 + 3.7, 3), round(G[3] + R4 + 4.25, 3)]}
         if MUS: pl['fondAnimeOpts']['battue'] = True
     P = pl['presentateur']; P.pop('corniche', None); P['danse'] = False
     if MUS: P['battue'] = True
     if spec.get('costume'): P['costume'] = spec['costume']
+    if spec.get('costumes'): P['revele'] = spec['costumes'][k]   # le hibou prince se déguise en la princesse à la révélation
     if spec.get('croisiere', FOND == 'chemin'): P['croisiere'] = True
     P['lignes'] = [dict({'t': t0, 'texte': tx, 'emotion': em}, **({'folie': fo} if fo else {}), **({'lecture': True} if lu else {})) for t0, tx, em, fo, lu in e['lignes']]
     if n == 1:
