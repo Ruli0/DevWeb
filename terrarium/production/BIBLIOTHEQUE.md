@@ -39,3 +39,6 @@ Largeur utile **x 80 → 900**, rien au-dessus de y 290 ni sous y 1480 ; `node s
 
 ## 6. Recette « nouvelle vidéo en une heure »
 1. Écrire `videos/voyages/<id>.json` (4 mots, indices, accroche). 2. Générer et choisir les voix (§4). 3. `python3 scripts/voyage-mots.py …` puis `bash scripts/voyage-rendre.sh <id>`. 4. Vérifier la planche, la boucle et le son, envoyer, publier (fiche dans `LANCEMENT-HIBOU.md`).
+
+## Mode musical des voyages de mots
+Spec `videos/voyages/*.json` avec `"musical": true` : lettres = notes de l'accord (sons-avis.js `note-<midi>.wav`), horaires calés sur la grille (`grille.js horaires(..., rythme)`), battements du hibou/lumières/anneau. Exemple : `musique-a.json`.

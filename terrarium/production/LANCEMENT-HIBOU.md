@@ -170,3 +170,6 @@ Décor `noel2d` (neige, aurore, lune, guirlandes lumineuses, sapins, bonhommes d
 - **B « JE PARIE ! »** : `videos/studio/noel-b/noel-b-final.mp4` : ARIEL, MERIDA, ESMERALDA, ANASTASIA.
 - **C « ENFANCE ? »** : `videos/studio/noel-c/noel-c-final.mp4` : SOFIA, TIANA, POCAHONTAS, RAIPONCE.
 Description type : « <accroche> 🎄👑 Envoie-le à ta meilleure amie 💜 ». Publier à ≥ 4 h d'écart ; comparer les 3 accroches (visionnage moyen, likes, partages).
+
+## Vidéo 17 — « Écoute la musique » (musique-a)
+Fichier : `videos/studio/musique-a/musique-a-final.mp4` (38,95 s, boucle parfaite). Contenu généré par IA (voix) à cocher. Légende : « Écoute la musique et trouve ces quatre princesses 🎶👑 Envoie-le à ta meilleure amie 💜 ». À juger à 24–48 h (test : la musique liée aux lettres retient-elle plus ?).

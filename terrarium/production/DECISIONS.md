@@ -481,3 +481,6 @@ Demande de Jules : un énorme effort visuel ; se déplacer en continu, sans tran
 
 ## 105. Cible : les filles (28 nov. 2026)
 Relevé de « 4 princesses » : 90 % des spectateurs sont des femmes, 100 % de non-followers ; meilleure rétention et meilleur taux de likes du compte. Décision : les prochaines vidéos visent explicitement ce public (univers de dessins animés pour filles : princesses, licornes, sirènes, fées, animaux mignons), avec le voyage 3D et le prince hibou (`BIBLIOTHEQUE.md`). Le verrou à lever n'est plus la rétention mais les partages et commentaires (0 sur toutes les vidéos) : une seule variable de fin testée à la fois. Alternative écartée : retourner aux mots génériques (rétention plus faible, public non ciblé).
+
+## n° 106 — Vidéo « qui réagit à la musique » (musique-a)
+Chaque lettre posée joue une note de cloche (`note-<midi>.wav`) prise dans l'accord en cours de « Rêverie » (108 bpm), lettres et indices calés sur la grille des croches (option `rythme`, `musical: true` dans la spec du voyage). Le hibou, les lumières du décor et l'anneau du décompte battent sur le temps. Vérifié numériquement (notes dans l'accord, écart à la grille 0–23 ms) ; rendu musical non écouté. Alternative écartée : sons « tac » identiques (aucun lien avec la musique). Lettres plus lentes (0,28 s au lieu de 0,22 s).
