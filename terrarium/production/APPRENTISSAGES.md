@@ -128,3 +128,6 @@ D'après Jules (chiffres à relever). Même plafond que tous les formats depuis 
 - Mieux que la même accroche sans Noël (6,0 s, 5,63 %, 2,2 % de likes) : le décor de Noël, le verre dépoli derrière l'indice et des princesses très connues (Elsa, Belle, Raiponce, Cendrillon) vont dans le bon sens, sans qu'on puisse dire lequel (trois changements ensemble).
 - Portée toujours plafonnée (~270-490) ; 0 partage cette fois.
 - Suite : publier B (« JE PARIE ! ») le matin et C (« ENFANCE ? ») plus tard dans la journée pour comparer les accroches.
+
+## Relevé partiel du 30 nov. 2026 : `noel-c` (« ENFANCE ? ») à ~3 h 40
+58 vues, 1 like, 0 partage, visionnage moyen 6,8 s, 6,9 % jusqu'au bout ; la courbe monte encore (~28 vues/h). Publiée en premier (B « JE PARIE ! » reste à publier le même jour, vers 18 h). Rétention comparable à A, départ plus lent ; conclusion à 24 h.
