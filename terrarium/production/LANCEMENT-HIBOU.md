@@ -176,3 +176,6 @@ Fichier : `videos/studio/musique-a/musique-a-final.mp4` (38,95 s, boucle parfait
 
 ## Vidéo 18 — Princesses v2 (noel-d)
 `videos/studio/noel-d/noel-d-final.mp4` (32,8 s, boucle). Voix IA : cocher « contenu généré par IA ». Légende : « Le hibou se déguise en chaque princesse ! Es-tu une vraie fan de dessins animés ? 🎄👑 Envoie-le à ta meilleure amie 💜 » — #quiz #princesse #noel #dessinanime #hibou. Commentaire : « Laquelle t'as pas trouvée ? 👇 ». À juger à 24–48 h (rythme + déguisements).
+
+## Vidéo 19 — Silhouette Elsa (silhouette-elsa)
+`videos/studio/silhouette-elsa/silhouette-elsa-final.mp4` (11,1 s, boucle). Voix IA : cocher « contenu généré par IA ». Description : « Qui se cache dans l'ombre ? 👑❄️ Un like si tu as trouvé avant la fin ! Envoie-le à ta meilleure amie 💜 » — #quiz #princesse #dessinanime #noel #hibou. Commentaire : « Tu l'as trouvée en combien de secondes ? 👇 ». À juger à 24–48 h : visionnage complet et temps moyen.

@@ -131,3 +131,6 @@ D'après Jules (chiffres à relever). Même plafond que tous les formats depuis 
 
 ## Relevé partiel du 30 nov. 2026 : `noel-c` (« ENFANCE ? ») à ~3 h 40
 58 vues, 1 like, 0 partage, visionnage moyen 6,8 s, 6,9 % jusqu'au bout ; la courbe monte encore (~28 vues/h). Publiée en premier (B « JE PARIE ! » reste à publier le même jour, vers 18 h). Rétention comparable à A, départ plus lent ; conclusion à 24 h.
+
+## 30 nov. 2026 — Diffusion plus lente et très aléatoire (observation de Jules)
+Les 5 premières vidéos : 500 vues très vite puis 0 ; maintenant un petit pic (60–100) puis des vues étalées sur la journée (390 vues / 15 likes pour celle de la veille). Deux vidéos à accroche identique : 390 vues / 15 likes contre 100 vues / 2 likes → forte part d'aléatoire, ne pas conclure sur un seul résultat. Juger à 24–48 h. Le visionnage moyen reste à 5–8 s quelle que soit la durée : nouveau test format court « silhouette » (décision 108).

@@ -45,3 +45,6 @@ Spec `videos/voyages/*.json` avec `"musical": true` : lettres = notes de l'accor
 
 ## Déguisement à la révélation et mode rapide
 Spec voyage : `"costume":"prince","costumes":["elsa","belle","raiponce","cendrillon"],"rapide":{"pas":1.5,"battements":59}` (exemple `noel-d.json`). Nouveau costume : ajouter un cas dans `costumeRevele` (personnage.js).
+
+## Format silhouette (11 s, une princesse)
+`python3 scripts/silhouette-voix.py <id> <accroche.wav> MOT`, `python3 scripts/silhouette-mots.py videos/voyages/silhouette-<mot>.json`, `bash scripts/silhouette-rendre.sh <id>`. Exemple : `silhouette-elsa.json` (costumes elsa/belle/raiponce/cendrillon).
