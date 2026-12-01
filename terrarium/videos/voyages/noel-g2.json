@@ -1,0 +1,75 @@
+{
+  "id": "noel-g2",
+  "titre": "4 princesses de Noël (noel-g2)",
+  "fond": "noel2d",
+  "costume": "prince",
+  "mots": [
+    {
+      "mot": "ELSA",
+      "indice": "Reine des neiges aux pouvoirs de glace",
+      "reponse": "Elsa !"
+    },
+    {
+      "mot": "ARIEL",
+      "indice": "La petite sirène rousse",
+      "reponse": "C'est Ariel !"
+    },
+    {
+      "mot": "TIANA",
+      "indice": "Elle est devenue grenouille",
+      "reponse": "C'est Tiana !"
+    },
+    {
+      "mot": "MERIDA",
+      "indice": "Une princesse qui tire à l'arc",
+      "reponse": "C'est Merida !"
+    }
+  ],
+  "reactions": [
+    "Trop facile !",
+    "Ça se corse…",
+    "Ouh là, c'est dur !",
+    "Personne trouve celle-là !"
+  ],
+  "accroche": {
+    "texte": "VRAIE FAN ?",
+    "sous": "Remets les lettres dans l'ordre",
+    "voix": "Es-tu une vraie fan de dessins animés ? Trouve ces quatre princesses !",
+    "taille": 150,
+    "tailleSous": 46,
+    "duree": 3.5
+  },
+  "final": "Un like si t'as tout trouvé !",
+  "cta": "Envoie-le à ta meilleure amie 💜",
+  "etiquette": "PRINCESSE",
+  "publication": {
+    "texte": "Es-tu une vraie fan de dessins animés ? Trouve ces 4 princesses en remettant les lettres dans l'ordre ! 👑🎄 Envoie-le à ta meilleure amie 💜",
+    "hashtags": [
+      "#quiz",
+      "#princesse",
+      "#dessinanime",
+      "#disney",
+      "#hibou"
+    ],
+    "commentaire": "Combien de princesses as-tu trouvées ? 👇"
+  },
+  "fond3dOpts": {},
+  "costumes": [
+    "elsa",
+    "ariel",
+    "tiana",
+    "merida"
+  ],
+  "rapide": {
+    "pas": 4.0,
+    "compact": true,
+    "accroche": true,
+    "battements": 40
+  },
+  "melange": [
+    "SAEL",
+    "IELRA",
+    "AATIN",
+    "RIDAME"
+  ]
+}

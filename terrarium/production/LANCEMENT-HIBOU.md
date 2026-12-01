@@ -188,3 +188,6 @@ Fichier : `videos/studio/musique-a/musique-a-final.mp4` (38,95 s, boucle parfait
 
 ## Vidéo 22 — Lettres mélangées (noel-g : Elsa, Ariel, Tiana, Merida)
 `videos/studio/noel-g/noel-g-final.mp4` (25,6 s, boucle). Voix IA : cocher « contenu généré par IA ». Description : « Remets les lettres dans l'ordre : trouve ces 4 princesses en 4 secondes ! 👑🔤 Envoie-le à ta meilleure amie 💜 » — #quiz #princesse #dessinanime #disney #hibou. Commentaire : « Combien de princesses en 4 secondes ? 👇 ».
+
+## Vidéo 23 — Lettres mélangées + hook « Vraie fan ? » (noel-g2 : Elsa, Ariel, Tiana, Merida)
+`videos/studio/noel-g2/noel-g2-final.mp4` (26,7 s, boucle). Voix IA : cocher « contenu généré par IA ». Description : « Es-tu une vraie fan de dessins animés ? Trouve ces 4 princesses en remettant les lettres dans l'ordre ! 👑🎄 Envoie-le à ta meilleure amie 💜 » — #quiz #princesse #dessinanime #disney #hibou. Commentaire : « Combien de princesses as-tu trouvées ? 👇 ».
