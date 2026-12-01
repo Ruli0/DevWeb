@@ -194,3 +194,6 @@ Fichier : `videos/studio/musique-a/musique-a-final.mp4` (38,95 s, boucle parfait
 
 ## Vidéo 24 — Score de vraie fan (emoji-a) — à publier le 2 déc. à 9 h
 `videos/studio/emoji-a/emoji-a-final.mp4` (27,8 s, boucle). Voix IA : cocher « contenu généré par IA ». Description : « Es-tu une vraie fan ? Devine ces 4 princesses avec 3 emojis ! Commente ton score 👇 Envoie-le à ta meilleure amie 💜 » — #quiz #princesse #dessinanime #emoji #hibou. Commentaire épinglé : « Tu as eu combien sur 4 ? 👇 ».
+
+## Vidéo 25 — Tu préfères : Noël sans décoration ou sans cadeau (prefere-noel)
+`videos/studio/prefere-noel/prefere-noel-final.mp4` (20,6 s, boucle). Voix IA : cocher « contenu généré par IA ». Description : « Tu préfères un Noël sans décoration ou un Noël sans cadeau ? 🎄🎁 A ou B ? Dis-le en commentaire ! Envoie-le à ta meilleure amie 💜 » — #tupreferes #noel #quiz #hibou #cadeaux. Commentaire épinglé : « A ou B ? Toi tu choisis quoi ? 👇 ».

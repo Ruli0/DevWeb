@@ -198,6 +198,14 @@
 .jeu .presente .verdict { position: absolute; left: 130px; top: 300px; width: 820px; box-sizing: border-box; padding: 30px 36px 34px; border-radius: 40px; background: linear-gradient(180deg, #6a38c8, #2b1470); border: 6px solid #ffd45c; text-align: center; color: #fff; font: 900 52px/1.25 '${P.titre}'; opacity: 0; transform-origin: 50% 0; text-shadow: 0 4px 10px #0008; }
 .jeu .presente .verdict b { display: block; color: #ffd45c; font-size: 72px; line-height: 1.15; margin-bottom: 10px; }
 .jeu .presente .verdict small { display: block; font-size: 46px; font-weight: 800; opacity: .95; }
+.jeu .prefere { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; z-index: 2; pointer-events: none; }
+.jeu .pf-titre { position: absolute; left: 80px; width: 820px; top: 294px; margin: 0; text-align: center; font: 900 84px/1 '${P.titre}'; color: #fff; text-shadow: 0 0 30px #ff3b9a, 0 6px 0 #5a1160; }
+.jeu .pf-carte { position: absolute; left: 80px; width: 820px; height: 470px; border-radius: 40px; overflow: hidden; border: 6px solid #fff; box-shadow: 0 14px 40px #0009; transform-origin: 50% 50%; background: #222; }
+.jeu .pf-carte svg { position: absolute; left: 0; top: 0; }
+.jeu .pf-lettre { position: absolute; left: 16px; top: 14px; width: 92px; height: 92px; border-radius: 50%; background: #ffd45c; color: #3a1060; font: 900 68px/92px '${P.titre}'; text-align: center; box-shadow: 0 6px 0 #b8860b; z-index: 3; }
+.jeu .pf-legende { position: absolute; left: 0; right: 0; top: 0; margin: 0; padding: 14px 20px 22px 126px; background: linear-gradient(180deg, #1a0a40ee 70%, #1a0a4000); color: #fff; font: 900 40px/1.12 '${P.titre}'; text-align: left; }
+.jeu .pf-legende .h { color: #ffd45c; }
+.jeu .pf-fin { position: absolute; left: 500px; width: 380px; top: 858px; height: 96px; border-radius: 48px; background: #ffd45c; color: #3a1060; font: 900 64px/96px '${P.titre}'; text-align: center; box-shadow: 0 8px 0 #b8860b, 0 0 30px #ffd45c88; opacity: 0; }
 .jeu .presente .cta { position: absolute; left: 420px; top: 1352px; font: 900 50px/1 '${P.titre}'; color: #ffd45c; text-shadow: 0 4px 14px #000b; white-space: nowrap; transform-origin: 0% 50%; }
 .jeu .presente .cta.haut { left: auto; right: 190px; top: 1078px; font-size: 46px; transform-origin: 100% 50%; }
 .jeu .qm { display: inline-block; transform-origin: 50% 70%; margin-right: .12em; }

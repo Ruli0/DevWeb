@@ -56,3 +56,6 @@ Spec voyage : `"melange":["SAEL","IELRA","AATIN","RIDAME"],"rapide":{"pas":4.0,"
 
 ## Indices en emojis et carte verdict
 Spec voyage : `"emojis":["❄️🧊👑",...]`, `"verdict":["4/4 = VRAIE FAN 👑","3/4 = presque !","2/4 ou moins = à revoir 😅","Commente ton score 👇"]`, `rapide {pas 4.0, compact, accroche}` ; voix : `voyage-voix.py <id> <hook.wav> MOT×4 --compact --avec-accroche --sans-indice`. Exemple : `emoji-a.json`. Emojis à un seul code uniquement (pas de séquences ZWJ).
+
+## « Tu préfères » (deux cartes A / B)
+`python3 scripts/prefere-mots.py videos/voyages/prefere-<nom>.json` (spec : cartes avec `scene` "sobre" | "feerique" ; nouvelle scène = nouveau cas dans `prefereScene`, plans.js), voix `videos/voix-ia/<id>/f1/l1..l4.wav`, rendu `bash scripts/silhouette-rendre.sh <id>`. Exemple : `prefere-noel.json`.

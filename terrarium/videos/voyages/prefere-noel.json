@@ -1,0 +1,21 @@
+{
+  "id": "prefere-noel",
+  "titre": "Tu préfères : Noël sans décoration ou sans cadeau",
+  "titreCarte": "TU PRÉFÈRES ?",
+  "cartes": [
+    { "lettre": "A", "scene": "sobre", "legende": "Noël <span class=\"h\">sans décoration</span><br>mais plein de cadeaux 🎁" },
+    { "lettre": "B", "scene": "feerique", "legende": "Noël féerique<br><span class=\"h\">mais aucun cadeau</span> 🌙" }
+  ],
+  "fin": "A ou B ?",
+  "voix": [
+    "Tu préfères un Noël sans décoration, ou un Noël sans cadeau ?",
+    "Option A. Une maison toute simple, sans aucune décoration, mais avec plein de cadeaux !",
+    "Option B. Une maison féerique, super décorée, mais aucun cadeau, et tout le monde va se coucher en se disant bonne nuit.",
+    "A ou B ? Dis-le en commentaire, et envoie-le à ta meilleure amie !"
+  ],
+  "publication": {
+    "texte": "Tu préfères un Noël sans décoration ou un Noël sans cadeau ? 🎄🎁 A ou B ? Dis-le en commentaire ! Envoie-le à ta meilleure amie 💜",
+    "hashtags": ["#tupreferes", "#noel", "#quiz", "#hibou", "#cadeaux"],
+    "commentaire": "A ou B ? Toi tu choisis quoi ? 👇"
+  }
+}

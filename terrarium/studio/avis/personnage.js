@@ -171,6 +171,13 @@
         couronne: boucles.map(([x, y], i) => meche(x, y, 26 + (i % 3) * 2, i % 2 ? '#e0501e' : '#ef6a2a')).join(''),
       };
     }
+    if (id === 'noel') {   // bonnet et écharpe de Noël (option presentateur.costume : 'noel')
+      return {
+        cape: '',
+        col: '<path d="M-124 -246 Q-124 -210 -86 -202 Q0 -186 86 -202 Q124 -210 124 -246 Q0 -276 -124 -246 Z" fill="#d6283f" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M-100 -232 L-84 -204 M-50 -236 L-40 -198 M10 -236 L14 -196 M60 -234 L66 -198 M104 -228 L96 -204" stroke="#ffffff" stroke-opacity=".85" stroke-width="9" stroke-linecap="round"/><path d="M70 -204 Q96 -150 76 -92 L110 -90 Q128 -150 104 -206 Z" fill="#d6283f" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>',
+        couronne: '<path d="M-92 -440 C-70 -540 10 -600 86 -566 C70 -530 98 -480 104 -440 Z" fill="#e03a3a" stroke="#ffffff" stroke-width="5" stroke-linejoin="round"/><rect x="-108" y="-462" width="216" height="34" rx="17" fill="#ffffff" stroke="#e6eefc" stroke-width="3"/><circle cx="88" cy="-568" r="22" fill="#ffffff" stroke="#e6eefc" stroke-width="3"/>',
+      };
+    }
     // cendrillon (par défaut)
     return {
       cape: robe('#8fc8ff', '#e4f2ff', '#4a8fe0', etoile(-100, -100, 9, '#ffffff') + etoile(90, -60, 8, '#ffffff') + etoile(-40, -40, 7, '#ffffff'), 30),
@@ -179,7 +186,7 @@
     };
   }
   function hibou2(opts) {
-    const yT = -338, K = opts && opts.costume === 'prince' ? costumePrince() : { cape: '', col: '', couronne: '' };
+    const yT = -338, K = opts && opts.costume === 'prince' ? costumePrince() : opts && opts.costume ? costumeRevele(opts.costume) : { cape: '', col: '', couronne: '' };
     const R = opts && opts.revele ? costumeRevele(opts.revele) : null;
     if (R) { K.cape = `<g class="h2-pr-d">${K.cape}</g><g class="h2-rv-d" opacity="0">${R.cape}</g>`; K.col = `<g class="h2-pr-f">${K.col}</g><g class="h2-rv-f" opacity="0">${R.col}</g>`; K.couronne = `<g class="h2-pr-t">${K.couronne}</g><g class="h2-rv-t" opacity="0">${R.couronne}</g>`; }
     const VERRE = 'fill="#c9ecff" fill-opacity=".34"', FONCE = 'fill="#a6d8f7" fill-opacity=".46"';
