@@ -50,3 +50,6 @@ Spec voyage : `"costume":"prince","costumes":["elsa","belle","raiponce","cendril
 `python3 scripts/silhouette-voix.py <id> <accroche.wav> MOT`, `python3 scripts/silhouette-mots.py videos/voyages/silhouette-<mot>.json`, `bash scripts/silhouette-rendre.sh <id>`. Exemple : `silhouette-elsa.json` (costumes elsa/belle/raiponce/cendrillon).
 
 Costumes de déguisement disponibles (`costumeRevele`, personnage.js) : elsa, belle, raiponce, cendrillon, ariel, tiana, pocahontas, merida. Exemple : `noel-f.json`.
+
+## Lettres mélangées
+Spec voyage : `"melange":["SAEL","IELRA","AATIN","RIDAME"],"rapide":{"pas":4.0,"compact":true,"accroche":true}` ; voix : `python3 scripts/voyage-voix.py <id> <hook.wav> MOT1..4 --compact --avec-accroche`. Exemple : `noel-g.json`. Un mélange doit être une permutation du mot, différente du mot.

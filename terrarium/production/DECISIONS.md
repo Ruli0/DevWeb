@@ -493,3 +493,6 @@ Objectif : améliorer la rétention (visionnage moyen 5–8 s sur les vidéos de
 
 ## n° 109 — « 4 princesses rapides » (noel-e) après abandon de la silhouette
 Jules n'aime pas le format silhouette (décision 108, abandonnée). Retour au 4 princesses mais compact : `rapide {pas 1.4, compact}` dans `voyage-mots.py` : pas d'accroche ni de réactions, la question démarre à 0,25 s, réponse dite dès la révélation, 4 s de réflexion, durée 23,9 s (au lieu de 38,9). Voix : `voyage-voix.py --compact`. Hibou déguisé à chaque réponse (décision 107). Test : visionnage complet / temps moyen à 24-48 h face à noel-a (8,5 %).
+
+## n° 110 — « Lettres mélangées » (noel-g : Elsa, Ariel, Tiana, Merida)
+Demande de Jules : hook « Trouve ces quatre princesses », toutes les lettres affichées dans le désordre, 4 s pour retrouver. Option de plan `melange {lettres}` (plans.js : couche `.mel-l` de lettres mélangées qui glissent en arc vers leur place puis laissent la place aux vraies lettres), spec `melange: [...]` + `rapide {pas 4,0, compact, accroche}` dans `voyage-mots.py` (pas d'aide, indice lu, déguisement à la révélation, décompte 4-3-2-1), `voyage-voix.py --compact --avec-accroche`. Hook généré : « Trouve vite ces quatre princesses ! » (2,5 s). Vidéo 25,6 s. Limite : 6 lettres (Merida) en 4 s est dur ; à juger.

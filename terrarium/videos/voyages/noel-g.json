@@ -1,0 +1,75 @@
+{
+  "id": "noel-g",
+  "titre": "4 princesses de Noël (g, lettres mélangées)",
+  "fond": "noel2d",
+  "costume": "prince",
+  "mots": [
+    {
+      "mot": "ELSA",
+      "indice": "Reine des neiges aux pouvoirs de glace",
+      "reponse": "Elsa !"
+    },
+    {
+      "mot": "ARIEL",
+      "indice": "La petite sirène rousse",
+      "reponse": "C'est Ariel !"
+    },
+    {
+      "mot": "TIANA",
+      "indice": "Elle est devenue grenouille",
+      "reponse": "C'est Tiana !"
+    },
+    {
+      "mot": "MERIDA",
+      "indice": "Une princesse qui tire à l'arc",
+      "reponse": "C'est Merida !"
+    }
+  ],
+  "reactions": [
+    "Trop facile !",
+    "Ça se corse…",
+    "Ouh là, c'est dur !",
+    "Personne trouve celle-là !"
+  ],
+  "accroche": {
+    "texte": "TROUVE LES 4 PRINCESSES",
+    "sous": "Remets les lettres dans l'ordre",
+    "voix": "Trouve vite ces quatre princesses !",
+    "taille": 120,
+    "tailleSous": 44,
+    "duree": 2.5
+  },
+  "final": "Un like si t'as tout trouvé !",
+  "cta": "Envoie-le à ta meilleure amie 💜",
+  "etiquette": "PRINCESSE",
+  "publication": {
+    "texte": "Remets les lettres dans l'ordre : trouve ces 4 princesses en 4 secondes ! 👑🔤 Envoie-le à ta meilleure amie 💜",
+    "hashtags": [
+      "#quiz",
+      "#princesse",
+      "#dessinanime",
+      "#disney",
+      "#hibou"
+    ],
+    "commentaire": "Combien de princesses en 4 secondes ? 👇"
+  },
+  "fond3dOpts": {},
+  "costumes": [
+    "elsa",
+    "ariel",
+    "tiana",
+    "merida"
+  ],
+  "rapide": {
+    "pas": 4.0,
+    "compact": true,
+    "accroche": true,
+    "battements": 40
+  },
+  "melange": [
+    "SAEL",
+    "IELRA",
+    "AATIN",
+    "RIDAME"
+  ]
+}

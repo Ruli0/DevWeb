@@ -146,6 +146,8 @@
 .jeu .case u { position: absolute; left: 50%; top: 50%; width: calc(var(--case) * .85); height: calc(var(--case) * .85); margin: calc(var(--case) * -.425) 0 0 calc(var(--case) * -.425); border-radius: 50%; border: 4px solid #ffd45c; box-sizing: border-box; opacity: 0; }
 .jeu .case s { position: absolute; inset: 0; box-shadow: inset 0 0 20px 6px var(--wc); background: radial-gradient(circle, #ffffff00 40%, #ffffff66 100%); opacity: 0; }
 .jeu .case b { position: absolute; left: 6px; top: 2px; font: 800 calc(var(--case) * .27) '${P.titre}'; color: #2a1a14; opacity: .8; transform-origin: 0 0; }
+.jeu .mel { position: absolute; left: 0; top: 0; }
+.jeu .mel-l { position: absolute; width: var(--case); height: var(--case); display: grid; place-items: center; font: 800 calc(var(--case) * .68) '${P.titre}'; color: #2a1a14; z-index: 5; pointer-events: none; }
 .jeu .case em { position: absolute; inset: 0; display: grid; place-items: center; font: 800 calc(var(--case) * .68) '${P.titre}'; font-style: normal; color: #2a1a14; }
 .jeu .halo { position: absolute; width: var(--case); height: var(--case); box-shadow: 0 0 28px 12px var(--wc); border-radius: 12px; opacity: 0; }
 .jeu .bandeau { position: absolute; left: 250px; top: 300px; width: 770px; height: 172px; filter: drop-shadow(7px 8px 0 #00000066); }

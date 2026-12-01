@@ -185,3 +185,6 @@ Fichier : `videos/studio/musique-a/musique-a-final.mp4` (38,95 s, boucle parfait
 
 ## Vidéo 21 — 4 princesses rapides, set 2 (noel-f : Ariel, Tiana, Pocahontas, Merida)
 `videos/studio/noel-f/noel-f-final.mp4` (23,9 s, boucle). Voix IA : cocher « contenu généré par IA ». Description : « Trouve ces 4 princesses avant la fin ! 👑🌊 Le hibou se déguise à chaque réponse. Envoie-le à ta meilleure amie 💜 » — #quiz #princesse #dessinanime #disney #hibou. Commentaire : « Combien de princesses as-tu trouvées ? 👇 ».
+
+## Vidéo 22 — Lettres mélangées (noel-g : Elsa, Ariel, Tiana, Merida)
+`videos/studio/noel-g/noel-g-final.mp4` (25,6 s, boucle). Voix IA : cocher « contenu généré par IA ». Description : « Remets les lettres dans l'ordre : trouve ces 4 princesses en 4 secondes ! 👑🔤 Envoie-le à ta meilleure amie 💜 » — #quiz #princesse #dessinanime #disney #hibou. Commentaire : « Combien de princesses en 4 secondes ? 👇 ».
