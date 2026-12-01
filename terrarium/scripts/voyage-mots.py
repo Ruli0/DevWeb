@@ -22,6 +22,8 @@ ID = spec['id']
 BASE = json.load(open(os.path.join(R, 'videos/episodes/jeu-mots-mirage-hibou.json')))
 X = 0.3; TEMPS = 60 / 108
 M = spec['mots']; assert len(M) == 4, '4 mots exactement'
+if spec.get('emojis'):   # indices en emojis (décision 111) : ils remplacent le texte de l'indice
+    for _k, _e in enumerate(spec['emojis']): M[_k]['indice'] = _e
 REAC = spec.get('reactions', ['Trop facile !', 'Ça se corse…', "Ouh là, c'est dur !", 'Personne trouve celle-là !'])
 AC = spec['accroche']; FOND = spec.get('fond', 'chemin'); ET = spec.get('etiquette', 'ÉTAPE')
 def ordre(n): return [n - 1, round(n / 2)]
@@ -77,7 +79,7 @@ if MUS:
     CTA_T = round(fin4 + 0.93 + 0.28, 3)
 else: CTA_T = 8.4
 # --- Mode « rapide » (décision 107) : environ 4 s entre l'indice et la réponse (pas 1,5 s) ; durées d'étage recalculées, boucle sur `battements` temps ---
-RAP = spec.get('rapide'); COMPACT = bool(RAP and RAP.get('compact') and not MUS); MEL = spec.get('melange') if COMPACT else None; HOOK = bool(COMPACT and RAP.get('accroche'))
+RAP = spec.get('rapide'); COMPACT = bool(RAP and RAP.get('compact') and not MUS); MEL = spec.get('melange') if COMPACT else None; EMO = spec.get('emojis') if COMPACT else None; SOLO = bool(MEL or EMO); HOOK = bool(COMPACT and RAP.get('accroche'))
 if RAP and not MUS:
     pas = RAP.get('pas', 1.5); NB = RAP.get('battements', 57)
     def duree_voix(n, i, defaut):
@@ -109,11 +111,11 @@ if RAP and not MUS:
     ]
     CTA_T = round(rp[3] + 1.28 + 0.93 + 0.28, 3)
     if RAP.get('compact'):   # décision 109 : pas d'accroche ni de réactions, la question démarre à 0,25 s ; réponse dite dès la révélation
-        MEL = spec.get('melange'); HOOK = bool(RAP.get('accroche'))
+        HOOK = bool(RAP.get('accroche'))
         fin_ac = round(0.3 + duree_voix(1, 1, 1.8) + 0.25, 2) if HOOK else 0.0       # accroche courte : le temps de la phrase
         deb = [round(fin_ac + 0.1, 2) if HOOK else 0.25, 0.25, 0.25, 0.25]
-        rep = [round(deb[k] + (pas - 0.5 if MEL else 3 * pas - 0.5), 3) for k in range(4)]; rp = [round(r_ + 0.2, 2) for r_ in rep]
-        queue = [1.8, 1.8, 1.8, 3.5]
+        rep = [round(deb[k] + (pas - 0.5 if SOLO else 3 * pas - 0.5), 3) for k in range(4)]; rp = [round(r_ + 0.2, 2) for r_ in rep]
+        queue = [1.8, 1.8, 1.8, 4.2 if EMO else 3.5]
         D = [round(rep[k] + queue[k], 2) for k in range(4)]
         import math
         besoin = sum(D[:3]) - 3 * X + D[3]
@@ -121,13 +123,13 @@ if RAP and not MUS:
         D[3] = round(NB * TEMPS + 0.4 - (sum(D[:3]) - 3 * X), 2)
         fin_txt = spec.get('final', "Un like si t'as tout trouvé !")
         ETAGES = [dict(m=M[k], deb=deb[k], pas=pas, d=D[k],
-                       lignes=([(0.3, AC['voix'], 'defi', None, False)] if (HOOK and k == 0) else []) + [(deb[k], M[k]['indice'] + '…', 'neutre', None, True), (rp[k], M[k]['reponse'], 'joie', 'emerveille' if k == 3 else None, False)] + ([(round(rp[3] + 1.28, 2), fin_txt, 'joie', None, False)] if k == 3 else []),
+                       lignes=([(0.3, AC['voix'], 'defi', None, False)] if (HOOK and k == 0) else []) + ([] if EMO else [(deb[k], M[k]['indice'] + '…', 'neutre', None, True)]) + [(rp[k], M[k]['reponse'], 'joie', 'emerveille' if k == 3 else None, False)] + ([(round(rp[3] + 1.28, 2), fin_txt, 'joie', None, False)] if k == 3 else []),
                        sons=[('whoosh.wav', 0.25 if not (HOOK and k == 0) else 0.3, .3), ('merveille.wav', round(rep[k] + 0.3, 2), .45)] + ([('whoosh.wav', round(rp[3] + 3.0, 2), .3)] if k == 3 else [])) for k in range(4)]
         CTA_T = round(rp[3] + 2.4, 3)
 somme = sum(e['d'] for e in ETAGES[:3]) - 3 * X
 PUB = round((RAP.get('battements', 57) if (RAP and not MUS) else 70) * TEMPS, 4); TOT = round(PUB + 0.4, 4)
 ETAGES[3]['d'] = round(TOT - somme, 4)
-R4 = round(ETAGES[3]['deb'] + ETAGES[3]['pas'] * (1 if MEL else 3) - 0.5, 4)   # instant de la révélation de l'étage 4 (6,95 s au rythme d'origine)
+R4 = round(ETAGES[3]['deb'] + ETAGES[3]['pas'] * (1 if SOLO else 3) - 0.5, 4)   # instant de la révélation de l'étage 4 (6,95 s au rythme d'origine)
 G, t = [], 0.0
 for e in ETAGES: G.append(round(t, 4)); t += e['d'] - X
 for k, e in enumerate(ETAGES):
@@ -137,7 +139,7 @@ for k, e in enumerate(ETAGES):
     if 'publication' in spec: d['publication'] = spec['publication']
     pl = d['plans'][0]
     pl['mots'][0]['texte'] = mot; pl['mots'][0]['indice'] = {'texte': e['m']['indice']}
-    o = [] if MEL else ordre(len(mot)); nh = len(o); rep = round(e['deb'] + e['pas'] * (nh + 1) - 0.5, 4)
+    o = [] if SOLO else ordre(len(mot)); nh = len(o); rep = round(e['deb'] + e['pas'] * (nh + 1) - 0.5, 4)
     pl['muet'].update({'debuts': [e['deb']], 'reponses': [rep], 'fin': round(e['d'] - rep, 4), 'etapes': {'pas': e['pas'], 'ordre': o}})
     if MUS: pl['rythme'] = {'q': round(bt / 4, 5), 't0': G[k]}
     pl['regle'] = f'{ET} {n}/4'; pl['decor'] = 'reve'; pl['animation'] = 'aucune'; pl.pop('fondAnime', None)
@@ -156,6 +158,7 @@ for k, e in enumerate(ETAGES):
     if spec.get('costumes'): P['revele'] = spec['costumes'][k]   # le hibou prince se déguise en la princesse à la révélation
     if spec.get('croisiere', FOND == 'chemin'): P['croisiere'] = True
     P['lignes'] = [dict({'t': t0, 'texte': tx, 'emotion': em}, **({'folie': fo} if fo else {}), **({'lecture': True} if lu else {})) for t0, tx, em, fo, lu in e['lignes']]
+    if EMO: pl['indiceEmoji'] = {'taille': spec.get('tailleEmoji', 150)}
     if MEL:
         pl['premiereLettre'] = False; pl['melange'] = {'lettres': MEL[k].upper()}
         assert sorted(MEL[k].upper()) == sorted(mot) and MEL[k].upper() != mot, f"mélange invalide pour {mot}"
@@ -166,6 +169,7 @@ for k, e in enumerate(ETAGES):
             if c in AC: P['accroche'][c] = AC[c]
         if not COMPACT: P['vol'] = {'depart': 2.2, 'arrivee': 3.0, 'pose': round(4.52 + SH, 2), 'x': 855, 'y': -871, 'direct': True}
     else: P.pop('accroche', None); P.pop('vol', None)   # étages 2 à 4 (et étage 1 en mode compact) : pas d'accroche ni de vol
+    if n == 4 and spec.get('verdict') and COMPACT: P['verdict'] = {'t': round(rp[3] + 1.28, 2), 'lignes': spec['verdict']}
     if n == 4 and spec.get('cta'): P['cta'] = {'t': CTA_T, 'texte': spec['cta'], 'haut': True}
     else: P.pop('cta', None)
     pl['sons'] = [{'f': f, 't': t0, 'v': v} for f, t0, v in e['sons']]

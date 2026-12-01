@@ -53,3 +53,6 @@ Costumes de déguisement disponibles (`costumeRevele`, personnage.js) : elsa, be
 
 ## Lettres mélangées
 Spec voyage : `"melange":["SAEL","IELRA","AATIN","RIDAME"],"rapide":{"pas":4.0,"compact":true,"accroche":true}` ; voix : `python3 scripts/voyage-voix.py <id> <hook.wav> MOT1..4 --compact --avec-accroche`. Exemple : `noel-g.json`. Un mélange doit être une permutation du mot, différente du mot.
+
+## Indices en emojis et carte verdict
+Spec voyage : `"emojis":["❄️🧊👑",...]`, `"verdict":["4/4 = VRAIE FAN 👑","3/4 = presque !","2/4 ou moins = à revoir 😅","Commente ton score 👇"]`, `rapide {pas 4.0, compact, accroche}` ; voix : `voyage-voix.py <id> <hook.wav> MOT×4 --compact --avec-accroche --sans-indice`. Exemple : `emoji-a.json`. Emojis à un seul code uniquement (pas de séquences ZWJ).

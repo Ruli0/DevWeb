@@ -1,0 +1,81 @@
+{
+  "id": "emoji-a",
+  "titre": "Score de vraie fan (emojis)",
+  "fond": "noel2d",
+  "costume": "prince",
+  "mots": [
+    {
+      "mot": "ELSA",
+      "indice": "Reine des neiges aux pouvoirs de glace",
+      "reponse": "Elsa !"
+    },
+    {
+      "mot": "BELLE",
+      "indice": "Elle tombe amoureuse d'une bête",
+      "reponse": "C'est Belle !"
+    },
+    {
+      "mot": "CENDRILLON",
+      "indice": "Elle perd sa pantoufle de verre",
+      "reponse": "Cendrillon !"
+    },
+    {
+      "mot": "RAIPONCE",
+      "indice": "Princesse aux cheveux de vingt mètres",
+      "reponse": "Raiponce !"
+    }
+  ],
+  "reactions": [
+    "Trop facile !",
+    "Ça se corse…",
+    "Ouh là, c'est dur !",
+    "Personne trouve celle-là !"
+  ],
+  "accroche": {
+    "texte": "VRAIE FAN ?",
+    "sous": "Devine avec 3 emojis",
+    "voix": "Es-tu une vraie fan de dessins animés ? Trouve ces quatre princesses !",
+    "taille": 150,
+    "tailleSous": 46,
+    "duree": 3.5
+  },
+  "final": "Un like si t'as tout trouvé !",
+  "etiquette": "MANCHE",
+  "publication": {
+    "texte": "Es-tu une vraie fan ? Devine ces 4 princesses avec 3 emojis ! Commente ton score 👇 Envoie-le à ta meilleure amie 💜",
+    "hashtags": [
+      "#quiz",
+      "#princesse",
+      "#dessinanime",
+      "#emoji",
+      "#hibou"
+    ],
+    "commentaire": "Tu as eu combien sur 4 ? 👇"
+  },
+  "fond3dOpts": {},
+  "costumes": [
+    "elsa",
+    "belle",
+    "cendrillon",
+    "raiponce"
+  ],
+  "emojis": [
+    "❄️🧊👑",
+    "🌹📚👹",
+    "👠🎃🕛",
+    "🗼🏮🌟"
+  ],
+  "tailleEmoji": 150,
+  "rapide": {
+    "pas": 4.0,
+    "compact": true,
+    "accroche": true,
+    "battements": 40
+  },
+  "verdict": [
+    "4/4 = VRAIE FAN 👑",
+    "3/4 = presque !",
+    "2/4 ou moins = à revoir 😅",
+    "Commente ton score 👇"
+  ]
+}

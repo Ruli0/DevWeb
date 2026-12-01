@@ -191,3 +191,6 @@ Fichier : `videos/studio/musique-a/musique-a-final.mp4` (38,95 s, boucle parfait
 
 ## Vidéo 23 — Lettres mélangées + hook « Vraie fan ? » (noel-g2 : Elsa, Ariel, Tiana, Merida)
 `videos/studio/noel-g2/noel-g2-final.mp4` (26,7 s, boucle). Voix IA : cocher « contenu généré par IA ». Description : « Es-tu une vraie fan de dessins animés ? Trouve ces 4 princesses en remettant les lettres dans l'ordre ! 👑🎄 Envoie-le à ta meilleure amie 💜 » — #quiz #princesse #dessinanime #disney #hibou. Commentaire : « Combien de princesses as-tu trouvées ? 👇 ».
+
+## Vidéo 24 — Score de vraie fan (emoji-a) — à publier le 2 déc. à 9 h
+`videos/studio/emoji-a/emoji-a-final.mp4` (27,8 s, boucle). Voix IA : cocher « contenu généré par IA ». Description : « Es-tu une vraie fan ? Devine ces 4 princesses avec 3 emojis ! Commente ton score 👇 Envoie-le à ta meilleure amie 💜 » — #quiz #princesse #dessinanime #emoji #hibou. Commentaire épinglé : « Tu as eu combien sur 4 ? 👇 ».

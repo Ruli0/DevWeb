@@ -195,6 +195,9 @@
 .jeu .presente { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; z-index: 3; pointer-events: none; }
 .jeu .presente svg { position: absolute; left: 0; top: 0; overflow: visible; }
 .jeu.f3d .presente > svg:not(.eclats) { filter: drop-shadow(0 10px 18px #2a0a1fcc) drop-shadow(0 0 3px #2a0a1f99); }
+.jeu .presente .verdict { position: absolute; left: 130px; top: 300px; width: 820px; box-sizing: border-box; padding: 30px 36px 34px; border-radius: 40px; background: linear-gradient(180deg, #6a38c8, #2b1470); border: 6px solid #ffd45c; text-align: center; color: #fff; font: 900 52px/1.25 '${P.titre}'; opacity: 0; transform-origin: 50% 0; text-shadow: 0 4px 10px #0008; }
+.jeu .presente .verdict b { display: block; color: #ffd45c; font-size: 72px; line-height: 1.15; margin-bottom: 10px; }
+.jeu .presente .verdict small { display: block; font-size: 46px; font-weight: 800; opacity: .95; }
 .jeu .presente .cta { position: absolute; left: 420px; top: 1352px; font: 900 50px/1 '${P.titre}'; color: #ffd45c; text-shadow: 0 4px 14px #000b; white-space: nowrap; transform-origin: 0% 50%; }
 .jeu .presente .cta.haut { left: auto; right: 190px; top: 1078px; font-size: 46px; transform-origin: 100% 50%; }
 .jeu .qm { display: inline-block; transform-origin: 50% 70%; margin-right: .12em; }

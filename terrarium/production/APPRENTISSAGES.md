@@ -139,3 +139,10 @@ Les 5 premières vidéos : 500 vues très vite puis 0 ; maintenant un petit pic 
 - L'accroche « Es-tu une vraie fan de dessins animés ? » surpasse toutes les autres : hook par défaut (décision 111 à écrire).
 - Le mode « lettres mélangées » (noel-g, noel-g2) plaît beaucoup à Jules : à décliner (autres thèmes, 4 s pour remettre en ordre). Les performances réelles restent à relever à 24–48 h.
 - Le format silhouette (décision 108) n'a pas plu : abandonné.
+
+## 1er déc. 2026 — Relevés de Jules (soir)
+- noel-a (« Vraie fan ? », 39 s, publiée 29 nov. 18:25) : 392 vues, 15 likes, 2 commentaires, 1 partage, 8,4 s de visionnage moyen, 10,69 % de visionnage complet, 2 abonnés : la meilleure vidéo du compte.
+- 4 princesses rapides (23,9 s, 1 déc. 9:11, sans hook parlé) : 265 vues, 5 likes, 5,2 s, 6,85 %.
+- Lettres mélangées (25,6 s, 1 déc. 18:17, hook « Trouve vite… ») : 246 vues en 5 h, 3 likes, 4,5 s, 6,14 %.
+- Décor Noël féerique (1re version) : 260 vues, 8 likes, 1 partage, 1 enregistrement, 5,5 s, 4,95 %.
+- Lecture : raccourcir la vidéo n'a pas amélioré la rétention ; le hook « Vraie fan ? » semble le facteur qui compte (à confirmer à 24-48 h avec noel-g2).

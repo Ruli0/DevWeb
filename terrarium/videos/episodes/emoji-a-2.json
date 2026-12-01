@@ -1,0 +1,196 @@
+{
+  "version": 4,
+  "format": "avis",
+  "id": "emoji-a-2",
+  "titre": "Score de vraie fan (emojis), étage 2 (belle)",
+  "rubrique": "voyage",
+  "numero": 82,
+  "voix": null,
+  "musique": "aucune",
+  "reglages": {
+    "musique": 0.6,
+    "musiqueSeule": 1.0,
+    "bruitages": 1.0
+  },
+  "plans": [
+    {
+      "plan": "grille",
+      "fond": "nuit",
+      "personnage": false,
+      "decor": "reve",
+      "titre": "Plus malin qu'un *nomade* ?",
+      "stades": [
+        "Touriste",
+        "Guide",
+        "Nomade"
+      ],
+      "figures": [
+        "touriste",
+        "marin",
+        "robinson"
+      ],
+      "mots": [
+        {
+          "texte": "BELLE",
+          "sens": "h",
+          "ligne": 0,
+          "colonne": 0,
+          "indice": {
+            "texte": "🌹📚👹"
+          },
+          "reponse": {}
+        }
+      ],
+      "muet": {
+        "intro": 0.3,
+        "cadence": 3,
+        "debuts": [
+          0.25
+        ],
+        "reponses": [
+          3.75
+        ],
+        "fin": 1.8,
+        "tempo": 108,
+        "titreFixe": true,
+        "etapes": {
+          "pas": 4.0,
+          "ordre": []
+        }
+      },
+      "affichage": "progressif",
+      "animation": "aucune",
+      "premiereLettre": true,
+      "finaleDelai": 0.5,
+      "regle": "MANCHE 2/4",
+      "zoneSure": true,
+      "presentateur": {
+        "allure": "hibou2",
+        "lignes": [
+          {
+            "t": 3.95,
+            "texte": "C'est Belle !",
+            "emotion": "joie",
+            "env": [
+              0.35,
+              0.53,
+              0.46,
+              1.0,
+              0.66,
+              0.54,
+              0.24,
+              1.0,
+              1.0,
+              0.95,
+              0.73,
+              0.87,
+              0.82,
+              0.91,
+              0.78,
+              0.67,
+              0.43,
+              0.13,
+              0.02,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "envHz": 30,
+            "duree": 0.72
+          }
+        ],
+        "voix": {
+          "demiTons": 2
+        },
+        "danse": false,
+        "costume": "prince",
+        "revele": "belle"
+      },
+      "sons": [
+        {
+          "f": "whoosh.wav",
+          "t": 0.25,
+          "v": 0.3
+        },
+        {
+          "f": "merveille.wav",
+          "t": 4.05,
+          "v": 0.45
+        }
+      ],
+      "fond3d": "mirage",
+      "fond3dOpts": {
+        "revel": 14.68,
+        "fin": 18.2
+      },
+      "fondAnime": "chateau-noel",
+      "fondAnimeOpts": {
+        "t0": 9.29,
+        "L": 27.7778,
+        "cles": [
+          [
+            0,
+            0.55
+          ],
+          [
+            9.29,
+            0.72
+          ],
+          [
+            14.54,
+            0.9
+          ],
+          [
+            19.79,
+            1.15
+          ],
+          [
+            23.84,
+            1.4
+          ],
+          [
+            24.54,
+            1.55
+          ],
+          [
+            26.14,
+            8.0
+          ]
+        ],
+        "ouvre": [
+          25.14,
+          25.94
+        ],
+        "flash": [
+          25.84,
+          26.24,
+          26.74
+        ]
+      },
+      "indiceEmoji": {
+        "taille": 150
+      }
+    }
+  ],
+  "publication": {
+    "texte": "Es-tu une vraie fan ? Devine ces 4 princesses avec 3 emojis ! Commente ton score 👇 Envoie-le à ta meilleure amie 💜",
+    "hashtags": [
+      "#quiz",
+      "#princesse",
+      "#dessinanime",
+      "#emoji",
+      "#hibou"
+    ],
+    "commentaire": "Tu as eu combien sur 4 ? 👇"
+  },
+  "orbe": false,
+  "ouverture": "calme",
+  "voixGeneree": true,
+  "voixOff": [
+    {
+      "fichier": "l1.wav",
+      "t": 3.95,
+      "duree": 0.72
+    }
+  ]
+}

@@ -20,8 +20,9 @@ if 'compact' in o or '--compact' in sys.argv:   # mode compact (décision 109) :
     for i in range(4):
         d = 1 if (AV and i == 0) else 0
         if d: cp(hook, f'{F}/f1/l1.wav')
-        cp(W[i]['clue'], f'{F}/f{i+1}/l{1+d}.wav'); cp(W[i]['reponse'], f'{F}/f{i+1}/l{2+d}.wav')
-    cp(lib['final'], f'{F}/f4/l3.wav')
+        if 'sans-indice' in o or '--sans-indice' in sys.argv: cp(W[i]['reponse'], f'{F}/f{i+1}/l{1+d}.wav')   # emojis : pas de voix d'indice
+        else: cp(W[i]['clue'], f'{F}/f{i+1}/l{1+d}.wav'); cp(W[i]['reponse'], f'{F}/f{i+1}/l{2+d}.wav')
+    cp(lib['final'], f'{F}/f4/l{2 if ("sans-indice" in o or "--sans-indice" in sys.argv) else 3}.wav')
 else:
     cp(hook, f'{F}/f1/l1.wav'); cp(W[0]['clue'], f'{F}/f1/l2.wav'); cp(lib['reactions'][0], f'{F}/f1/l3.wav'); cp(W[0]['reponse'], f'{F}/f1/l4.wav')
     for i in (1, 2, 3):
