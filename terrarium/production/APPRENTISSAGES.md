@@ -134,3 +134,8 @@ D'après Jules (chiffres à relever). Même plafond que tous les formats depuis 
 
 ## 30 nov. 2026 — Diffusion plus lente et très aléatoire (observation de Jules)
 Les 5 premières vidéos : 500 vues très vite puis 0 ; maintenant un petit pic (60–100) puis des vues étalées sur la journée (390 vues / 15 likes pour celle de la veille). Deux vidéos à accroche identique : 390 vues / 15 likes contre 100 vues / 2 likes → forte part d'aléatoire, ne pas conclure sur un seul résultat. Juger à 24–48 h. Le visionnage moyen reste à 5–8 s quelle que soit la durée : nouveau test format court « silhouette » (décision 108).
+
+## 1er déc. 2026 — Retours de Jules sur les formats
+- L'accroche « Es-tu une vraie fan de dessins animés ? » surpasse toutes les autres : hook par défaut (décision 111 à écrire).
+- Le mode « lettres mélangées » (noel-g, noel-g2) plaît beaucoup à Jules : à décliner (autres thèmes, 4 s pour remettre en ordre). Les performances réelles restent à relever à 24–48 h.
+- Le format silhouette (décision 108) n'a pas plu : abandonné.
