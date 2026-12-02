@@ -16,12 +16,19 @@ SEMI = float(os.environ.get('SEMITONS', '-3')); VIT = float(os.environ.get('VITE
 def grave(src, dst):
     f = 2 ** (SEMI / 12)
     if os.environ.get('PROFIL') == 'charme':   # « beau gosse » : chaleureux, proche du micro, un peu de présence, aigus doux, très légère pièce
-        flt = f'asetrate=24000*{f:.5f},aresample=24000,atempo={1/f:.5f},equalizer=f=130:t=q:w=1.2:g=3,equalizer=f=3200:t=q:w=1.2:g=2.5,equalizer=f=7500:t=q:w=1:g=-4,acompressor=threshold=-20dB:ratio=3:attack=10:release=180:makeup=2,aecho=0.8:0.85:35|70:0.10|0.06,loudnorm=I=-16:TP=-1.5,apad=pad_dur=0.1'
+        flt = f'asetrate=24000*{f:.5f},aresample=24000,atempo={1/f:.5f},equalizer=f=130:t=q:w=1.2:g=3,equalizer=f=3200:t=q:w=1.2:g=2.5,equalizer=f=7500:t=q:w=1:g=-4,acompressor=threshold=-20dB:ratio=3:attack=10:release=180:makeup=2,volume=1.5,asoftclip=type=tanh,volume=0.75,aecho=0.8:0.85:35|70:0.10|0.06,loudnorm=I=-16:TP=-1.5,apad=pad_dur=0.1'
     else:
         flt = f'asetrate=24000*{f:.5f},aresample=24000,atempo={1/f:.5f},equalizer=f=110:t=q:w=1.2:g=4,equalizer=f=6500:t=q:w=1:g=-4,acompressor=threshold=-18dB:ratio=2.5:attack=15:release=200,loudnorm=I=-16:TP=-1.5,apad=pad_dur=0.1'
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', src, '-af', flt, '-ar', '44100', dst], check=True)
+def style(voix):
+    """« am_michael » ou mélange « am_michael*0.6+bm_george*0.4 » (moyenne pondérée des empreintes de voix)."""
+    if '+' not in voix and '*' not in voix: return voix
+    tot = None; w_tot = 0
+    for part in voix.split('+'):
+        nom, _, w = part.partition('*'); w = float(w or 1); v = k.get_voice_style(nom) * w; tot = v if tot is None else tot + v; w_tot += w
+    return tot / w_tot
 def brut(texte, voix, vitesse=None):
-    a, sr = k.create(texte, voice=voix, speed=vitesse or VIT, lang='en-us' if voix.startswith('a') else 'en-gb'); return a.astype(np.float32), sr
+    a, sr = k.create(texte, voice=style(voix), speed=vitesse or VIT, lang='en-us' if voix.startswith('a') else 'en-gb'); return a.astype(np.float32), sr
 def rogner(a, seuil=0.02):
     idx = np.where(np.abs(a) > seuil)[0]; return a[idx[0]:idx[-1] + 1] if len(idx) else a
 def tonalite(a, r): # r > 1 : plus aigu (et plus court)
@@ -35,9 +42,40 @@ def rire(voix, n=5, sr=24000):
         out[p:p + len(x)] += x[:len(out) - p]; souffle = rng.normal(0, 0.012, int(sr * 0.14)).astype(np.float32) * np.hanning(int(sr * 0.14)); q = p + len(x) // 2
         out[q:q + len(souffle)] += souffle[:max(0, len(out) - q)]; t += 0.19 - 0.012 * i + rng.uniform(-0.015, 0.015)
     return rogner(out, 0.005) * 0.9
+def contour(a, semis):
+    """Variation de hauteur au fil de la phrase : semis = demi-tons en fonction de la progression (0 → 1)."""
+    n = len(a); m = int(n / 2 ** (np.mean([semis(u) for u in np.linspace(0, 1, 20)]) / 12)); u = np.arange(m) / m
+    rate = 2 ** (np.array([semis(x) for x in u]) / 12); pos = np.cumsum(rate) - rate[0]; pos = pos[pos < n - 1]
+    return np.interp(pos, np.arange(n), a).astype(np.float32)
+def souffle(sr, dur=0.26, niveau=0.03):
+    rng = np.random.default_rng(3); x = rng.normal(0, 1, int(sr * dur)).astype(np.float32); y = np.zeros_like(x)
+    for i in range(1, len(x)): y[i] = 0.93 * y[i - 1] + 0.07 * x[i]
+    return y / (np.abs(y).max() + 1e-6) * niveau * np.hanning(len(y))
+def dire_expressif(texte, voix, sr=24000):
+    """Phrase par propositions : débit et hauteur propres à chacune (descente en fin d'affirmation, montée sur la question, suspension sur « ... »), pauses, souffle avant les longues phrases."""
+    import re
+    morc = []; rng = np.random.default_rng(len(texte))
+    if len(texte) > 28: morc += [souffle(sr), np.zeros(int(sr * 0.08), np.float32)]
+    props = re.findall(r'[^.?!,;…]+(?:\.\.\.|[.?!,;…])?', texte)
+    for i, pr in enumerate(props):
+        pr = pr.strip()
+        if not pr: continue
+        fin = pr[-1]; derniere = i == len(props) - 1
+        vit = VIT * (0.93 if derniere else 1.0) * (0.9 if pr.endswith('...') else 1.0)
+        a, sr = brut(pr, voix, vit); a = rogner(a, 0.01)
+        jit = rng.uniform(-0.35, 0.35)
+        if fin == '?': f = lambda u, j=jit: j - 0.8 + 2.6 * u ** 2.2
+        elif fin in '.…' : f = lambda u, j=jit: j + 0.4 - 1.6 * u ** 1.6
+        elif fin in ',;': f = lambda u, j=jit: j + 0.3 * u
+        else: f = lambda u, j=jit: j
+        a = contour(a, f) * np.linspace(1.0, 0.88 if fin in '.…' else 1.0, 1)[0] if len(a) > 400 else a
+        morc += [a, np.zeros(int(sr * (0.30 if fin in '.?!…' and not derniere else 0.15 if fin in ',;' else 0.05)), np.float32)]
+    return np.concatenate(morc), sr
 def dire(texte, voix, dst, semi=None):
     global SEMI
     if semi is not None: SEMI = semi
+    if os.environ.get('PROFIL') == 'charme' and '[laugh]' not in texte:
+        a, sr = dire_expressif(texte, voix); tmp = dst + '.brut.wav'; sf.write(tmp, a, sr); grave(tmp, dst); os.remove(tmp); return
     morceaux = []; sr = 24000
     for j, seg in enumerate(texte.split('[laugh]')):
         seg = seg.strip()
@@ -47,7 +85,7 @@ def dire(texte, voix, dst, semi=None):
 if sys.argv[1] == 'essais':
     d = sys.argv[2]; os.makedirs(d, exist_ok=True)
     for v in (sys.argv[3:] or ['am_michael', 'am_onyx', 'am_adam', 'bm_george', 'bm_lewis']):
-        if v in k.get_voices(): dire(os.environ.get('PHRASE', "Tell me about yourself. Take your time. I have all day."), v, f'{d}/{v}.wav'); print(v)
+        if True: dire(os.environ.get('PHRASE', "Tell me about yourself. Take your time. I have all day."), v, f"{d}/{v.replace('*', '').replace('+', '_')}.wav"); print(v)
 else:
     spec = json.load(open(sys.argv[2])); voix = sys.argv[3]; d = os.path.join(os.path.dirname(sys.argv[2]), spec['id']); os.makedirs(d, exist_ok=True)
     P = spec.get('personnages', {}); base = SEMI
