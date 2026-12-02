@@ -2,7 +2,7 @@
   "id": "amis-legumes-bandes",
   "titre": "Someone should warn the farmers (eyes)",
   "voixIA": true,
-  "publication": "Someone should warn the farmers 😂 #funny #farmers #supermarket\n⚠️ AI-generated content (characters and voices).",
+  "publication": "Someone should warn the farmers 😂 #funny #farmers #supermarket #fyp\n⚠️ AI-generated content (characters and voices).",
   "personnages": {
     "M": {
       "nom": "Michael",
@@ -163,5 +163,7 @@
       "pause": 0.5
     }
   ],
-  "pause": 0.8
+  "pause": 0.8,
+  "sombre": 0.25,
+  "ia_ecran": false
 }

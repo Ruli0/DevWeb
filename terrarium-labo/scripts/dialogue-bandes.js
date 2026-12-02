@@ -32,7 +32,7 @@ html,body{margin:0;background:#000;overflow:hidden}#s{position:absolute;left:0;t
 .b .l{position:absolute;border-radius:50%}
 .b .v{position:absolute;left:0;top:0;width:${BW}px;height:${BH}px;background:#000}
 #ia{position:absolute;left:80px;top:294px;width:820px;text-align:center;font:700 22px sans-serif;color:#fff;opacity:.8;text-shadow:0 2px 6px #000}
-</style></head><body><div id="s">${spec.voixIA ? '<div id="ia">Contenu généré par IA</div>' : ''}
+</style></head><body><div id="s">${spec.ia_ecran ? '<div id="ia">Contenu généré par IA</div>' : ''}
 ${ordre.map((k, i) => { const p = spec.personnages[k], c = p.bande || { x: 380, y: 722, w: 320, h: 129 }, y = TOP + i * PAS, sx = BW / c.w;
   return `<div class="b" id="b-${k}" style="top:${y}px"><div class="im" style="background-image:url('${imgs[k]}');background-size:${1080 * sx}px ${1920 * sx}px;background-position:${-c.x * sx}px ${-c.y * sx}px"></div>${(p.yeux || []).map(([ex, ey], n) => `<div class="l" id="l-${k}-${n}" style="left:${(ex - 33 - c.x) * sx}px;top:${(ey - 6 - c.y) * sx}px;width:${66 * sx}px;height:${12 * sx}px;background:${(p.peau || [])[n] || '#c99'};opacity:0"></div>`).join('')}<div class="v" id="v-${k}"></div></div>`; }).join('')}
 </div>
@@ -70,10 +70,13 @@ fs.writeFileSync(path.join(DIR, 'scene-bandes.html'), html);
   const voix = lignes.filter(l => l.wav);
   const args = ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-i', '-'];
   voix.forEach(l => args.push('-i', l.wav));
-  if (voix.length) args.push('-filter_complex', voix.map((l, i) => `[${i + 1}:a]adelay=${Math.round(l.t0 * 1000)}|${Math.round(l.t0 * 1000)}[a${i}]`).join(';') + ';' + voix.map((_, i) => `[a${i}]`).join('') + `amix=inputs=${voix.length}:normalize=0[a]`, '-map', '0:v', '-map', '[a]');
-  args.push('-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', '-t', String(TOTAL), sortie);
+  if (voix.length) args.push('-filter_complex', voix.map((l, i) => `[${i + 1}:a]adelay=${Math.round(l.t0 * 1000)}|${Math.round(l.t0 * 1000)}[a${i}]`).join(';') + ';' + voix.map((_, i) => `[a${i}]`).join('') + `amix=inputs=${voix.length}:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=9,aresample=44100[a]`, '-map', '0:v', '-map', '[a]');
+  args.push('-c:v', 'libx264', '-profile:v', 'high', '-level', '4.2', '-pix_fmt', 'yuv420p', '-preset', 'medium', '-crf', '18', '-r', '30', '-c:a', 'aac', '-b:a', '192k', '-ac', '2', '-ar', '44100', '-movflags', '+faststart', '-t', String(TOTAL), sortie);   // TikTok : 1080×1920, 30 i/s, H.264 high, AAC stéréo 44,1 kHz, son à −14 LUFS, faststart
   const ff = spawn('ffmpeg', args, { stdio: ['pipe', 'inherit', 'inherit'] });
   for (let n = 0; n < N; n++) { await pg.evaluate(t => maj(t), n / FPS); const png = await pg.screenshot({ type: 'png' }); if (!ff.stdin.write(png)) await new Promise(r => ff.stdin.once('drain', r)); }
-  ff.stdin.end(); await new Promise(r => ff.on('close', r)); await b.close();
+  ff.stdin.end(); await new Promise(r => ff.on('close', r));
+  await pg.evaluate(t => maj(t), lignes[0].t0 + 0.65); await pg.screenshot({ path: path.join(DIR, 'couverture.png') });   // couverture : le premier locuteur éclairé
+  await b.close();
+  fs.writeFileSync(path.join(DIR, 'publication.txt'), (spec.publication || spec.titre || ID) + '\n\nÀ la publication : activer « Contenu généré par IA » dans les réglages TikTok (voix de synthèse + personnages générés).\nCouverture : couverture.png. Format : 1080×1920, 30 i/s, durée ' + TOTAL + ' s.\n');
   console.log('Vidéo :', sortie, TOTAL + ' s', voix.length ? 'avec voix' : '(muette : pas de voix)');
 })();
