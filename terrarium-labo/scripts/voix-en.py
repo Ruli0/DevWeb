@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Voix anglaise posée et grave (Kokoro, hors ligne) : génère une phrase ou toutes les répliques d'un dialogue.
-  python3 scripts/voix-en.py essais <dossier>                    → échantillons de plusieurs voix masculines (même phrase) pour choisir
+  python3 scripts/voix-en.py essais <dossier> [voix…]                  → échantillons de plusieurs voix masculines (même phrase) pour choisir
   python3 scripts/voix-en.py dialogue videos/dialogues/<id>.json [voix] → videos/dialogues/<id>/l1.wav … + ecoute.mp3 (une par réplique ; voix de chaque personnage = champ "voix" (+ "semitons" facultatif), sinon l'argument)
 Modèles (hors dépôt) : /tmp/voix-modeles/kokoro-v1.0.onnx et voices-v1.0.bin (GitHub : thewh1teagle/kokoro-onnx, release model-files-v1.0).
 Traitement « grave et posé » : vitesse 0,88, hauteur −3 demi-tons (conservant la vitesse), graves +4 dB, aigus adoucis, compression douce.
@@ -42,7 +42,7 @@ def dire(texte, voix, dst, semi=None):
     tmp = dst + '.brut.wav'; sf.write(tmp, np.concatenate(morceaux), sr); grave(tmp, dst); os.remove(tmp)
 if sys.argv[1] == 'essais':
     d = sys.argv[2]; os.makedirs(d, exist_ok=True)
-    for v in ['am_michael', 'am_onyx', 'am_adam', 'bm_george', 'bm_lewis']:
+    for v in (sys.argv[3:] or ['am_michael', 'am_onyx', 'am_adam', 'bm_george', 'bm_lewis']):
         if v in k.get_voices(): dire("Tell me about yourself. Take your time. I have all day.", v, f'{d}/{v}.wav'); print(v)
 else:
     spec = json.load(open(sys.argv[2])); voix = sys.argv[3]; d = os.path.join(os.path.dirname(sys.argv[2]), spec['id']); os.makedirs(d, exist_ok=True)
