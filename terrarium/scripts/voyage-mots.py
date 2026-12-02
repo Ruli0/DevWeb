@@ -112,7 +112,7 @@ if RAP and not MUS:
     CTA_T = round(rp[3] + 1.28 + 0.93 + 0.28, 3)
     if RAP.get('compact'):   # décision 109 : pas d'accroche ni de réactions, la question démarre à 0,25 s ; réponse dite dès la révélation
         HOOK = bool(RAP.get('accroche'))
-        fin_ac = round(0.3 + duree_voix(1, 1, 1.8) + 0.25, 2) if HOOK else 0.0       # accroche courte : le temps de la phrase
+        fin_ac = round(RAP.get('accrocheFin') or (0.3 + duree_voix(1, 1, 1.8) + 0.25), 2) if HOOK else 0.0   # accroche courte : le temps de la phrase (ou `accrocheFin`, la voix finit pendant la 1re question)
         deb = [round(fin_ac + 0.1, 2) if HOOK else 0.25, 0.25, 0.25, 0.25]
         rep = [round(deb[k] + (pas - 0.5 if SOLO else 3 * pas - 0.5), 3) for k in range(4)]; rp = [round(r_ + 0.2, 2) for r_ in rep]
         queue = [1.8, 1.8, 1.8, 4.2 if EMO else 3.5]
@@ -163,10 +163,12 @@ for k, e in enumerate(ETAGES):
         pl['premiereLettre'] = False; pl['melange'] = {'lettres': MEL[k].upper()}
         assert sorted(MEL[k].upper()) == sorted(mot) and MEL[k].upper() != mot, f"mélange invalide pour {mot}"
     if n > 1: pl.pop('amorceBoucle', None)
+    if n == 1 and COMPACT and HOOK: P['lignes'][0]['jusqua'] = round(fin_ac + 0.1, 2)   # la bulle de l'accroche disparaît avec elle (la voix continue)
     if n == 1 and (not COMPACT or HOOK):
         P['accroche'] = {'texte': AC['texte'], 'sous': AC.get('sous', ''), 'fin': (fin_ac if COMPACT else 2.45)}
         for c in ('taille', 'tailleSous', 'glow', 'ombre', 'voile', 'opaciteVoile'):
             if c in AC: P['accroche'][c] = AC[c]
+        if COMPACT: P.pop('vol', None)   # pas de vol du hibou dans les modes compacts (il restait caché pendant l'accroche)
         if not COMPACT: P['vol'] = {'depart': 2.2, 'arrivee': 3.0, 'pose': round(4.52 + SH, 2), 'x': 855, 'y': -871, 'direct': True}
     else: P.pop('accroche', None); P.pop('vol', None)   # étages 2 à 4 (et étage 1 en mode compact) : pas d'accroche ni de vol
     if n == 4 and spec.get('verdict') and COMPACT: P['verdict'] = {'t': round(rp[3] + 1.28, 2), 'lignes': spec['verdict']}

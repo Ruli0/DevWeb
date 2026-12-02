@@ -70,7 +70,8 @@
     "pas": 4.0,
     "compact": true,
     "accroche": true,
-    "battements": 40
+    "battements": 40,
+    "accrocheFin": 2.5
   },
   "verdict": [
     "4/4 = VRAIE FAN 👑",

@@ -146,3 +146,6 @@ Les 5 premières vidéos : 500 vues très vite puis 0 ; maintenant un petit pic 
 - Lettres mélangées (25,6 s, 1 déc. 18:17, hook « Trouve vite… ») : 246 vues en 5 h, 3 likes, 4,5 s, 6,14 %.
 - Décor Noël féerique (1re version) : 260 vues, 8 likes, 1 partage, 1 enregistrement, 5,5 s, 4,95 %.
 - Lecture : raccourcir la vidéo n'a pas amélioré la rétention ; le hook « Vraie fan ? » semble le facteur qui compte (à confirmer à 24-48 h avec noel-g2).
+
+## 2 déc. 2026 — Bug corrigé sur emoji-a (retour de Jules)
+Trois défauts : (1) emojis décalés : `.indices p` est un flex, `text-align:center` ne centrait rien et la hauteur n'était pas celle du verre dépoli ; corrigé (justify-content + hauteur `--ind-h`) ; (2) intro trop longue : le hibou gardait le `vol` du gabarit de base (caché de 1,3 s à 3,6 s) et l'accroche durait la voix entière ; corrigé (`vol` retiré dans les modes compacts, option `rapide.accrocheFin` : accroche 2,5 s, la voix finit pendant la 1re question) ; (3) texte qui reste : la bulle de l'accroche restait ; corrigé (`jusqua`). Les vidéos noel-g, noel-g2 (et noel-f2/e2 non rendues) ont le même défaut d'intro : à regénérer si besoin.
