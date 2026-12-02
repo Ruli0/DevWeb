@@ -6,7 +6,7 @@ ICI = os.path.dirname(os.path.abspath(__file__)); RACINE = os.path.dirname(ICI);
 sp = importlib.util.spec_from_file_location('v2', f'{ICI}/voix-en2.py'); v = importlib.util.module_from_spec(sp); sp.loader.exec_module(v)
 import mesures
 DIAL = os.path.abspath(f'{RACINE}/../../../videos/dialogues/amis-legumes-hb.json'); spec = json.load(open(DIAL)); P = spec['personnages']
-LIG = {1: 0, 7: 6, 11: 10}; OUT = f'{RACINE}/echantillons'; TMP = f'{RACINE}/ref/tmp'; os.makedirs(TMP, exist_ok=True)
+LIG = {7: 6, 1: 0, 11: 10}; OUT = f'{RACINE}/echantillons'; TMP = f'{RACINE}/ref/tmp'; os.makedirs(TMP, exist_ok=True)
 def mp3(wav, dst): subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', wav, '-c:a', 'libmp3lame', '-q:a', '2', dst], check=True)
 def pocket_modele():
     import sherpa_onnx as s

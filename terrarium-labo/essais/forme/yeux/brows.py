@@ -19,7 +19,7 @@ def run(k):
     P = np.array(json.load(open(f'{R}/essais/3d/landmarks/{k}.json'))['points'])[:, :2]
     c = CFG[k]; L = lum(img); lab = cv2.cvtColor(img, cv2.COLOR_BGR2LAB).astype(np.float32)
     res = {}
-    mask_all = np.zeros((H, W), np.float32)
+    mask_all = np.zeros((H, W), np.float32); lidz_all = np.zeros((H, W), np.float32)
     for s in 'AB':
         br = P[BROW[s]]; eu = P[EYEUP[s]]
         x0, x1 = int(br[:, 0].min() - 16), int(br[:, 0].max() + 16); y0, y1 = int(br[:, 1].min() - 22), int(min(br[:, 1].max() + 16, eu[:, 1].min() + 3))
@@ -28,7 +28,13 @@ def run(k):
         eye = np.zeros((H, W), np.uint8); poly = np.vstack([P[EYEUP[s]], P[EYELO[s]][::-1]]).astype(np.int32); cv2.fillPoly(eye, [poly], 1); eye = cv2.dilate(eye, np.ones((3, 3), np.uint8))
         # peau de référence : médiane des pixels clairs de la ROI (au-dessus du sourcil) ; carte locale lissée
         ref = np.median(L[y0:y1, x0:x1][L[y0:y1, x0:x1] > np.percentile(L[y0:y1, x0:x1], 60)])
-        a = np.clip((ref - L - c['t0']) / (c['t1'] - c['t0']), 0, 1) * roi * (1 - eye)
+        # protection de la bande de cils : tout ce qui est sous (contour supérieur de l'œil - 3 px) n'est pas du sourcil
+        cal = json.load(open(f'{OUT}/{k}-calib.json'))['eyes'][s]; shift = cal['top'] - eu[4][1]
+        lidz = np.zeros((H, W), np.float32); eus = eu[np.argsort(eu[:, 0])]
+        for xx in range(int(eus[0][0]) - 3, int(eus[-1][0]) + 4):
+            yy = np.interp(xx, eus[:, 0], eus[:, 1]); lidz[int(round(yy + shift - c.get('band', 4.5))):, xx] = 1
+        lidz_all = np.maximum(lidz_all, lidz)
+        a = np.clip((ref - L - c['t0']) / (c['t1'] - c['t0']), 0, 1) * roi * (1 - eye) * (1 - lidz)
         a = a.astype(np.float32)
         # suivi de l'arête : par colonne x, centre sombre dans une fenêtre autour du tracé des landmarks (+-HW), puis bande +-TH autour
         ls = br[np.argsort(br[:, 0])]; xs_ = np.arange(x0, x1 + 1); ylm = np.interp(xs_, ls[:, 0], ls[:, 1])
@@ -69,7 +75,7 @@ def run(k):
     for sg in (4, 9, 20):
         num = cv2.GaussianBlur(imgf * valid[..., None], (0, 0), sg); den = cv2.GaussianBlur(valid, (0, 0), sg)[..., None]
         f = num / np.maximum(den, 1e-4); w = np.clip(den / 0.25, 0, 1) ; fill = np.where(wsum[..., None] < 0.99, fill + (1 - wsum[..., None]) * w * f, fill); wsum = np.clip(wsum + (1 - wsum) * w[..., 0], 0, 1)
-    mf = cv2.GaussianBlur(rm.astype(np.float32), (0, 0), 1.6)[..., None]; mf = np.clip(mf * 1.25, 0, 1)
+    mf = cv2.GaussianBlur(rm.astype(np.float32), (0, 0), 1.6)[..., None]; mf = np.clip(mf * 1.25, 0, 1) * (1 - cv2.GaussianBlur(lidz_all, (0, 0), 0.7))[..., None]
     clean = (imgf * (1 - mf) + fill * mf).astype(np.uint8)
     cv2.imwrite(f'{OUT}/{k}-base.png', clean)
     hd = cv2.imread(f'{R}/videos/dialogues/images/{k}/portrait4x.png'); hx, hy, hw, hh = HD
@@ -84,7 +90,8 @@ def run(k):
     cv2.imwrite(f'{OUT}/{k}-hd.png', np.clip(hdc, 0, 255).astype(np.uint8))
     # sprite RGBA (S x) : couleur décontaminée de la peau, alpha = masque
     sub = img[by0:by1, bx0:bx1].astype(np.float32); al = mask_all[by0:by1, bx0:bx1]; cl = clean[by0:by1, bx0:bx1].astype(np.float32)
-    rgb = np.where(al[..., None] > 0.03, (sub - (1 - al[..., None]) * cl) / np.maximum(al[..., None], 0.25), sub); rgb = np.clip(rgb, 0, 255)
+    core_ = (al > 0.55).astype(np.float32)[..., None]; num = cv2.GaussianBlur(sub * core_, (0, 0), 2.0); den = cv2.GaussianBlur(core_, (0, 0), 2.0)[..., None]
+    ext = num / np.maximum(den, 1e-3); rgb = np.where(al[..., None] > 0.55, sub, np.where(den > 0.02, ext, sub)); rgb = np.clip(rgb, 0, 255)
     rgb = cv2.resize(rgb, None, fx=S, fy=S, interpolation=cv2.INTER_CUBIC); al = cv2.resize(al, None, fx=S, fy=S, interpolation=cv2.INTER_CUBIC)
     # ancrage de la couleur dans les zones transparentes (évite le liseré) : remplace rgb là où alpha ~ 0 par rgb dilaté
     rgba = np.dstack([rgb.astype(np.uint8), (np.clip(al, 0, 1) * 255).astype(np.uint8)])
