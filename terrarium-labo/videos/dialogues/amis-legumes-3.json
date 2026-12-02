@@ -85,7 +85,7 @@
       ],
       "profil": "charme",
       "semitons": -1.5,
-      "vitesse": 0.9
+      "vitesse": 0.87
     },
     "O": {
       "nom": "Onyx",
@@ -168,7 +168,7 @@
       ],
       "profil": "charme",
       "semitons": -1.5,
-      "vitesse": 0.9
+      "vitesse": 0.87
     },
     "L": {
       "nom": "Lewis",
@@ -251,7 +251,7 @@
       ],
       "profil": "charme",
       "semitons": -1.5,
-      "vitesse": 0.9
+      "vitesse": 0.87
     }
   },
   "lignes": [

@@ -16,7 +16,7 @@ SEMI = float(os.environ.get('SEMITONS', '-3')); VIT = float(os.environ.get('VITE
 def grave(src, dst):
     f = 2 ** (SEMI / 12)
     if os.environ.get('PROFIL') == 'charme':   # « beau gosse » : chaleureux, proche du micro, un peu de présence, aigus doux, très légère pièce
-        flt = f'asetrate=24000*{f:.5f},aresample=24000,atempo={1/f:.5f},equalizer=f=130:t=q:w=1.2:g=3,equalizer=f=3200:t=q:w=1.2:g=2.5,equalizer=f=7500:t=q:w=1:g=-4,acompressor=threshold=-20dB:ratio=3:attack=10:release=180:makeup=2,volume=1.5,asoftclip=type=tanh,volume=0.75,aecho=0.8:0.85:35|70:0.10|0.06,loudnorm=I=-16:TP=-1.5,apad=pad_dur=0.1'
+        flt = f'asetrate=24000*{f:.5f},aresample=24000,atempo={1/f:.5f},equalizer=f=130:t=q:w=1.2:g=3,equalizer=f=3200:t=q:w=1.2:g=2.5,equalizer=f=7500:t=q:w=1:g=-4,deesser=i=0.5,lowpass=f=9500,acompressor=threshold=-22dB:ratio=3.5:attack=12:release=260:makeup=3,volume=1.5,asoftclip=type=tanh,volume=0.75,aecho=0.8:0.88:45|90:0.12|0.07,loudnorm=I=-16:TP=-1.5,apad=pad_dur=0.1'
     else:
         flt = f'asetrate=24000*{f:.5f},aresample=24000,atempo={1/f:.5f},equalizer=f=110:t=q:w=1.2:g=4,equalizer=f=6500:t=q:w=1:g=-4,acompressor=threshold=-18dB:ratio=2.5:attack=15:release=200,loudnorm=I=-16:TP=-1.5,apad=pad_dur=0.1'
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', src, '-af', flt, '-ar', '44100', dst], check=True)
@@ -62,14 +62,14 @@ def dire_expressif(texte, voix, sr=24000):
         if not pr: continue
         fin = pr[-1]; derniere = i == len(props) - 1
         vit = VIT * (0.93 if derniere else 1.0) * (0.9 if pr.endswith('...') else 1.0)
-        a, sr = brut(pr, voix, vit); a = rogner(a, 0.01)
-        jit = rng.uniform(-0.35, 0.35)
-        if fin == '?': f = lambda u, j=jit: j - 0.8 + 2.6 * u ** 2.2
-        elif fin in '.…' : f = lambda u, j=jit: j + 0.4 - 1.6 * u ** 1.6
+        a, sr = brut(pr, voix, vit); a = rogner(a, 0.01); fo = min(len(a) // 6, int(sr * 0.05)); a[:fo] *= np.linspace(0.3, 1, fo); a[-fo:] *= np.linspace(1, 0.3, fo)
+        jit = rng.uniform(-0.15, 0.15)
+        if fin == '?': f = lambda u, j=jit: j - 0.4 + 1.7 * u ** 2.0
+        elif fin in '.…' : f = lambda u, j=jit: j + 0.2 - 1.0 * u ** 1.5
         elif fin in ',;': f = lambda u, j=jit: j + 0.3 * u
         else: f = lambda u, j=jit: j
         a = contour(a, f) * np.linspace(1.0, 0.88 if fin in '.…' else 1.0, 1)[0] if len(a) > 400 else a
-        morc += [a, np.zeros(int(sr * (0.30 if fin in '.?!…' and not derniere else 0.15 if fin in ',;' else 0.05)), np.float32)]
+        morc += [a, np.zeros(int(sr * (0.22 if fin in '.?!…' and not derniere else 0.09 if fin in ',;' else 0.03)), np.float32)]
     return np.concatenate(morc), sr
 def dire(texte, voix, dst, semi=None):
     global SEMI
