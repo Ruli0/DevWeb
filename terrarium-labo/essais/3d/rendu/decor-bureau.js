@@ -45,7 +45,9 @@
       box(24, 0.2, 14, std(0x1b1a1c, 0.9), 0, 3.6, 2);                                  // plafond
       const bois = boisTex(); bois.wrapS = bois.wrapT = T.RepeatWrapping; bois.repeat.set(2, 1);
       box(0.2, 3.6, 14, std(0xffffff, 0.65, 0, { map: bois }), -4.8, 1.8, 2);            // mur gauche : lames de bois
-      box(0.2, 3.6, 14, std(0x23252b, 0.8), 5.6, 1.8, 2);                               // mur droit
+      box(0.2, 3.6, 14, std(0x2a2118, 0.7, 0, { map: bois }), 5.6, 1.8, 2);                  // mur droit : bois
+      for (const z of [-1.5, 1.0, 3.5]) { box(0.05, 1.6, 0.06, new T.MeshBasicMaterial({ color: new T.Color(1, 0.75, 0.45).multiplyScalar(3.2) }), 5.46, 1.7, z); const pl = new T.PointLight(0xffb070, 0.5, 4, 2); pl.position.set(5.2, 1.7, z); scene.add(pl); }
+      box(0.04, 1.3, 2.4, std(0x0d0e12, 0.5, 0.1, { envMapIntensity: 1.0 }), 5.47, 1.9, 1.2);   // grand tableau sombre
       box(24, 3.6, 0.2, std(0x1d1f25, 0.85), 0, 1.8, 9);                                // mur derrière la caméra
       // baie vitrée : montants fins + vitrage très léger
       const alu = std(0x14161a, 0.35, 0.8);
@@ -78,7 +80,7 @@
       for (const x of [-3, -0.6, 1.8, 4.2]) { const l = new T.Mesh(new T.BoxGeometry(0.1, 0.03, 4.4), led); l.position.set(x, 3.48, 0.8); scene.add(l); }
 
       // --- personnages ---
-      const A = R.mannequin({ costume: 'rayé', cravate: '#7b1520', chemise: '#e9ecf2', carrure: 1.16, cheveux: 0x080605, peau: '#c98e6a', barbe: true });
+      const A = R.mannequin({ costume: 'rayé', cravate: '#7b1520', chemise: '#e9ecf2', carrure: 1.16, cheveux: 0x020202, peau: '#c98e6a', barbe: true });
       A.group.position.set(-0.65, 0, 0.1); A.group.rotation.y = 0.55; scene.add(A.group);
       const B = R.mannequin({ costume: 'bleu', cravate: '#caa23a', chemise: '#dfe7f0', carrure: 1.04, cheveux: 0x1e1209, peau: '#e0b08c', barbe: false, taille: 0.97 });
       B.group.position.set(0.7, 0, 0.35); B.group.rotation.y = -0.95; scene.add(B.group);
@@ -105,11 +107,12 @@
       // plans de démonstration (unités : mètres)
       const C = R.Cine, heroPoitrine = [-0.62, 1.52, 0.1];
       dec.plans = {
+        champContrechamp: C.champContrechamp([-0.65, 0, 0.1], [0.7, 0, 0.35], { dist: 2.0, haut: 1.6, ecart: 0.5, d: 2.2 }),
         portrait: C.travelling([-0.35, 1.68, 1.55], [-0.4, 1.68, 1.35], [-0.65, 1.66, 0.1], 3, { handheld: 0.2, focusSur: [-0.65, 1.66, 0.1], ouverture: 1.6 }),
         travelling: C.travelling([-0.2, 1.5, 4.2], [-0.45, 1.52, 2.7], heroPoitrine, 4, { handheld: 0.25, focusSur: heroPoitrine, ouverture: 1.5 }),
         contrePlongee: C.contrePlongee([-0.1, 0.55, 2.7], [-0.62, 1.55, 0.1], 3, { handheld: 0.3, focusSur: [-0.62, 1.6, 0.1], ouverture: 1.4 }),
         plongee: C.plongee([0.5, 2.5, 2.8], [-0.4, 1.0, 0.2], 3, { handheld: 0.3, focusSur: [-0.4, 1.0, 0.2], ouverture: 1.4 }),
-        rack: { d: 4, de: { pos: [0.1, 1.55, 3.0], cible: [0.0, 1.45, 0.2], fov: 30 }, vers: { pos: [0.0, 1.55, 2.85], cible: [0.0, 1.45, 0.2], fov: 30 }, ease: 'lin', handheld: 0.4, ouverture: 2.2, rack: { de: [0.7, 1.55, 0.35], vers: [-0.65, 1.58, 0.1], t0: 0.3, t1: 0.65 } },
+        rack: { d: 4, de: { pos: [0.2, 1.5, 5.0], cible: [0.0, 1.5, 0.2], fov: 36 }, vers: { pos: [0.1, 1.5, 4.8], cible: [0.0, 1.5, 0.2], fov: 36 }, ease: 'lin', handheld: 0.4, ouverture: 2.2, rack: { de: [-0.7, 0.95, -2.0], vers: [-0.65, 1.58, 0.1], t0: 0.3, t1: 0.65 } },
       };
       return dec;
     },

@@ -1,0 +1,86 @@
+[
+ {
+  "decor": "bureau",
+  "w": 720,
+  "h": 1280,
+  "preset": "minimal",
+  "ms": 1543
+ },
+ {
+  "decor": "bureau",
+  "w": 720,
+  "h": 1280,
+  "preset": "apercu",
+  "ms": 1958
+ },
+ {
+  "decor": "bureau",
+  "w": 720,
+  "h": 1280,
+  "preset": "final",
+  "ms": 4981
+ },
+ {
+  "decor": "bureau",
+  "w": 1080,
+  "h": 1920,
+  "preset": "minimal",
+  "ms": 3129
+ },
+ {
+  "decor": "bureau",
+  "w": 1080,
+  "h": 1920,
+  "preset": "apercu",
+  "ms": 4231
+ },
+ {
+  "decor": "bureau",
+  "w": 1080,
+  "h": 1920,
+  "preset": "final",
+  "ms": 11718
+ },
+ {
+  "decor": "tapis",
+  "w": 720,
+  "h": 1280,
+  "preset": "minimal",
+  "ms": 4158
+ },
+ {
+  "decor": "tapis",
+  "w": 720,
+  "h": 1280,
+  "preset": "apercu",
+  "ms": 3775
+ },
+ {
+  "decor": "tapis",
+  "w": 720,
+  "h": 1280,
+  "preset": "final",
+  "ms": 5208
+ },
+ {
+  "decor": "tapis",
+  "w": 1080,
+  "h": 1920,
+  "preset": "minimal",
+  "ms": 7993
+ },
+ {
+  "decor": "tapis",
+  "w": 1080,
+  "h": 1920,
+  "preset": "apercu",
+  "ms": 12155
+ },
+ {
+  "decor": "tapis",
+  "w": 1080,
+  "h": 1920,
+  "preset": "final",
+  "ms": 19048
+ }
+]

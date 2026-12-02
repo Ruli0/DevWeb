@@ -11,10 +11,10 @@
   // ---------- préréglages ----------
   // Les valeurs en pixels sont exprimées pour 1080 de large et mises à l'échelle automatiquement.
   R.PRESETS = {
-    final: { ss: 1.5, msaa: 4, bloom: 0.55, bloomSeuil: 0.85, bloomMip: 5, halation: 0.55, dof: true, dofRayon: 16, dofTaps: 28, ca: 0.0016,
+    final: { ss: 1.5, msaa: 4, bloom: 0.45, bloomSeuil: 1.05, bloomMip: 5, halation: 0.3, dof: true, dofRayon: 16, dofTaps: 28, ca: 0.0016,
       grain: 0.045, vignette: 0.42, nettete: 0.35, expo: 1.0, saturation: 1.08, contraste: 1.08,
       chaud: [1.07, 1.0, 0.87], ombres: [0.93, 1.0, 1.1], lumieres: [1.08, 1.0, 0.9] },
-    apercu: { ss: 1, msaa: 4, bloom: 0.5, bloomSeuil: 0.85, bloomMip: 4, halation: 0.5, dof: true, dofRayon: 12, dofTaps: 14, ca: 0.0016,
+    apercu: { ss: 1, msaa: 4, bloom: 0.45, bloomSeuil: 1.05, bloomMip: 4, halation: 0.3, dof: true, dofRayon: 12, dofTaps: 14, ca: 0.0016,
       grain: 0.04, vignette: 0.42, nettete: 0.3, expo: 1.0, saturation: 1.08, contraste: 1.08,
       chaud: [1.07, 1.0, 0.87], ombres: [0.93, 1.0, 1.1], lumieres: [1.08, 1.0, 0.9] },
     minimal: { ss: 1, msaa: 0, bloom: 0, bloomSeuil: 1, bloomMip: 1, halation: 0, dof: false, dofRayon: 0, dofTaps: 8, ca: 0,
@@ -80,7 +80,7 @@
     void main(){ vec2 t = texel; vec3 a = texture2D(tIn, vUv).rgb*4.0;
       a += (texture2D(tIn, vUv+vec2(-t.x,0.0)).rgb + texture2D(tIn, vUv+vec2(t.x,0.0)).rgb + texture2D(tIn, vUv+vec2(0.0,-t.y)).rgb + texture2D(tIn, vUv+vec2(0.0,t.y)).rgb)*2.0;
       a += texture2D(tIn, vUv+vec2(-t.x,-t.y)).rgb + texture2D(tIn, vUv+vec2(t.x,-t.y)).rgb + texture2D(tIn, vUv+vec2(-t.x,t.y)).rgb + texture2D(tIn, vUv+vec2(t.x,t.y)).rgb;
-      gl_FragColor = vec4(a/16.0 + texture2D(tBase, vUv).rgb, 1.0); }`;
+      gl_FragColor = vec4((a/16.0 + texture2D(tBase, vUv).rgb)*0.5, 1.0); }`;
   const F_COMP = `
     varying vec2 vUv; uniform sampler2D tScene, tDof, tBloom, tHalo; uniform vec2 texelS, res; uniform float time;
     uniform float ca, bloom, halation, grain, vignette, nettete, expo, saturation, contraste, useDof, ss, maxRs;

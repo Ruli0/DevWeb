@@ -24,7 +24,7 @@ const HTML = path.join('/tmp', 'photohead-page-' + process.pid + '.html'); fs.wr
   const sz = await pg.evaluate(c => window.setup(c), cfgJ); console.log('canvas', sz.w + 'x' + sz.h);
   const mk = n => n; const animFile = arg('anim', 'test'); let ANIM = null; if (animFile !== 'test') ANIM = JSON.parse(fs.readFileSync(animFile, 'utf8'));
   const idsArg = arg('ids', null), ids = idsArg ? idsArg.split(',') : KEYS.map(k => ID[k]);
-  const paramsAt = async t => pg.evaluate(([t, ANIM, ids, KEYS]) => { const P = {}; KEYS.forEach((k, i) => P[k] = ANIM ? Anim.fromAnim(ANIM.personnages[ids[i]], t, ANIM.fps || 30) : Anim.testParams(t, i)); return P; }, [t, ANIM, ids, KEYS]);
+  const paramsAt = async t => pg.evaluate(([t, ANIM, ids, KEYS, GAIN]) => { const P = {}; KEYS.forEach((k, i) => P[k] = ANIM ? Anim.fromAnim(ANIM.personnages[ids[i]], t, ANIM.fps || 30, { poseGain: GAIN }) : Anim.testParams(t, i)); return P; }, [t, ANIM, ids, KEYS, +arg('gain', 1)]);
   if (cmd === 'stills') {
     const presets = arg('presets', 'repos,aa,O,mm,blink1,blink2,yawP,yawM').split(',');
     for (const pr of presets) { const P = {}; for (const k of KEYS) P[k] = await pg.evaluate(n => Object.assign({ breath: 0.5 }, Anim.PRESETS[n] || {}), pr);

@@ -35,9 +35,13 @@
     if (!pers) return {}; const c = pers.canaux || {}, p = {}; const i = Math.max(0, Math.round(t * fps));
     const g = (a) => (a && a.length) ? a[Math.min(i, a.length - 1)] : undefined;
     for (const k of ['jawOpen', 'mouthClose', 'mouthFunnel', 'mouthPucker', 'mouthSmile', 'mouthStretch', 'lowerLipDown', 'upperLipUp', 'browUp', 'browDown', 'browInnerUp', 'blink', 'blinkL', 'blinkR']) { const v = g(c[k]); if (v !== undefined && isFinite(v)) p[k] = v; }
-    // mouthSmile/mouthStretch/blink : ARKit 0..1 ; pour les canaux gauche/droite (…Left/…Right) on prend la moyenne
+    // alias ARKit de anim.json : eyeBlink -> blink, browOuterUp -> browUp, respiration -> breath ; sinon moyenne gauche/droite (…Left/…Right)
     for (const k of ['mouthSmile', 'mouthStretch', 'blink']) if (p[k] === undefined) { const l = g(c[k + 'Left']), r = g(c[k + 'Right']); if (l !== undefined && r !== undefined) p[k] = (l + r) / 2; }
-    const te = pers.tete || {}, rx = g(te.rx), ry = g(te.ry), rz = g(te.rz), toDeg = opts.rad === undefined ? (v => Math.abs(v) < 0.8 ? v * 180 / Math.PI : v) : (opts.rad ? v => v * 180 / Math.PI : v => v);
+    if (p.blink === undefined) { const v = g(c.eyeBlink); if (v !== undefined) p.blink = v; else { const l = g(c.eyeBlinkLeft), r = g(c.eyeBlinkRight); if (l !== undefined && r !== undefined) p.blink = (l + r) / 2; } }
+    if (p.browUp === undefined) { const v = g(c.browOuterUp); if (v !== undefined) p.browUp = v; }
+    const rs = g(c.respiration), sq = g(c.eyeSquint); if (rs !== undefined) p.breath = rs; if (sq !== undefined && p.blink !== undefined) p.blink = Math.min(1, p.blink + 0.25 * sq);
+    if (p.mouthSmile !== undefined && c.mouthFrown) { const f = g(c.mouthFrown); if (f) p.mouthSmile -= 0.5 * f; }
+    const te = pers.tete || {}, rx = g(te.rx), ry = g(te.ry), rz = g(te.rz), toDeg = opts.rad ? (v => v * 180 / Math.PI) : (v => v);   // anim.json : degres (|rx|,|ry|,|rz| <= 4)
     const k = opts.poseGain == null ? 1 : opts.poseGain;
     if (rx !== undefined) p.pitch = toDeg(rx) * k * (opts.pitchSign || 1); if (ry !== undefined) p.yaw = toDeg(ry) * k * (opts.yawSign || 1); if (rz !== undefined) p.roll = toDeg(rz) * k * (opts.rollSign || 1);
     const rg = pers.regard || {}, gx = g(rg.x), gy = g(rg.y); if (gx !== undefined) p.gazeX = gx; if (gy !== undefined) p.gazeY = gy;

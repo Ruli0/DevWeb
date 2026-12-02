@@ -1,1 +1,87 @@
-{ "tapis": [ { "nom": "travelling", "t": 1, "plan": "travelling" }, { "nom": "portrait", "t": 1.2, "plan": "portrait" } ] }
+{
+ "bureau": [
+  {
+   "nom": "travelling",
+   "t": 2,
+   "plan": "travelling"
+  },
+  {
+   "nom": "portrait",
+   "t": 1.5,
+   "plan": "portrait"
+  },
+  {
+   "nom": "contreplongee",
+   "t": 1.5,
+   "plan": "contrePlongee"
+  },
+  {
+   "nom": "plongee",
+   "t": 1.5,
+   "plan": "plongee"
+  },
+  {
+   "nom": "rack-avant",
+   "t": 0.4,
+   "plan": "rack"
+  },
+  {
+   "nom": "rack-apres",
+   "t": 3.4,
+   "plan": "rack"
+  },
+  {
+   "nom": "champ",
+   "t": 1.0,
+   "plan": "champContrechamp",
+   "etat": {
+    "A": {
+     "parle": 1,
+     "bras": "geste"
+    }
+   }
+  },
+  {
+   "nom": "contrechamp",
+   "t": 3.2,
+   "plan": "champContrechamp"
+  }
+ ],
+ "tapis": [
+  {
+   "nom": "travelling",
+   "t": 1,
+   "plan": "travelling"
+  },
+  {
+   "nom": "portrait",
+   "t": 1.2,
+   "plan": "portrait"
+  },
+  {
+   "nom": "contreplongee",
+   "t": 1.5,
+   "plan": "contrePlongee"
+  },
+  {
+   "nom": "plongee",
+   "t": 1.5,
+   "plan": "plongee"
+  },
+  {
+   "nom": "rack-avant",
+   "t": 0.4,
+   "plan": "rack"
+  },
+  {
+   "nom": "rack-apres",
+   "t": 3.4,
+   "plan": "rack"
+  },
+  {
+   "nom": "orbite",
+   "t": 2.5,
+   "plan": "orbite"
+  }
+ ]
+}

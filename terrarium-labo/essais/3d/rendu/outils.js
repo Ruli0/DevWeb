@@ -33,7 +33,7 @@
 
   // ---------- profil de torse (y, demi-largeur x, demi-épaisseur z) ----------
   function torseGeo(carrure) {
-    const prof = [[0.86, 0.19, 0.115], [0.98, 0.185, 0.115], [1.12, 0.20, 0.12], [1.28, 0.25, 0.135], [1.39, 0.29, 0.14], [1.465, 0.27, 0.125], [1.52, 0.12, 0.09], [1.55, 0.07, 0.07]];
+    const prof = [[0.86, 0.19, 0.115], [0.98, 0.185, 0.115], [1.12, 0.20, 0.12], [1.28, 0.25, 0.135], [1.39, 0.29, 0.14], [1.465, 0.215, 0.12], [1.52, 0.12, 0.09], [1.55, 0.07, 0.07]];
     const A = 40, pos = [], uv = [], idx = [];
     prof.forEach(([y, rx, rz], i) => { for (let a = 0; a <= A; a++) { const th = a / A * Math.PI * 2, s = Math.sin(th), c = Math.cos(th);
       pos.push(s * rx * (i > 0 && i < 6 ? carrure : 1), y, c * rz); uv.push(a / A * 3, y * 1.2); } });
@@ -97,7 +97,7 @@
     const cyl = (rt, rb, mt) => { const m = new T.Mesh(new T.CylinderGeometry(rt, rb, 1, 18), mt); body.add(cast(m)); return m; };
     for (const m of [-1, 1]) {
       const b = { m, haut: cyl(0.067 * o.carrure, 0.056, suit), avant: cyl(0.055, 0.042, suit), poignet: cyl(0.044, 0.044, shirt),
-        epaule: new T.Mesh(new T.SphereGeometry(0.074 * o.carrure, 20, 14), suit), coude: new T.Mesh(new T.SphereGeometry(0.056, 14, 10), suit), main: new T.Mesh(new T.SphereGeometry(0.5, 16, 12), skin) };
+        epaule: new T.Mesh(new T.SphereGeometry(0.072 * o.carrure, 20, 14), suit), coude: new T.Mesh(new T.SphereGeometry(0.056, 14, 10), suit), main: new T.Mesh(new T.SphereGeometry(0.5, 16, 12), skin) };
       b.main.scale.set(0.085, 0.045, 0.11); [b.epaule, b.coude, b.main].forEach(x => body.add(cast(x))); bras.push(b);
     }
     const _y = new T.Vector3(0, 1, 0);
@@ -108,7 +108,7 @@
     const machoire = new T.Mesh(new T.SphereGeometry(1, 32, 22), skin); machoire.scale.set(0.09, 0.088, 0.096); machoire.position.set(0, 0.0, 0.012); tete.add(cast(machoire));
     const menton = new T.Mesh(new T.SphereGeometry(1, 20, 14), skin); menton.scale.set(0.04, 0.026, 0.03); menton.position.set(0, -0.06, 0.07); tete.add(cast(menton));
     const hair = new T.MeshStandardMaterial({ color: o.cheveux, roughness: 0.9, envMapIntensity: 0.15 });
-    const cheveux = new T.Mesh(new T.SphereGeometry(1, 36, 24, 0, Math.PI * 2, 0, Math.PI * 0.47), hair); cheveux.scale.set(0.104, 0.134, 0.119); cheveux.position.set(0, 0.098, -0.008); cheveux.rotation.x = 0.12; tete.add(cast(cheveux));
+    const cheveux = new T.Mesh(new T.SphereGeometry(1, 36, 24, 0, Math.PI * 2, 0, Math.PI * 0.47), hair); cheveux.scale.set(0.104, 0.134, 0.119); cheveux.position.set(0, 0.098, -0.008); cheveux.rotation.x = 0.1; tete.add(cast(cheveux));
     // la face
     let bouche = null, paupieres = [], yeux = [];
     if (o.detail) {
@@ -134,7 +134,7 @@
       if (o.barbe) { const bm = new T.Mesh(new T.SphereGeometry(1, 36, 20, Math.PI / 2 - 1.3, 2.6, Math.PI * 0.46, Math.PI * 0.4), new T.MeshStandardMaterial({ map: barbeTex('18,12,9'), transparent: true, roughness: 0.9, depthWrite: false })); bm.scale.set(0.0925, 0.09, 0.0985); bm.position.set(0, 0.0, 0.012); tete.add(bm); }
     }
     // pose
-    const S = [new T.Vector3(-0.262 * o.carrure, 1.405, -0.005), new T.Vector3(0.262 * o.carrure, 1.405, -0.005)];
+    const S = [new T.Vector3(-0.255 * o.carrure, 1.385, -0.005), new T.Vector3(0.255 * o.carrure, 1.385, -0.005)];
     const PRES = {
       repos: (m, t) => [new T.Vector3(m * 0.275, 0.88, 0.09), new T.Vector3(m * 0.5, -0.4, -0.7)],
       poche: (m) => [new T.Vector3(m * 0.19, 0.95, 0.12), new T.Vector3(m * 1.0, 0.0, -0.9)],

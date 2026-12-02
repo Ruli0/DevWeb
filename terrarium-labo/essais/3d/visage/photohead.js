@@ -20,11 +20,11 @@
 
   // ---------- points + poids épars des « bosses » de déformation ----------
   class Pts {
-    constructor(x, y) { this.n = x.length; this.x = x; this.y = y; this.dx = new Float32Array(this.n); this.dy = new Float32Array(this.n); this.L = []; this.touched = new Uint8Array(this.n); }
+    constructor(x, y, yw) { this.n = x.length; this.x = x; this.y = y; this.yw = yw || y; this.dx = new Float32Array(this.n); this.dy = new Float32Array(this.n); this.L = []; this.touched = new Uint8Array(this.n); }
     build(bumps) {
       for (const b of bumps) {
         const idx = [], w = [];
-        for (let i = 0; i < this.n; i++) { const v = b.wf(this.x[i], this.y[i]); if (v > 0.004) { idx.push(i); w.push(v); this.touched[i] = 1; } }
+        for (let i = 0; i < this.n; i++) { const v = b.wf(this.x[i], this.yw[i]); if (v > 0.004) { idx.push(i); w.push(v); this.touched[i] = 1; } }
         this.L.push({ idx: Int32Array.from(idx), w: Float32Array.from(w) });
       }
     }
@@ -54,13 +54,13 @@
       G.E = Math.hypot(p(468)[0] - p(473)[0], p(468)[1] - p(473)[1]);
       G.irisR = Math.hypot(p(469)[0] - p(471)[0], p(469)[1] - p(471)[1]) / 2 || 8;
       const ym = this.ymAt = x => { const m = [A[0], A[1]], c = [G.mcx, G.mcy], b = [B[0], B[1]]; return x < c[0] ? lerp(m[1], c[1], clamp((x - m[0]) / (c[0] - m[0]), 0, 1)) : lerp(c[1], b[1], clamp((x - c[0]) / (b[0] - c[0]), 0, 1)); };
-      this.lowSide = (x, y) => sm(ym(x) - 1, ym(x) + 3, y);
+      this.lowSide = (x, y) => sm(ym(x) - 1.2, ym(x) + 0.8, y);
       this.buildEyeGeometry(); this.buildHeight(); this.buildBumps(); this.buildMeshes();
       // couleurs
       const li = this.sample(G.mcx, (p(14)[1] + p(17)[1]) / 2 - 1, 2); this.lipC = li;
       this.skinC = this.sample(G.mcx - 30, G.mcy - 28, 3);
       this.lashC = [32, 22, 18];
-      this.lidC = ['A', 'B'].map(s => { const u = IDX.eyeUp[s].map(i => P[i]), l = IDX.eyeLo[s].map(i => P[i]); const a = this.sample(u[4][0], u[4][1] - 4, 1), b = this.sample(l[4][0], l[4][1] + 9, 2); return a.map((v, k) => 0.55 * v + 0.45 * b[k]); });
+      this.lidC = ['A', 'B'].map(s => { const u = IDX.eyeUp[s].map(i => P[i]), l = IDX.eyeLo[s].map(i => P[i]); return { top: this.sample(u[4][0], u[4][1] - 6, 1), mid: this.sample(u[4][0], u[4][1] - 3, 1), bot: this.sample(l[4][0], l[4][1] + 6, 1) }; });
       this.timing = { upd: 0, ov: 0, n: 0 };
     }
 
@@ -108,7 +108,7 @@
       this.hmap = m; this.hnx = nx; this.hny = ny; this.hcell = cell;
       this.Zat = (x, y) => { const fx = clamp(x / cell, 0, nx - 1.001), fy = clamp(y / cell, 0, ny - 1.001), i = fx | 0, j = fy | 0, u = fx - i, v = fy - j; return (m[j * nx + i] * (1 - u) + m[j * nx + i + 1] * u) * (1 - v) + (m[(j + 1) * nx + i] * (1 - u) + m[(j + 1) * nx + i + 1] * u) * v; };
       this.pivot = [G.cx, G.chinY + 0.02 * G.Hf, 0.18 * head.dz];
-      this.wHeadAt = (x, y) => { const r = Math.hypot((x - G.cx) / (head.rx * 1.0), (y - hcy) / (hry * 1.0)), hw = 1 - sm(1.0, 1.45, r) ;
+      this.wHeadAt = (x, y) => { const r = Math.hypot((x - G.cx) / (head.rx * 1.0), (y - hcy) / (hry * 1.0)), hw = 1 - sm(1.0, 1.28, r) ;
         const neck = (1 - sm(G.chinY, G.chinY + 0.75 * G.Hf, y)) * (1 - sm(0.35, 1.1, Math.abs(x - G.cx) / (0.75 * G.Wf))); return Math.max(hw * (1 - sm(G.chinY + 0.5 * G.Hf, G.chinY + 1.0 * G.Hf, y)), neck * (y > hcy ? 1 : 0)); };
       this.wBodyAt = (x, y) => sm(G.chinY + 0.15 * G.Hf, G.chinY + 0.9 * G.Hf, y) * (1 - sm(1380, 1650, y));
     }
@@ -118,7 +118,7 @@
       const { P, G } = this, Wm = G.Wm, E = G.E, B = []; this.bumpNames = [];
       const g2 = (x, y, cx, cy, sx, sy) => Math.exp(-0.5 * (Math.pow((x - cx) / sx, 2) + Math.pow((y - cy) / sy, 2)));
       const add = (name, wf, prot = true) => { B.push({ name, wf: prot ? (x, y) => { const w = wf(x, y); return w > 0.004 ? w * (1 - this.prot(x, y)) : 0; } : wf }); this.bumpNames.push(name); };
-      const jawW = (x, y) => { const d = y - this.ymAt(x); return this.lowSide(x, y) * (1 - sm(G.chinY + 6, G.chinY + 0.42 * G.Hf, y)) * Math.exp(-0.5 * Math.pow((x - G.cx) / (0.58 * G.Wf), 2)) * lerp(0.55, 1, clamp(d / (G.chinY - G.mcy), 0, 1)); };
+      const jawW = (x, y) => { const d = y - this.ymAt(x); return this.lowSide(x, y) * (1 - sm(G.chinY + 6, G.chinY + 0.42 * G.Hf, y)) * Math.exp(-0.5 * Math.pow((x - G.cx) / (0.58 * G.Wf), 2)) * lerp(0.88, 1, clamp(d / (G.chinY - G.mcy), 0, 1)); };
       const band = y0 => y => 1 - sm(14, 28, y - y0);
       add('jaw', jawW);
       add('jawBand', (x, y) => jawW(x, y) * (1 - sm(12, 26, y - this.ymAt(x))));
@@ -146,7 +146,7 @@
       set('cornerA', inw - ox, -0.15 * Wm * sl + 0.01 * Wm * st); set('cornerB', -inw + ox, -0.15 * Wm * sl + 0.01 * Wm * st);
       set('cheekA', 0, -0.07 * Wm * sl); set('cheekB', 0, -0.07 * Wm * sl);
       set('upperLip', 0, -(0.14 * ul + 0.05 * fu + 0.03 * pu) * Wm); set('lowerLip', 0, (0.2 * ll + 0.05 * fu) * Wm);
-      const bu = p.browUp || 0, bd = p.browDown || 0, bin = p.browInnerUp || 0, by = -0.14 * E * bu + 0.1 * E * bd;
+      const bu = p.browUp || 0, bd = p.browDown || 0, bin = p.browInnerUp || 0, by = -0.08 * E * bu + 0.05 * E * bd;
       for (const s of ['A', 'B']) { set('brow' + s, 0, by); set('browIn' + s, (s === 'A' ? 1 : -1) * 0.04 * E * bd, -0.16 * E * bin); }
       const gx = clamp(p.gazeX || 0, -1.5, 1.5), gy = clamp(p.gazeY || 0, -1.5, 1.5);
       set('gazeA', gx * 0.05 * E, gy * 0.04 * E); set('gazeB', gx * 0.05 * E, gy * 0.04 * E);
@@ -187,13 +187,13 @@
         for (let i = 0; i < g.n; i++) { g.Z[i] = this.Zat(g.X[i], g.Y[i]) + bz; g.wH[i] = this.wHeadAt(g.X[i], g.Y[i]); g.wB[i] = this.wBodyAt(g.X[i], g.Y[i]); if (g.wH[i] > 0.001 || g.wB[i] > 0.001 || (k !== 'C' && g.pts.touched[i])) g.act.push(i); }
         g.act = Int32Array.from(g.act); g.pos = new Float32Array(3 * g.n); for (let i = 0; i < g.n; i++) { g.pos[3 * i] = g.X[i]; g.pos[3 * i + 1] = g.Y[i]; g.pos[3 * i + 2] = g.Z[i]; }
         const geo = new T.BufferGeometry(); g.posAttr = new T.BufferAttribute(g.pos, 3); g.posAttr.setUsage(T.DynamicDrawUsage); geo.setAttribute('position', g.posAttr); geo.setAttribute('uv', new T.BufferAttribute(g.uv, 2)); geo.setAttribute('alpha', new T.BufferAttribute(g.al, 1)); geo.setIndex(new T.BufferAttribute(g.idx, 1));
-        g.mesh = new T.Mesh(geo, mat(k === 'A' ? this.texA : k === 'B' ? (this.texB = tex(o.imageHD)) : this.texC, k === 'A' ? 'opaque' : k === 'B' ? 'alpha' : 'pre')); g.mesh.frustumCulled = false; g.scene = new T.Scene(); g.scene.add(g.mesh); }
+        g.mesh = new T.Mesh(geo, mat(k === 'A' ? this.texA : k === 'B' ? (this.texB = tex(o.imageHD)) : this.texC, k === 'A' ? 'opaque' : k === 'B' ? 'alpha' : 'pre')); if (k === 'C') { g.mesh.material.depthTest = false; g.mesh.material.depthWrite = false; } g.mesh.frustumCulled = false; g.scene = new T.Scene(); g.scene.add(g.mesh); }
       // sondes : positions déformées des contours bouche/yeux (même champ que le maillage)
-      const probe = [], P = this.P; this.probeIdx = {};
-      const addP = (key, ids) => { this.probeIdx[key] = [probe.length, ids.length]; for (const i of ids) probe.push(P[i]); };
-      addP('inUp', IDX.inUp); addP('inLo', IDX.inLo); addP('outUp', [61, 185, 40, 39, 37, 0, 267, 269, 270, 409, 291]); addP('outLo', [61, 146, 91, 181, 84, 17, 314, 405, 321, 375, 291]);
+      const probe = [], nud = [], P = this.P; this.probeIdx = {};
+      const addP = (key, ids, nd = 0) => { this.probeIdx[key] = [probe.length, ids.length]; ids.forEach((i, k) => { probe.push(P[i]); nud.push(nd && k > 0 && k < ids.length - 1 ? nd : 0); }); };
+      addP('inUp', IDX.inUp, -1.5); addP('inLo', IDX.inLo, 1.5); addP('outUp', [61, 185, 40, 39, 37, 0, 267, 269, 270, 409, 291]); addP('outLo', [61, 146, 91, 181, 84, 17, 314, 405, 321, 375, 291]);
       for (const s of ['A', 'B']) { addP('eu' + s, IDX.eyeUp[s]); addP('el' + s, IDX.eyeLo[s]); }
-      this.probe = new Pts(Float32Array.from(probe.map(q => q[0])), Float32Array.from(probe.map(q => q[1]))); this.probe.build(this.bumps);
+      this.probe = new Pts(Float32Array.from(probe.map(q => q[0])), Float32Array.from(probe.map(q => q[1])), Float32Array.from(probe.map((q, i) => q[1] + nud[i]))); this.probe.build(this.bumps);
       // caméra orthographique : vue = zone du portrait affichée
       const v = this.view = o.view || { x: 0, y: 0, w: W, h: H };
       this.camera = new T.OrthographicCamera(v.x, v.x + v.w, v.y, v.y + v.h, -2000, 2000); this.camera.position.set(0, 0, 1000); this.camera.lookAt(0, 0, 0);
@@ -252,15 +252,15 @@
     }
     paintEye(ctx, s, b) {
       const U = this.pp('eu' + s), L = this.pp('el' + s), n = U.length, c = this.lidC[s === 'A' ? 0 : 1], lash = this.lashC;
-      const E = []; const be = Math.pow(b, 0.9); for (let i = 0; i < n; i++) { const open = L[i][1] - U[i][1]; E.push([U[i][0], U[i][1] + (open * 1.0 + 0.0) * be - 0.0 * open]); }
-      const top = Math.min(...U.map(q => q[1])) - 6, bot = Math.max(...L.map(q => q[1]));
-      const gr = ctx.createLinearGradient(0, top, 0, bot); const col = (k, a) => `rgba(${Math.round(c[0] * k)},${Math.round(c[1] * k)},${Math.round(c[2] * k)},${a})`;
-      gr.addColorStop(0, col(0.93, 1)); gr.addColorStop(0.55, col(1, 1)); gr.addColorStop(1, col(0.95, 1));
-      ctx.save(); ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(U[0][0] - 1.5, U[0][1] - 1);
+      const E = []; const be = Math.pow(b, 0.9); for (let i = 0; i < n; i++) { const open = L[i][1] - U[i][1]; E.push([U[i][0], U[i][1] + (open + 2.2) * be - (i === 0 || i === n - 1 ? 0 : 0)]); }
+      const top = Math.min(...U.map(q => q[1])) - 7, bot = Math.max(...L.map(q => q[1]));
+      const gr = ctx.createLinearGradient(0, top, 0, bot); const col = (c2, k, a) => `rgba(${Math.round(c2[0] * k)},${Math.round(c2[1] * k)},${Math.round(c2[2] * k)},${a})`;
+      gr.addColorStop(0, col(c.top, 1.08, 1)); gr.addColorStop(0.45, col(c.mid, 1, 1)); gr.addColorStop(1, col(c.bot, 1, 1));
+      ctx.save(); ctx.fillStyle = gr; ctx.shadowColor = col(c.mid, 1, 1); ctx.shadowBlur = 2.5; ctx.beginPath(); ctx.moveTo(U[0][0] - 1.5, U[0][1] - 1);
       const curve = (pts, dy) => { for (let i = 1; i < pts.length - 1; i++) { const m = [(pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2 + dy]; ctx.quadraticCurveTo(pts[i][0], pts[i][1] + dy, m[0], m[1]); } ctx.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1] + dy); };
-      curve(U, -2.4); ctx.lineTo(U[n - 1][0] + 1.5, U[n - 1][1] + 0.5); const Er = E.slice().reverse(); ctx.lineTo(Er[0][0], Er[0][1]); curve(Er, 0); ctx.closePath(); ctx.fill();
+      curve(U, -3); ctx.lineTo(U[n - 1][0] + 1.5, U[n - 1][1] + 0.5); const Er = E.slice().reverse(); ctx.lineTo(Er[0][0], Er[0][1]); curve(Er, 0); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0;
       // cil + ombre sous la paupière
-      ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = `rgba(${lash[0]},${lash[1]},${lash[2]},${0.55 + 0.45 * Math.min(1, b * 1.4)})`; ctx.lineWidth = 1.6 + 1.5 * b;
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = `rgba(${lash[0]},${lash[1]},${lash[2]},${0.55 + 0.45 * Math.min(1, b * 1.4)})`; ctx.lineWidth = 1.5 + 0.9 * b;
       ctx.beginPath(); ctx.moveTo(E[0][0], E[0][1]); for (let i = 1; i < n - 1; i++) { const m = [(E[i][0] + E[i + 1][0]) / 2, (E[i][1] + E[i + 1][1]) / 2]; ctx.quadraticCurveTo(E[i][0], E[i][1], m[0], m[1]); } ctx.lineTo(E[n - 1][0], E[n - 1][1]); ctx.stroke();
       ctx.restore();
     }
@@ -269,29 +269,31 @@
       const yAt = (poly, x) => { for (let i = 0; i < poly.length - 1; i++) if (x >= poly[i][0] && x <= poly[i + 1][0]) { const t = (x - poly[i][0]) / (poly[i + 1][0] - poly[i][0] || 1); return lerp(poly[i][1], poly[i + 1][1], t); } return x < poly[0][0] ? poly[0][1] : poly[poly.length - 1][1]; };
       const upS = up.slice().sort((a, b) => a[0] - b[0]), loS = lo.slice().sort((a, b) => a[0] - b[0]);
       const rgb = (c, k, a = 1) => `rgba(${Math.round(c[0] * k)},${Math.round(c[1] * k)},${Math.round(c[2] * k)},${a})`;
-      ctx.save(); ctx.beginPath(); ctx.moveTo(up[0][0], up[0][1]); for (let i = 1; i < up.length; i++) ctx.lineTo(up[i][0], up[i][1]); for (let i = lo.length - 2; i >= 1; i--) ctx.lineTo(lo[i][0], lo[i][1]); ctx.closePath(); ctx.clip();
+      const outline = () => { const sp = (pts, first) => { if (first) ctx.moveTo(pts[0][0], pts[0][1]); else ctx.lineTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length - 1; i++) ctx.quadraticCurveTo(pts[i][0], pts[i][1], (pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2); ctx.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]); };
+        ctx.beginPath(); sp(up, true); sp(lo.slice().reverse(), false); ctx.closePath(); };
+      ctx.save(); outline(); ctx.clip();
       const yTop = Math.min(...up.map(q => q[1])) - 1, yBot = Math.max(...lo.map(q => q[1])) + 1;
       // cavité
       const cav = ctx.createLinearGradient(0, yTop, 0, yBot); cav.addColorStop(0, rgb(lip, 0.16)); cav.addColorStop(0.5, rgb(lip, 0.26)); cav.addColorStop(1, rgb(lip, 0.34));
       ctx.fillStyle = cav; ctx.fillRect(x0 - 2, yTop - 2, x1 - x0 + 4, yBot - yTop + 4);
       // langue (visible quand la bouche est assez ouverte)
-      if (h > 0.1 * Wm) { const tw = hw * 0.62 * (1 - 0.35 * (p.mouthFunnel || 0)), th = Math.min(h * 0.5, 0.22 * Wm), ty = yAt(loS, mx) + 1; const tg = ctx.createRadialGradient(mx, ty - th * 0.5, 1, mx, ty, tw);
+      if (h > 0.1 * Wm && (p.mouthFunnel || 0) < 0.5) { const tw = hw * 0.62 * (1 - 0.35 * (p.mouthFunnel || 0)), th = Math.min(h * 0.5, 0.22 * Wm), ty = yAt(loS, mx) + 1; const tg = ctx.createRadialGradient(mx, ty - th * 0.5, 1, mx, ty, tw);
         tg.addColorStop(0, rgb([lip[0] * 0.9 + 60, lip[1] * 0.7 + 25, lip[2] * 0.75 + 30], 0.85)); tg.addColorStop(0.7, rgb([lip[0] * 0.8 + 30, lip[1] * 0.5 + 10, lip[2] * 0.6 + 15], 0.8)); tg.addColorStop(1, rgb(lip, 0.2));
         ctx.fillStyle = tg; ctx.beginPath(); ctx.ellipse(mx, ty, tw, th, 0, Math.PI, 2 * Math.PI); ctx.fill(); ctx.strokeStyle = rgb(lip, 0.3, 0.7); ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(mx, ty - th * 0.95); ctx.lineTo(mx, ty - th * 0.3); ctx.stroke(); }
       const teeth = (topF, botF, c0, c1, inset) => { const xa = x0 + inset * hw, xb = x1 - inset * hw, N = 28; const g = ctx.createLinearGradient(0, yTop, 0, yBot);
         const pth = new Path2D(); for (let i = 0; i <= N; i++) { const x = lerp(xa, xb, i / N), y = topF(x); i ? pth.lineTo(x, y) : pth.moveTo(x, y); } for (let i = N; i >= 0; i--) { const x = lerp(xa, xb, i / N); pth.lineTo(x, botF(x)); } pth.closePath(); return pth; };
       const prof = x => 1 - 0.5 * Math.pow((x - mx) / hw, 2);
       // dents du haut
-      const thU = Math.min(0.62 * h, 0.15 * Wm);
-      if (thU > 1.2) { const pth = teeth(x => yAt(upS, x) - 0.8, x => yAt(upS, x) + thU * prof(x), 0, 0, 0.1); const gr = ctx.createLinearGradient(0, yTop, 0, yTop + thU + 2); gr.addColorStop(0, 'rgb(172,160,140)'); gr.addColorStop(0.25, 'rgb(236,228,212)'); gr.addColorStop(1, 'rgb(214,204,188)');
+      const fu = p.mouthFunnel || 0, thU = Math.min(0.42 * h, 0.105 * Wm) * (1 - 0.75 * fu);
+      if (thU > 1.2) { const pth = teeth(x => yAt(upS, x) - 0.8, x => yAt(upS, x) + thU * prof(x), 0, 0, 0.1); const gr = ctx.createLinearGradient(0, yTop, 0, yTop + thU + 2); gr.addColorStop(0, 'rgb(150,136,120)'); gr.addColorStop(0.3, 'rgb(226,214,194)'); gr.addColorStop(1, 'rgb(196,182,164)');
         ctx.fillStyle = gr; ctx.fill(pth); ctx.strokeStyle = 'rgba(90,70,60,0.28)'; ctx.lineWidth = 0.7; const nT = 6; for (let k = 1; k < nT; k++) { const x = lerp(x0 + 0.1 * hw, x1 - 0.1 * hw, k / nT) + 0, y = yAt(upS, x); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + thU * prof(x)); ctx.stroke(); } }
       // dents du bas (plus sombres, dans l'ombre)
-      const thL = Math.min(0.3 * Math.max(0, h - 0.16 * Wm), 0.1 * Wm);
+      const thL = Math.min(0.3 * Math.max(0, h - 0.2 * Wm), 0.08 * Wm) * (1 - fu);
       if (thL > 1.2) { const pth = teeth(x => yAt(loS, x) - thL * prof(x), x => yAt(loS, x) + 0.8, 0, 0, 0.16); const gr = ctx.createLinearGradient(0, yBot - thL - 2, 0, yBot); gr.addColorStop(0, 'rgb(196,184,166)'); gr.addColorStop(1, 'rgb(150,136,122)'); ctx.fillStyle = gr; ctx.fill(pth); }
       // ombres : bords de bouche + coins + dessous de la lèvre haute
       const sh = ctx.createLinearGradient(x0, 0, x1, 0); sh.addColorStop(0, 'rgba(10,2,2,0.75)'); sh.addColorStop(0.16, 'rgba(10,2,2,0)'); sh.addColorStop(0.84, 'rgba(10,2,2,0)'); sh.addColorStop(1, 'rgba(10,2,2,0.75)'); ctx.fillStyle = sh; ctx.fillRect(x0 - 2, yTop - 2, x1 - x0 + 4, yBot - yTop + 4);
       const sv = ctx.createLinearGradient(0, yTop, 0, yTop + Math.max(3, h * 0.3)); sv.addColorStop(0, 'rgba(10,2,2,0.5)'); sv.addColorStop(1, 'rgba(10,2,2,0)'); ctx.fillStyle = sv; ctx.fillRect(x0 - 2, yTop - 2, x1 - x0 + 4, Math.max(3, h * 0.3) + 2);
-      ctx.strokeStyle = rgb(lip, 0.22, 0.9); ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(up[0][0], up[0][1]); for (let i = 1; i < up.length; i++) ctx.lineTo(up[i][0], up[i][1]); for (let i = lo.length - 2; i >= 1; i--) ctx.lineTo(lo[i][0], lo[i][1]); ctx.closePath(); ctx.stroke();
+      ctx.strokeStyle = rgb(lip, 0.3, 0.55); ctx.lineWidth = 2; ctx.lineJoin = 'round'; outline(); ctx.stroke();
       ctx.restore();
     }
   }
