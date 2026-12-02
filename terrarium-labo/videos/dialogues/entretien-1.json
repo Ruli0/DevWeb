@@ -1,0 +1,21 @@
+{
+  "id": "entretien-1",
+  "titre": "Il a menti à chaque question et il a été embauché",
+  "voixIA": true,
+  "publication": "Il a menti à chaque question… et il a été embauché 😂 #humour #entretien #travail\n⚠️ Contenu généré par IA (personnages et voix).",
+  "personnages": {
+    "R": { "type": "recruteur", "nom": "Le recruteur" },
+    "C": { "type": "candidat", "nom": "Le candidat" }
+  },
+  "lignes": [
+    { "qui": "R", "texte": "Parlez-moi de vous.", "emotion": "neutre" },
+    { "qui": "C", "texte": "Je suis ponctuel. Toujours là à l'heure.", "emotion": "sourire" },
+    { "qui": "R", "texte": "Vous avez cinq ans d'expérience ?", "emotion": "doute" },
+    { "qui": "C", "texte": "Dix ans. Je suis né dans l'entreprise.", "emotion": "sourire" },
+    { "qui": "R", "texte": "Votre plus grand défaut ?", "emotion": "neutre" },
+    { "qui": "C", "texte": "Je travaille trop. Surtout quand on me regarde.", "emotion": "gene" },
+    { "qui": "R", "texte": "Vous parlez japonais ?", "emotion": "doute" },
+    { "qui": "C", "texte": "Konnichiwa.", "emotion": "surpris" },
+    { "qui": "R", "texte": "Vous êtes engagé.", "emotion": "neutre" }
+  ]
+}
