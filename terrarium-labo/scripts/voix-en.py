@@ -80,7 +80,10 @@ def dire_naturel(texte, voix, sr=24000):
     import re
     ph = [x.strip() for x in re.findall(r'[^.?!…]+(?:\.\.\.|[.?!…])?', texte) if x.strip()]; morc = []
     for i, p_ in enumerate(ph):
-        a, sr = brut(p_, voix); a = rogner(a, 0.008); fo = min(len(a) // 8, int(sr * 0.025)); a[:fo] *= np.linspace(0, 1, fo); a[-fo:] *= np.linspace(1, 0, fo); morc.append(a)
+        a, sr = brut(p_, voix); a = rogner(a, 0.008)
+        if os.environ.get('CONFIANCE') == '1' and len(a) > 3000:   # assuré, un brin moqueur : fin d'affirmation qui descend, question qui monte légèrement
+            fin = p_[-1]; a = contour(a, (lambda u: -1.1 * max(0, (u - 0.6) / 0.4) ** 1.5) if fin in '.…' else (lambda u: 1.3 * max(0, (u - 0.55) / 0.45) ** 2) if fin == '?' else (lambda u: 0.0))
+        fo = min(len(a) // 8, int(sr * 0.025)); a[:fo] *= np.linspace(0, 1, fo); a[-fo:] *= np.linspace(1, 0, fo); morc.append(a)
         if i < len(ph) - 1: morc.append(np.zeros(int(sr * (0.30 if p_[-1] != '?' else 0.38)), np.float32))
     return np.concatenate(morc), sr
 def dire(texte, voix, dst, semi=None):
@@ -105,7 +108,7 @@ else:
     P = spec.get('personnages', {}); base = SEMI; base_profil = os.environ.get('PROFIL', ''); base_vit = VIT
     for i, l in enumerate(spec['lignes']):
         p = P.get(l.get('qui'), {}); v = p.get('voix', voix); SEMI = base   # voix par personnage (champ "voix"), sinon l'argument
-        os.environ['PROFIL'] = p.get('profil', base_profil); VIT = float(p.get('vitesse', base_vit))   # "profil" ("charme"), "vitesse", "semitons" propres au personnage
+        os.environ['PROFIL'] = p.get('profil', base_profil); os.environ['CONFIANCE'] = '1' if p.get('confiance') else '0'; VIT = float(p.get('vitesse', base_vit))   # "profil" ("charme"), "vitesse", "semitons" propres au personnage
         dire(l.get('dit', l.get('texte_en', l['texte'])), v, f'{d}/l{i+1}.wav', p.get('semitons')); print(i + 1, l['qui'], v, l.get('dit', l['texte']))
     # écoute d'ensemble : toutes les répliques à la suite (pause = champ "pause" de la réplique, sinon du dialogue, sinon 0,28 s)
     lst = os.path.join(d, 'liste.txt'); sils = []; lignes_txt = ''

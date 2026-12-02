@@ -24,38 +24,31 @@ const TOTAL = +(t + 0.6).toFixed(2);
 
 const ordre = Object.keys(spec.personnages);   // de haut en bas
 const imgs = {}; for (const k of ordre) { const f = path.resolve(spec.personnages[k].dossier || `videos/dialogues/images/${k}`, 'base.png'); if (!fs.existsSync(f)) { console.error('Image manquante : ' + f); process.exit(1); } imgs[k] = 'file://' + f; }
-const BW = 820, BH = 170, X0 = 80, TOP = 320, PAS = 400, S = BW / 320;   // bande 820×170, pas vertical 400 (bulle de ~210 px sous chaque bande)
+const BW = 820, BH = 330, X0 = 80, TOP = 330, PAS = 360, S = BW / 320;   // trois bandes 820×330 dans la zone sûre (y 330 → 1380), pas de texte à l'écran : l'assombrissement désigne qui parle
 const html = `<!doctype html><html><head><meta charset="utf-8"><style>
 html,body{margin:0;background:#000;overflow:hidden}#s{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#161a24,#07080c)}
-.b{position:absolute;left:${X0}px;width:${BW}px;height:${BH}px;border-radius:22px;overflow:hidden;box-shadow:0 0 0 3px #ffffff18,0 14px 40px #000a;transition:none}
+.b{position:absolute;left:${X0}px;width:${BW}px;height:${BH}px;border-radius:26px;overflow:hidden;box-shadow:0 0 0 3px #ffffff18,0 14px 40px #000a}
 .b .im{position:absolute;left:0;top:0;width:${BW}px;height:${BH}px;background-repeat:no-repeat}
 .b .l{position:absolute;border-radius:50%}
-.b .v{position:absolute;inset:0;background:#000}
-.bu{position:absolute;left:${X0}px;width:${BW}px;box-sizing:border-box;padding:16px 26px 18px;border-radius:30px;background:#fbfbfd;color:#14151b;font:800 40px/1.1 'DejaVu Sans','Arial Black',sans-serif;text-align:center;opacity:0;transform-origin:50% 0%}
-.bu .n{display:block;font:800 21px/1 'DejaVu Sans',sans-serif;letter-spacing:3px;margin-bottom:6px;text-transform:uppercase}
-.bu .q{position:absolute;top:-22px;width:0;height:0;border-left:20px solid transparent;border-right:20px solid transparent;border-bottom:26px solid #fbfbfd}
+.b .v{position:absolute;left:0;top:0;width:${BW}px;height:${BH}px;background:#000}
 #ia{position:absolute;left:80px;top:294px;width:820px;text-align:center;font:700 22px sans-serif;color:#fff;opacity:.8;text-shadow:0 2px 6px #000}
 </style></head><body><div id="s">${spec.voixIA ? '<div id="ia">Contenu généré par IA</div>' : ''}
-${ordre.map((k, i) => { const p = spec.personnages[k], c = p.bande || { x: 380, y: 737, w: 320, h: 78 }, y = TOP + i * PAS, sx = BW / c.w;
-  return `<div class="b" id="b-${k}" style="top:${y}px"><div class="im" style="background-image:url('${imgs[k]}');background-size:${1080 * sx}px ${1920 * sx}px;background-position:${-c.x * sx}px ${-c.y * sx}px"></div>${(p.yeux || []).map(([ex, ey], n) => `<div class="l" id="l-${k}-${n}" style="left:${(ex - 33 - c.x) * sx}px;top:${(ey - 6 - c.y) * sx}px;width:${66 * sx}px;height:${12 * sx}px;background:${(p.peau || [])[n] || '#c99'};opacity:0"></div>`).join('')}<div class="v" id="v-${k}"></div></div>
-  <div class="bu" id="bu-${k}" style="top:${y + BH + 24}px;border:6px solid ${p.couleur || '#fff'}"><span class="q" style="left:${BW / 2 - 20}px;border-bottom-color:${p.couleur || '#fff'};top:-34px"></span><span class="q" style="left:${BW / 2 - 20}px"></span><span class="n" style="color:${p.couleur || '#555'}">${p.nom || k}</span><span class="t"></span></div>`; }).join('')}
+${ordre.map((k, i) => { const p = spec.personnages[k], c = p.bande || { x: 380, y: 722, w: 320, h: 129 }, y = TOP + i * PAS, sx = BW / c.w;
+  return `<div class="b" id="b-${k}" style="top:${y}px"><div class="im" style="background-image:url('${imgs[k]}');background-size:${1080 * sx}px ${1920 * sx}px;background-position:${-c.x * sx}px ${-c.y * sx}px"></div>${(p.yeux || []).map(([ex, ey], n) => `<div class="l" id="l-${k}-${n}" style="left:${(ex - 33 - c.x) * sx}px;top:${(ey - 6 - c.y) * sx}px;width:${66 * sx}px;height:${12 * sx}px;background:${(p.peau || [])[n] || '#c99'};opacity:0"></div>`).join('')}<div class="v" id="v-${k}"></div></div>`; }).join('')}
 </div>
 <script>
-const ORD=${JSON.stringify(ordre)}, L=${JSON.stringify(lignes.map(l => ({ qui: l.qui, texte: l.texte, t0: l.t0, d: l.d })))}, EY=${JSON.stringify(Object.fromEntries(ordre.map(k => [k, spec.personnages[k].yeux || []])))}, S=${S};
+const ORD=${JSON.stringify(ordre)}, L=${JSON.stringify(lignes.map(l => ({ qui: l.qui, t0: l.t0, d: l.d })))}, EY=${JSON.stringify(Object.fromEntries(ordre.map(k => [k, spec.personnages[k].yeux || []])))}, S=${S}, SOMBRE=${spec.sombre != null ? spec.sombre : 0.72};
+const cl=(x)=>Math.max(0,Math.min(1,x));
 function maj(t){
-  let i=-1; for(let k=0;k<L.length;k++) if(t>=L[k].t0-0.02) i=k;
-  const l=i>=0?L[i]:null, tl=l?t-l.t0:-1, actif=l&&tl>=-0.02&&tl<=l.d+0.5;
   for(const k of ORD){
-    const parle=actif&&l.qui===k, b=document.getElementById('b-'+k), bu=document.getElementById('bu-'+k);
-    document.getElementById('v-'+k).style.opacity=parle?0:0.42;                      // les autres sont assombris
-    const resp=1+0.006*Math.sin(t*1.9), z=parle?1.018+0.01*Math.min(1,tl/Math.max(l.d,0.5)):1; b.style.transform='scale('+(z*resp)+')';
+    // « lumière » du personnage : monte en 0,15 s quand il commence, redescend en 0,25 s un instant après la fin de sa réplique
+    let w=0; for(const l of L) if(l.qui===k) w=Math.max(w, cl((t-(l.t0-0.08))/0.15)*cl((l.t0+l.d+0.30-t)/0.25));
+    document.getElementById('v-'+k).style.opacity=SOMBRE*(1-w);
+    const resp=1+0.005*Math.sin(t*1.9), z=1+0.022*w; document.getElementById('b-'+k).style.transform='scale('+(z*resp)+')';
+    document.getElementById('b-'+k).style.zIndex=w>0.5?2:1;
     // clignement (rythme propre à chaque personnage)
     const ph=(t+(k.charCodeAt(0)%7)*0.37)%3.6, c=ph<0.16?1-Math.abs(ph/0.16*2-1):0;
     EY[k].forEach((_,n)=>{const e=document.getElementById('l-'+k+'-'+n); e.style.opacity=c>0.05?1:0; e.style.height=(2+13*c)*S+'px'; e.style.marginTop=(-(2+13*c)*S/2+6*S)+'px';});
-    // bulle : apparition en rebond, disparition rapide
-    if(parle){ const a=Math.min(1,tl/0.2), ease=1-Math.pow(1-a,3)*Math.cos(a*9)*0.35, out=Math.max(0,1-Math.max(0,tl-l.d)/0.25);
-      bu.style.opacity=Math.min(1,tl/0.1)*out; bu.style.transform='scale('+(0.6+0.4*ease)+')'; bu.querySelector('.t').textContent=l.texte; }
-    else { bu.style.opacity=0; }
   }
 }
 </script></body></html>`;
