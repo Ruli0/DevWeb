@@ -13,7 +13,7 @@ const A = (() => { const r = { _: [] }, v = process.argv.slice(2); for (let i = 
 const LAYOUT = A.decor || 'bureau', FPS = 30, DIAL = A.dialogue || 'amis-legumes-hb';
 const ARGS = ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files'];
 const MIME = { '.js': 'text/javascript', '.html': 'text/html', '.json': 'application/json', '.glb': 'model/gltf-binary', '.png': 'image/png', '.wav': 'audio/wav' };
-const PAGE_OPTS = ['w', 'h', 'preset', 'gain', 'total', 'dialogue', 'decor'];
+const PAGE_OPTS = ['close', 'dbg', 'w', 'h', 'preset', 'gain', 'total', 'dialogue', 'decor'];
 const anim = () => JSON.parse(fs.readFileSync(path.join(RACINE, 'videos/dialogues', DIAL, 'anim.json'), 'utf8'));
 const dureeTotale = () => { if (A.total) return +A.total; global.window = global; try { require('./plans.js'); if (global.PLANS_DIALOGUE && global.PLANS_DIALOGUE.fin) return global.PLANS_DIALOGUE.fin; } catch (e) {} const L = anim().lignes, l = L[L.length - 1]; return +(l.t0 + l.d + 0.9).toFixed(2); };
 const nbImages = () => Math.round(dureeTotale() * FPS);

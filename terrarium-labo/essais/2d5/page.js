@@ -32,7 +32,7 @@
     const REA = PLANS_DIALOGUE.reactions, GES = PLANS_DIALOGUE.gestes;
     // état du corps et surcouche d'expression d'un personnage à l'instant t
     function corps(k, t, sp) {
-      const ph = PH[k]; let lean = 0.22 * sp, shrug = 0, r = { smile: 0, brow: 0, browDown: 0, roll: 0, pitch: 0, gaze: 0 };
+      const ph = PH[k]; let lean = 0.22 * sp, shrug = 0, r = { smile: 0, brow: 0, browDown: 0, roll: 0, pitch: 0, gaze: 0, browA: 0, squint: 0, jaw: 0, upLip: 0, asym: 0, cheek: 0 };
       for (const e of REA) if (e.k === k && t > e.t0 - 0.1 && t < e.t1 + 0.1) { const v = ENV(t, e.t0, e.t1); for (const n in r) r[n] += (e[n] || 0) * v; lean += (e.lean || 0) * v; }
       for (const g of GES) if (g.k === k) { const x = t - g.t; if (x < 0 || x > g.d * 2) continue; const v = sm(0, 0.18, x) * (1 - sm(g.d * 0.45, g.d * 1.6, x)); lean += (g.lean || 0) * v; shrug += (g.shrug || 0) * v; }
       const b = { breath: (0.75 + 0.5 * sp) * Math.sin(TAU * t / 3.9 + ph), sway: 0.010 * Math.sin(TAU * t / 7.3 + ph * 1.3) + 0.005 * Math.sin(TAU * t / 3.1 + ph), lean: Math.min(1.2, lean), shrug: Math.min(1, shrug),
@@ -50,6 +50,7 @@
     window.frame = function (tReel) {
       const t = Math.min(tReel, FREEZE), t0 = performance.now(), st = seq.at(t), sh = SH[st.plan];
       if (sh.plan.zoom) { const z = sh.plan.zoom, u = Math.min(1, st.tl / z.dur); st.fov /= 1 + (z.k - 1) * (1 - (1 - u) * (1 - u) * (1 - u)); }   // punch-in sec
+      if (Q.get('close')) { const kk = Q.get('close'), xx = { M: -AUX, O: 0, L: AUX }[kk]; st.pos.set(xx, 1.46, 0.95); st.cible.set(xx, 1.40, 0); st.fov = 22; }
       secousse(st, t); RENDU.Cine.appliquer(cam, st);
       const TA = SH[SH.length - 1].t0, aura = sm(TA, TA + 0.9, t), isAura = t >= TA, XN = { M: -0.8, O: 0, L: 0.8 }, XA = { M: -AUX, O: 0, L: AUX };
       const KS = ['M', 'O', 'L']; KS.forEach((k, i) => { const c = cartons[k], x = isAura ? XA[k] : XN[k], z = k === 'O' ? (isAura ? 0.05 : -0.012) : 0; c.place(x, z); const om = dec.ombres && dec.ombres[i]; if (om) { om[0].position.x = x + 0.16; om[1].position.x = x + 0.02; } const u = c.mat.uniforms, b = c.base; u.wrapK.value = b.wrapK * (1 + 1.3 * aura); u.rimK.value = b.rimK * (1 + 1.0 * aura); });
@@ -62,9 +63,9 @@
       for (const k of ['M', 'O', 'L']) { const c = cartons[k], sp = speak(k, t); c.mat.uniforms.speak.value = sp; vis[k] = !c.absent && c.visible(cam); c.mesh.visible = c.mirror.visible = vis[k]; if (!vis[k]) continue;
         const { b, r } = corps(k, t, sp); c.body(b);
         const p = Anim.fromAnim(anim.personnages[k], t, 30, { poseGain: GAIN });
-        p.mouthSmile = (p.mouthSmile || 0) + r.smile; p.browUpA = r.browA; if (r.squint) p.blink = Math.max(p.blink || 0, r.squint); p.browUp = (p.browUp || 0) + r.brow; p.browDown = (p.browDown || 0) + r.browDown;
+        p.mouthSmile = (p.mouthSmile || 0) + r.smile; p.browUpA = r.browA; p.jawOpen = (p.jawOpen || 0) + r.jaw; if (r.jaw > 0.05) { p.mouthClose = 0; p.mouthPucker = 0; p.mouthFunnel = 0; } p.upperLipUp = (p.upperLipUp || 0) + r.upLip; p.smileAsym = r.asym; p.cheekUp = r.cheek; if (r.squint) p.blink = Math.max(p.blink || 0, r.squint); p.browUp = (p.browUp || 0) + r.brow; p.browDown = (p.browDown || 0) + r.browDown;
         p.roll = (p.roll || 0) + r.roll + 0.7 * Math.sin(TAU * t / 5.3 + PH[k]); p.pitch = (p.pitch || 0) + r.pitch + 0.6 * Math.sin(TAU * t / 6.7 + PH[k] * 2); p.gazeX = Math.max(-1, Math.min(1, (p.gazeX || 0) + r.gaze));
-        c.renderHead(t, p, c.choisirNiveau(cam, W, H)); }
+        if (Q.get('close') && k === Q.get('close')) console.warn('P', JSON.stringify(p), JSON.stringify(r)); if (Q.get('dbg')) Object.assign(p, JSON.parse(Q.get('dbg'))); c.renderHead(t, p, c.choisirNiveau(cam, W, H)); }
       if (dec.update) dec.update(t);
       // fond seul (sans cartons ni reflets) : sert au light wrap
       for (const k of ['M', 'O', 'L']) cartons[k].mesh.visible = cartons[k].mirror.visible = false;

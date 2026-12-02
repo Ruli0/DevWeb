@@ -55,9 +55,9 @@
       { k: 'L', t0: 33.00, t1: 34.90, brow: 0.15, smile: 0.25, gaze: -0.8, roll: 3, lean: 0.2 },
       { k: 'M', t0: 35.00, t1: 36.80, smile: 0.75, gaze: 0.5, roll: 2, lean: 0.2 },
       // aura : sourire assuré / moqueur, sourcil levé, léger plissement, regard caméra (gaze 0) ; monte lentement puis tient
-      { k: 'M', t0: 36.75, t1: 41.0, smile: 1.15, browA: 1.8, squint: 0.3, gaze: -0.0, roll: 1.5, pitch: -1.5, lean: 0.15, aura: 1 },
-      { k: 'O', t0: 36.95, t1: 41.0, smile: 1.25, browA: 2.0, squint: 0.3, gaze: 0.0, pitch: -2, lean: 0.3, aura: 1 },
-      { k: 'L', t0: 37.15, t1: 41.0, smile: 1.15, browA: 1.6, squint: 0.35, gaze: 0.0, roll: -1.5, pitch: -1.5, lean: 0.15, aura: 1 },
+      { k: 'M', t0: 36.75, t1: 41.0, smile: 1.1, jaw: 0.2, upLip: 0.4, cheek: 1, asym: 0.35, browA: 0.8, squint: 0.12, gaze: -0.0, roll: 1.5, pitch: -1.5, lean: 0.15, aura: 1 },
+      { k: 'O', t0: 36.95, t1: 41.0, smile: 1.2, jaw: 0.22, upLip: 0.45, cheek: 1, asym: 0.4, browA: 0.9, squint: 0.12, gaze: 0.0, pitch: -2, lean: 0.3, aura: 1 },
+      { k: 'L', t0: 37.15, t1: 41.0, smile: 1.5, jaw: 0.26, upLip: 0.5, cheek: 1.2, asym: 0.0, browA: 0.6, squint: 0.15, gaze: 0.0, roll: -1.5, pitch: -1.5, lean: 0.15, aura: 1 },
     ],
     // haussements / sursauts de corps ponctuels : { k, t, d, shrug, lean } (bosse lisse de durée d)
     gestes: [

@@ -2,7 +2,7 @@
 """
 Sound design d'un dialogue vidéo : voix posées sur la timeline avec une petite pièce, ambiance (pièce ou foule + flashs), bruits de tissu et de chaise,
 « whoosh » sur les cuts, coup sourd sur l'impact de la chute, battement tendu avant la chute ; ambiance abaissée sous les voix ; loudnorm −14 LUFS.
-  python3 scripts/sound-design.py videos/dialogues/<id>.json <video> <sortie.mp4> [--decor bureau|tapis] [--coupes essais/2d5/coupes.json] [--sans-video]
+  python3 scripts/sound-design.py videos/dialogues/<id>.json <video> <sortie.mp4> [--decor bureau|tapis|plage] [--coupes essais/2d5/coupes.json] [--sans-video]
 La piste audio de <video> est remplacée ; l'image est recopiée sans ré-encodage. Tout est synthétisé hors ligne (aucun son tiers), déterministe (graine fixe).
 coupes.json : [{t0, t1, type: 'plan'|'reaction'|'punch'|'pause'|'impact', qui, cut: bool}] ; à défaut, un cut à chaque début de réplique et l'impact sur l'avant-dernière réplique.
 """
@@ -45,6 +45,13 @@ amb = z(); bruit = rng.normal(0, 1, N).astype(np.float32)
 if decor == 'bureau':
     amb += passe_bas(bruit, 220) * 0.020 + bande(rng.normal(0, 1, N).astype(np.float32), 900, 4500) * 0.0035          # ventilation + souffle d'air
     ville = bande(rng.normal(0, 1, N).astype(np.float32), 120, 900); amb += ville * 0.012 * (0.7 + 0.3 * np.sin(np.arange(N) / SR * 0.17))  # ville lointaine derrière la baie
+elif decor == 'plage':   # vagues (houle lente), brise, mouettes lointaines, léger bruit de guirlande
+    houle = 0.55 + 0.45 * np.sin(np.arange(N) / SR * 2 * np.pi / 7.5) ** 2; vag = bande(rng.normal(0, 1, N).astype(np.float32), 180, 3500)
+    amb += vag * houle * 0.030 + passe_bas(bruit, 120) * 0.012 + bande(rng.normal(0, 1, N).astype(np.float32), 1500, 6000) * 0.0025
+    for _ in range(max(2, int(dur_tot / 9))):
+        t = rng.uniform(1, dur_tot - 2); n = int(SR * 0.45); u = np.linspace(0, 1, n)
+        cri = (np.sin(2 * np.pi * np.cumsum(2000 + 700 * np.sin(np.pi * u) ** 2 - 400 * u) / SR) * np.sin(np.pi * u) ** 1.5 * (1 + 0.4 * np.sin(2 * np.pi * 14 * u))).astype(np.float32)
+        pose(amb, cri, t, 0.012)
 else:
     foule = bande(rng.normal(0, 1, N).astype(np.float32), 250, 1800); mod = 0.55 + 0.45 * np.abs(np.sin(np.arange(N) / SR * 0.9 + np.cumsum(rng.normal(0, 0.0008, N))))
     amb += foule * mod * 0.030 + passe_bas(bruit, 150) * 0.010
@@ -66,13 +73,27 @@ def impact():
     n = int(SR * 1.8); t = np.arange(n) / SR; sub = np.sin(2 * np.pi * np.cumsum(38 + 60 * np.exp(-t * 11)) / SR) * env(n, 0.003, 0.55)
     bruit_i = passe_bas(rng.normal(0, 1, n).astype(np.float32), 600) * env(n, 0.001, 0.09) * 0.5
     return (sub + bruit_i).astype(np.float32)
-for c in C:
-    t = c['t0']
-    if c.get('type') == 'impact': x = impact(); pose(fx, x, t, 0.55); pose(fx, conv(x, ir_piece(1.6, 9, 2500)), t, 0.35)
-    elif c.get('type') == 'pause':   # battement de cœur tendu pendant l'attente avant la chute
+def pop(f=720):
+    n = int(SR * 0.16); t = np.arange(n) / SR; return (np.sin(2 * np.pi * np.cumsum(f * (1 + 1.2 * np.exp(-t * 40))) / SR) * env(n, 0.002, 0.05)).astype(np.float32)
+def ding():
+    n = int(SR * 2.4); t = np.arange(n) / SR; x = sum(np.sin(2 * np.pi * f * t) * g for f, g in [(2093, 1), (3136, 0.6), (4186, 0.35), (6272, 0.15)]) * env(n, 0.002, 0.9); return x.astype(np.float32)
+last_wh = -9.0
+for c in sorted(C, key=lambda x: x['t0']):
+    t = c['t0']; ty = c.get('type')
+    if ty == 'impact': x = impact(); g = c.get('force', 1.0); pose(fx, x, t, 0.55 * g); pose(fx, conv(x, ir_piece(1.6, 9, 2500)), t, 0.35 * g)
+    elif ty == 'pause':   # battement de cœur tendu pendant l'attente avant la chute
         for k in np.arange(c['t0'], c['t1'] - 0.1, 0.62):
             b = (np.sin(2 * np.pi * np.cumsum(70 + 40 * np.exp(-np.arange(int(SR * 0.25)) / SR * 30)) / SR) * env(int(SR * 0.25), 0.003, 0.07)).astype(np.float32); pose(fx, b, k, 0.22); pose(fx, b, k + 0.23, 0.12)
-    elif c.get('cut'): pose(fx, whoosh(0.26 + 0.1 * rng.random()), max(0, t - 0.13), 0.10)
+    elif ty == 'entree' and t > 0.1:   # apparition d'un personnage : « pop » brillant + petit souffle qui monte
+        pose(fx, pop(720), t + 0.05, 0.16); pose(fx, whoosh(0.3), max(0, t - 0.05), 0.09)
+    elif ty == 'aura':   # sourire final : souffle qui monte, « ding » brillant, nappe douce, coup grave à l'image figée
+        d = c['t1'] - c['t0']; n = int(SR * d); u = np.linspace(0, 1, n)
+        nappe = sum(np.sin(2 * np.pi * f * np.arange(n) / SR) for f in (110, 164.81, 220, 329.63)) * np.minimum(1, np.arange(n) / SR / 0.8) * np.minimum(1, (n - np.arange(n)) / SR / 0.6)
+        pose(fx, passe_bas(nappe.astype(np.float32), 900), c['t0'], 0.05); pose(fx, conv(passe_bas(nappe.astype(np.float32), 900), ir_piece(1.8, 5, 3000)), c['t0'], 0.04)
+        x = ding(); pose(fx, x, c['t0'] + 0.35, 0.13); pose(fx, conv(x, ir_piece(1.5, 11, 6000)), c['t0'] + 0.35, 0.08)
+        if c.get('freeze_t0'): x = impact(); pose(fx, x, c['freeze_t0'], 0.40)
+        pose(fx, whoosh(0.5), max(0, c['t0'] - 0.2), 0.10)
+    elif c.get('cut') and t - last_wh > 0.9: pose(fx, whoosh(0.22 + 0.1 * rng.random()), max(0, t - 0.1), 0.07); last_wh = t
 # --- bruits de tissu / chaise (au début de chaque réplique pour le locuteur, et sur les réactions) ---
 for i, l in enumerate(spec['lignes']):
     for dt in (-0.12, durs[i] * 0.55):

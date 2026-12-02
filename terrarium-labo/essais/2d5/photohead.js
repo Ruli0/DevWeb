@@ -143,8 +143,9 @@
       const Aj = 0.45 * Wm, jd = Aj * jaw;
       set('jaw', 0, jd); set('jawBand', 0, -jd * clamp(mc, 0, 1));
       const inw = 0.2 * Wm * fu + 0.3 * Wm * pu, ox = 0.07 * Wm * sl + 0.13 * Wm * st;
-      set('cornerA', inw - ox, -0.15 * Wm * sl + 0.01 * Wm * st); set('cornerB', -inw + ox, -0.15 * Wm * sl + 0.01 * Wm * st);
-      set('cheekA', 0, -0.07 * Wm * sl); set('cheekB', 0, -0.07 * Wm * sl);
+      const sA = sl + (p.smileAsym || 0), sB = sl - 0.4 * (p.smileAsym || 0), oxA = 0.07 * Wm * sA + 0.13 * Wm * st, oxB = 0.07 * Wm * sB + 0.13 * Wm * st;
+      set('cornerA', inw - oxA, -0.15 * Wm * sA + 0.01 * Wm * st); set('cornerB', -inw + oxB, -0.15 * Wm * sB + 0.01 * Wm * st);
+      set('cheekA', 0, -0.07 * Wm * sA - 0.02 * Wm * (p.cheekUp || 0)); set('cheekB', 0, -0.07 * Wm * sB - 0.02 * Wm * (p.cheekUp || 0));
       set('upperLip', 0, -(0.14 * ul + 0.05 * fu + 0.03 * pu) * Wm); set('lowerLip', 0, (0.2 * ll + 0.05 * fu) * Wm);
       const bu = p.browUp || 0, bd = p.browDown || 0, bin = p.browInnerUp || 0, by = -0.08 * E * bu + 0.05 * E * bd;
       for (const s of ['A', 'B']) { set('brow' + s, 0, by - (s === 'A' ? 0.08 * E * (p.browUpA || 0) : 0)); set('browIn' + s, (s === 'A' ? 1 : -1) * 0.04 * E * bd, -0.16 * E * bin); }
@@ -276,28 +277,43 @@
         ctx.beginPath(); sp(up, true); sp(lo.slice().reverse(), false); ctx.closePath(); };
       ctx.save(); outline(); ctx.clip();
       const yTop = Math.min(...up.map(q => q[1])) - 1, yBot = Math.max(...lo.map(q => q[1])) + 1;
-      // cavité
-      const cav = ctx.createLinearGradient(0, yTop, 0, yBot); cav.addColorStop(0, rgb(lip, 0.16)); cav.addColorStop(0.5, rgb(lip, 0.26)); cav.addColorStop(1, rgb(lip, 0.34));
+      // cavité : sombre, dégradée (rouge-brun profond), plus claire vers le bas
+      const cav = ctx.createLinearGradient(0, yTop, 0, yBot); cav.addColorStop(0, 'rgb(34,10,12)'); cav.addColorStop(0.55, 'rgb(58,18,20)'); cav.addColorStop(1, 'rgb(84,28,30)');
       ctx.fillStyle = cav; ctx.fillRect(x0 - 2, yTop - 2, x1 - x0 + 4, yBot - yTop + 4);
-      // langue (visible quand la bouche est assez ouverte)
-      if (h > 0.1 * Wm && (p.mouthFunnel || 0) < 0.5) { const tw = hw * 0.62 * (1 - 0.35 * (p.mouthFunnel || 0)), th = Math.min(h * 0.5, 0.22 * Wm), ty = yAt(loS, mx) + 1; const tg = ctx.createRadialGradient(mx, ty - th * 0.5, 1, mx, ty, tw);
-        tg.addColorStop(0, rgb([lip[0] * 0.9 + 60, lip[1] * 0.7 + 25, lip[2] * 0.75 + 30], 0.85)); tg.addColorStop(0.7, rgb([lip[0] * 0.8 + 30, lip[1] * 0.5 + 10, lip[2] * 0.6 + 15], 0.8)); tg.addColorStop(1, rgb(lip, 0.2));
-        ctx.fillStyle = tg; ctx.beginPath(); ctx.ellipse(mx, ty, tw, th, 0, Math.PI, 2 * Math.PI); ctx.fill(); ctx.strokeStyle = rgb(lip, 0.3, 0.7); ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(mx, ty - th * 0.95); ctx.lineTo(mx, ty - th * 0.3); ctx.stroke(); }
-      const teeth = (topF, botF, c0, c1, inset) => { const xa = x0 + inset * hw, xb = x1 - inset * hw, N = 28; const g = ctx.createLinearGradient(0, yTop, 0, yBot);
-        const pth = new Path2D(); for (let i = 0; i <= N; i++) { const x = lerp(xa, xb, i / N), y = topF(x); i ? pth.lineTo(x, y) : pth.moveTo(x, y); } for (let i = N; i >= 0; i--) { const x = lerp(xa, xb, i / N); pth.lineTo(x, botF(x)); } pth.closePath(); return pth; };
+      // langue discrète (bouche bien ouverte seulement)
+      if (h > 0.17 * Wm && (p.mouthFunnel || 0) < 0.5) { const tw = hw * 0.5, th = Math.min(h * 0.38, 0.16 * Wm), ty = yAt(loS, mx) + 1; const tg = ctx.createRadialGradient(mx, ty - th * 0.5, 1, mx, ty, tw);
+        tg.addColorStop(0, 'rgba(170,84,84,0.85)'); tg.addColorStop(0.7, 'rgba(130,56,58,0.8)'); tg.addColorStop(1, 'rgba(70,24,26,0.3)');
+        ctx.fillStyle = tg; ctx.beginPath(); ctx.ellipse(mx, ty, tw, th, 0, Math.PI, 2 * Math.PI); ctx.fill(); }
       const prof = x => 1 - 0.5 * Math.pow((x - mx) / hw, 2);
-      // dents du haut
+      // dents du haut : rangée régulière de dents individuelles blanc chaud, liseré d'ombre fin, ombre de la lèvre, gencive à peine visible, spéculaire doux
       const fu = p.mouthFunnel || 0, thU = Math.min(0.42 * h, 0.105 * Wm) * (1 - 0.75 * fu);
-      if (thU > 1.2) { const pth = teeth(x => yAt(upS, x) - 0.8, x => yAt(upS, x) + thU * prof(x), 0, 0, 0.1); const gr = ctx.createLinearGradient(0, yTop, 0, yTop + thU + 2); gr.addColorStop(0, 'rgb(150,136,120)'); gr.addColorStop(0.3, 'rgb(226,214,194)'); gr.addColorStop(1, 'rgb(196,182,164)');
-        ctx.fillStyle = gr; ctx.fill(pth); ctx.strokeStyle = 'rgba(90,70,60,0.28)'; ctx.lineWidth = 0.7; const nT = 6; for (let k = 1; k < nT; k++) { const x = lerp(x0 + 0.1 * hw, x1 - 0.1 * hw, k / nT) + 0, y = yAt(upS, x); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + thU * prof(x)); ctx.stroke(); } }
-      // dents du bas (plus sombres, dans l'ombre)
-      const thL = Math.min(0.3 * Math.max(0, h - 0.2 * Wm), 0.08 * Wm) * (1 - fu);
-      if (thL > 1.2) { const pth = teeth(x => yAt(loS, x) - thL * prof(x), x => yAt(loS, x) + 0.8, 0, 0, 0.16); const gr = ctx.createLinearGradient(0, yBot - thL - 2, 0, yBot); gr.addColorStop(0, 'rgb(196,184,166)'); gr.addColorStop(1, 'rgb(150,136,122)'); ctx.fillStyle = gr; ctx.fill(pth); }
+      if (thU > 1.2) {
+        const xa = x0 + 0.08 * hw, xb = x1 - 0.08 * hw, span = xb - xa, B = [-1, -0.66, -0.43, -0.22, 0, 0.22, 0.43, 0.66, 1];  // limites des dents (fraction de la demi-largeur)
+        const gumH = Math.min(thU * 0.16, 2.6);
+        for (let i = 0; i < B.length - 1; i++) {
+          const ua = (B[i] + 1) / 2, ub = (B[i + 1] + 1) / 2, ta = xa + ua * span + 0.5, tb = xa + ub * span - 0.5, tm = (ta + tb) / 2, cen = 1 - Math.abs(B[i] + B[i + 1]) * 0.5 * 0.35;
+          const yA = yAt(upS, tm) - 0.8, len = thU * prof(tm) * cen, yB = yA + len, r = Math.min((tb - ta) * 0.45, len * 0.5);
+          const tg = ctx.createLinearGradient(0, yA, 0, yB); tg.addColorStop(0, 'rgb(236,220,204)'); tg.addColorStop(0.28, 'rgb(255,250,240)'); tg.addColorStop(1, 'rgb(246,234,218)');
+          ctx.fillStyle = tg; ctx.beginPath(); ctx.moveTo(ta, yA); ctx.lineTo(tb, yA); ctx.lineTo(tb, yB - r); ctx.quadraticCurveTo(tb, yB, tb - r, yB); ctx.lineTo(ta + r, yB); ctx.quadraticCurveTo(ta, yB, ta, yB - r); ctx.closePath(); ctx.fill();
+          const sg = ctx.createLinearGradient(ta, 0, tb, 0); sg.addColorStop(0, 'rgba(150,108,96,0.38)'); sg.addColorStop(0.22, 'rgba(150,108,96,0)'); sg.addColorStop(0.78, 'rgba(150,108,96,0)'); sg.addColorStop(1, 'rgba(150,108,96,0.38)'); ctx.fillStyle = sg; ctx.fill();
+          if (i === 3 || i === 4) { ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.ellipse(i === 3 ? tb - (tb - ta) * 0.35 : ta + (tb - ta) * 0.35, yA + len * 0.45, Math.max(0.8, (tb - ta) * 0.12), Math.max(1, len * 0.2), 0, 0, 2 * Math.PI); ctx.fill(); } }
+        ctx.strokeStyle = 'rgba(120,80,70,0.30)'; ctx.lineWidth = 0.6; for (let i = 1; i < B.length - 1; i++) { const x = xa + (B[i] + 1) / 2 * span; ctx.beginPath(); ctx.moveTo(x, yAt(upS, x)); ctx.lineTo(x, yAt(upS, x) + thU * prof(x) * 0.95); ctx.stroke(); }
+        // gencive rosée à peine visible + ombre portée de la lèvre haute sur les dents
+        const gg = ctx.createLinearGradient(0, yTop, 0, yTop + gumH + 2); gg.addColorStop(0, 'rgba(196,96,100,0.55)'); gg.addColorStop(1, 'rgba(196,96,100,0)'); ctx.fillStyle = gg; ctx.fillRect(xa, yTop - 1, span, gumH + 2);
+        const ls = ctx.createLinearGradient(0, yTop, 0, yTop + thU * 0.55); ls.addColorStop(0, 'rgba(70,28,26,0.45)'); ls.addColorStop(1, 'rgba(70,28,26,0)'); ctx.fillStyle = ls; ctx.fillRect(xa, yTop - 1, span, thU * 0.55 + 1);
+        ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fillRect(xa + span * 0.08, yTop + thU * 0.5, span * 0.84, Math.max(0.6, thU * 0.06));
+      }
+      // dents du bas : seulement bouche très ouverte, dans l'ombre
+      const thL = Math.min(0.3 * Math.max(0, h - 0.3 * Wm), 0.065 * Wm) * (1 - fu);
+      if (thL > 1.2) { const xa = x0 + 0.2 * hw, xb = x1 - 0.2 * hw; const pth = new Path2D(); for (let i = 0; i <= 20; i++) { const x = lerp(xa, xb, i / 20), y = yAt(loS, x) - thL * prof(x); i ? pth.lineTo(x, y) : pth.moveTo(x, y); } for (let i = 20; i >= 0; i--) { const x = lerp(xa, xb, i / 20); pth.lineTo(x, yAt(loS, x) + 0.8); } pth.closePath();
+        const gr = ctx.createLinearGradient(0, yBot - thL - 2, 0, yBot); gr.addColorStop(0, 'rgb(214,196,178)'); gr.addColorStop(1, 'rgb(140,112,100)'); ctx.fillStyle = gr; ctx.fill(pth); }
       // ombres : bords de bouche + coins + dessous de la lèvre haute
       const sh = ctx.createLinearGradient(x0, 0, x1, 0); sh.addColorStop(0, 'rgba(10,2,2,0.75)'); sh.addColorStop(0.16, 'rgba(10,2,2,0)'); sh.addColorStop(0.84, 'rgba(10,2,2,0)'); sh.addColorStop(1, 'rgba(10,2,2,0.75)'); ctx.fillStyle = sh; ctx.fillRect(x0 - 2, yTop - 2, x1 - x0 + 4, yBot - yTop + 4);
       const sv = ctx.createLinearGradient(0, yTop, 0, yTop + Math.max(3, h * 0.3)); sv.addColorStop(0, 'rgba(10,2,2,0.5)'); sv.addColorStop(1, 'rgba(10,2,2,0)'); ctx.fillStyle = sv; ctx.fillRect(x0 - 2, yTop - 2, x1 - x0 + 4, Math.max(3, h * 0.3) + 2);
       ctx.strokeStyle = rgb(lip, 0.3, 0.55); ctx.lineWidth = 2; ctx.lineJoin = 'round'; outline(); ctx.stroke();
       ctx.restore();
+      // reflets doux sur les lèvres
+      ctx.save(); const ly = yAt(loS, mx) + 0.03 * Wm; ctx.translate(mx, ly); ctx.scale(1, 0.12); const lg = ctx.createRadialGradient(0, 0, 0, 0, 0, hw * 0.45); lg.addColorStop(0, 'rgba(255,240,235,0.30)'); lg.addColorStop(1, 'rgba(255,240,235,0)'); ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(0, 0, hw * 0.45, 0, 2 * Math.PI); ctx.fill(); ctx.restore();
     }
   }
   root.PhotoHead = PhotoHead;
