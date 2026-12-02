@@ -54,7 +54,7 @@ def run(n, slope=0.012):
     # recadrage + demi-résolution
     c = hh[y0:y1]; c = cv2.resize(c,(540,(y1-y0)//2),interpolation=cv2.INTER_AREA)
     q = np.clip(c*65535,0,65535).astype(np.uint16)
-    img = np.dstack([ (q&255), (q>>8) , np.zeros_like(q)]).astype(np.uint8)  # BGR -> R=hi, G=lo
+    img = np.dstack([np.zeros_like(q), q&255, q>>8]).astype(np.uint8)  # cv2 = BGR -> R=hi, G=lo
     cv2.imwrite(os.path.join(H,'cartes',n+'_h.png'),img)
     cv2.imwrite(os.path.join(H,'cartes',n+'_h_vis.png'),cv2.applyColorMap((c*255/1.0).astype(np.uint8),cv2.COLORMAP_TURBO))
     json.dump({'zmax':1.2,'ref':REF,'y0':y0,'y1':y1},open(os.path.join(H,'cartes',n+'_h.json'),'w'))
