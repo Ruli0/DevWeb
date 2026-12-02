@@ -15,6 +15,10 @@ k = Kokoro(f'{M}/kokoro-v1.0.onnx', f'{M}/voices-v1.0.bin')
 SEMI = float(os.environ.get('SEMITONS', '-3')); VIT = float(os.environ.get('VITESSE', '0.88'))
 def grave(src, dst):
     f = 2 ** (SEMI / 12)
+    if os.environ.get('PROFIL') == 'naturel':   # voix la plus réaliste : hauteur native (aucun décalage), chaleur, présence, déssibilisation, compression douce, pièce courte
+        g = f'asetrate=24000*{f:.5f},aresample=24000,atempo={1/f:.5f},' if abs(SEMI) > 0.01 else ''
+        flt = g + 'highpass=f=70,equalizer=f=110:t=q:w=1.2:g=2.5,equalizer=f=2800:t=q:w=1.4:g=1.8,equalizer=f=7200:t=q:w=1:g=-3,deesser=i=0.45,lowpass=f=10500,acompressor=threshold=-24dB:ratio=2:attack=15:release=300:makeup=2,aecho=0.85:0.9:26|52:0.06|0.04,loudnorm=I=-17:TP=-2,apad=pad_dur=0.1'
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', src, '-af', flt + ',aresample=resampler=soxr', '-ar', '44100', dst], check=True); return
     if os.environ.get('PROFIL') == 'charme':   # « beau gosse » : chaleureux, proche du micro, un peu de présence, aigus doux, très légère pièce
         flt = f'asetrate=24000*{f:.5f},aresample=24000,atempo={1/f:.5f},equalizer=f=130:t=q:w=1.2:g=3,equalizer=f=3200:t=q:w=1.2:g=2.5,equalizer=f=7500:t=q:w=1:g=-4,deesser=i=0.5,lowpass=f=9500,acompressor=threshold=-22dB:ratio=3.5:attack=12:release=260:makeup=3,volume=1.5,asoftclip=type=tanh,volume=0.75,aecho=0.8:0.88:45|90:0.12|0.07,loudnorm=I=-16:TP=-1.5,apad=pad_dur=0.1'
     else:
@@ -71,9 +75,19 @@ def dire_expressif(texte, voix, sr=24000):
         a = contour(a, f) * np.linspace(1.0, 0.88 if fin in '.…' else 1.0, 1)[0] if len(a) > 400 else a
         morc += [a, np.zeros(int(sr * (0.22 if fin in '.?!…' and not derniere else 0.09 if fin in ',;' else 0.03)), np.float32)]
     return np.concatenate(morc), sr
+def dire_naturel(texte, voix, sr=24000):
+    """Phrases entières (la prosodie du modèle reste intacte : virgules et questions gérées par lui), peu de découpage, fondus de 25 ms, pauses courtes."""
+    import re
+    ph = [x.strip() for x in re.findall(r'[^.?!…]+(?:\.\.\.|[.?!…])?', texte) if x.strip()]; morc = []
+    for i, p_ in enumerate(ph):
+        a, sr = brut(p_, voix); a = rogner(a, 0.008); fo = min(len(a) // 8, int(sr * 0.025)); a[:fo] *= np.linspace(0, 1, fo); a[-fo:] *= np.linspace(1, 0, fo); morc.append(a)
+        if i < len(ph) - 1: morc.append(np.zeros(int(sr * (0.30 if p_[-1] != '?' else 0.38)), np.float32))
+    return np.concatenate(morc), sr
 def dire(texte, voix, dst, semi=None):
     global SEMI
     if semi is not None: SEMI = semi
+    if os.environ.get('PROFIL') == 'naturel' and '[laugh]' not in texte:
+        a, sr = dire_naturel(texte, voix); tmp = dst + '.brut.wav'; sf.write(tmp, a, sr); grave(tmp, dst); os.remove(tmp); return
     if os.environ.get('PROFIL') == 'charme' and '[laugh]' not in texte:
         a, sr = dire_expressif(texte, voix); tmp = dst + '.brut.wav'; sf.write(tmp, a, sr); grave(tmp, dst); os.remove(tmp); return
     morceaux = []; sr = 24000

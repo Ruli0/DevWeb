@@ -83,13 +83,13 @@
           775
         ]
       ],
-      "profil": "charme",
-      "semitons": -1.5,
-      "vitesse": 0.87
+      "profil": "naturel",
+      "semitons": 0,
+      "vitesse": 0.93
     },
     "O": {
       "nom": "Onyx",
-      "voix": "am_michael*0.5+am_fenrir*0.5",
+      "voix": "am_onyx*0.6+am_adam*0.4",
       "dossier": "videos/dialogues/images/onyx",
       "bouche": {
         "x": 542,
@@ -166,9 +166,9 @@
           776
         ]
       ],
-      "profil": "charme",
-      "semitons": -1.5,
-      "vitesse": 0.87
+      "profil": "naturel",
+      "semitons": 0,
+      "vitesse": 0.93
     },
     "L": {
       "nom": "Lewis",
@@ -249,9 +249,9 @@
           777
         ]
       ],
-      "profil": "charme",
-      "semitons": -1,
-      "vitesse": 0.88
+      "profil": "naturel",
+      "semitons": 0,
+      "vitesse": 0.93
     }
   },
   "lignes": [
