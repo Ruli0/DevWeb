@@ -78,9 +78,9 @@
       for (const x of [-3, -0.6, 1.8, 4.2]) { const l = new T.Mesh(new T.BoxGeometry(0.1, 0.03, 4.4), led); l.position.set(x, 3.48, 0.8); scene.add(l); }
 
       // --- personnages ---
-      const A = R.mannequin({ costume: 'rayé', cravate: '#7b1520', chemise: '#e9ecf2', carrure: 1.16, cheveux: 0x15100c, peau: '#c98e6a', barbe: true });
+      const A = R.mannequin({ costume: 'rayé', cravate: '#7b1520', chemise: '#e9ecf2', carrure: 1.16, cheveux: 0x080605, peau: '#c98e6a', barbe: true });
       A.group.position.set(-0.65, 0, 0.1); A.group.rotation.y = 0.55; scene.add(A.group);
-      const B = R.mannequin({ costume: 'bleu', cravate: '#caa23a', chemise: '#dfe7f0', carrure: 1.04, cheveux: 0x3a2412, peau: '#e0b08c', barbe: false, taille: 0.97 });
+      const B = R.mannequin({ costume: 'bleu', cravate: '#caa23a', chemise: '#dfe7f0', carrure: 1.04, cheveux: 0x1e1209, peau: '#e0b08c', barbe: false, taille: 0.97 });
       B.group.position.set(0.7, 0, 0.35); B.group.rotation.y = -0.95; scene.add(B.group);
       A.group.visible = true; B.group.visible = o.interlocuteur;
 
@@ -105,6 +105,7 @@
       // plans de démonstration (unités : mètres)
       const C = R.Cine, heroPoitrine = [-0.62, 1.52, 0.1];
       dec.plans = {
+        portrait: C.travelling([-0.35, 1.68, 1.55], [-0.4, 1.68, 1.35], [-0.65, 1.66, 0.1], 3, { handheld: 0.2, focusSur: [-0.65, 1.66, 0.1], ouverture: 1.6 }),
         travelling: C.travelling([-0.2, 1.5, 4.2], [-0.45, 1.52, 2.7], heroPoitrine, 4, { handheld: 0.25, focusSur: heroPoitrine, ouverture: 1.5 }),
         contrePlongee: C.contrePlongee([-0.1, 0.55, 2.7], [-0.62, 1.55, 0.1], 3, { handheld: 0.3, focusSur: [-0.62, 1.6, 0.1], ouverture: 1.4 }),
         plongee: C.plongee([0.5, 2.5, 2.8], [-0.4, 1.0, 0.2], 3, { handheld: 0.3, focusSur: [-0.4, 1.0, 0.2], ouverture: 1.4 }),

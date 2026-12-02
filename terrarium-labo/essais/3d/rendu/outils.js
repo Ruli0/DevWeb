@@ -33,7 +33,7 @@
 
   // ---------- profil de torse (y, demi-largeur x, demi-épaisseur z) ----------
   function torseGeo(carrure) {
-    const prof = [[0.86, 0.19, 0.115], [0.98, 0.185, 0.115], [1.12, 0.20, 0.12], [1.28, 0.25, 0.135], [1.40, 0.285, 0.14], [1.47, 0.255, 0.125], [1.52, 0.12, 0.09], [1.55, 0.07, 0.07]];
+    const prof = [[0.86, 0.19, 0.115], [0.98, 0.185, 0.115], [1.12, 0.20, 0.12], [1.28, 0.25, 0.135], [1.39, 0.29, 0.14], [1.465, 0.27, 0.125], [1.52, 0.12, 0.09], [1.55, 0.07, 0.07]];
     const A = 40, pos = [], uv = [], idx = [];
     prof.forEach(([y, rx, rz], i) => { for (let a = 0; a <= A; a++) { const th = a / A * Math.PI * 2, s = Math.sin(th), c = Math.cos(th);
       pos.push(s * rx * (i > 0 && i < 6 ? carrure : 1), y, c * rz); uv.push(a / A * 3, y * 1.2); } });
@@ -97,50 +97,51 @@
     const cyl = (rt, rb, mt) => { const m = new T.Mesh(new T.CylinderGeometry(rt, rb, 1, 18), mt); body.add(cast(m)); return m; };
     for (const m of [-1, 1]) {
       const b = { m, haut: cyl(0.067 * o.carrure, 0.056, suit), avant: cyl(0.055, 0.042, suit), poignet: cyl(0.044, 0.044, shirt),
-        epaule: new T.Mesh(new T.SphereGeometry(0.087 * o.carrure, 20, 14), suit), coude: new T.Mesh(new T.SphereGeometry(0.056, 14, 10), suit), main: new T.Mesh(new T.SphereGeometry(0.5, 16, 12), skin) };
+        epaule: new T.Mesh(new T.SphereGeometry(0.074 * o.carrure, 20, 14), suit), coude: new T.Mesh(new T.SphereGeometry(0.056, 14, 10), suit), main: new T.Mesh(new T.SphereGeometry(0.5, 16, 12), skin) };
       b.main.scale.set(0.085, 0.045, 0.11); [b.epaule, b.coude, b.main].forEach(x => body.add(cast(x))); bras.push(b);
     }
     const _y = new T.Vector3(0, 1, 0);
     const seg = (mesh, A, B, ext) => { const d = new T.Vector3().subVectors(B, A), len = d.length(); mesh.position.copy(A).addScaledVector(d, 0.5); mesh.scale.set(1, len + (ext || 0), 1); mesh.quaternion.setFromUnitVectors(_y, d.normalize()); };
     // tête
     const tete = new T.Group(); tete.position.set(0, 1.63, 0.012); body.add(tete);
-    const crane = new T.Mesh(new T.SphereGeometry(1, 40, 30), skin); crane.scale.set(0.088, 0.112, 0.1); crane.position.y = 0.09; tete.add(cast(crane));
-    const machoire = new T.Mesh(new T.SphereGeometry(1, 32, 22), skin); machoire.scale.set(0.083, 0.082, 0.088); machoire.position.set(0, 0.0, 0.012); tete.add(cast(machoire));
-    const menton = new T.Mesh(new T.SphereGeometry(1, 20, 14), skin); menton.scale.set(0.045, 0.036, 0.04); menton.position.set(0, -0.052, 0.062); tete.add(cast(menton));
-    const hair = new T.MeshStandardMaterial({ color: o.cheveux, roughness: 0.55 });
-    const cheveux = new T.Mesh(new T.SphereGeometry(1, 36, 24, 0, Math.PI * 2, 0, Math.PI * 0.56), hair); cheveux.scale.set(0.094, 0.118, 0.108); cheveux.position.set(0, 0.092, -0.006); cheveux.rotation.x = -0.14; tete.add(cast(cheveux));
+    const crane = new T.Mesh(new T.SphereGeometry(1, 40, 30), skin); crane.scale.set(0.097, 0.124, 0.109); crane.position.y = 0.095; tete.add(cast(crane));
+    const machoire = new T.Mesh(new T.SphereGeometry(1, 32, 22), skin); machoire.scale.set(0.09, 0.088, 0.096); machoire.position.set(0, 0.0, 0.012); tete.add(cast(machoire));
+    const menton = new T.Mesh(new T.SphereGeometry(1, 20, 14), skin); menton.scale.set(0.04, 0.026, 0.03); menton.position.set(0, -0.06, 0.07); tete.add(cast(menton));
+    const hair = new T.MeshStandardMaterial({ color: o.cheveux, roughness: 0.9, envMapIntensity: 0.15 });
+    const cheveux = new T.Mesh(new T.SphereGeometry(1, 36, 24, 0, Math.PI * 2, 0, Math.PI * 0.47), hair); cheveux.scale.set(0.104, 0.134, 0.119); cheveux.position.set(0, 0.098, -0.008); cheveux.rotation.x = 0.12; tete.add(cast(cheveux));
     // la face
     let bouche = null, paupieres = [], yeux = [];
     if (o.detail) {
-      const nez = new T.Mesh(new T.SphereGeometry(1, 16, 12), skin); nez.scale.set(0.015, 0.032, 0.026); nez.position.set(0, 0.062, 0.103); nez.rotation.x = 0.35; tete.add(nez);
-      const bout = new T.Mesh(new T.SphereGeometry(1, 14, 10), skin); bout.scale.set(0.022, 0.017, 0.02); bout.position.set(0, 0.036, 0.116); tete.add(bout);
+      const nez = new T.Mesh(new T.SphereGeometry(1, 16, 12), skin); nez.scale.set(0.015, 0.032, 0.026); nez.position.set(0, 0.058, 0.112); nez.rotation.x = 0.35; tete.add(nez);
+      const bout = new T.Mesh(new T.SphereGeometry(1, 14, 10), skin); bout.scale.set(0.022, 0.017, 0.02); bout.position.set(0, 0.032, 0.123); tete.add(bout);
       for (const m of [-1, 1]) {
         const ail = new T.Mesh(new T.SphereGeometry(1, 10, 8), skin); ail.scale.set(0.011, 0.014, 0.014); ail.position.set(m * 0.017, 0.036, 0.108); tete.add(ail);
-        const orb = new T.Mesh(new T.SphereGeometry(1, 20, 14), new T.MeshStandardMaterial({ color: 0x7a4a3a, map: skinT, roughness: 0.7 })); orb.scale.set(0.028, 0.017, 0.016); orb.position.set(m * 0.037, 0.09, 0.083); tete.add(orb);
-        const oeil = new T.Group(); oeil.position.set(m * 0.037, 0.09, 0.087);
+        const orb = new T.Mesh(new T.SphereGeometry(1, 20, 14), new T.MeshStandardMaterial({ color: 0xb98a78, map: skinT, roughness: 0.7 })); orb.scale.set(0.03, 0.02, 0.018); orb.position.set(m * 0.038, 0.088, 0.093); if (false) tete.add(orb);
+        const oeil = new T.Group(); oeil.position.set(m * 0.038, 0.088, 0.098);
         const sc = new T.Mesh(new T.SphereGeometry(0.0125, 18, 14), new T.MeshStandardMaterial({ color: 0xf1ede8, roughness: 0.25 })); oeil.add(sc);
-        const ir = new T.Mesh(new T.SphereGeometry(0.0072, 14, 10), new T.MeshStandardMaterial({ color: 0x35271c, roughness: 0.2, metalness: 0.2 })); ir.position.z = 0.0085; oeil.add(ir);
-        const pu = new T.Mesh(new T.SphereGeometry(0.0033, 10, 8), new T.MeshBasicMaterial({ color: 0x000000 })); pu.position.z = 0.0145; oeil.add(pu); tete.add(oeil); yeux.push(oeil);
-        const pau = new T.Mesh(new T.SphereGeometry(0.0138, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), skin); pau.position.set(m * 0.037, 0.09, 0.087); pau.rotation.x = 0.0; tete.add(pau); paupieres.push(pau);
-        const sourcil = new T.Mesh(new T.BoxGeometry(0.052, 0.011, 0.02), hair); sourcil.position.set(m * 0.04, 0.118, 0.093); sourcil.rotation.z = -m * 0.12; sourcil.rotation.y = m * 0.4; tete.add(sourcil);
+        const ir = new T.Mesh(new T.SphereGeometry(0.0078, 14, 10), new T.MeshStandardMaterial({ color: 0x35271c, roughness: 0.2, metalness: 0.2 })); ir.position.z = 0.0085; oeil.add(ir);
+        const pu = new T.Mesh(new T.SphereGeometry(0.0038, 10, 8), new T.MeshBasicMaterial({ color: 0x000000 })); pu.position.z = 0.0145; oeil.add(pu); tete.add(oeil); yeux.push(oeil);
+        const pau = new T.Mesh(new T.SphereGeometry(0.0138, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), skin); pau.position.set(m * 0.038, 0.088, 0.098); pau.rotation.x = 0.0; tete.add(pau); paupieres.push(pau);
+        const sourcil = new T.Mesh(new T.BoxGeometry(0.052, 0.011, 0.02), hair); sourcil.position.set(m * 0.04, 0.118, 0.104); sourcil.rotation.z = -m * 0.12; sourcil.rotation.y = m * 0.4; tete.add(sourcil);
         const oreille = new T.Mesh(new T.SphereGeometry(1, 12, 10), skin); oreille.scale.set(0.01, 0.026, 0.017); oreille.position.set(m * 0.088, 0.065, -0.006); tete.add(oreille);
-        const pomm = new T.Mesh(new T.SphereGeometry(1, 14, 10), skin); pomm.scale.set(0.03, 0.022, 0.02); pomm.position.set(m * 0.05, 0.045, 0.085); tete.add(pomm);
+        const pomm = new T.Mesh(new T.SphereGeometry(1, 14, 10), skin); pomm.scale.set(0.034, 0.02, 0.012); pomm.position.set(m * 0.052, 0.04, 0.09); 
       }
-      const bg = new T.Group(); bg.position.set(0, 0.0, 0.096); tete.add(bg);
-      const bi = new T.Mesh(new T.SphereGeometry(1, 20, 12), new T.MeshStandardMaterial({ color: 0x8c4c42, roughness: 0.5 })); bi.scale.set(0.028, 0.0045, 0.009); bi.position.set(0, -0.006, 0); bg.add(bi);
-      const bs = new T.Mesh(new T.SphereGeometry(1, 20, 12), new T.MeshStandardMaterial({ color: 0x9a554a, roughness: 0.5 })); bs.scale.set(0.03, 0.0052, 0.009); bs.position.set(0, 0.0035, 0); bg.add(bs);
+      const bg = new T.Group(); bg.position.set(0, -0.003, 0.1); tete.add(bg);
+      const bi = new T.Mesh(new T.SphereGeometry(1, 20, 12), new T.MeshStandardMaterial({ color: 0x8c4c42, roughness: 0.5 })); bi.scale.set(0.03, 0.0055, 0.011); bi.position.set(0, -0.006, 0); bg.add(bi);
+      const bs = new T.Mesh(new T.SphereGeometry(1, 20, 12), new T.MeshStandardMaterial({ color: 0x9a554a, roughness: 0.5 })); bs.scale.set(0.032, 0.0062, 0.011); bs.position.set(0, 0.0035, 0); bg.add(bs);
       const cav = new T.Mesh(new T.SphereGeometry(1, 16, 10), new T.MeshBasicMaterial({ color: 0x1c0806 })); cav.scale.set(0.024, 0.001, 0.006); cav.position.set(0, -0.0005, -0.001); bg.add(cav);
       bouche = { bg, bi, cav };
-      if (o.barbe) { const bm = new T.Mesh(new T.SphereGeometry(1, 36, 20, Math.PI * 0.1, Math.PI * 1.8, Math.PI * 0.42, Math.PI * 0.42), new T.MeshStandardMaterial({ map: barbeTex('18,12,9'), transparent: true, roughness: 0.9, depthWrite: false })); bm.scale.set(0.0845, 0.083, 0.0895); bm.position.set(0, 0.0, 0.012); bm.rotation.y = Math.PI; tete.add(bm); }
+      if (o.barbe) { const bm = new T.Mesh(new T.SphereGeometry(1, 36, 20, Math.PI / 2 - 1.3, 2.6, Math.PI * 0.46, Math.PI * 0.4), new T.MeshStandardMaterial({ map: barbeTex('18,12,9'), transparent: true, roughness: 0.9, depthWrite: false })); bm.scale.set(0.0925, 0.09, 0.0985); bm.position.set(0, 0.0, 0.012); tete.add(bm); }
     }
     // pose
-    const S = [new T.Vector3(-0.255 * o.carrure, 1.44, 0), new T.Vector3(0.255 * o.carrure, 1.44, 0)];
+    const S = [new T.Vector3(-0.262 * o.carrure, 1.405, -0.005), new T.Vector3(0.262 * o.carrure, 1.405, -0.005)];
     const PRES = {
-      repos: (m, t) => [new T.Vector3(m * 0.30, 0.83, 0.07), new T.Vector3(m * 0.5, -0.4, -0.7)],
+      repos: (m, t) => [new T.Vector3(m * 0.275, 0.88, 0.09), new T.Vector3(m * 0.5, -0.4, -0.7)],
       poche: (m) => [new T.Vector3(m * 0.19, 0.95, 0.12), new T.Vector3(m * 1.0, 0.0, -0.9)],
       croises: (m) => [new T.Vector3(-m * 0.17, 1.2 - (m > 0 ? 0.0 : 0.04), 0.2 + (m > 0 ? 0.03 : 0)), new T.Vector3(m * 0.15, -1.0, 0.2)],
-      geste: (m, t) => m > 0 ? [new T.Vector3(0.25 + 0.04 * Math.sin(t * 2.7), 1.27 + 0.06 * Math.sin(t * 3.9), 0.32 + 0.05 * Math.sin(t * 2.1)), new T.Vector3(0.5, -0.7, -0.5)] : [new T.Vector3(-0.30, 0.83, 0.07), new T.Vector3(-0.5, -0.4, -0.7)],
-      boutonne: (m, t) => m > 0 ? [new T.Vector3(0.06, 1.12, 0.17), new T.Vector3(0.8, -0.3, -0.4)] : [new T.Vector3(-0.30, 0.83, 0.07), new T.Vector3(-0.5, -0.4, -0.7)],
+      geste: (m, t) => m > 0 ? [new T.Vector3(0.25 + 0.04 * Math.sin(t * 2.7), 1.27 + 0.06 * Math.sin(t * 3.9), 0.32 + 0.05 * Math.sin(t * 2.1)), new T.Vector3(0.5, -0.7, -0.5)] : [new T.Vector3(-0.275, 0.88, 0.09), new T.Vector3(-0.5, -0.4, -0.7)],
+      photo: (m, t) => [new T.Vector3(m * 0.055 + 0.01 * Math.sin(t * 5 + m), 1.6, 0.27), new T.Vector3(m * 1.0, -0.6, 0.0)],
+      boutonne: (m, t) => m > 0 ? [new T.Vector3(0.06, 1.12, 0.17), new T.Vector3(0.8, -0.3, -0.4)] : [new T.Vector3(-0.275, 0.88, 0.09), new T.Vector3(-0.5, -0.4, -0.7)],
     };
     const E = new T.Vector3(), tmp = new T.Vector3(), tmp2 = new T.Vector3();
     function ik(S0, H, pole) {

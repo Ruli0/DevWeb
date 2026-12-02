@@ -1,0 +1,58 @@
+<!doctype html><body style="margin:0;background:#000">
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {FBXLoader} from 'three/addons/loaders/FBXLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js';
+const q=new URLSearchParams(location.search);
+const W=540,H=960;
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);r.setPixelRatio(1);
+r.outputEncoding=THREE.sRGBEncoding;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.0;
+r.shadowMap.enabled=true;document.body.appendChild(r.domElement);
+const s=new THREE.Scene();s.background=new THREE.Color(0x20242e);
+s.add(new THREE.HemisphereLight(0xbcc8ff,0x403830,0.9));
+const k=new THREE.DirectionalLight(0xfff0e0,2.4);k.position.set(1.5,2.2,2.5);s.add(k);
+const rim=new THREE.DirectionalLight(0x88aaff,1.6);rim.position.set(-2,1.5,-2);s.add(rim);
+const f=new THREE.DirectionalLight(0xffffff,0.5);f.position.set(-2,0.5,2);s.add(f);
+const url=q.get('m');
+const ld=url.endsWith('.fbx')?new FBXLoader():new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const obj=await new Promise((ok,ko)=>ld.load(url,g=>ok(g.scene||g),null,ko));
+const root=obj;s.add(root);
+// rocketbox textures
+const tex=q.get('tex');
+if(tex){const {TGALoader}=await import('three/addons/loaders/TGALoader.js');const tl=new TGALoader();
+ const L=n=>{const t=tl.load(`${tex}_${n}.tga`);t.encoding=THREE.sRGBEncoding;t.flipY=true;return t};
+ root.traverse(o=>{if(o.isMesh){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach((m,i)=>{
+  const nm=(m.name||'');let part=/head/.test(nm)?'head':/opacity/.test(nm)?'opacity':'body';
+  const nm2=new THREE.MeshStandardMaterial({map:L(part+'_color'),roughness:0.6,metalness:0,skinning:true});
+  if(part==='opacity'){nm2.transparent=true;nm2.alphaTest=0.4;nm2.side=THREE.DoubleSide;}
+  if(part!=='opacity'){nm2.normalMap=(()=>{const t=tl.load(`${tex}_${part}_normal.tga`);return t})();}
+  o.material=Array.isArray(o.material)?(ms[i]=nm2,ms):nm2;window.__mats=(window.__mats||[]).concat(nm+':'+part);});
+  o.frustumCulled=false;}});}
+// optional pose / expression
+const mix=obj.animations?null:null;
+const clips=(obj.animations)||[];
+root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;}});
+const morphs=JSON.parse(q.get('morph')||'{}');
+root.traverse(o=>{if(o.isMesh&&o.morphTargetDictionary){for(const [n,v] of Object.entries(morphs)){const i=o.morphTargetDictionary[n];if(i!==undefined)o.morphTargetInfluences[i]=v;}}});
+if(q.get('rot'))root.rotation.y=+q.get('rot');
+if(q.get('scale'))root.scale.setScalar(+q.get('scale'));
+root.updateMatrixWorld(true);
+// head target: find bone named head or use bbox
+let box=new THREE.Box3().setFromObject(root);
+let hy=+(q.get('hy')||0); // head center y override
+const top=box.max.y,h=box.max.y-box.min.y;
+let hb=null;root.traverse(o=>{if(o.isBone&&/(^|[^a-z])head$/i.test(o.name.replace(/[_ ]/g,' ').trim().split(' ').pop()))hb=hb||o});
+const hp=hb?hb.getWorldPosition(new THREE.Vector3()):null;
+const cy=q.get('cy')?+q.get('cy'):(hp?hp.y+(+(q.get('hoff')||0.06)):top-h*0.09);
+const d=q.get('d')?+q.get('d'):0.8;
+const ang=+(q.get('ang')||0)*Math.PI/180;
+const cam=new THREE.PerspectiveCamera(+(q.get('fov')||28),W/H,0.01,100);
+const cx=hp?hp.x:(box.max.x+box.min.x)/2,cz=hp?hp.z:(box.max.z+box.min.z)/2;
+cam.position.set(cx+Math.sin(ang)*d,cy+d*0.03,cz+Math.cos(ang)*d);cam.lookAt(cx,cy,cz);
+r.render(s,cam);
+window.__info={hb:hb&&hb.name,hp,h,top,morphs:Object.keys(morphs).length,clips:clips.map(c=>c.name)};
+window.__done=true;
+</script>

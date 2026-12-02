@@ -6,7 +6,7 @@
 //   node rendu.js video decor sortie.mp4 [preset] [secondes] [w] [h]
 // À lancer avec « taskset -c 0,1 » pour limiter à 2 coeurs.
 const fs = require('fs'), path = require('path'), { spawn, execFileSync } = require('child_process');
-const { chromium } = require(path.resolve(__dirname, '../../../node_modules/playwright'));
+const { chromium } = require('playwright');
 const ARGS = ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files'];
 const URL = (o) => 'file://' + path.join(__dirname, 'demo.html') + '?' + new URLSearchParams(o).toString();
 async function ouvrir(b, o) {
