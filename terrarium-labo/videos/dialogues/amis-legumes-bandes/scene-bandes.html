@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:#000;overflow:hidden}#s{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#161a24,#07080c)}
+.b{position:absolute;left:80px;width:820px;height:170px;border-radius:22px;overflow:hidden;box-shadow:0 0 0 3px #ffffff18,0 14px 40px #000a;transition:none}
+.b .im{position:absolute;left:0;top:0;width:820px;height:170px;background-repeat:no-repeat}
+.b .l{position:absolute;border-radius:50%}
+.b .v{position:absolute;inset:0;background:#000}
+.bu{position:absolute;left:80px;width:820px;box-sizing:border-box;padding:16px 26px 18px;border-radius:30px;background:#fbfbfd;color:#14151b;font:800 40px/1.1 'DejaVu Sans','Arial Black',sans-serif;text-align:center;opacity:0;transform-origin:50% 0%}
+.bu .n{display:block;font:800 21px/1 'DejaVu Sans',sans-serif;letter-spacing:3px;margin-bottom:6px;text-transform:uppercase}
+.bu .q{position:absolute;top:-22px;width:0;height:0;border-left:20px solid transparent;border-right:20px solid transparent;border-bottom:26px solid #fbfbfd}
+#ia{position:absolute;left:80px;top:294px;width:820px;text-align:center;font:700 22px sans-serif;color:#fff;opacity:.8;text-shadow:0 2px 6px #000}
+</style></head><body><div id="s"><div id="ia">Contenu généré par IA</div>
+<div class="b" id="b-M" style="top:320px"><div class="im" style="background-image:url('file:///home/user/DevWeb/terrarium-labo/videos/dialogues/images/michael/base.png');background-size:2767.5px 4920px;background-position:-973.75px -1903.9375px"></div><div class="l" id="l-M-0" style="left:197.3125px;top:66.625px;width:169.125px;height:30.75px;background:rgb(217,166,126);opacity:0"></div><div class="l" id="l-M-1" style="left:466.375px;top:66.625px;width:169.125px;height:30.75px;background:rgb(216,169,128);opacity:0"></div><div class="v" id="v-M"></div></div>
+  <div class="bu" id="bu-M" style="top:514px;border:6px solid #f2c14e"><span class="q" style="left:390px;border-bottom-color:#f2c14e;top:-34px"></span><span class="q" style="left:390px"></span><span class="n" style="color:#f2c14e">Michael</span><span class="t"></span></div><div class="b" id="b-O" style="top:720px"><div class="im" style="background-image:url('file:///home/user/DevWeb/terrarium-labo/videos/dialogues/images/onyx/base.png');background-size:2767.5px 4920px;background-position:-973.75px -1903.9375px"></div><div class="l" id="l-O-0" style="left:189.625px;top:69.1875px;width:169.125px;height:30.75px;background:rgb(213,157,116);opacity:0"></div><div class="l" id="l-O-1" style="left:456.125px;top:69.1875px;width:169.125px;height:30.75px;background:rgb(217,163,126);opacity:0"></div><div class="v" id="v-O"></div></div>
+  <div class="bu" id="bu-O" style="top:914px;border:6px solid #38b6a8"><span class="q" style="left:390px;border-bottom-color:#38b6a8;top:-34px"></span><span class="q" style="left:390px"></span><span class="n" style="color:#38b6a8">Onyx</span><span class="t"></span></div><div class="b" id="b-L" style="top:1120px"><div class="im" style="background-image:url('file:///home/user/DevWeb/terrarium-labo/videos/dialogues/images/lewis/base.png');background-size:2767.5px 4920px;background-position:-973.75px -1903.9375px"></div><div class="l" id="l-L-0" style="left:197.3125px;top:71.75px;width:169.125px;height:30.75px;background:rgb(234,207,182);opacity:0"></div><div class="l" id="l-L-1" style="left:461.25px;top:71.75px;width:169.125px;height:30.75px;background:rgb(236,206,183);opacity:0"></div><div class="v" id="v-L"></div></div>
+  <div class="bu" id="bu-L" style="top:1314px;border:6px solid #9a8cff"><span class="q" style="left:390px;border-bottom-color:#9a8cff;top:-34px"></span><span class="q" style="left:390px"></span><span class="n" style="color:#9a8cff">Lewis</span><span class="t"></span></div>
+</div>
+<script>
+const ORD=["M","O","L"], L=[{"qui":"M","texte":"Onyx, I was wondering something.","t0":0.25,"d":1.908866},{"qui":"O","texte":"Hmm?","t0":3.059,"d":0.651837},{"qui":"M","texte":"Where do you buy your vegetables?","t0":4.411,"d":1.959546},{"qui":"O","texte":"At the supermarket. Why?","t0":7.17,"d":2.203084},{"qui":"M","texte":"Exactly. We should warn the farmers.","t0":10.173,"d":2.83195},{"qui":"O","texte":"Warn them? About what?","t0":13.805,"d":2.166961},{"qui":"M","texte":"They spend their whole lives growing vegetables... without knowing they can just buy them.","t0":16.772,"d":5.358707},{"qui":"O","texte":"Wow. Nobody ever told them?","t0":23.231,"d":2.525215},{"qui":"L","texte":"I'm a farmer.","t0":26.756,"d":1.42254},{"qui":"M","texte":"Perfect. Then you can tell them.","t0":29.279,"d":2.564535},{"qui":"O","texte":"Tell them it's aisle seven.","t0":32.743,"d":1.652041}], EY={"M":[[490,775],[595,775]],"O":[[487,776],[591,776]],"L":[[490,777],[593,777]]}, S=2.5625;
+function maj(t){
+  let i=-1; for(let k=0;k<L.length;k++) if(t>=L[k].t0-0.02) i=k;
+  const l=i>=0?L[i]:null, tl=l?t-l.t0:-1, actif=l&&tl>=-0.02&&tl<=l.d+0.5;
+  for(const k of ORD){
+    const parle=actif&&l.qui===k, b=document.getElementById('b-'+k), bu=document.getElementById('bu-'+k);
+    document.getElementById('v-'+k).style.opacity=parle?0:0.42;                      // les autres sont assombris
+    const resp=1+0.006*Math.sin(t*1.9), z=parle?1.018+0.01*Math.min(1,tl/Math.max(l.d,0.5)):1; b.style.transform='scale('+(z*resp)+')';
+    // clignement (rythme propre à chaque personnage)
+    const ph=(t+(k.charCodeAt(0)%7)*0.37)%3.6, c=ph<0.16?1-Math.abs(ph/0.16*2-1):0;
+    EY[k].forEach((_,n)=>{const e=document.getElementById('l-'+k+'-'+n); e.style.opacity=c>0.05?1:0; e.style.height=(2+13*c)*S+'px'; e.style.marginTop=(-(2+13*c)*S/2+6*S)+'px';});
+    // bulle : apparition en rebond, disparition rapide
+    if(parle){ const a=Math.min(1,tl/0.2), ease=1-Math.pow(1-a,3)*Math.cos(a*9)*0.35, out=Math.max(0,1-Math.max(0,tl-l.d)/0.25);
+      bu.style.opacity=Math.min(1,tl/0.1)*out; bu.style.transform='scale('+(0.6+0.4*ease)+')'; bu.querySelector('.t').textContent=l.texte; }
+    else { bu.style.opacity=0; }
+  }
+}
+</script></body></html>
