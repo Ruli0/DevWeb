@@ -54,10 +54,8 @@
       const verre = new T.Mesh(new T.PlaneGeometry(24, 3.6), new T.MeshStandardMaterial({ color: 0x9fc4e0, roughness: 0.02, metalness: 0.0, transparent: true, opacity: 0.07, envMapIntensity: 1.6, depthWrite: false }));
       verre.position.set(0, 1.8, -3.38); scene.add(verre);
       // skyline (3 plans parallaxe, éclairés à plat, > 1 pour le bloom)
-      const ville = [];
-      [[-34, 150, 0xffffff, 41], [-52, 210, 0xd8e4f4, 77]].forEach(([z, wd, c, sd], i) => { const col = new T.Color(c).multiplyScalar(i ? 1.15 : 1.3);
-        const m = new T.Mesh(new T.PlaneGeometry(wd, wd * 2 * (1 / 2) * 0.75), new T.MeshBasicMaterial({ map: skylineTex(sd), color: col, transparent: !!i, fog: false })); m.position.set(0, wd * 0.375 * 0.5 - 4 + (i ? 4 : 0), z); scene.add(m); ville.push(m); });
-      ville[0].material.map.repeat.set(1, 1); ville[1].visible = false; ville[0].position.y = 18;
+      const ville = [new T.Mesh(new T.PlaneGeometry(130, 65), new T.MeshBasicMaterial({ map: skylineTex(41), color: new T.Color(1.35, 1.3, 1.25), fog: false }))];
+      ville[0].position.set(0, 8, -36); scene.add(ville[0]);
 
       // --- mobilier ---
       const bureauMat = std(0x241810, 0.28, 0.0, { envMapIntensity: 0.8 });
