@@ -5,6 +5,7 @@ Voix anglaise posée et grave (Kokoro, hors ligne) : génère une phrase ou tout
   python3 scripts/voix-en.py dialogue videos/dialogues/<id>.json [voix] → videos/dialogues/<id>/l1.wav … + ecoute.mp3 (une par réplique ; voix de chaque personnage = champ "voix" (+ "semitons" facultatif), sinon l'argument)
 Modèles (hors dépôt) : /tmp/voix-modeles/kokoro-v1.0.onnx et voices-v1.0.bin (GitHub : thewh1teagle/kokoro-onnx, release model-files-v1.0).
 Traitement « grave et posé » : vitesse 0,88, hauteur −3 demi-tons (conservant la vitesse), graves +4 dB, aigus adoucis, compression douce.
+Profil « beau gosse » : PROFIL=charme (chaleureux, présence, léger écho de pièce) ; ex. PROFIL=charme SEMITONS=-1.5 VITESSE=0.92.
 Une voix générée = vidéo à signaler « contenu généré par IA ».
 """
 import sys, os, json, subprocess, numpy as np, soundfile as sf
@@ -14,7 +15,10 @@ k = Kokoro(f'{M}/kokoro-v1.0.onnx', f'{M}/voices-v1.0.bin')
 SEMI = float(os.environ.get('SEMITONS', '-3')); VIT = float(os.environ.get('VITESSE', '0.88'))
 def grave(src, dst):
     f = 2 ** (SEMI / 12)
-    flt = f'asetrate=24000*{f:.5f},aresample=24000,atempo={1/f:.5f},equalizer=f=110:t=q:w=1.2:g=4,equalizer=f=6500:t=q:w=1:g=-4,acompressor=threshold=-18dB:ratio=2.5:attack=15:release=200,loudnorm=I=-16:TP=-1.5,apad=pad_dur=0.1'
+    if os.environ.get('PROFIL') == 'charme':   # « beau gosse » : chaleureux, proche du micro, un peu de présence, aigus doux, très légère pièce
+        flt = f'asetrate=24000*{f:.5f},aresample=24000,atempo={1/f:.5f},equalizer=f=130:t=q:w=1.2:g=3,equalizer=f=3200:t=q:w=1.2:g=2.5,equalizer=f=7500:t=q:w=1:g=-4,acompressor=threshold=-20dB:ratio=3:attack=10:release=180:makeup=2,aecho=0.8:0.85:35|70:0.10|0.06,loudnorm=I=-16:TP=-1.5,apad=pad_dur=0.1'
+    else:
+        flt = f'asetrate=24000*{f:.5f},aresample=24000,atempo={1/f:.5f},equalizer=f=110:t=q:w=1.2:g=4,equalizer=f=6500:t=q:w=1:g=-4,acompressor=threshold=-18dB:ratio=2.5:attack=15:release=200,loudnorm=I=-16:TP=-1.5,apad=pad_dur=0.1'
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', src, '-af', flt, '-ar', '44100', dst], check=True)
 def brut(texte, voix, vitesse=None):
     a, sr = k.create(texte, voice=voix, speed=vitesse or VIT, lang='en-us' if voix.startswith('a') else 'en-gb'); return a.astype(np.float32), sr
@@ -43,7 +47,7 @@ def dire(texte, voix, dst, semi=None):
 if sys.argv[1] == 'essais':
     d = sys.argv[2]; os.makedirs(d, exist_ok=True)
     for v in (sys.argv[3:] or ['am_michael', 'am_onyx', 'am_adam', 'bm_george', 'bm_lewis']):
-        if v in k.get_voices(): dire("Tell me about yourself. Take your time. I have all day.", v, f'{d}/{v}.wav'); print(v)
+        if v in k.get_voices(): dire(os.environ.get('PHRASE', "Tell me about yourself. Take your time. I have all day."), v, f'{d}/{v}.wav'); print(v)
 else:
     spec = json.load(open(sys.argv[2])); voix = sys.argv[3]; d = os.path.join(os.path.dirname(sys.argv[2]), spec['id']); os.makedirs(d, exist_ok=True)
     P = spec.get('personnages', {}); base = SEMI
