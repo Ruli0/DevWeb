@@ -1,0 +1,145 @@
+{
+  "id": "entretien-en",
+  "titre": "He lied on every question and got hired",
+  "voixIA": true,
+  "publication": "He lied on every question… and got hired 😂 #interview #funny #job\n⚠️ AI-generated content (characters and voices).",
+  "personnages": {
+    "R": {
+      "nom": "Le recruteur",
+      "voix": "am_michael",
+      "dossier": "videos/dialogues/images/recruteur",
+      "bouche": {
+        "x": 543,
+        "y": 880,
+        "w": 58,
+        "h": 20
+      },
+      "relief": [
+        {
+          "x": 540,
+          "y": 1750,
+          "rx": 900,
+          "ry": 420,
+          "d": 0.5,
+          "bord": 0.6
+        },
+        {
+          "x": 540,
+          "y": 1450,
+          "rx": 620,
+          "ry": 560,
+          "d": 0.62,
+          "bord": 0.5
+        },
+        {
+          "x": 540,
+          "y": 1230,
+          "rx": 400,
+          "ry": 340,
+          "d": 0.74,
+          "bord": 0.6
+        },
+        {
+          "x": 545,
+          "y": 1010,
+          "rx": 115,
+          "ry": 120,
+          "d": 0.78,
+          "bord": 0.7
+        },
+        {
+          "x": 543,
+          "y": 790,
+          "rx": 185,
+          "ry": 250,
+          "d": 0.88,
+          "bord": 0.62
+        },
+        {
+          "x": 543,
+          "y": 860,
+          "rx": 45,
+          "ry": 75,
+          "d": 0.96,
+          "bord": 0.8
+        },
+        {
+          "x": 540,
+          "y": 1610,
+          "rx": 200,
+          "ry": 115,
+          "d": 0.98,
+          "bord": 0.6
+        }
+      ],
+      "profondeur": 420
+    },
+    "C": {
+      "nom": "Le candidat 1",
+      "voix": "am_onyx",
+      "dossier": "videos/dialogues/images/candidat1"
+    },
+    "D": {
+      "nom": "Le candidat 2",
+      "voix": "bm_lewis",
+      "dossier": "videos/dialogues/images/candidat2"
+    }
+  },
+  "lignes": [
+    {
+      "qui": "R",
+      "texte": "Tell me about yourself.",
+      "emotion": "neutre"
+    },
+    {
+      "qui": "C",
+      "texte": "I'm punctual. I've never been late in my life.",
+      "emotion": "sourire"
+    },
+    {
+      "qui": "R",
+      "texte": "Five years of experience?",
+      "emotion": "doute"
+    },
+    {
+      "qui": "C",
+      "texte": "Ten. I was practically born in this company.",
+      "emotion": "sourire"
+    },
+    {
+      "qui": "R",
+      "texte": "Your biggest weakness?",
+      "emotion": "neutre"
+    },
+    {
+      "qui": "C",
+      "texte": "I work too hard. Especially when people are watching.",
+      "emotion": "gene"
+    },
+    {
+      "qui": "R",
+      "texte": "And you? Why should I hire you?",
+      "emotion": "doute"
+    },
+    {
+      "qui": "D",
+      "texte": "Because I heard everything he said. And I'm better at lying.",
+      "emotion": "sourire"
+    },
+    {
+      "qui": "R",
+      "texte": "Do you speak Japanese?",
+      "emotion": "doute"
+    },
+    {
+      "qui": "D",
+      "texte": "Konnichiwa.",
+      "emotion": "surpris"
+    },
+    {
+      "qui": "R",
+      "texte": "You're both hired.",
+      "emotion": "neutre"
+    }
+  ]
+}
