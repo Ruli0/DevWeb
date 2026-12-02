@@ -15,17 +15,55 @@
     const presetBase = Object.assign({}, RENDU.PRESETS.apercu, dec.post), PRE = { rapide: { dofTaps: 12 }, apercu: {}, final: { ss: 1.5, dofTaps: 24 } };
     const post = new RENDU.Post(renderer, W, H, Object.assign(presetBase, PRE[PRESET] || {}));
     const cam = new THREE.PerspectiveCamera(36, W / H, 0.1, 200);
-    // plans recalés sur anim.json
-    const L = anim.lignes, total = +(Q.get('total') || (L[L.length - 1].t0 + L[L.length - 1].d + 0.9)), entr = PLANS_DIALOGUE.liste.map(([i, off, plan]) => ({ t: (i === 0 ? 0 : L[i - 1].t0) + off, plan })).sort((a, b) => a.t - b.t);
-    const plans = entr.map((e, k) => Object.assign({}, e.plan, { d: ((k + 1 < entr.length ? entr[k + 1].t : total + 5) - e.t) })), debuts = entr.map((e) => e.t), seq = RENDU.Cine.sequence(plans);
+    renderer.toneMapping = THREE.NoToneMapping; renderer.outputEncoding = THREE.LinearEncoding;
+    const bgRT = new THREE.WebGLRenderTarget(Math.round(W / 2), Math.round(H / 2), { type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, depthBuffer: true });
+    const SS = post.o.ss || 1, cg = dec.carton;
+    for (const k of ['M', 'O', 'L']) { const u = cartons[k].mat.uniforms; u.bgTex.value = bgRT.texture; u.invRes.value.set(1 / Math.round(W * SS), 1 / Math.round(H * SS));
+      for (const n of ['wrapL', 'wrapR', 'lift']) if (cg[n]) u[n].value.set(...cg[n]); for (const n of ['wrapK', 'rimK', 'rimW']) if (cg[n] != null) u[n].value = cg[n];
+      const m = cartons[k].matMir.uniforms; if (cg.reflet != null) m.alpha.value = cg.reflet; if (cg.reach != null) m.reach.value = cg.reach; }
+    // plans v2 : temps absolus (plans.js), durée = jusqu'au plan suivant
+    const L = anim.lignes, total = +(Q.get('total') || PLANS_DIALOGUE.fin), SH = PLANS_DIALOGUE.shots;
+    const plans = SH.map((e, k) => Object.assign({}, e.plan, { d: (k + 1 < SH.length ? SH[k + 1].t0 : total + 5) - e.t0 })), debuts = SH.map((e) => e.t0), seq = RENDU.Cine.sequence(plans);
+    const IMP = SH.filter((e) => e.impact).map((e) => ({ t: e.t0, amp: e.impact }));
     const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
     const speak = (k, t) => { let v = 0; for (const l of L) if (l.qui === k) v = Math.max(v, sm(l.t0 - 0.12, l.t0 + 0.1, t) * (1 - sm(l.t0 + l.d, l.t0 + l.d + 0.35, t))); return v; };
     window.PLAN_DEBUTS = debuts; window.TOTAL = total;
+    const TAU = Math.PI * 2, PH = { M: 0.3, O: 2.1, L: 4.4 }, ENV = (t, a, b) => sm(a, a + 0.4, t) * (1 - sm(b - 0.45, b, t));
+    const REA = PLANS_DIALOGUE.reactions, GES = PLANS_DIALOGUE.gestes;
+    // état du corps et surcouche d'expression d'un personnage à l'instant t
+    function corps(k, t, sp) {
+      const ph = PH[k]; let lean = 0.22 * sp, shrug = 0, r = { smile: 0, brow: 0, browDown: 0, roll: 0, pitch: 0, gaze: 0 };
+      for (const e of REA) if (e.k === k && t > e.t0 - 0.1 && t < e.t1 + 0.1) { const v = ENV(t, e.t0, e.t1); for (const n in r) r[n] += (e[n] || 0) * v; lean += (e.lean || 0) * v; }
+      for (const g of GES) if (g.k === k) { const x = t - g.t; if (x < 0 || x > g.d * 2) continue; const v = sm(0, 0.18, x) * (1 - sm(g.d * 0.45, g.d * 1.6, x)); lean += (g.lean || 0) * v; shrug += (g.shrug || 0) * v; }
+      const b = { breath: (0.75 + 0.5 * sp) * Math.sin(TAU * t / 3.9 + ph), sway: 0.010 * Math.sin(TAU * t / 7.3 + ph * 1.3) + 0.005 * Math.sin(TAU * t / 3.1 + ph), lean: Math.min(1.2, lean), shrug: Math.min(1, shrug),
+        hx: 0.003 * Math.sin(TAU * t / 2.7 + ph) + 0.006 * sp * Math.sin(TAU * t / 1.3 + ph * 2), hy: 0.002 * Math.sin(TAU * t / 3.3 + ph) + 0.004 * sp * Math.sin(TAU * t / 1.9 + ph), hz: 0.003 * Math.sin(TAU * t / 4.1 + ph) };
+      return { b, r };
+    }
+    function secousse(st, t) {   // coup de caméra à l'impact : oscillation amortie (yaw/pitch/roulis/recul), déterministe
+      let ya = 0, pi = 0, ro = 0, pu = 0;
+      for (const m of IMP) { const dt = t - m.t; if (dt < 0 || dt > 1.2) continue; const d = Math.exp(-dt / 0.16);
+        ya += m.amp * 0.012 * d * Math.cos(TAU * 11 * dt); pi += m.amp * 0.010 * d * Math.cos(TAU * 8.3 * dt + 1.2); ro += m.amp * 0.012 * d * Math.cos(TAU * 6.5 * dt + 0.5); pu += m.amp * 0.035 * d * Math.cos(TAU * 5 * dt); }
+      if (!ya && !pi && !ro) return;
+      const dir = st.cible.clone().sub(st.pos), Ld = dir.length(); dir.normalize(); const right = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)).normalize(), up = new THREE.Vector3().crossVectors(right, dir).normalize();
+      st.cible.addScaledVector(right, ya * Ld).addScaledVector(up, pi * Ld); st.pos.addScaledVector(dir, pu); st.roll += ro;
+    }
     window.frame = function (t) {
-      const t0 = performance.now(), st = seq.at(t); RENDU.Cine.appliquer(cam, st);
-      for (const k of ['M', 'O', 'L']) { const c = cartons[k]; c.mat.uniforms.speak.value = speak(k, t); if (!c.visible(cam)) { c.mesh.visible = false; continue; } c.mesh.visible = true;
-        const p = Anim.fromAnim(anim.personnages[k], t, 30, { poseGain: GAIN }); c.renderHead(t, p, c.choisirNiveau(cam, W, H)); }
-      if (dec.update) dec.update(t); renderer.setRenderTarget(null); post.render(dec.scene, cam, t, st.dof);
+      const t0 = performance.now(), st = seq.at(t), sh = SH[st.plan];
+      if (sh.plan.zoom) { const z = sh.plan.zoom, u = Math.min(1, st.tl / z.dur); st.fov /= 1 + (z.k - 1) * (1 - (1 - u) * (1 - u) * (1 - u)); }   // punch-in sec
+      secousse(st, t); RENDU.Cine.appliquer(cam, st);
+      const vis = {};
+      for (const k of ['M', 'O', 'L']) { const c = cartons[k], sp = speak(k, t); c.mat.uniforms.speak.value = sp; vis[k] = c.visible(cam); c.mesh.visible = c.mirror.visible = vis[k]; if (!vis[k]) continue;
+        const { b, r } = corps(k, t, sp); c.body(b);
+        const p = Anim.fromAnim(anim.personnages[k], t, 30, { poseGain: GAIN });
+        p.mouthSmile = (p.mouthSmile || 0) + r.smile; p.browUp = (p.browUp || 0) + r.brow; p.browDown = (p.browDown || 0) + r.browDown;
+        p.roll = (p.roll || 0) + r.roll + 0.7 * Math.sin(TAU * t / 5.3 + PH[k]); p.pitch = (p.pitch || 0) + r.pitch + 0.6 * Math.sin(TAU * t / 6.7 + PH[k] * 2); p.gazeX = Math.max(-1, Math.min(1, (p.gazeX || 0) + r.gaze));
+        c.renderHead(t, p, c.choisirNiveau(cam, W, H)); }
+      if (dec.update) dec.update(t);
+      // fond seul (sans cartons ni reflets) : sert au light wrap
+      for (const k of ['M', 'O', 'L']) cartons[k].mesh.visible = cartons[k].mirror.visible = false;
+      renderer.setRenderTarget(bgRT); renderer.clear(); renderer.render(dec.scene, cam);
+      for (const k of ['M', 'O', 'L']) cartons[k].mesh.visible = cartons[k].mirror.visible = vis[k];
+      renderer.setRenderTarget(null); post.render(dec.scene, cam, t, st.dof);
       const px = new Uint8Array(4); renderer.getContext().readPixels(0, 0, 1, 1, renderer.getContext().RGBA, renderer.getContext().UNSIGNED_BYTE, px);
       return performance.now() - t0;
     };

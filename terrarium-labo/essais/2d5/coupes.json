@@ -1,0 +1,201 @@
+[
+ {
+  "t0": 0,
+  "t1": 1.45,
+  "type": "plan",
+  "qui": "trio",
+  "cut": false
+ },
+ {
+  "t0": 1.45,
+  "t1": 2.95,
+  "type": "plan",
+  "qui": "M",
+  "cut": true
+ },
+ {
+  "t0": 2.95,
+  "t1": 4.3,
+  "type": "plan",
+  "qui": "O",
+  "cut": true
+ },
+ {
+  "t0": 4.3,
+  "t1": 5.2,
+  "type": "reaction",
+  "qui": "M",
+  "cut": true
+ },
+ {
+  "t0": 5.2,
+  "t1": 6.85,
+  "type": "plan",
+  "qui": "M",
+  "cut": true
+ },
+ {
+  "t0": 6.85,
+  "t1": 8.3,
+  "type": "reaction",
+  "qui": "O",
+  "cut": true
+ },
+ {
+  "t0": 8.3,
+  "t1": 9.9,
+  "type": "plan",
+  "qui": "O",
+  "cut": true
+ },
+ {
+  "t0": 9.9,
+  "t1": 11.45,
+  "type": "reaction",
+  "qui": "M",
+  "cut": true
+ },
+ {
+  "t0": 11.45,
+  "t1": 13.15,
+  "type": "plan",
+  "qui": "M",
+  "cut": true
+ },
+ {
+  "t0": 13.15,
+  "t1": 14.95,
+  "type": "reaction",
+  "qui": "L",
+  "cut": true
+ },
+ {
+  "t0": 14.95,
+  "t1": 16.9,
+  "type": "plan",
+  "qui": "O",
+  "cut": true
+ },
+ {
+  "t0": 16.9,
+  "t1": 19.8,
+  "type": "reaction",
+  "qui": "M",
+  "cut": true
+ },
+ {
+  "t0": 19.8,
+  "t1": 21.3,
+  "type": "reaction",
+  "qui": "O",
+  "cut": true
+ },
+ {
+  "t0": 21.3,
+  "t1": 22.35,
+  "type": "plan",
+  "qui": "M",
+  "cut": true
+ },
+ {
+  "t0": 22.35,
+  "t1": 23.9,
+  "type": "plan",
+  "qui": "trio",
+  "cut": true
+ },
+ {
+  "t0": 23.9,
+  "t1": 25.2,
+  "type": "reaction",
+  "qui": "L",
+  "cut": true
+ },
+ {
+  "t0": 25.2,
+  "t1": 26.5,
+  "type": "plan",
+  "qui": "O",
+  "cut": true
+ },
+ {
+  "t0": 26.5,
+  "t1": 27.3,
+  "type": "reaction",
+  "qui": "M",
+  "cut": true
+ },
+ {
+  "t0": 27.3,
+  "t1": 28.95,
+  "type": "pause",
+  "qui": "O",
+  "cut": true
+ },
+ {
+  "t0": 28.95,
+  "t1": 30.3,
+  "type": "punch",
+  "qui": "L",
+  "cut": true
+ },
+ {
+  "t0": 28.95,
+  "t1": 29.45,
+  "type": "impact",
+  "qui": "L",
+  "cut": false,
+  "force": 1
+ },
+ {
+  "t0": 30.3,
+  "t1": 31.45,
+  "type": "reaction",
+  "qui": "O",
+  "cut": true
+ },
+ {
+  "t0": 31.45,
+  "t1": 33.15,
+  "type": "punch",
+  "qui": "M",
+  "cut": true
+ },
+ {
+  "t0": 31.45,
+  "t1": 31.95,
+  "type": "impact",
+  "qui": "M",
+  "cut": false,
+  "force": 0.55
+ },
+ {
+  "t0": 33.15,
+  "t1": 34.9,
+  "type": "reaction",
+  "qui": "L",
+  "cut": true
+ },
+ {
+  "t0": 34.9,
+  "t1": 36.7,
+  "type": "punch",
+  "qui": "O",
+  "cut": true
+ },
+ {
+  "t0": 34.9,
+  "t1": 35.4,
+  "type": "impact",
+  "qui": "O",
+  "cut": false,
+  "force": 0.7
+ },
+ {
+  "t0": 36.7,
+  "t1": 37.57,
+  "type": "plan",
+  "qui": "trio",
+  "cut": true
+ }
+]

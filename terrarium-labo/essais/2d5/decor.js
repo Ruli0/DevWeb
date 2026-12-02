@@ -28,6 +28,19 @@
   // ombre de contact (dégradé doux), posée à plat sur la table sous chaque carton
   const ombreTex = () => cv(128, 128, (c, w, h) => { const gr = c.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(0,0,0,0.85)'); gr.addColorStop(0.55, 'rgba(0,0,0,0.45)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, h); }, false);
 
+  // ombre de contact : bande étroite très sombre au pied du carton (profil vertical : noir près du carton, fondu vers l'avant), bords latéraux doux
+  const contactTex = () => cv(256, 64, (c, w, h) => { const im = c.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const u = x / (w - 1), v = y / (h - 1), hx = Math.min(1, Math.min(u, 1 - u) / 0.14), hy = Math.pow(Math.max(0, 1 - v), 2.2); const a = hx * hx * (3 - 2 * hx) * hy; const i = 4 * (y * w + x); im.data[i] = im.data[i + 1] = im.data[i + 2] = 0; im.data[i + 3] = Math.round(255 * a); } c.putImageData(im, 0, 0); }, false);
+  // ombre portée large : clé à gauche / devant -> s'étire vers la droite et l'arrière, très douce
+  const portTex = () => cv(256, 128, (c, w, h) => { const gr = c.createRadialGradient(w * 0.42, h * 0.5, 4, w * 0.5, h * 0.5, w * 0.5); gr.addColorStop(0, 'rgba(0,0,0,0.7)'); gr.addColorStop(0.6, 'rgba(0,0,0,0.28)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, h); }, false);
+  function ombresPieds(scene, xs, tableY, k) {
+    const ct = contactTex(), pt = portTex(); ct.encoding = pt.encoding = T.LinearEncoding;
+    const mk = (tex, op) => new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, color: 0x000000, opacity: op, polygonOffset: true, polygonOffsetFactor: -2 });
+    const mc = mk(ct, 0.8 * k), mp = mk(pt, 0.42 * k);
+    for (const x of xs) {
+      const p = new T.Mesh(new T.PlaneGeometry(1.25, 0.62), mp); p.rotation.x = -Math.PI / 2; p.position.set(x + 0.16, tableY + 0.001, -0.02); scene.add(p);
+      const q = new T.Mesh(new T.PlaneGeometry(0.80, 0.22), mc); q.rotation.x = -Math.PI / 2; q.position.set(x + 0.02, tableY + 0.002, 0.085); scene.add(q);
+    }
+  }
   D.TABLE_Y = TABLE_Y;
   D.bureau = function (renderer, o) {
     o = Object.assign({ cartonX: [-0.8, 0, 0.8] }, o || {});
@@ -54,15 +67,13 @@
     const verre = new T.Mesh(new T.PlaneGeometry(30, 3.7), new T.MeshStandardMaterial({ color: 0xb4d0e6, roughness: 0.02, transparent: true, opacity: 0.06, envMapIntensity: 1.4, depthWrite: false })); verre.position.set(0, 1.85, -3.58); add(verre);
     const ville = new T.Mesh(new T.PlaneGeometry(150, 75), new T.MeshBasicMaterial({ map: skylineTex(41, o.chaud !== false), color: new T.Color(1.4, 1.34, 1.26), fog: false })); ville.position.set(0, 9, -40); add(ville);
     // table : plateau gris clair doux, tranche, panneau frontal sombre avec liseré lumineux
-    const L = 4.6, plateau = std(0x85888d, 0.36, 0.02, { envMapIntensity: 0.35 });
+    const L = 4.6, plateau = std(0x6a6d73, 0.36, 0.02, { envMapIntensity: 0.35 });
     box(L, 0.05, 0.95, plateau, 0, TABLE_Y - 0.025, 0.28);
     box(L + 0.02, 0.045, 0.02, std(0x35373c, 0.5, 0.3), 0, TABLE_Y - 0.03, 0.76);
     box(L - 0.1, 0.72, 0.04, std(0x2b2d33, 0.5, 0.1, { envMapIntensity: 0.15 }), 0, TABLE_Y / 2 - 0.035, 0.66);
     box(L - 0.4, 0.012, 0.02, new T.MeshBasicMaterial({ color: new T.Color(1, 0.72, 0.42).multiplyScalar(3.0) }), 0, 0.2, 0.675);
     for (const x of [-2.2, 2.2]) box(0.06, 0.72, 1.2, std(0x1c1e22, 0.5, 0.4), x, TABLE_Y / 2 - 0.035, 0.3);
-    // ombres de contact sous les cartons (décalque noir doux à plat sur le plateau)
-    const ot = ombreTex(); ot.encoding = T.LinearEncoding; const omat = new T.MeshBasicMaterial({ map: ot, transparent: true, depthWrite: false, color: 0x000000, opacity: 0.55, polygonOffset: true, polygonOffsetFactor: -2 });
-    for (const x of o.cartonX) { const p = new T.Mesh(new T.PlaneGeometry(1.0, 0.62), omat); p.rotation.x = -Math.PI / 2; p.position.set(x, TABLE_Y + 0.002, 0.14); add(p); }
+    ombresPieds(scene, o.cartonX, TABLE_Y, 1.0);
     // accessoires : lampes de bureau aux extrémités (abat-jour lumineux = bokeh), carafe/verre, papier
     for (const x of [-1.95, 1.95]) { box(0.02, 0.32, 0.02, std(0x111, 0.3, 0.9), x, TABLE_Y + 0.16, -0.25);
       const ab = new T.Mesh(new T.CylinderGeometry(0.09, 0.15, 0.2, 20, 1, true), new T.MeshBasicMaterial({ color: new T.Color(1, 0.82, 0.55).multiplyScalar(2.4), side: T.DoubleSide })); ab.position.set(x, TABLE_Y + 0.36, -0.25); add(ab); }
@@ -82,7 +93,7 @@
     const dec = { scene, tableY: TABLE_Y, nom: 'bureau', ville };
     dec.update = function () {};
     // grade des cartons propre au décor
-    dec.carton = { key: [1.06, 0.97, 0.85], shade: [0.88, 0.92, 1.02], rimL: [1.0, 0.36, 0.58], rimR: [0.3, 0.52, 1.0] };
+    dec.carton = { key: [1.06, 0.97, 0.85], shade: [0.88, 0.92, 1.02], rimL: [1.0, 0.62, 0.45], rimR: [0.45, 0.65, 1.0], rimK: 0.16, rimW: 5, wrapL: [1.0, 0.9, 0.78], wrapR: [0.85, 0.95, 1.12], wrapK: 0.2, lift: [0.006, 0.006, 0.008], reflet: 0.5, reach: 0.42 };
     dec.post = { chaud: [1.03, 1.0, 0.93], ombres: [0.96, 1.0, 1.06], lumieres: [1.05, 1.0, 0.93], saturation: 1.04, contraste: 1.05, vignette: 0.34, bloom: 0.34, halation: 0.22 };
     return dec;
   };
@@ -104,11 +115,10 @@
     box(3.62, 0.03, 0.03, or, 0, TABLE_Y - 0.01, 0.76); box(3.5, 0.72, 0.04, std(0x1c070c, 0.9, 0, { envMapIntensity: 0.05 }), 0, TABLE_Y / 2 - 0.035, 0.66);
     box(3.5, 0.015, 0.02, new T.MeshBasicMaterial({ color: new T.Color(1, 0.72, 0.35).multiplyScalar(2.6) }), 0, 0.22, 0.69);
     for (const x of [-1.8, 1.8]) box(0.07, 0.75, 0.95, or, x, TABLE_Y / 2, 0.28);
-    const ot = ombreTex(); ot.encoding = T.LinearEncoding; const omat = new T.MeshBasicMaterial({ map: ot, transparent: true, depthWrite: false, color: 0x000000, opacity: 0.6, polygonOffset: true, polygonOffsetFactor: -2 });
-    for (const x of [-0.8, 0, 0.8]) { const p = new T.Mesh(new T.PlaneGeometry(1.0, 0.62), omat); p.rotation.x = -Math.PI / 2; p.position.set(x, TABLE_Y + 0.002, 0.14); scene.add(p); }
+    ombresPieds(scene, [-0.8, 0, 0.8], TABLE_Y, 1.0);
     const dec = { scene, tableY: TABLE_Y, nom: 'tapis' };
     dec.update = function (t) { d0.update(t, {}); };
-    dec.carton = { key: [1.08, 0.95, 0.80], shade: [0.9, 0.9, 1.0], rimL: [1.0, 0.55, 0.30], rimR: [0.35, 0.65, 0.95] };
+    dec.carton = { key: [1.08, 0.95, 0.80], shade: [0.9, 0.9, 1.0], rimL: [1.0, 0.6, 0.35], rimR: [0.4, 0.65, 0.95], rimK: 0.16, rimW: 5, wrapL: [1.0, 0.8, 0.6], wrapR: [0.8, 0.85, 1.0], wrapK: 0.2, reflet: 0.12 };
     dec.post = { chaud: [1.04, 1.0, 0.92], ombres: [0.96, 1.0, 1.06], lumieres: [1.05, 1.0, 0.92], saturation: 1.0, contraste: 1.08, vignette: 0.38, bloom: 0.4, halation: 0.2, expo: 0.82 };
     return dec;
   };
