@@ -19,7 +19,7 @@ isl={}
 for fc in bm.faces: isl.setdefault(f(fc.index),[]).append(fc.index)
 res=[]
 for k,fs in isl.items():
-    polys=[[ [l[uv].uv.x,l[uv].uv.y] for l in bm.faces[i].loops] for i in fs]
+    polys=[[ [l[uv].uv.x,l[uv].uv.y,l.vert.co.x,l.vert.co.y,l.vert.co.z] for l in bm.faces[i].loops] for i in fs]
     co=[v.co for i in fs for v in bm.faces[i].verts]
     res.append(dict(mat=bm.faces[fs[0]].material_index,n=len(fs),polys=polys,p0=[min(c[i] for c in co) for i in range(3)],p1=[max(c[i] for c in co) for i in range(3)]))
 res.sort(key=lambda r:(r['mat'],-r['n']))

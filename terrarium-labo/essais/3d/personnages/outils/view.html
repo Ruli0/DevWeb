@@ -20,8 +20,9 @@ new GLTFLoader().load(q.get('m'),g=>{
  window.__skm=skm;
  const morphs=JSON.parse(q.get('morph')||'{}');
  for(const [n,v] of Object.entries(morphs)){const i=skm.morphTargetDictionary[n];if(i!==undefined)skm.morphTargetInfluences[i]=v;}
- // pose lib
- if(q.get('pose')){ if(window.applyPose) window.applyPose(root,q.get('pose')); }
+ window.__anims=g.animations.map(a=>a.name);
+ if(q.get('clip')){const mx=new THREE.AnimationMixer(root);const c=g.animations.find(a=>a.name===q.get('clip'))||g.animations[0];if(c){mx.clipAction(c).play();mx.update(0.01);}}
+ root.updateMatrixWorld(true);
  if(q.get('rot'))root.rotation.y=+q.get('rot');
  const bones={};root.traverse(o=>{if(o.isBone)bones[o.name.replace(/_/g,' ')]=o});window.__bones=bones;
  const go=()=>{
@@ -34,7 +35,7 @@ new GLTFLoader().load(q.get('m'),g=>{
  cam.position.set(cx+Math.sin(ang)*d,cy+(+(q.get('cu')||0.05)),hp.z+Math.cos(ang)*d);cam.lookAt(cx,cy-(+(q.get('dn')||0)),hp.z);
  s.userData.cam=cam;
  if(q.get('desk')){const m=new THREE.Mesh(new THREE.BoxGeometry(2,0.05,1),new THREE.MeshStandardMaterial({color:0xcfc8bd,roughness:0.5}));m.position.set(0,+q.get('desk'),0.55);m.receiveShadow=true;s.add(m);}
- r.render(s,cam);window.__info={head:hp.toArray(),box:new THREE.Box3().setFromObject(root).min.toArray().concat(new THREE.Box3().setFromObject(root).max.toArray()),morphs:skm?Object.keys(skm.morphTargetDictionary).length:0};
+ r.render(s,cam);window.__info={head:hp.toArray(),box:new THREE.Box3().setFromObject(root).min.toArray().concat(new THREE.Box3().setFromObject(root).max.toArray()),anims:window.__anims,morphs:skm?Object.keys(skm.morphTargetDictionary).length:0};
  window.__render=()=>r.render(s,cam);window.__done=1;};
  window.__go=go;go();
 },null,e=>{document.title='ERR';console.error(e)});
