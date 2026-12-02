@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style></head><body>
+<script src="/node_modules/three/build/three.min.js"></script><script src="gestes.js"></script>
+<script>
+const Q = new URLSearchParams(location.search), W = +(Q.get('w') || 540), H = Math.round(W * 16 / 9), nom = Q.get('nom') || 'michael';
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); r.outputEncoding = THREE.sRGBEncoding; r.setClearColor(0x6d7480); document.body.appendChild(r.domElement);
+const sc = new THREE.Scene(), S = 0.85 / 1080, cam = new THREE.OrthographicCamera(-540 * S, 540 * S, 960 * S, -960 * S, -1, 1);
+const G = new RENDU.Gestes({ THREE, dir: '/essais/forme/mains/couches/', nom, S });
+window.G = G; G.ready.then(() => { sc.add(G.group); window.pret = true; }).catch((e) => { window.erreur = String(e); });
+window.frame = (t) => { G.update(t); r.render(sc, cam); return r.domElement.toDataURL('image/png'); };
+</script></body></html>

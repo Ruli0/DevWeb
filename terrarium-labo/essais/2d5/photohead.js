@@ -269,6 +269,7 @@
       ctx.restore();
     }
     paintMouth(ctx, up, lo, h, p) {
+      { const sm1 = (a) => { for (let pass = 0; pass < 2; pass++) { const y = a.map((q) => q[1]); for (let i = 1; i < a.length - 1; i++) a[i][1] = 0.25 * y[i - 1] + 0.5 * y[i] + 0.25 * y[i + 1]; } return a; }; up = sm1(up.map((q) => q.slice())); lo = sm1(lo.map((q) => q.slice())); }   // contours lissés (plus de lobes)
       const { G } = this, Wm = G.Wm, lip = this.lipC, S = this.R.S; const x0 = up[0][0], x1 = up[up.length - 1][0], hw = (x1 - x0) / 2, mx = (x0 + x1) / 2;
       const yAt = (poly, x) => { for (let i = 0; i < poly.length - 1; i++) if (x >= poly[i][0] && x <= poly[i + 1][0]) { const t = (x - poly[i][0]) / (poly[i + 1][0] - poly[i][0] || 1); return lerp(poly[i][1], poly[i + 1][1], t); } return x < poly[0][0] ? poly[0][1] : poly[poly.length - 1][1]; };
       const upS = up.slice().sort((a, b) => a[0] - b[0]), loS = lo.slice().sort((a, b) => a[0] - b[0]);
@@ -281,12 +282,12 @@
       const cav = ctx.createLinearGradient(0, yTop, 0, yBot); cav.addColorStop(0, 'rgb(34,10,12)'); cav.addColorStop(0.55, 'rgb(58,18,20)'); cav.addColorStop(1, 'rgb(84,28,30)');
       ctx.fillStyle = cav; ctx.fillRect(x0 - 2, yTop - 2, x1 - x0 + 4, yBot - yTop + 4);
       // langue discrète (bouche bien ouverte seulement)
-      if (h > 0.17 * Wm && (p.mouthFunnel || 0) < 0.5) { const tw = hw * 0.5, th = Math.min(h * 0.38, 0.16 * Wm), ty = yAt(loS, mx) + 1; const tg = ctx.createRadialGradient(mx, ty - th * 0.5, 1, mx, ty, tw);
+      if (h > 0.22 * Wm && (p.mouthFunnel || 0) < 0.5) { const tw = hw * 0.5, th = Math.min(h * 0.38, 0.16 * Wm), ty = yAt(loS, mx) + 1; const tg = ctx.createRadialGradient(mx, ty - th * 0.5, 1, mx, ty, tw);
         tg.addColorStop(0, 'rgba(170,84,84,0.85)'); tg.addColorStop(0.7, 'rgba(130,56,58,0.8)'); tg.addColorStop(1, 'rgba(70,24,26,0.3)');
         ctx.fillStyle = tg; ctx.beginPath(); ctx.ellipse(mx, ty, tw, th, 0, Math.PI, 2 * Math.PI); ctx.fill(); }
       const prof = x => 1 - 0.5 * Math.pow((x - mx) / hw, 2);
       // dents du haut : rangée régulière de dents individuelles blanc chaud, liseré d'ombre fin, ombre de la lèvre, gencive à peine visible, spéculaire doux
-      const fu = p.mouthFunnel || 0, thU = Math.min(0.42 * h, 0.105 * Wm) * (1 - 0.75 * fu);
+      const fu = p.mouthFunnel || 0, thU = Math.min(0.40 * h, 0.085 * Wm) * (1 - 0.75 * fu) * Math.min(1, Math.max(0, (h - 0.07 * Wm) / (0.05 * Wm)));   // dents du haut : seulement bouche assez ouverte, jamais en bloc
       if (thU > 1.2) {
         const xa = x0 + 0.08 * hw, xb = x1 - 0.08 * hw, span = xb - xa, B = [-1, -0.66, -0.43, -0.22, 0, 0.22, 0.43, 0.66, 1];  // limites des dents (fraction de la demi-largeur)
         const gumH = Math.min(thU * 0.16, 2.6);
@@ -310,8 +311,10 @@
       // ombres : bords de bouche + coins + dessous de la lèvre haute
       const sh = ctx.createLinearGradient(x0, 0, x1, 0); sh.addColorStop(0, 'rgba(10,2,2,0.75)'); sh.addColorStop(0.16, 'rgba(10,2,2,0)'); sh.addColorStop(0.84, 'rgba(10,2,2,0)'); sh.addColorStop(1, 'rgba(10,2,2,0.75)'); ctx.fillStyle = sh; ctx.fillRect(x0 - 2, yTop - 2, x1 - x0 + 4, yBot - yTop + 4);
       const sv = ctx.createLinearGradient(0, yTop, 0, yTop + Math.max(3, h * 0.3)); sv.addColorStop(0, 'rgba(10,2,2,0.5)'); sv.addColorStop(1, 'rgba(10,2,2,0)'); ctx.fillStyle = sv; ctx.fillRect(x0 - 2, yTop - 2, x1 - x0 + 4, Math.max(3, h * 0.3) + 2);
-      ctx.strokeStyle = rgb(lip, 0.3, 0.55); ctx.lineWidth = 2; ctx.lineJoin = 'round'; outline(); ctx.stroke();
+      ctx.strokeStyle = rgb(lip, 0.32, 0.4); ctx.lineWidth = 1.3; ctx.lineJoin = 'round'; outline(); ctx.stroke();
       ctx.restore();
+      // ombre douce sous la lèvre inférieure
+      { ctx.save(); const sy = yAt(loS, mx) + 0.028 * Wm; ctx.translate(mx, sy); ctx.scale(1, 0.22); const sg2 = ctx.createRadialGradient(0, 0, 0, 0, 0, hw * 0.7); sg2.addColorStop(0, 'rgba(70,30,22,0.30)'); sg2.addColorStop(1, 'rgba(70,30,22,0)'); ctx.fillStyle = sg2; ctx.beginPath(); ctx.arc(0, 0, hw * 0.7, 0, 2 * Math.PI); ctx.fill(); ctx.restore(); }
       // reflets doux sur les lèvres
       ctx.save(); const ly = yAt(loS, mx) + 0.03 * Wm; ctx.translate(mx, ly); ctx.scale(1, 0.12); const lg = ctx.createRadialGradient(0, 0, 0, 0, 0, hw * 0.45); lg.addColorStop(0, 'rgba(255,240,235,0.30)'); lg.addColorStop(1, 'rgba(255,240,235,0)'); ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(0, 0, hw * 0.45, 0, 2 * Math.PI); ctx.fill(); ctx.restore();
     }

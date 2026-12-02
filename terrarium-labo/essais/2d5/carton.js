@@ -9,7 +9,7 @@
 
   // déformation douce du carton (déterministe, ancrée au bas) : respiration, sway, penché, haussement d'épaules, mains
   const DEFORM = `
-    uniform float hm, breath, sway, lean, shrug, tableY, mir, rise; uniform vec4 hand;
+    uniform float hm, breath, sway, lean, shrug, tableY, mir, rise; uniform vec4 hand; uniform vec2 cuff;
     varying vec2 vUv; varying vec3 vW; varying float vH;
     vec3 deform(vec3 p, vec2 uv){
       float v = uv.y, u = uv.x;
@@ -22,7 +22,11 @@
       float s = 1.0 + lean * 0.035; p.x *= s; p.y = -0.5 * hm + (p.y + 0.5 * hm) * s; p.z += lean * 0.05 * smoothstep(0.0, 0.6, v);
       p.x += sway * pow(v, 1.5);
       float bump = smoothstep(0.03, 0.10, v) * (1.0 - smoothstep(0.20, 0.34, v)) * exp(-pow((u - 0.5) / 0.30, 2.0));
-      p.x += (hand.x + hand.z * (u - 0.5) * 2.0) * bump; p.y += hand.y * bump;
+      vec2 hc = vec2(0.0, -0.5 * hm + 0.12 * hm); vec2 dd = p.xy - hc; float ra = hand.z * bump, cr = cos(ra), sr = sin(ra);
+      dd = vec2(cr * dd.x - sr * dd.y, sr * dd.x + cr * dd.y) * (1.0 + hand.w * bump); p.xy = hc + dd;
+      p.x += hand.x * bump; p.y += hand.y * bump;
+      float cm = smoothstep(0.04, 0.12, v) * (1.0 - smoothstep(0.24, 0.36, v)) * smoothstep(0.12, 0.3, abs(u - 0.5));   // manchettes et montre
+      p.x += cuff.x * cm * sign(u - 0.5); p.y += cuff.y * cm * smoothstep(0.5, 0.75, u);
       p.y += rise;
       return p;
     }
@@ -100,7 +104,7 @@
       // relief : carte de profondeur déduite de l'alpha (flou large) -> plan bombé de 5 cm au plus
       const nx = 54, ny = Math.round(nx * this.h / 1080 * 1.0 * 1.0) * 2, geo = new T.PlaneGeometry(this.wm, this.hm, nx, ny);
       this.geo = geo; this.relief = o.relief == null ? 0.05 : o.relief; this.buildRelief(o.rgba, nx, ny);
-      const U = this.U = { hm: { value: this.hm }, breath: { value: 0 }, sway: { value: 0 }, lean: { value: 0 }, shrug: { value: 0 }, rise: { value: 0 }, appear: { value: 1 }, tableY: { value: o.tableY }, mir: { value: 0 }, hand: { value: new T.Vector4() } };
+      const U = this.U = { hm: { value: this.hm }, breath: { value: 0 }, sway: { value: 0 }, lean: { value: 0 }, shrug: { value: 0 }, rise: { value: 0 }, appear: { value: 1 }, tableY: { value: o.tableY }, mir: { value: 0 }, hand: { value: new T.Vector4() }, cuff: { value: new T.Vector2() } };
       const bgDefault = new T.DataTexture(new Uint8Array([40, 40, 40, 255]), 1, 1); bgDefault.needsUpdate = true;
       this.mat = new T.ShaderMaterial({ vertexShader: DEFORM, fragmentShader: FRAG, side: T.DoubleSide, transparent: false, alphaToCoverage: true,
         uniforms: Object.assign({ map: { value: null }, bgTex: { value: bgDefault }, invRes: { value: new T.Vector2(1 / 1080, 1 / 1920) }, dpx: { value: new T.Vector2(1 / 1080, 1 / this.h) }, key: { value: new T.Vector3(1.06, 0.97, 0.85) }, shade: { value: new T.Vector3(0.88, 0.92, 1.02) },
@@ -142,7 +146,7 @@
       const need = clamp(sw * 1.2 / 1080, 0.3, 1); return [0.375, 0.5, 0.625, 0.75, 0.875, 1].find((l) => l >= need) || 1;
     }
     // état du corps (déterministe) : b = {breath, sway (m), lean 0..1, shrug 0..1, hx, hy, hz (m)}
-    body(b) { const u = this.U; u.breath.value = b.breath; u.sway.value = b.sway; u.lean.value = b.lean; u.shrug.value = b.shrug; u.hand.value.set(b.hx, b.hy, b.hz || 0, 0); }
+    body(b) { const u = this.U; u.breath.value = b.breath; u.sway.value = b.sway; u.lean.value = b.lean; u.shrug.value = b.shrug; u.hand.value.set(b.hx, b.hy, b.hr || 0, b.hs || 0); u.cuff.value.set(b.cx || 0, b.cy || 0); }
     place(x, z) { this.mesh.position.x = this.mirror.position.x = x; this.mesh.position.z = this.mirror.position.z = z; this.mesh.updateMatrixWorld(true); this.mirror.updateMatrixWorld(true); this.center.x = x; }
     visible(cam) { cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert(); const f = new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); return f.intersectsObject(this.mesh); }
     // animation + rendu de la tête dans la texture
