@@ -28,9 +28,9 @@
       "couleur": "#f2c14e",
       "bande": {
         "x": 380,
-        "y": 722,
+        "y": 706,
         "w": 320,
-        "h": 129
+        "h": 148
       },
       "confiance": true
     },
@@ -58,9 +58,9 @@
       "couleur": "#38b6a8",
       "bande": {
         "x": 380,
-        "y": 722,
+        "y": 706,
         "w": 320,
-        "h": 129
+        "h": 148
       },
       "confiance": true
     },
@@ -88,9 +88,9 @@
       "couleur": "#9a8cff",
       "bande": {
         "x": 380,
-        "y": 722,
+        "y": 706,
         "w": 320,
-        "h": 129
+        "h": 148
       },
       "confiance": true
     }
