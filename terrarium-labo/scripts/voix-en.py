@@ -50,7 +50,11 @@ else:
     for i, l in enumerate(spec['lignes']):
         p = P.get(l.get('qui'), {}); v = p.get('voix', voix); SEMI = base   # voix par personnage (champ "voix"), sinon l'argument
         dire(l.get('dit', l.get('texte_en', l['texte'])), v, f'{d}/l{i+1}.wav', p.get('semitons')); print(i + 1, l['qui'], v, l.get('dit', l['texte']))
-    # écoute d'ensemble : toutes les répliques à la suite (0,28 s entre deux)
-    lst = os.path.join(d, 'liste.txt'); sil = os.path.join(d, 'silence.wav'); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=mono', '-t', '0.28', sil], check=True)
-    open(lst, 'w').write(''.join(f"file 'l{i+1}.wav'\nfile 'silence.wav'\n" for i in range(len(spec['lignes']))))
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', lst, '-c:a', 'libmp3lame', '-q:a', '3', os.path.join(d, 'ecoute.mp3')], check=True); os.remove(lst); os.remove(sil)
+    # écoute d'ensemble : toutes les répliques à la suite (pause = champ "pause" de la réplique, sinon du dialogue, sinon 0,28 s)
+    lst = os.path.join(d, 'liste.txt'); sils = []; lignes_txt = ''
+    for i, l in enumerate(spec['lignes']):
+        pz = l.get('pause', spec.get('pause', 0.28)); sf_ = os.path.join(d, f'silence{i+1}.wav'); sils.append(sf_)
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=mono', '-t', str(pz), sf_], check=True)
+        lignes_txt += f"file 'l{i+1}.wav'\nfile 'silence{i+1}.wav'\n"
+    open(lst, 'w').write(lignes_txt)
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', lst, '-c:a', 'libmp3lame', '-q:a', '3', os.path.join(d, 'ecoute.mp3')], check=True); os.remove(lst); [os.remove(x) for x in sils]

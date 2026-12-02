@@ -18,7 +18,7 @@ lignes.forEach((l, i) => {
   const w = path.join(DIR, `l${i + 1}.wav`); l.wav = fs.existsSync(w) ? w : null;
   l.d = l.wav ? parseFloat(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', w]).toString())
                 : Math.max(1.1, l.texte.length * 0.062 + 0.3);
-  l.t0 = +t.toFixed(3); t += l.d + 0.28;
+  l.t0 = +t.toFixed(3); t += l.d + (l.pause != null ? l.pause : spec.pause != null ? spec.pause : 0.28);
 });
 const TOTAL = +(t + 0.6).toFixed(2);
 
