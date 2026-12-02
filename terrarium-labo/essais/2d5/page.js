@@ -20,7 +20,7 @@
     const SS = post.o.ss || 1, cg = dec.carton;
     for (const k of ['M', 'O', 'L']) { const u = cartons[k].mat.uniforms; u.bgTex.value = bgRT.texture; u.invRes.value.set(1 / Math.round(W * SS), 1 / Math.round(H * SS));
       for (const n of ['wrapL', 'wrapR', 'lift']) if (cg[n]) u[n].value.set(...cg[n]); for (const n of ['wrapK', 'rimK', 'rimW']) if (cg[n] != null) u[n].value = cg[n];
-      cartons[k].base = { wrapK: u.wrapK.value, rimK: u.rimK.value }; const m = cartons[k].matMir.uniforms; if (cg.reflet != null) m.alpha.value = cg.reflet; if (cg.reach != null) m.reach.value = cg.reach; }
+      cartons[k].base = { wrapK: u.wrapK.value, rimK: u.rimK.value, expo: u.expo.value }; const m = cartons[k].matMir.uniforms; if (cg.reflet != null) m.alpha.value = cg.reflet; if (cg.reach != null) m.reach.value = cg.reach; }
     // plans v2 : temps absolus (plans.js), durée = jusqu'au plan suivant
     const L = anim.lignes, total = +(Q.get('total') || PLANS_DIALOGUE.fin), SH = PLANS_DIALOGUE.shots, FREEZE = PLANS_DIALOGUE.freeze || 1e9, AUX = PLANS_DIALOGUE.auraX || 0.62;
     const plans = SH.map((e, k) => Object.assign({}, e.plan, { d: (k + 1 < SH.length ? SH[k + 1].t0 : Math.min(FREEZE, total) ) - e.t0 })), debuts = SH.map((e) => e.t0), seq = RENDU.Cine.sequence(plans);
@@ -53,8 +53,13 @@
       secousse(st, t); RENDU.Cine.appliquer(cam, st);
       const TA = SH[SH.length - 1].t0, aura = sm(TA, TA + 0.9, t), isAura = t >= TA, XN = { M: -0.8, O: 0, L: 0.8 }, XA = { M: -AUX, O: 0, L: AUX };
       const KS = ['M', 'O', 'L']; KS.forEach((k, i) => { const c = cartons[k], x = isAura ? XA[k] : XN[k], z = k === 'O' ? (isAura ? 0.05 : -0.012) : 0; c.place(x, z); const om = dec.ombres && dec.ombres[i]; if (om) { om[0].position.x = x + 0.16; om[1].position.x = x + 0.02; } const u = c.mat.uniforms, b = c.base; u.wrapK.value = b.wrapK * (1 + 1.3 * aura); u.rimK.value = b.rimK * (1 + 1.0 * aura); });
-      const vis = {};
-      for (const k of ['M', 'O', 'L']) { const c = cartons[k], sp = speak(k, t); c.mat.uniforms.speak.value = sp; vis[k] = c.visible(cam); c.mesh.visible = c.mirror.visible = vis[k]; if (!vis[k]) continue;
+      const vis = {}, ENT = PLANS_DIALOGUE.entrees, ED = PLANS_DIALOGUE.entreeDur || 0.4;
+      const eb = (u) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2); };
+      KS.forEach((k, i) => { const en = ENT.find((e) => e.k === k), c = cartons[k], u = c.mat.uniforms; let ap = 1, rs = 0, pulse = 0;
+        if (en && !en.present) { const x = t - en.t0; if (x < 0) ap = 0; else { const uu = Math.min(1, x / ED); ap = sm(0, 0.45, uu); rs = -0.30 * (1 - eb(uu)); pulse = x < 1.0 ? Math.exp(-x / 0.28) * sm(0, 0.06, x) : 0; } }
+        c.U.appear.value = ap; c.U.rise.value = rs; c.absent = ap <= 0; const om = dec.ombres && dec.ombres[i]; if (om) om[0].visible = om[1].visible = ap > 0.4;
+        u.wrapK.value *= 1 + 2.6 * pulse; u.rimK.value *= 1 + 2.2 * pulse; u.expo.value = (c.base.expo || 1.25) * (1 + 0.35 * pulse); });
+      for (const k of ['M', 'O', 'L']) { const c = cartons[k], sp = speak(k, t); c.mat.uniforms.speak.value = sp; vis[k] = !c.absent && c.visible(cam); c.mesh.visible = c.mirror.visible = vis[k]; if (!vis[k]) continue;
         const { b, r } = corps(k, t, sp); c.body(b);
         const p = Anim.fromAnim(anim.personnages[k], t, 30, { poseGain: GAIN });
         p.mouthSmile = (p.mouthSmile || 0) + r.smile; p.browUpA = r.browA; if (r.squint) p.blink = Math.max(p.blink || 0, r.squint); p.browUp = (p.browUp || 0) + r.brow; p.browDown = (p.browDown || 0) + r.browDown;

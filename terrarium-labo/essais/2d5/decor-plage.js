@@ -61,8 +61,9 @@
       // chemin du soleil : colonne sous le soleil, élargie avec la distance, paillettes qui scintillent
       float pathX = sunX * dist / 150.0, wd = 0.9 + 0.11 * dist;
       float gl = exp(-pow((vW.x - pathX) / wd, 2.0));
-      vec2 cell = floor(vec2(p.x / (0.18 + 0.012 * dist), dist / (0.5 + 0.02 * dist)) + vec2(0.0, floor(time * 3.0)));
-      float sp = step(0.62, hs(cell)) * (0.5 + 0.5 * hs(cell + 3.3));
+      vec2 q = vec2(p.x / (0.07 + 0.005 * dist), dist / (0.22 + 0.012 * dist)) + vec2(0.0, floor(time * 3.0) * 0.37);
+      vec2 cell = floor(q), fr = fract(q) - 0.5; float hh = hs(cell);
+      float sp = step(0.55, hh) * smoothstep(0.5, 0.05, length(fr * vec2(1.0, 1.6))) * (0.5 + 0.5 * hs(cell + 3.3));
       col += vec3(1.5, 0.95, 0.5) * gl * (0.30 + 2.6 * sp * (0.35 + 0.65 * wv));
       col += vec3(1.0, 0.55, 0.3) * gl * 0.25;
       // écume près du rivage : bandes qui avancent / reculent
@@ -148,7 +149,7 @@
     // silhouettes lointaines (promeneurs), voiliers sur l'horizon
     const sil = mbas(new T.Color(0.08, 0.05, 0.09)), rr = rng(9);
     for (let i = 0; i < 10; i++) { const gp = new T.Group(); const hh = 1.55 + rr() * 0.3; gp.add(at(new T.Mesh(new T.CylinderGeometry(0.17, 0.2, hh * 0.72, 7), sil), 0, hh * 0.38, 0)); gp.add(at(new T.Mesh(new T.SphereGeometry(0.12, 8, 6), sil), 0, hh * 0.82, 0));
-      gp.scale.setScalar(0.62); gp.position.set(-14 + i * 3.1 + rr() * 1.5, 0, -8.2 - rr() * 1.2); scene.add(gp); }
+      gp.scale.setScalar(0.3); gp.position.set(-14 + i * 3.1 + rr() * 1.5, 0, -8.6 - rr() * 0.4); scene.add(gp); }
     for (const [x, s] of [[-18, 1.0], [22, 0.7]]) { const sh2 = new T.Shape(); sh2.moveTo(0, 0); sh2.lineTo(0.6 * s * 6, 0); sh2.lineTo(0.2 * s * 6, 1.5 * s * 6); sh2.lineTo(0, 0); const m = new T.Mesh(new T.ShapeGeometry(sh2), sil); m.position.set(x, 0.1, -130); m.scale.setScalar(0.45); scene.add(m); const hl = new T.Mesh(new T.BoxGeometry(5, 0.5, 0.1), sil); hl.position.set(x + 1, 0.05, -130); hl.scale.set(0.5, 0.5, 1); scene.add(hl); }
     // lumières : couchant orange dans le dos des personnages, remplissage violet côté caméra
     scene.add(new T.HemisphereLight(0xffb48a, 0x6a4a5a, 0.85));

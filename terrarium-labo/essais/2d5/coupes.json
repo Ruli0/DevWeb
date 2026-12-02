@@ -3,8 +3,16 @@
   "t0": 0,
   "t1": 1.45,
   "type": "plan",
-  "qui": "trio",
+  "qui": "M",
   "cut": false
+ },
+ {
+  "t0": 0,
+  "t1": 0,
+  "type": "entree",
+  "qui": "M",
+  "cut": false,
+  "note": "présent dès la première image"
  },
  {
   "t0": 1.45,
@@ -19,6 +27,14 @@
   "type": "plan",
   "qui": "O",
   "cut": true
+ },
+ {
+  "t0": 2.95,
+  "t1": 3.35,
+  "type": "entree",
+  "qui": "O",
+  "cut": false,
+  "note": "apparition : fondu + montée + pop de contre-jour"
  },
  {
   "t0": 4.3,
@@ -66,7 +82,7 @@
   "t0": 13.15,
   "t1": 14.95,
   "type": "reaction",
-  "qui": "L",
+  "qui": "O",
   "cut": true
  },
  {
@@ -101,20 +117,13 @@
   "t0": 22.35,
   "t1": 23.9,
   "type": "plan",
-  "qui": "trio",
+  "qui": "M",
   "cut": true
  },
  {
   "t0": 23.9,
-  "t1": 25.2,
-  "type": "reaction",
-  "qui": "L",
-  "cut": true
- },
- {
-  "t0": 25.2,
   "t1": 26.5,
-  "type": "plan",
+  "type": "reaction",
   "qui": "O",
   "cut": true
  },
@@ -138,6 +147,14 @@
   "type": "punch",
   "qui": "L",
   "cut": true
+ },
+ {
+  "t0": 28.95,
+  "t1": 29.35,
+  "type": "entree",
+  "qui": "L",
+  "cut": false,
+  "note": "apparition : fondu + montée + pop de contre-jour"
  },
  {
   "t0": 28.95,

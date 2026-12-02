@@ -9,7 +9,7 @@
 
   // déformation douce du carton (déterministe, ancrée au bas) : respiration, sway, penché, haussement d'épaules, mains
   const DEFORM = `
-    uniform float hm, breath, sway, lean, shrug, tableY, mir; uniform vec4 hand;
+    uniform float hm, breath, sway, lean, shrug, tableY, mir, rise; uniform vec4 hand;
     varying vec2 vUv; varying vec3 vW; varying float vH;
     vec3 deform(vec3 p, vec2 uv){
       float v = uv.y, u = uv.x;
@@ -23,6 +23,7 @@
       p.x += sway * pow(v, 1.5);
       float bump = smoothstep(0.03, 0.10, v) * (1.0 - smoothstep(0.20, 0.34, v)) * exp(-pow((u - 0.5) / 0.30, 2.0));
       p.x += (hand.x + hand.z * (u - 0.5) * 2.0) * bump; p.y += hand.y * bump;
+      p.y += rise;
       return p;
     }
     void main(){
@@ -32,7 +33,7 @@
     }`;
   const FRAG = `
     uniform sampler2D map, bgTex; uniform vec2 dpx, invRes;                  // dpx : un pixel du portrait en uv
-    uniform vec3 key, shade, rimL, rimR, wrapL, wrapR, lift; uniform float expo, rimK, rimW, speak, bottomDark, keyDir, wrapK;
+    uniform vec3 key, shade, rimL, rimR, wrapL, wrapR, lift; uniform float appear, expo, rimK, rimW, speak, bottomDark, keyDir, wrapK;
     varying vec2 vUv; varying vec3 vW; varying float vH;
     vec3 lin(vec3 c){ return mix(c/12.92, pow((c+0.055)/1.055, vec3(2.4)), step(0.04045, c)); }
     float A(vec2 o, float b){ return texture2D(map, vUv + o * dpx, b).a; }
@@ -40,7 +41,7 @@
       vec4 t = texture2D(map, vUv); float a = t.a;
       // bord adouci : on mélange l'alpha net et un alpha légèrement flou
       float ab1 = texture2D(map, vUv, 1.3).a; a = smoothstep(0.04, 0.96, mix(a, ab1, 0.55));
-      if (a < 0.02) discard;
+      a *= appear; if (a < 0.02) discard;
       vec3 c = lin(t.rgb);
       float k = smoothstep(0.05, 0.95, vUv.x * keyDir + (1.0 - keyDir) * 0.5 + (keyDir < 0.0 ? 1.0 : 0.0));
       c *= mix(key, shade, k * 0.9);
@@ -66,11 +67,12 @@
     }`;
   // reflet sur le plateau : copie miroir floue (mip), dégradé vertical, à faible alpha ; coupée au bord de la table
   const FRAG_MIR = `
-    uniform sampler2D map; uniform vec3 key, shade, tint; uniform float expo, alpha, tableY, zMax, reach, keyDir;
+    uniform sampler2D map; uniform vec3 key, shade, tint; uniform float expo, alpha, tableY, zMax, reach, keyDir, appear;
     varying vec2 vUv; varying vec3 vW; varying float vH;
     vec3 lin(vec3 c){ return mix(c/12.92, pow((c+0.055)/1.055, vec3(2.4)), step(0.04045, c)); }
     void main(){
       if (cameraPosition.y < tableY + 0.05) discard;
+      if (vH < 0.0 || appear < 0.02) discard;
       float f = clamp(vH / reach, 0.0, 1.0);
       vec4 t = texture2D(map, vUv, 1.6 + 3.2 * f);
       if (t.a < 0.02) discard;
@@ -84,7 +86,7 @@
       float g = pow(1.0 - f, 1.7);
       float k = smoothstep(0.05, 0.95, vUv.x * keyDir + (1.0 - keyDir) * 0.5 + (keyDir < 0.0 ? 1.0 : 0.0));
       col *= mix(key, shade, k * 0.9) * expo * 0.8 * tint;
-      gl_FragColor = vec4(col, clamp(t.a * g * alpha * fr * zf, 0.0, 1.0));
+      gl_FragColor = vec4(col, clamp(t.a * g * alpha * fr * zf * appear, 0.0, 1.0));
     }`;
 
   class Carton {
@@ -98,7 +100,7 @@
       // relief : carte de profondeur déduite de l'alpha (flou large) -> plan bombé de 5 cm au plus
       const nx = 54, ny = Math.round(nx * this.h / 1080 * 1.0 * 1.0) * 2, geo = new T.PlaneGeometry(this.wm, this.hm, nx, ny);
       this.geo = geo; this.relief = o.relief == null ? 0.05 : o.relief; this.buildRelief(o.rgba, nx, ny);
-      const U = this.U = { hm: { value: this.hm }, breath: { value: 0 }, sway: { value: 0 }, lean: { value: 0 }, shrug: { value: 0 }, tableY: { value: o.tableY }, mir: { value: 0 }, hand: { value: new T.Vector4() } };
+      const U = this.U = { hm: { value: this.hm }, breath: { value: 0 }, sway: { value: 0 }, lean: { value: 0 }, shrug: { value: 0 }, rise: { value: 0 }, appear: { value: 1 }, tableY: { value: o.tableY }, mir: { value: 0 }, hand: { value: new T.Vector4() } };
       const bgDefault = new T.DataTexture(new Uint8Array([40, 40, 40, 255]), 1, 1); bgDefault.needsUpdate = true;
       this.mat = new T.ShaderMaterial({ vertexShader: DEFORM, fragmentShader: FRAG, side: T.DoubleSide, transparent: false, alphaToCoverage: true,
         uniforms: Object.assign({ map: { value: null }, bgTex: { value: bgDefault }, invRes: { value: new T.Vector2(1 / 1080, 1 / 1920) }, dpx: { value: new T.Vector2(1 / 1080, 1 / this.h) }, key: { value: new T.Vector3(1.06, 0.97, 0.85) }, shade: { value: new T.Vector3(0.88, 0.92, 1.02) },
