@@ -1,0 +1,346 @@
+{
+  "version": 4,
+  "format": "avis",
+  "id": "iceberg-3",
+  "titre": "L'iceberg, étage 3 (narval)",
+  "rubrique": "voyage",
+  "numero": 53,
+  "voix": null,
+  "musique": "aucune",
+  "reglages": {
+    "musique": 0.6,
+    "musiqueSeule": 1.0,
+    "bruitages": 1.0
+  },
+  "plans": [
+    {
+      "plan": "grille",
+      "fond": "nuit",
+      "personnage": false,
+      "decor": "banquise",
+      "titre": "Plus malin qu'un *nomade* ?",
+      "stades": [
+        "Touriste",
+        "Guide",
+        "Nomade"
+      ],
+      "figures": [
+        "touriste",
+        "marin",
+        "robinson"
+      ],
+      "mots": [
+        {
+          "texte": "NARVAL",
+          "sens": "h",
+          "ligne": 0,
+          "colonne": 0,
+          "indice": {
+            "texte": "La licorne des mers"
+          },
+          "reponse": {}
+        }
+      ],
+      "muet": {
+        "intro": 0.3,
+        "cadence": 3,
+        "debuts": [
+          0.25
+        ],
+        "reponses": [
+          5.75
+        ],
+        "fin": 2.85,
+        "tempo": 108,
+        "titreFixe": true,
+        "etapes": {
+          "pas": 2.0,
+          "ordre": [
+            5,
+            3
+          ]
+        }
+      },
+      "affichage": "progressif",
+      "animation": "dunes",
+      "premiereLettre": true,
+      "finaleDelai": 0.5,
+      "regle": "ÉTAGE 3 · LES PROFONDEURS",
+      "zoneSure": true,
+      "presentateur": {
+        "allure": "hibou2",
+        "lignes": [
+          {
+            "t": 0.25,
+            "texte": "La licorne des mers…",
+            "emotion": "neutre",
+            "lecture": true,
+            "env": [
+              0.69,
+              1.0,
+              0.64,
+              0.66,
+              0.69,
+              0.14,
+              0.29,
+              0.35,
+              1.0,
+              0.97,
+              1.0,
+              1.0,
+              0.95,
+              0.48,
+              0.92,
+              0.71,
+              0.77,
+              1.0,
+              0.98,
+              1.0,
+              1.0,
+              0.86,
+              0.58,
+              0.62,
+              0.79,
+              0.77,
+              0.26,
+              0.1,
+              0.12,
+              0.1,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.01,
+              0.03,
+              0.03,
+              0.01,
+              0.01,
+              0.01,
+              0.0,
+              0.0,
+              0.4,
+              1.0,
+              0.28,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "envHz": 30,
+            "duree": 1.61,
+            "mots": [
+              [
+                0.0,
+                0.18
+              ],
+              [
+                0.18,
+                0.5
+              ],
+              [
+                0.5,
+                0.64
+              ],
+              [
+                0.64,
+                0.96
+              ]
+            ]
+          },
+          {
+            "t": 4.27,
+            "texte": "J'ai froid… très froid !",
+            "emotion": "panique",
+            "folie": "tremble",
+            "env": [
+              0.31,
+              0.88,
+              0.94,
+              0.95,
+              0.88,
+              0.52,
+              0.15,
+              0.18,
+              0.2,
+              0.12,
+              0.01,
+              0.17,
+              1.0,
+              1.0,
+              0.96,
+              0.91,
+              0.96,
+              0.86,
+              0.84,
+              0.67,
+              0.27,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.23,
+              0.9,
+              0.83,
+              0.66,
+              0.77,
+              0.99,
+              0.72,
+              0.28,
+              0.14,
+              0.14,
+              0.05,
+              0.03,
+              0.98,
+              1.0,
+              1.0,
+              0.98,
+              0.98,
+              1.0,
+              1.0,
+              0.83,
+              0.52,
+              0.26,
+              0.12,
+              0.02,
+              0.01,
+              0.01,
+              0.01,
+              0.02
+            ],
+            "envHz": 30,
+            "duree": 1.75
+          },
+          {
+            "t": 6.32,
+            "texte": "Narval !",
+            "emotion": "joie",
+            "env": [
+              0.97,
+              1.0,
+              1.0,
+              1.0,
+              0.85,
+              0.87,
+              0.89,
+              0.68,
+              0.62,
+              1.0,
+              0.84,
+              0.88,
+              0.82,
+              0.8,
+              0.68,
+              0.52,
+              0.45,
+              0.3,
+              0.15,
+              0.09,
+              0.01,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.01,
+              0.02,
+              0.02
+            ],
+            "envHz": 30,
+            "duree": 0.96
+          }
+        ],
+        "voix": {
+          "demiTons": 2
+        },
+        "danse": true,
+        "corniche": true
+      },
+      "sons": [
+        {
+          "f": "gloups.wav",
+          "t": 4.29,
+          "v": 0.45
+        },
+        {
+          "f": "bulles.wav",
+          "t": 7.3,
+          "v": 0.5
+        }
+      ],
+      "fond3d": "iceberg",
+      "fond3dOpts": {
+        "t0": 19.2,
+        "L": 38.8889,
+        "prof": [
+          [
+            0,
+            0
+          ],
+          [
+            9.9,
+            0
+          ],
+          [
+            11.2,
+            1.1
+          ],
+          [
+            18.2,
+            1.1
+          ],
+          [
+            19.5,
+            2.2
+          ],
+          [
+            26.5,
+            2.2
+          ],
+          [
+            27.799999999999997,
+            3.4
+          ],
+          [
+            37.5,
+            3.4
+          ],
+          [
+            38.5,
+            0
+          ]
+        ]
+      }
+    }
+  ],
+  "publication": {
+    "texte": "STOP ✋ Ce hibou parie ses plumes que tu ne trouves pas ce mot 🦉🏜️ Tu l'as eu à quelle lettre ?",
+    "hashtags": [
+      "#devinette",
+      "#motmystere",
+      "#quiz",
+      "#hibou",
+      "#jeudemots"
+    ],
+    "commentaire": "Écris la lettre où tu l'as trouvé. Le hibou répond aux meilleurs 👀"
+  },
+  "orbe": false,
+  "ouverture": "calme",
+  "voixGeneree": true,
+  "voixOff": [
+    {
+      "fichier": "l1.wav",
+      "t": 0.25,
+      "duree": 1.61
+    },
+    {
+      "fichier": "l2.wav",
+      "t": 4.27,
+      "duree": 1.75
+    },
+    {
+      "fichier": "l3.wav",
+      "t": 6.32,
+      "duree": 0.96
+    }
+  ]
+}

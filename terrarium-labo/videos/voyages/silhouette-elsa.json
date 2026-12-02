@@ -1,0 +1,27 @@
+{
+  "id": "silhouette-elsa",
+  "titre": "Silhouette : Elsa",
+  "mot": "ELSA",
+  "indice": "Reine des neiges aux pouvoirs de glace",
+  "reponse": "Elsa !",
+  "costume": "elsa",
+  "accroche": {
+    "texte": "QUI EST-ELLE ?",
+    "sous": "",
+    "voix": "Devine quelle princesse se cache dans l'ombre !",
+    "taille": 150
+  },
+  "final": "Un like si t'as tout trouvé !",
+  "publication": {
+    "texte": "Qui se cache dans l'ombre ? 👑❄️ Un like si tu as trouvé avant la fin ! Envoie-le à ta meilleure amie 💜",
+    "hashtags": [
+      "#quiz",
+      "#princesse",
+      "#dessinanime",
+      "#noel",
+      "#hibou"
+    ],
+    "commentaire": "Tu l'as trouvée en combien de secondes ? 👇"
+  },
+  "battements": 20
+}

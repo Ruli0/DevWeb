@@ -1,0 +1,101 @@
+{
+  "reactions": [
+    "videos/voix-ia/iceberg/e1/l3.wav",
+    "videos/voix-ia/iceberg/e2/l2.wav",
+    "videos/voix-ia/dessins/f3/l2.wav",
+    "videos/voix-ia/dessins/f4/l2.wav"
+  ],
+  "final": "videos/voix-ia/dessins/f4/l4.wav",
+  "mots": {
+    "ELSA": {
+      "clue": "videos/voix-ia/dessins/f1/l2.wav",
+      "reponse": "videos/voix-ia/dessins/f1/l4.wav",
+      "indice": "Reine des neiges aux pouvoirs de glace",
+      "texte": "Elsa !"
+    },
+    "BELLE": {
+      "clue": "videos/voix-ia/princesses2/f1/l2.wav",
+      "reponse": "videos/voix-ia/princesses2/f1/l4.wav",
+      "indice": "Elle tombe amoureuse d'une bête",
+      "texte": "C'est Belle !"
+    },
+    "RAIPONCE": {
+      "clue": "videos/voix-ia/dessins/f3/l1.wav",
+      "reponse": "videos/voix-ia/dessins/f3/l3.wav",
+      "indice": "Princesse aux cheveux de vingt mètres",
+      "texte": "Raiponce !"
+    },
+    "CENDRILLON": {
+      "clue": "videos/voix-ia/dessins/f4/l1.wav",
+      "reponse": "videos/voix-ia/dessins/f4/l3.wav",
+      "indice": "Elle perd sa pantoufle de verre",
+      "texte": "Cendrillon !"
+    },
+    "ARIEL": {
+      "clue": "videos/voix-ia/dessins/f2/l1.wav",
+      "reponse": "videos/voix-ia/dessins/f2/l3.wav",
+      "indice": "La petite sirène rousse",
+      "texte": "C'est Ariel !"
+    },
+    "TIANA": {
+      "clue": "videos/voix-ia/princesses2/f2/l1.wav",
+      "reponse": "videos/voix-ia/princesses2/f2/l3.wav",
+      "indice": "Elle est devenue grenouille",
+      "texte": "C'est Tiana !"
+    },
+    "ESMERALDA": {
+      "clue": "videos/voix-ia/princesses2/f3/l1.wav",
+      "reponse": "videos/voix-ia/princesses2/f3/l3.wav",
+      "indice": "Elle danse avec sa chèvre",
+      "texte": "C'est Esmeralda !"
+    },
+    "POCAHONTAS": {
+      "clue": "videos/voix-ia/princesses2/f4/l1.wav",
+      "reponse": "videos/voix-ia/princesses2/f4/l3.wav",
+      "indice": "Elle chante les couleurs du vent",
+      "texte": "C'est Pocahontas !"
+    },
+    "SOFIA": {
+      "clue": "videos/voix-ia/princesses3/choix/n2.wav",
+      "reponse": "videos/voix-ia/princesses3/choix/n7.wav",
+      "indice": "Une princesse avec une amulette magique",
+      "texte": "C'est Sofia !"
+    },
+    "MERIDA": {
+      "clue": "videos/voix-ia/princesses4/choix/n3.wav",
+      "reponse": "videos/voix-ia/princesses3/choix/n10.wav",
+      "indice": "Une princesse qui tire à l'arc",
+      "texte": "C'est Merida !"
+    },
+    "ANASTASIA": {
+      "clue": "videos/voix-ia/princesses3/choix/n6.wav",
+      "reponse": "videos/voix-ia/princesses3/choix/n11.wav",
+      "indice": "Elle a perdu la mémoire à Paris",
+      "texte": "C'est Anastasia !"
+    },
+    "TARZAN": {
+      "clue": "videos/voix-ia/princes5/f1/l2.wav",
+      "reponse": "videos/voix-ia/princes5/f1/l4.wav",
+      "indice": "Il vit dans la jungle avec les singes",
+      "texte": "C'est Tarzan !"
+    },
+    "CHARMANT": {
+      "clue": "videos/voix-ia/princes5/f2/l1.wav",
+      "reponse": "videos/voix-ia/princes5/f2/l3.wav",
+      "indice": "Il retrouve la pantoufle de verre",
+      "texte": "C'est Charmant !"
+    },
+    "PHILIPPE": {
+      "clue": "videos/voix-ia/princes5/f3/l1.wav",
+      "reponse": "videos/voix-ia/princes5/f3/l3.wav",
+      "indice": "Il réveille la belle au bois dormant",
+      "texte": "C'est Philippe !"
+    },
+    "KRISTOFF": {
+      "clue": "videos/voix-ia/princes5/f4/l1.wav",
+      "reponse": "videos/voix-ia/princes5/f4/l3.wav",
+      "indice": "Il vend de la glace avec son renne",
+      "texte": "C'est Kristoff !"
+    }
+  }
+}

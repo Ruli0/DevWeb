@@ -1,0 +1,100 @@
+{
+  "version": 4,
+  "format": "avis",
+  "id": "jeu-moliere",
+  "titre": "As-tu la plume de Molière ?",
+  "rubrique": "enigme",
+  "numero": 8,
+  "voix": "jeu-moliere",
+  "forts": [
+    "Molière",
+    "intelligence",
+    "mieux"
+  ],
+  "plans": [
+    {
+      "plan": "grille",
+      "fond": "nuit",
+      "personnage": false,
+      "mots": [
+        {
+          "texte": "PLUME",
+          "sens": "h",
+          "ligne": 1,
+          "colonne": 1,
+          "indice": {
+            "texte": "Elle écrit à l’encre",
+            "a": "premier mot",
+            "fin": "l'encre"
+          },
+          "reponse": {
+            "a": "plumes. Deuxième",
+            "entendu": "plumes"
+          }
+        },
+        {
+          "texte": "POÈTE",
+          "sens": "v",
+          "ligne": 1,
+          "colonne": 1,
+          "indice": {
+            "texte": "Il fait des vers",
+            "a": "deuxième mot",
+            "fin": "vers"
+          },
+          "reponse": {
+            "a": "poètes. Dernier",
+            "entendu": "poètes"
+          }
+        },
+        {
+          "texte": "MOLIÈRE",
+          "sens": "v",
+          "ligne": 1,
+          "colonne": 4,
+          "indice": {
+            "texte": "Auteur du Malade imaginaire",
+            "a": "dernier mot",
+            "fin": "imaginaire"
+          },
+          "reponse": {
+            "a": "Molières. Tu les",
+            "entendu": "Molières"
+          }
+        }
+      ],
+      "titre": "As-tu la plume de *Molière* ?",
+      "cadence": 15,
+      "pulse": {
+        "a": "Voyons jusqu'où"
+      },
+      "voixVerifiee": false
+    }
+  ],
+  "publication": {
+    "texte": "As-tu la plume de Molière ? Trois mots croisés, 15 secondes par mot : jusqu'où vas-tu arriver ? Singe, homme classique ou Molière ? Ton score en commentaire.",
+    "hashtags": [
+      "#motsfleches",
+      "#moliere",
+      "#francais",
+      "#quiz",
+      "#culture"
+    ],
+    "commentaire": "Singe, homme classique ou Molière ? Ton score en commentaire 👇"
+  },
+  "corrections": {
+    "26": "c'est",
+    "27": "plume.",
+    "35": "c'est",
+    "36": "poète.",
+    "43": "c'est",
+    "44": "Molière.",
+    "47": "avais",
+    "48": ""
+  },
+  "musique": "reverie",
+  "reglages": {
+    "musique": 0.25,
+    "musiqueSeule": 0.8
+  }
+}

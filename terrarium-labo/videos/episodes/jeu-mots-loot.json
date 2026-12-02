@@ -1,0 +1,142 @@
+{
+  "version": 4,
+  "format": "avis",
+  "id": "jeu-mots-loot",
+  "titre": "Plus malin qu'un gamer ? (rareté, 37 s)",
+  "rubrique": "voyage",
+  "numero": 22,
+  "voix": null,
+  "musique": "aucune",
+  "reglages": {
+    "musique": 1.0,
+    "musiqueSeule": 1.0,
+    "bruitages": 0
+  },
+  "plans": [
+    {
+      "plan": "grille",
+      "fond": "nuit",
+      "personnage": false,
+      "decor": "jeux",
+      "titre": "Plus malin qu'un *gamer* ?",
+      "stades": [
+        "Débutant",
+        "Joueur",
+        "Gamer"
+      ],
+      "figures": [
+        "touriste",
+        "marin",
+        "robinson"
+      ],
+      "mots": [
+        {
+          "texte": "BOSS",
+          "sens": "v",
+          "ligne": 1,
+          "colonne": 4,
+          "indice": {
+            "texte": "Le grand méchant de fin de niveau"
+          },
+          "reponse": {}
+        },
+        {
+          "texte": "PIXEL",
+          "sens": "v",
+          "ligne": 2,
+          "colonne": 0,
+          "indice": {
+            "texte": "Le plus petit point d'un écran"
+          },
+          "reponse": {}
+        },
+        {
+          "texte": "NIVEAU",
+          "sens": "v",
+          "ligne": 2,
+          "colonne": 6,
+          "indice": {
+            "texte": "Il change quand tu passes au suivant"
+          },
+          "reponse": {}
+        },
+        {
+          "texte": "ARCADE",
+          "sens": "v",
+          "ligne": 1,
+          "colonne": 2,
+          "indice": {
+            "texte": "La salle des bornes de jeu"
+          },
+          "reponse": {}
+        },
+        {
+          "texte": "LEGENDE",
+          "sens": "v",
+          "ligne": 0,
+          "colonne": 8,
+          "indice": {
+            "texte": "Rareté suprême d'un objet"
+          },
+          "reponse": {}
+        },
+        {
+          "texte": "PERSONNAGE",
+          "sens": "h",
+          "ligne": 2,
+          "colonne": 0,
+          "indice": {
+            "texte": "Le héros que tu diriges à l'écran"
+          },
+          "reponse": {}
+        }
+      ],
+      "muet": {
+        "intro": 0.3,
+        "cadence": 3,
+        "fin": 6.7,
+        "tempo": 108,
+        "titreFixe": true,
+        "reponses": [
+          5.3,
+          10.3,
+          15.3,
+          20.3,
+          25.3,
+          30.3
+        ]
+      },
+      "affichage": "progressif",
+      "animation": "blocs",
+      "teaser": {
+        "texte": "Tu la tiens à deux mains pour jouer",
+        "n": 7,
+        "delai": 4.6
+      },
+      "premiereLettre": true,
+      "finaleDelai": 2.4,
+      "rarete": {
+        "couleurs": [
+          "#aab0bd",
+          "#5ad17a",
+          "#4da3ff",
+          "#b45cff",
+          "#ffcf3a",
+          "#ff5a3c"
+        ]
+      }
+    }
+  ],
+  "publication": {
+    "texte": "Plus malin qu'un Robinson ? 🏝️ 3 mots, 8 secondes chacun. Ton score en commentaire 👇",
+    "hashtags": [
+      "#motsfleches",
+      "#quiz",
+      "#plage",
+      "#vacances",
+      "#defi"
+    ],
+    "commentaire": "Touriste, marin ou Robinson ? Ton score en commentaire 👇"
+  },
+  "orbe": false
+}

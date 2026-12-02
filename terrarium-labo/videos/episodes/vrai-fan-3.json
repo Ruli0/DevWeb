@@ -1,0 +1,376 @@
+{
+  "version": 4,
+  "format": "avis",
+  "id": "vrai-fan-3",
+  "titre": "4 princesses, es-tu une vraie fan ?, étage 3 (anastasia)",
+  "rubrique": "voyage",
+  "numero": 83,
+  "voix": null,
+  "musique": "aucune",
+  "reglages": {
+    "musique": 0.6,
+    "musiqueSeule": 1.0,
+    "bruitages": 1.0
+  },
+  "plans": [
+    {
+      "plan": "grille",
+      "fond": "nuit",
+      "personnage": false,
+      "decor": "reve",
+      "titre": "Plus malin qu'un *nomade* ?",
+      "stades": [
+        "Touriste",
+        "Guide",
+        "Nomade"
+      ],
+      "figures": [
+        "touriste",
+        "marin",
+        "robinson"
+      ],
+      "mots": [
+        {
+          "texte": "ANASTASIA",
+          "sens": "h",
+          "ligne": 0,
+          "colonne": 0,
+          "indice": {
+            "texte": "Elle a perdu la mémoire à Paris"
+          },
+          "reponse": {}
+        }
+      ],
+      "muet": {
+        "intro": 0.3,
+        "cadence": 3,
+        "debuts": [
+          0.25
+        ],
+        "reponses": [
+          5.75
+        ],
+        "fin": 2.85,
+        "tempo": 108,
+        "titreFixe": true,
+        "etapes": {
+          "pas": 2.0,
+          "ordre": [
+            8,
+            4
+          ]
+        }
+      },
+      "affichage": "progressif",
+      "animation": "aucune",
+      "premiereLettre": true,
+      "finaleDelai": 0.5,
+      "regle": "PRINCESSE 3/4",
+      "zoneSure": true,
+      "presentateur": {
+        "allure": "hibou2",
+        "lignes": [
+          {
+            "t": 0.25,
+            "texte": "Elle a perdu la mémoire à Paris…",
+            "emotion": "neutre",
+            "lecture": true,
+            "env": [
+              0.97,
+              0.91,
+              1.0,
+              0.75,
+              0.15,
+              0.39,
+              1.0,
+              0.68,
+              0.58,
+              0.86,
+              1.0,
+              0.89,
+              1.0,
+              0.64,
+              0.8,
+              0.95,
+              0.9,
+              0.96,
+              1.0,
+              0.99,
+              0.98,
+              0.9,
+              0.63,
+              0.16,
+              0.06,
+              1.0,
+              0.95,
+              0.79,
+              0.8,
+              0.93,
+              0.88,
+              0.99,
+              0.56,
+              0.15,
+              0.04,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.09,
+              0.15,
+              0.12,
+              0.09,
+              0.06,
+              0.02,
+              0.01,
+              0.01,
+              0.01,
+              0.01,
+              0.01,
+              0.02,
+              0.02,
+              0.03,
+              0.02,
+              0.03,
+              0.02,
+              0.01,
+              0.0
+            ],
+            "envHz": 30,
+            "duree": 1.95,
+            "mots": [
+              [
+                0.0,
+                0.14
+              ],
+              [
+                0.14,
+                0.2
+              ],
+              [
+                0.2,
+                0.38
+              ],
+              [
+                0.38,
+                0.56
+              ],
+              [
+                0.56,
+                0.76
+              ],
+              [
+                0.76,
+                0.9
+              ],
+              [
+                0.9,
+                1.06
+              ]
+            ]
+          },
+          {
+            "t": 4.27,
+            "texte": "Ouh là, c'est dur !",
+            "emotion": "panique",
+            "folie": "tremble",
+            "env": [
+              0.52,
+              0.9,
+              0.99,
+              0.99,
+              1.0,
+              0.84,
+              1.0,
+              0.89,
+              0.84,
+              0.95,
+              0.88,
+              0.9,
+              1.0,
+              1.0,
+              0.89,
+              0.63,
+              0.35,
+              0.37,
+              0.28,
+              0.13,
+              0.2,
+              0.58,
+              0.71,
+              0.64,
+              0.84,
+              0.69,
+              0.67,
+              0.86,
+              0.93,
+              0.97,
+              0.95,
+              0.9,
+              1.0,
+              0.8,
+              0.61,
+              0.43,
+              0.27,
+              0.19,
+              0.09,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "envHz": 30,
+            "duree": 1.39
+          },
+          {
+            "t": 6.32,
+            "texte": "C'est Anastasia !",
+            "emotion": "joie",
+            "env": [
+              0.4,
+              0.23,
+              0.37,
+              1.0,
+              0.51,
+              0.06,
+              0.02,
+              0.02,
+              0.88,
+              1.0,
+              0.81,
+              0.67,
+              0.93,
+              1.0,
+              0.91,
+              0.61,
+              0.14,
+              0.03,
+              0.06,
+              1.0,
+              0.98,
+              0.87,
+              0.42,
+              0.8,
+              0.97,
+              1.0,
+              0.9,
+              0.73,
+              0.55,
+              0.47,
+              0.22,
+              0.07,
+              0.01,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.14,
+              0.6,
+              0.78,
+              0.44,
+              0.14
+            ],
+            "envHz": 30,
+            "duree": 1.39
+          }
+        ],
+        "voix": {
+          "demiTons": 2
+        },
+        "danse": false,
+        "costume": "prince"
+      },
+      "sons": [
+        {
+          "f": "hou-hou.wav",
+          "t": 4.29,
+          "v": 0.4
+        },
+        {
+          "f": "merveille.wav",
+          "t": 6.45,
+          "v": 0.4
+        }
+      ],
+      "fond3d": "mirage",
+      "fond3dOpts": {
+        "revel": 14.68,
+        "fin": 18.2
+      },
+      "fondAnime": "chateau",
+      "fondAnimeOpts": {
+        "t0": 20.4,
+        "L": 38.8889,
+        "cles": [
+          [
+            0,
+            0.55
+          ],
+          [
+            12.1,
+            0.72
+          ],
+          [
+            20.4,
+            0.9
+          ],
+          [
+            28.7,
+            1.15
+          ],
+          [
+            36.1,
+            1.4
+          ],
+          [
+            37.2,
+            1.55
+          ],
+          [
+            39.2,
+            8.0
+          ]
+        ],
+        "ouvre": [
+          38.0,
+          39.0
+        ],
+        "flash": [
+          38.9,
+          39.35,
+          39.9
+        ]
+      }
+    }
+  ],
+  "publication": {
+    "texte": "Es-tu une vraie fan de dessins animés ? 👑 Trouve ces 4 princesses ! Envoie-le à ta meilleure amie 💜",
+    "hashtags": [
+      "#quiz",
+      "#princesse",
+      "#dessinanime",
+      "#devinette",
+      "#hibou"
+    ],
+    "commentaire": "Laquelle t'as pas trouvée ? 👇"
+  },
+  "orbe": false,
+  "ouverture": "calme",
+  "voixGeneree": true,
+  "voixOff": [
+    {
+      "fichier": "l1.wav",
+      "t": 0.25,
+      "duree": 1.95
+    },
+    {
+      "fichier": "l2.wav",
+      "t": 4.27,
+      "duree": 1.39
+    },
+    {
+      "fichier": "l3.wav",
+      "t": 6.32,
+      "duree": 1.39
+    }
+  ]
+}

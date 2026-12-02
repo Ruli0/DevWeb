@@ -1,0 +1,169 @@
+{
+  "version": 4,
+  "format": "avis",
+  "id": "noel-f2-3",
+  "titre": "4 princesses de Noël (noel-f2), étage 3 (pocahontas)",
+  "rubrique": "voyage",
+  "numero": 83,
+  "voix": null,
+  "musique": "aucune",
+  "reglages": {
+    "musique": 0.6,
+    "musiqueSeule": 1.0,
+    "bruitages": 1.0
+  },
+  "plans": [
+    {
+      "plan": "grille",
+      "fond": "nuit",
+      "personnage": false,
+      "decor": "reve",
+      "titre": "Plus malin qu'un *nomade* ?",
+      "stades": [
+        "Touriste",
+        "Guide",
+        "Nomade"
+      ],
+      "figures": [
+        "touriste",
+        "marin",
+        "robinson"
+      ],
+      "mots": [
+        {
+          "texte": "POCAHONTAS",
+          "sens": "h",
+          "ligne": 0,
+          "colonne": 0,
+          "indice": {
+            "texte": "Elle chante les couleurs du vent"
+          },
+          "reponse": {}
+        }
+      ],
+      "muet": {
+        "intro": 0.3,
+        "cadence": 3,
+        "debuts": [
+          0.25
+        ],
+        "reponses": [
+          3.95
+        ],
+        "fin": 1.8,
+        "tempo": 108,
+        "titreFixe": true,
+        "etapes": {
+          "pas": 1.4,
+          "ordre": [
+            9,
+            5
+          ]
+        }
+      },
+      "affichage": "progressif",
+      "animation": "aucune",
+      "premiereLettre": true,
+      "finaleDelai": 0.5,
+      "regle": "PRINCESSE 3/4",
+      "zoneSure": true,
+      "presentateur": {
+        "allure": "hibou2",
+        "lignes": [
+          {
+            "t": 0.25,
+            "texte": "Elle chante les couleurs du vent…",
+            "emotion": "neutre",
+            "lecture": true
+          },
+          {
+            "t": 4.15,
+            "texte": "C'est Pocahontas !",
+            "emotion": "joie"
+          }
+        ],
+        "voix": {
+          "demiTons": 2
+        },
+        "danse": false,
+        "costume": "prince",
+        "revele": "pocahontas"
+      },
+      "sons": [
+        {
+          "f": "whoosh.wav",
+          "t": 0.25,
+          "v": 0.3
+        },
+        {
+          "f": "merveille.wav",
+          "t": 4.25,
+          "v": 0.45
+        }
+      ],
+      "fond3d": "mirage",
+      "fond3dOpts": {
+        "revel": 14.68,
+        "fin": 18.2
+      },
+      "fondAnime": "chateau-noel",
+      "fondAnimeOpts": {
+        "t0": 14.94,
+        "L": 27.7778,
+        "cles": [
+          [
+            0,
+            0.55
+          ],
+          [
+            9.49,
+            0.72
+          ],
+          [
+            14.94,
+            0.9
+          ],
+          [
+            20.39,
+            1.15
+          ],
+          [
+            24.64,
+            1.4
+          ],
+          [
+            25.34,
+            1.55
+          ],
+          [
+            26.94,
+            8.0
+          ]
+        ],
+        "ouvre": [
+          25.94,
+          26.74
+        ],
+        "flash": [
+          26.64,
+          27.04,
+          27.54
+        ]
+      }
+    }
+  ],
+  "publication": {
+    "texte": "Es-tu une vraie fan de dessins animés ? Trouve ces 4 princesses avant la fin ! 👑🎄 Envoie-le à ta meilleure amie 💜",
+    "hashtags": [
+      "#quiz",
+      "#princesse",
+      "#dessinanime",
+      "#disney",
+      "#hibou"
+    ],
+    "commentaire": "Combien de princesses as-tu trouvées ? 👇"
+  },
+  "orbe": false,
+  "ouverture": "calme",
+  "voixGeneree": true
+}

@@ -1,0 +1,57 @@
+{
+  "id": "vrai-fan",
+  "titre": "4 princesses, es-tu une vraie fan ?",
+  "fond": "chateau2d",
+  "costume": "prince",
+  "mots": [
+    {
+      "mot": "SOFIA",
+      "indice": "Une princesse avec une amulette magique",
+      "reponse": "C'est Sofia !"
+    },
+    {
+      "mot": "MERIDA",
+      "indice": "Une princesse qui tire à l'arc",
+      "reponse": "C'est Merida !"
+    },
+    {
+      "mot": "ANASTASIA",
+      "indice": "Elle a perdu la mémoire à Paris",
+      "reponse": "C'est Anastasia !"
+    },
+    {
+      "mot": "POCAHONTAS",
+      "indice": "Elle chante les couleurs du vent",
+      "reponse": "C'est Pocahontas !"
+    }
+  ],
+  "reactions": [
+    "Trop facile !",
+    "Ça se corse…",
+    "Ouh là, c'est dur !",
+    "Personne trouve celle-là !"
+  ],
+  "accroche": {
+    "texte": "VRAIE FAN ?",
+    "sous": "Trouve ces 4 princesses",
+    "voix": "Es-tu une vraie fan de dessins animés ? Trouve ces quatre princesses !",
+    "taille": 150,
+    "tailleSous": 50,
+    "duree": 3.5
+  },
+  "final": "Un like si t'as tout trouvé !",
+  "cta": "Envoie-le à ta meilleure amie 💜",
+  "etiquette": "PRINCESSE",
+  "publication": {
+    "texte": "Es-tu une vraie fan de dessins animés ? 👑 Trouve ces 4 princesses ! Envoie-le à ta meilleure amie 💜",
+    "hashtags": [
+      "#quiz",
+      "#princesse",
+      "#dessinanime",
+      "#devinette",
+      "#hibou"
+    ],
+    "commentaire": "Laquelle t'as pas trouvée ? 👇"
+  },
+  "fond3dOpts": {}
+}

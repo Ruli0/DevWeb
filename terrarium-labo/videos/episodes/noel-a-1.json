@@ -1,0 +1,502 @@
+{
+  "version": 4,
+  "format": "avis",
+  "id": "noel-a-1",
+  "titre": "4 princesses de Noël (a), étage 1 (elsa)",
+  "rubrique": "voyage",
+  "numero": 81,
+  "voix": null,
+  "musique": "aucune",
+  "reglages": {
+    "musique": 0.6,
+    "musiqueSeule": 1.0,
+    "bruitages": 1.0
+  },
+  "plans": [
+    {
+      "plan": "grille",
+      "fond": "nuit",
+      "personnage": false,
+      "decor": "reve",
+      "titre": "Plus malin qu'un *nomade* ?",
+      "stades": [
+        "Touriste",
+        "Guide",
+        "Nomade"
+      ],
+      "figures": [
+        "touriste",
+        "marin",
+        "robinson"
+      ],
+      "mots": [
+        {
+          "texte": "ELSA",
+          "sens": "h",
+          "ligne": 0,
+          "colonne": 0,
+          "indice": {
+            "texte": "Reine des neiges aux pouvoirs de glace"
+          },
+          "reponse": {}
+        }
+      ],
+      "muet": {
+        "intro": 0.3,
+        "cadence": 3,
+        "debuts": [
+          4.05
+        ],
+        "reponses": [
+          9.55
+        ],
+        "fin": 2.85,
+        "tempo": 108,
+        "titreFixe": true,
+        "etapes": {
+          "pas": 2.0,
+          "ordre": [
+            3,
+            2
+          ]
+        }
+      },
+      "affichage": "progressif",
+      "animation": "aucune",
+      "premiereLettre": true,
+      "finaleDelai": 0.5,
+      "regle": "PRINCESSE 1/4",
+      "zoneSure": true,
+      "presentateur": {
+        "allure": "hibou2",
+        "lignes": [
+          {
+            "t": 0.4,
+            "texte": "Es-tu une vraie fan de dessins animés ? Trouve ces quatre princesses !",
+            "emotion": "panique",
+            "env": [
+              0.63,
+              0.81,
+              0.12,
+              0.71,
+              0.75,
+              1.0,
+              0.97,
+              0.89,
+              0.77,
+              0.63,
+              0.37,
+              0.13,
+              0.56,
+              0.88,
+              1.0,
+              0.95,
+              0.53,
+              0.21,
+              0.18,
+              0.96,
+              0.98,
+              1.0,
+              1.0,
+              0.85,
+              1.0,
+              0.82,
+              0.6,
+              0.94,
+              0.9,
+              0.43,
+              0.22,
+              0.18,
+              1.0,
+              0.86,
+              0.76,
+              0.38,
+              0.63,
+              0.63,
+              0.74,
+              0.9,
+              0.95,
+              0.83,
+              0.94,
+              0.91,
+              0.94,
+              0.96,
+              0.75,
+              0.28,
+              0.05,
+              0.0,
+              0.0,
+              0.0,
+              0.01,
+              0.0,
+              0.42,
+              0.24,
+              0.2,
+              1.0,
+              1.0,
+              0.56,
+              0.63,
+              0.61,
+              1.0,
+              0.69,
+              0.07,
+              0.59,
+              1.0,
+              0.33,
+              0.19,
+              0.68,
+              0.83,
+              0.15,
+              0.26,
+              1.0,
+              1.0,
+              0.73,
+              0.2,
+              0.88,
+              0.86,
+              0.55,
+              0.37,
+              0.23,
+              0.17,
+              0.1,
+              0.03,
+              0.01,
+              0.01,
+              0.0,
+              0.02,
+              0.03,
+              0.05,
+              0.05,
+              0.02,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "envHz": 30,
+            "duree": 3.18
+          },
+          {
+            "t": 4.05,
+            "texte": "Reine des neiges aux pouvoirs de glace…",
+            "emotion": "neutre",
+            "lecture": true,
+            "env": [
+              0.79,
+              0.71,
+              1.0,
+              1.0,
+              0.93,
+              1.0,
+              1.0,
+              0.91,
+              1.0,
+              0.85,
+              0.94,
+              0.93,
+              0.92,
+              0.83,
+              0.86,
+              0.79,
+              0.74,
+              0.85,
+              0.29,
+              0.16,
+              0.9,
+              0.68,
+              0.76,
+              1.0,
+              0.85,
+              0.76,
+              0.56,
+              1.0,
+              0.52,
+              0.42,
+              0.78,
+              0.82,
+              0.68,
+              0.75,
+              0.77,
+              0.75,
+              0.66,
+              0.69,
+              0.69,
+              0.63,
+              0.39,
+              0.11,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.01,
+              0.01,
+              0.01,
+              0.01,
+              0.04,
+              0.04,
+              0.02,
+              0.01,
+              0.0,
+              0.0
+            ],
+            "envHz": 30,
+            "duree": 2.03,
+            "mots": [
+              [
+                0.0,
+                0.32
+              ],
+              [
+                0.32,
+                0.4
+              ],
+              [
+                0.4,
+                0.6
+              ],
+              [
+                0.6,
+                0.72
+              ],
+              [
+                0.72,
+                0.88
+              ],
+              [
+                0.88,
+                1.06
+              ],
+              [
+                1.06,
+                1.34
+              ]
+            ]
+          },
+          {
+            "t": 6.07,
+            "texte": "Trop facile !",
+            "emotion": "defi",
+            "env": [
+              0.19,
+              0.31,
+              0.62,
+              1.0,
+              1.0,
+              0.98,
+              0.69,
+              0.26,
+              0.11,
+              0.69,
+              0.95,
+              0.64,
+              0.36,
+              0.23,
+              0.11,
+              0.16,
+              1.0,
+              1.0,
+              0.99,
+              0.92,
+              0.87,
+              0.62,
+              0.66,
+              0.51,
+              0.25,
+              0.17,
+              0.01,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.04,
+              0.14,
+              0.02
+            ],
+            "envHz": 30,
+            "duree": 1.14
+          },
+          {
+            "t": 10.07,
+            "texte": "Elsa !",
+            "emotion": "joie",
+            "env": [
+              0.56,
+              0.98,
+              0.94,
+              0.98,
+              1.0,
+              1.0,
+              0.78,
+              0.69,
+              0.42,
+              1.0,
+              0.96,
+              0.61,
+              0.56,
+              0.35,
+              0.28,
+              0.11,
+              0.01,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "envHz": 30,
+            "duree": 0.74
+          }
+        ],
+        "voix": {
+          "demiTons": 2
+        },
+        "danse": false,
+        "accroche": {
+          "texte": "VRAIE FAN ?",
+          "sous": "Trouve ces 4 princesses",
+          "fin": 2.45,
+          "taille": 150,
+          "tailleSous": 50
+        },
+        "vol": {
+          "depart": 2.2,
+          "arrivee": 3.0,
+          "pose": 5.37,
+          "x": 855,
+          "y": -871,
+          "direct": true
+        },
+        "costume": "prince"
+      },
+      "sons": [
+        {
+          "f": "whoosh.wav",
+          "t": 2.11,
+          "v": 0.45
+        },
+        {
+          "f": "whoosh.wav",
+          "t": 2.2,
+          "v": 0.4
+        },
+        {
+          "f": "ailes.wav",
+          "t": 2.2,
+          "v": 0.3
+        },
+        {
+          "f": "ailes.wav",
+          "t": 4.57,
+          "v": 0.25
+        },
+        {
+          "f": "pouf.wav",
+          "t": 5.37,
+          "v": 0.5
+        },
+        {
+          "f": "whoosh.wav",
+          "t": 6.07,
+          "v": 0.3
+        },
+        {
+          "f": "merveille.wav",
+          "t": 10.15,
+          "v": 0.4
+        }
+      ],
+      "amorceBoucle": 0.4,
+      "fond3d": "mirage",
+      "fond3dOpts": {
+        "revel": 14.68,
+        "fin": 18.2
+      },
+      "fondAnime": "chateau-noel",
+      "fondAnimeOpts": {
+        "t0": 0.0,
+        "L": 38.8889,
+        "cles": [
+          [
+            0,
+            0.55
+          ],
+          [
+            12.1,
+            0.72
+          ],
+          [
+            20.4,
+            0.9
+          ],
+          [
+            28.7,
+            1.15
+          ],
+          [
+            36.1,
+            1.4
+          ],
+          [
+            37.2,
+            1.55
+          ],
+          [
+            39.2,
+            8.0
+          ]
+        ],
+        "ouvre": [
+          38.0,
+          39.0
+        ],
+        "flash": [
+          38.9,
+          39.35,
+          39.9
+        ]
+      }
+    }
+  ],
+  "publication": {
+    "texte": "Es-tu une vraie fan de dessins animés ? Trouve ces quatre princesses ! 🎄👑 Envoie-le à ta meilleure amie 💜",
+    "hashtags": [
+      "#quiz",
+      "#princesse",
+      "#noel",
+      "#dessinanime",
+      "#hibou"
+    ],
+    "commentaire": "Laquelle t'as pas trouvée ? 👇"
+  },
+  "orbe": false,
+  "ouverture": "calme",
+  "voixGeneree": true,
+  "voixOff": [
+    {
+      "fichier": "l1.wav",
+      "t": 0.4,
+      "duree": 3.18
+    },
+    {
+      "fichier": "l2.wav",
+      "t": 4.05,
+      "duree": 2.03
+    },
+    {
+      "fichier": "l3.wav",
+      "t": 6.07,
+      "duree": 1.14
+    },
+    {
+      "fichier": "l4.wav",
+      "t": 10.07,
+      "duree": 0.74
+    }
+  ]
+}

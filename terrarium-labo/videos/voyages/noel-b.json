@@ -1,0 +1,57 @@
+{
+  "id": "noel-b",
+  "titre": "4 princesses de Noël (b)",
+  "fond": "noel2d",
+  "costume": "prince",
+  "mots": [
+    {
+      "mot": "ARIEL",
+      "indice": "La petite sirène rousse",
+      "reponse": "C'est Ariel !"
+    },
+    {
+      "mot": "MERIDA",
+      "indice": "Une princesse qui tire à l'arc",
+      "reponse": "C'est Merida !"
+    },
+    {
+      "mot": "ESMERALDA",
+      "indice": "Elle danse avec sa chèvre",
+      "reponse": "C'est Esmeralda !"
+    },
+    {
+      "mot": "ANASTASIA",
+      "indice": "Elle a perdu la mémoire à Paris",
+      "reponse": "C'est Anastasia !"
+    }
+  ],
+  "reactions": [
+    "Trop facile !",
+    "Ça se corse…",
+    "Ouh là, c'est dur !",
+    "Personne trouve celle-là !"
+  ],
+  "accroche": {
+    "texte": "JE PARIE !",
+    "sous": "Tu ne trouveras pas ces 4 princesses",
+    "voix": "Je parie que tu ne trouveras pas ces quatre princesses !",
+    "taille": 150,
+    "tailleSous": 44,
+    "duree": 3.4
+  },
+  "final": "Un like si t'as tout trouvé !",
+  "cta": "Envoie-le à ta meilleure amie 💜",
+  "etiquette": "PRINCESSE",
+  "publication": {
+    "texte": "Je parie que tu ne trouveras pas ces quatre princesses ! 🎄👑 Envoie-le à ta meilleure amie 💜",
+    "hashtags": [
+      "#quiz",
+      "#princesse",
+      "#noel",
+      "#dessinanime",
+      "#hibou"
+    ],
+    "commentaire": "Laquelle t'as pas trouvée ? 👇"
+  },
+  "fond3dOpts": {}
+}

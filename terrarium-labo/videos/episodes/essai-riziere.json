@@ -1,0 +1,13 @@
+{
+  "version": 4,
+  "format": "avis",
+  "id": "essai-riziere",
+  "essai": true,
+  "titre": "Essai du décor « rizière »",
+  "rubrique": "voyage",
+  "voix": "essai-riziere",
+  "forts": ["personne ne court", "tout pousse", "prend son temps"],
+  "plans": [
+    { "plan": "visuel", "fond": "riziere", "camera": [{ "m": "spirale", "vitesse": "lent" }, { "m": "travelling:paysan", "a": "Le paysan" }, { "m": "plongee:repiqueuse", "a": "Le riz" }, { "m": "contre-plongee:cabane", "a": "Tout là-haut" }, { "m": "zoom:paysan", "a": "et personne ne regarde", "vitesse": "vif", "force": 1.2 }, { "m": "recul:paysan", "a": "On a peut-être" }], "question": { "texte": "Tu cours après *quoi* ?", "apres": 3 } }
+  ]
+}

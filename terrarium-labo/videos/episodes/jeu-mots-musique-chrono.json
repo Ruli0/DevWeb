@@ -1,0 +1,179 @@
+{
+  "version": 4,
+  "format": "avis",
+  "id": "jeu-mots-musique-chrono",
+  "titre": "Plus malin qu'un DJ ? (chrono)",
+  "rubrique": "voyage",
+  "numero": 29,
+  "voix": null,
+  "musique": "reverie",
+  "reglages": {
+    "musique": 0.3,
+    "musiqueSeule": 1.0,
+    "volume": 1.7,
+    "bruitages": 1.0
+  },
+  "plans": [
+    {
+      "plan": "grille",
+      "fond": "nuit",
+      "personnage": false,
+      "decor": "musique",
+      "titre": "Plus malin qu'un *DJ* ?",
+      "stades": [
+        "Fan",
+        "Choriste",
+        "DJ"
+      ],
+      "figures": [
+        "touriste",
+        "marin",
+        "robinson"
+      ],
+      "mots": [
+        {
+          "texte": "CHANT",
+          "sens": "h",
+          "ligne": 1,
+          "colonne": 1,
+          "indice": {
+            "texte": "On le fait sous la douche"
+          },
+          "reponse": {}
+        },
+        {
+          "texte": "ACCORD",
+          "sens": "v",
+          "ligne": 0,
+          "colonne": 1,
+          "indice": {
+            "texte": "Plusieurs notes jouées en même temps"
+          },
+          "reponse": {}
+        },
+        {
+          "texte": "TIMBRE",
+          "sens": "v",
+          "ligne": 1,
+          "colonne": 5,
+          "indice": {
+            "texte": "Ce qui distingue le son d'une guitare de celui d'un piano"
+          },
+          "reponse": {}
+        }
+      ],
+      "muet": {
+        "intro": 0.3,
+        "cadence": 5,
+        "debuts": [
+          0.3,
+          10.2,
+          17.2
+        ],
+        "reponses": [
+          5.3,
+          16.0,
+          23.0
+        ],
+        "fin": 11.1,
+        "tempo": 108,
+        "chrono": true,
+        "titreFixe": true
+      },
+      "affichage": "progressif",
+      "animation": "vinyle",
+      "teaser": {
+        "texte": "L'instrument aux 88 touches",
+        "n": 5,
+        "delai": 4.0,
+        "reponse": "PIANO"
+      },
+      "premiereLettre": true,
+      "finaleDelai": 2.2,
+      "hype": {
+        "t": 7.2,
+        "duree": 2.75,
+        "mots": [
+          {
+            "texte": "LIKE",
+            "t": 0.0,
+            "sortie": 1.28,
+            "taille": 230,
+            "top": 620,
+            "style": "like",
+            "coeur": true
+          },
+          {
+            "texte": "si tu as trouvé !",
+            "t": 0.28,
+            "sortie": 1.28,
+            "taille": 86,
+            "top": 900,
+            "style": "sub"
+          },
+          {
+            "texte": "La 3ᵉ est",
+            "t": 1.3,
+            "taille": 96,
+            "top": 660,
+            "style": "sub"
+          },
+          {
+            "texte": "VRAIMENT",
+            "t": 1.84,
+            "taille": 158,
+            "top": 790,
+            "style": "feu"
+          },
+          {
+            "texte": "COMPLIQUÉE",
+            "t": 2.14,
+            "taille": 118,
+            "top": 1010,
+            "style": "stamp"
+          }
+        ]
+      }
+    }
+  ],
+  "publication": {
+    "texte": "Plus malin qu'un Robinson ? 🏝️ 3 mots, 8 secondes chacun. Ton score en commentaire 👇",
+    "hashtags": [
+      "#motsfleches",
+      "#quiz",
+      "#plage",
+      "#vacances",
+      "#defi"
+    ],
+    "commentaire": "Touriste, marin ou Robinson ? Ton score en commentaire 👇"
+  },
+  "orbe": false,
+  "voixGeneree": true,
+  "voixOff": [
+    {
+      "fichier": "ligne-1.wav",
+      "t": 0.5,
+      "duree": 1.49
+    },
+    {
+      "fichier": "ligne-3.wav",
+      "t": 7.2,
+      "duree": 2.73
+    },
+    {
+      "fichier": "ligne-2.wav",
+      "t": 11.2,
+      "duree": 1.84
+    },
+    {
+      "fichier": "ligne-4.wav",
+      "t": 18.2,
+      "duree": 3.62
+    },
+    {
+      "fichier": "ligne-5.wav",
+      "t": 27.4,
+      "duree": 3.83
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "version": 4,
+  "format": "avis",
+  "id": "blague-klaxon",
+  "titre": "Blague : Michael Klaxon",
+  "rubrique": "voyage",
+  "numero": 40,
+  "voix": null,
+  "musique": "reverie",
+  "reglages": {
+    "musique": 1.0,
+    "musiqueSeule": 1.0,
+    "bruitages": 1.0
+  },
+  "plans": [
+    {
+      "plan": "grille",
+      "fond": "nuit",
+      "personnage": false,
+      "decor": "musique",
+      "titre": "Plus malin qu'un *nomade* ?",
+      "stades": [
+        "Touriste",
+        "Guide",
+        "Nomade"
+      ],
+      "figures": [
+        "touriste",
+        "marin",
+        "robinson"
+      ],
+      "mots": [
+        {
+          "texte": "MICHAELKLAXON",
+          "sens": "h",
+          "ligne": 0,
+          "colonne": 0,
+          "indice": {
+            "texte": "Le roi de la pop qui fait « tut tut » ?"
+          },
+          "reponse": {}
+        }
+      ],
+      "muet": {
+        "intro": 0.3,
+        "cadence": 3,
+        "debuts": [
+          0.3
+        ],
+        "reponses": [
+          7.8
+        ],
+        "fin": 4.4,
+        "tempo": 108,
+        "titreFixe": true,
+        "etapes": {
+          "pas": 1.6,
+          "ordre": [
+            7,
+            10,
+            3,
+            12
+          ]
+        }
+      },
+      "affichage": "progressif",
+      "animation": "vinyle",
+      "premiereLettre": true,
+      "finaleDelai": 0.5,
+      "regle": "DEVINE LA BLAGUE",
+      "zoneSure": true,
+      "hype": {
+        "t": 8.9,
+        "duree": 3.3,
+        "mots": [
+          {
+            "texte": "MICHAEL",
+            "t": 0.0,
+            "sortie": 1.6,
+            "taille": 140,
+            "top": 640,
+            "style": "stamp"
+          },
+          {
+            "texte": "KLAXON !",
+            "t": 0.25,
+            "sortie": 1.6,
+            "taille": 140,
+            "top": 820,
+            "style": "like"
+          },
+          {
+            "texte": "LIKE",
+            "t": 1.7,
+            "taille": 180,
+            "top": 660,
+            "style": "like",
+            "coeur": true
+          },
+          {
+            "texte": "si tu as trouvé !",
+            "t": 1.95,
+            "taille": 92,
+            "top": 930,
+            "style": "sub"
+          }
+        ]
+      },
+      "coupure": 7,
+      "sons": [
+        {
+          "f": "klaxon.wav",
+          "t": 4.0,
+          "v": 0.5
+        },
+        {
+          "f": "klaxon.wav",
+          "t": 8.35,
+          "v": 0.55
+        }
+      ]
+    }
+  ],
+  "publication": {
+    "texte": "Le roi de la pop qui fait « tut tut » 🚗 Like si tu as trouvé 👇",
+    "hashtags": [
+      "#blague",
+      "#devinette",
+      "#humour",
+      "#jeudemots",
+      "#michaeljackson"
+    ],
+    "commentaire": "Envoie ta meilleure blague du même genre 👇"
+  },
+  "orbe": false,
+  "ouverture": "calme"
+}

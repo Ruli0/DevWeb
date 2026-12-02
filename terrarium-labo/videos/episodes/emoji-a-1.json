@@ -1,0 +1,316 @@
+{
+  "version": 4,
+  "format": "avis",
+  "id": "emoji-a-1",
+  "titre": "Score de vraie fan (emojis), étage 1 (elsa)",
+  "rubrique": "voyage",
+  "numero": 81,
+  "voix": null,
+  "musique": "aucune",
+  "reglages": {
+    "musique": 0.6,
+    "musiqueSeule": 1.0,
+    "bruitages": 1.0
+  },
+  "plans": [
+    {
+      "plan": "grille",
+      "fond": "nuit",
+      "personnage": false,
+      "decor": "reve",
+      "titre": "Plus malin qu'un *nomade* ?",
+      "stades": [
+        "Touriste",
+        "Guide",
+        "Nomade"
+      ],
+      "figures": [
+        "touriste",
+        "marin",
+        "robinson"
+      ],
+      "mots": [
+        {
+          "texte": "ELSA",
+          "sens": "h",
+          "ligne": 0,
+          "colonne": 0,
+          "indice": {
+            "texte": "❄️🧊👑"
+          },
+          "reponse": {}
+        }
+      ],
+      "muet": {
+        "intro": 0.3,
+        "cadence": 3,
+        "debuts": [
+          2.6
+        ],
+        "reponses": [
+          6.1
+        ],
+        "fin": 1.8,
+        "tempo": 108,
+        "titreFixe": true,
+        "etapes": {
+          "pas": 4.0,
+          "ordre": []
+        }
+      },
+      "affichage": "progressif",
+      "animation": "aucune",
+      "premiereLettre": true,
+      "finaleDelai": 0.5,
+      "regle": "MANCHE 1/4",
+      "zoneSure": true,
+      "presentateur": {
+        "allure": "hibou2",
+        "lignes": [
+          {
+            "t": 0.3,
+            "texte": "Es-tu une vraie fan de dessins animés ? Trouve ces quatre princesses !",
+            "emotion": "defi",
+            "jusqua": 2.6,
+            "env": [
+              0.63,
+              0.81,
+              0.12,
+              0.71,
+              0.75,
+              1.0,
+              0.97,
+              0.89,
+              0.77,
+              0.63,
+              0.37,
+              0.13,
+              0.56,
+              0.88,
+              1.0,
+              0.95,
+              0.53,
+              0.21,
+              0.18,
+              0.96,
+              0.98,
+              1.0,
+              1.0,
+              0.85,
+              1.0,
+              0.82,
+              0.6,
+              0.94,
+              0.9,
+              0.43,
+              0.22,
+              0.18,
+              1.0,
+              0.86,
+              0.76,
+              0.38,
+              0.63,
+              0.63,
+              0.74,
+              0.9,
+              0.95,
+              0.83,
+              0.94,
+              0.91,
+              0.94,
+              0.96,
+              0.75,
+              0.28,
+              0.05,
+              0.0,
+              0.0,
+              0.0,
+              0.01,
+              0.0,
+              0.42,
+              0.24,
+              0.2,
+              1.0,
+              1.0,
+              0.56,
+              0.63,
+              0.61,
+              1.0,
+              0.69,
+              0.07,
+              0.59,
+              1.0,
+              0.33,
+              0.19,
+              0.68,
+              0.83,
+              0.15,
+              0.26,
+              1.0,
+              1.0,
+              0.73,
+              0.2,
+              0.88,
+              0.86,
+              0.55,
+              0.37,
+              0.23,
+              0.17,
+              0.1,
+              0.03,
+              0.01,
+              0.01,
+              0.0,
+              0.02,
+              0.03,
+              0.05,
+              0.05,
+              0.02,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "envHz": 30,
+            "duree": 3.18
+          },
+          {
+            "t": 6.3,
+            "texte": "Elsa !",
+            "emotion": "joie",
+            "env": [
+              0.56,
+              0.98,
+              0.94,
+              0.98,
+              1.0,
+              1.0,
+              0.78,
+              0.69,
+              0.42,
+              1.0,
+              0.96,
+              0.61,
+              0.56,
+              0.35,
+              0.28,
+              0.11,
+              0.01,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "envHz": 30,
+            "duree": 0.74
+          }
+        ],
+        "voix": {
+          "demiTons": 2
+        },
+        "danse": false,
+        "accroche": {
+          "texte": "VRAIE FAN ?",
+          "sous": "Devine avec 3 emojis",
+          "fin": 2.5,
+          "taille": 150,
+          "tailleSous": 46
+        },
+        "costume": "prince",
+        "revele": "elsa"
+      },
+      "sons": [
+        {
+          "f": "whoosh.wav",
+          "t": 0.3,
+          "v": 0.3
+        },
+        {
+          "f": "merveille.wav",
+          "t": 6.4,
+          "v": 0.45
+        }
+      ],
+      "amorceBoucle": 0.4,
+      "fond3d": "mirage",
+      "fond3dOpts": {
+        "revel": 14.68,
+        "fin": 18.2
+      },
+      "fondAnime": "chateau-noel",
+      "fondAnimeOpts": {
+        "t0": 0.0,
+        "L": 26.1111,
+        "cles": [
+          [
+            0,
+            0.55
+          ],
+          [
+            7.6,
+            0.72
+          ],
+          [
+            12.85,
+            0.9
+          ],
+          [
+            18.1,
+            1.15
+          ],
+          [
+            22.150000000000002,
+            1.4
+          ],
+          [
+            22.85,
+            1.55
+          ],
+          [
+            24.450000000000003,
+            8.0
+          ]
+        ],
+        "ouvre": [
+          23.45,
+          24.25
+        ],
+        "flash": [
+          24.15,
+          24.55,
+          25.05
+        ]
+      },
+      "indiceEmoji": {
+        "taille": 150
+      }
+    }
+  ],
+  "publication": {
+    "texte": "Es-tu une vraie fan ? Devine ces 4 princesses avec 3 emojis ! Commente ton score 👇 Envoie-le à ta meilleure amie 💜",
+    "hashtags": [
+      "#quiz",
+      "#princesse",
+      "#dessinanime",
+      "#emoji",
+      "#hibou"
+    ],
+    "commentaire": "Tu as eu combien sur 4 ? 👇"
+  },
+  "orbe": false,
+  "ouverture": "calme",
+  "voixGeneree": true,
+  "voixOff": [
+    {
+      "fichier": "l1.wav",
+      "t": 0.3,
+      "duree": 3.18
+    },
+    {
+      "fichier": "l2.wav",
+      "t": 6.3,
+      "duree": 0.74
+    }
+  ]
+}

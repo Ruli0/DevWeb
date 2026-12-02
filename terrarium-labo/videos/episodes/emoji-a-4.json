@@ -1,0 +1,267 @@
+{
+  "version": 4,
+  "format": "avis",
+  "id": "emoji-a-4",
+  "titre": "Score de vraie fan (emojis), étage 4 (raiponce)",
+  "rubrique": "voyage",
+  "numero": 84,
+  "voix": null,
+  "musique": "aucune",
+  "reglages": {
+    "musique": 0.6,
+    "musiqueSeule": 1.0,
+    "bruitages": 1.0
+  },
+  "plans": [
+    {
+      "plan": "grille",
+      "fond": "nuit",
+      "personnage": false,
+      "decor": "reve",
+      "titre": "Plus malin qu'un *nomade* ?",
+      "stades": [
+        "Touriste",
+        "Guide",
+        "Nomade"
+      ],
+      "figures": [
+        "touriste",
+        "marin",
+        "robinson"
+      ],
+      "mots": [
+        {
+          "texte": "RAIPONCE",
+          "sens": "h",
+          "ligne": 0,
+          "colonne": 0,
+          "indice": {
+            "texte": "🗼🏮🌟"
+          },
+          "reponse": {}
+        }
+      ],
+      "muet": {
+        "intro": 0.3,
+        "cadence": 3,
+        "debuts": [
+          0.25
+        ],
+        "reponses": [
+          3.75
+        ],
+        "fin": 4.6611,
+        "tempo": 108,
+        "titreFixe": true,
+        "etapes": {
+          "pas": 4.0,
+          "ordre": []
+        }
+      },
+      "affichage": "progressif",
+      "animation": "aucune",
+      "premiereLettre": true,
+      "finaleDelai": 0.5,
+      "regle": "MANCHE 4/4",
+      "zoneSure": true,
+      "presentateur": {
+        "allure": "hibou2",
+        "lignes": [
+          {
+            "t": 3.95,
+            "texte": "Raiponce !",
+            "emotion": "joie",
+            "folie": "emerveille",
+            "env": [
+              0.78,
+              0.93,
+              0.85,
+              0.1,
+              0.04,
+              0.14,
+              1.0,
+              1.0,
+              1.0,
+              0.91,
+              0.6,
+              0.43,
+              0.49,
+              0.4,
+              0.38,
+              0.23,
+              0.0,
+              0.0,
+              0.0,
+              0.01,
+              0.03,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "envHz": 30,
+            "duree": 0.77
+          },
+          {
+            "t": 5.23,
+            "texte": "Un like si t'as tout trouvé !",
+            "emotion": "joie",
+            "env": [
+              0.91,
+              1.0,
+              1.0,
+              0.96,
+              0.94,
+              0.94,
+              0.92,
+              0.68,
+              0.67,
+              1.0,
+              0.88,
+              0.87,
+              0.61,
+              0.1,
+              0.34,
+              0.04,
+              0.2,
+              1.0,
+              0.37,
+              0.7,
+              1.0,
+              0.45,
+              0.19,
+              0.82,
+              0.83,
+              0.26,
+              0.29,
+              0.14,
+              0.91,
+              0.78,
+              0.58,
+              0.93,
+              0.83,
+              0.74,
+              0.66,
+              0.64,
+              0.56,
+              0.33,
+              0.09,
+              0.0
+            ],
+            "envHz": 30,
+            "duree": 1.31
+          }
+        ],
+        "voix": {
+          "demiTons": 2
+        },
+        "danse": false,
+        "costume": "prince",
+        "revele": "raiponce",
+        "verdict": {
+          "t": 5.23,
+          "lignes": [
+            "4/4 = VRAIE FAN 👑",
+            "3/4 = presque !",
+            "2/4 ou moins = à revoir 😅",
+            "Commente ton score 👇"
+          ]
+        }
+      },
+      "sons": [
+        {
+          "f": "whoosh.wav",
+          "t": 0.25,
+          "v": 0.3
+        },
+        {
+          "f": "merveille.wav",
+          "t": 4.05,
+          "v": 0.45
+        },
+        {
+          "f": "whoosh.wav",
+          "t": 6.95,
+          "v": 0.3
+        }
+      ],
+      "fond3d": "mirage",
+      "fond3dOpts": {
+        "revel": 14.68,
+        "fin": 18.2
+      },
+      "fondAnime": "chateau-noel",
+      "fondAnimeOpts": {
+        "t0": 18.1,
+        "L": 26.1111,
+        "cles": [
+          [
+            0,
+            0.55
+          ],
+          [
+            7.6,
+            0.72
+          ],
+          [
+            12.85,
+            0.9
+          ],
+          [
+            18.1,
+            1.15
+          ],
+          [
+            22.150000000000002,
+            1.4
+          ],
+          [
+            22.85,
+            1.55
+          ],
+          [
+            24.450000000000003,
+            8.0
+          ]
+        ],
+        "ouvre": [
+          23.45,
+          24.25
+        ],
+        "flash": [
+          24.15,
+          24.55,
+          25.05
+        ]
+      },
+      "indiceEmoji": {
+        "taille": 150
+      }
+    }
+  ],
+  "publication": {
+    "texte": "Es-tu une vraie fan ? Devine ces 4 princesses avec 3 emojis ! Commente ton score 👇 Envoie-le à ta meilleure amie 💜",
+    "hashtags": [
+      "#quiz",
+      "#princesse",
+      "#dessinanime",
+      "#emoji",
+      "#hibou"
+    ],
+    "commentaire": "Tu as eu combien sur 4 ? 👇"
+  },
+  "orbe": false,
+  "ouverture": "calme",
+  "voixGeneree": true,
+  "voixOff": [
+    {
+      "fichier": "l1.wav",
+      "t": 3.95,
+      "duree": 0.77
+    },
+    {
+      "fichier": "l2.wav",
+      "t": 5.23,
+      "duree": 1.31
+    }
+  ]
+}

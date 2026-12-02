@@ -1,0 +1,58 @@
+{
+  "id": "musique-a",
+  "titre": "4 princesses (musique-a)",
+  "fond": "noel2d",
+  "costume": "prince",
+  "mots": [
+    {
+      "mot": "ELSA",
+      "indice": "Reine des neiges aux pouvoirs de glace",
+      "reponse": "Elsa !"
+    },
+    {
+      "mot": "ARIEL",
+      "indice": "La petite sirène rousse",
+      "reponse": "C'est Ariel !"
+    },
+    {
+      "mot": "TIANA",
+      "indice": "Elle est devenue grenouille",
+      "reponse": "C'est Tiana !"
+    },
+    {
+      "mot": "CENDRILLON",
+      "indice": "Elle perd sa pantoufle de verre",
+      "reponse": "Cendrillon !"
+    }
+  ],
+  "reactions": [
+    "Trop facile !",
+    "Ça se corse…",
+    "Ouh là, c'est dur !",
+    "Personne trouve celle-là !"
+  ],
+  "accroche": {
+    "texte": "ÉCOUTE !",
+    "sous": "Chaque lettre est une note 🎵",
+    "voix": "Écoute la musique et trouve ces quatre princesses !",
+    "taille": 150,
+    "tailleSous": 46,
+    "duree": 2.7
+  },
+  "final": "Un like si t'as tout trouvé !",
+  "cta": "Envoie-le à ta meilleure amie 💜",
+  "etiquette": "PRINCESSE",
+  "publication": {
+    "texte": "Es-tu une vraie fan de dessins animés ? 👑 Trouve ces 4 princesses ! Envoie-le à ta meilleure amie 💜",
+    "hashtags": [
+      "#quiz",
+      "#princesse",
+      "#dessinanime",
+      "#devinette",
+      "#hibou"
+    ],
+    "commentaire": "Laquelle t'as pas trouvée ? 👇"
+  },
+  "fond3dOpts": {},
+  "musical": true
+}
