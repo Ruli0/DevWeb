@@ -1,0 +1,103 @@
+{
+  "id": "essai-relief",
+  "titre": "Il a menti à chaque question et il a été embauché",
+  "voixIA": true,
+  "publication": "Il a menti à chaque question… et il a été embauché 😂 #humour #entretien #travail\n⚠️ Contenu généré par IA (personnages et voix).",
+  "personnages": {
+    "R": {
+      "dossier": "videos/dialogues/images/recruteur",
+      "bouche": {
+        "x": 543,
+        "y": 880,
+        "w": 58,
+        "h": 20
+      },
+      "relief": [
+        {
+          "x": 540,
+          "y": 1750,
+          "rx": 900,
+          "ry": 420,
+          "d": 0.5,
+          "bord": 0.6
+        },
+        {
+          "x": 540,
+          "y": 1450,
+          "rx": 620,
+          "ry": 560,
+          "d": 0.62,
+          "bord": 0.5
+        },
+        {
+          "x": 540,
+          "y": 1230,
+          "rx": 400,
+          "ry": 340,
+          "d": 0.74,
+          "bord": 0.6
+        },
+        {
+          "x": 545,
+          "y": 1010,
+          "rx": 115,
+          "ry": 120,
+          "d": 0.78,
+          "bord": 0.7
+        },
+        {
+          "x": 543,
+          "y": 790,
+          "rx": 185,
+          "ry": 250,
+          "d": 0.88,
+          "bord": 0.62
+        },
+        {
+          "x": 543,
+          "y": 860,
+          "rx": 45,
+          "ry": 75,
+          "d": 0.96,
+          "bord": 0.8
+        },
+        {
+          "x": 540,
+          "y": 1610,
+          "rx": 200,
+          "ry": 115,
+          "d": 0.98,
+          "bord": 0.6
+        }
+      ],
+      "profondeur": 420
+    }
+  },
+  "lignes": [
+    {
+      "qui": "R",
+      "texte": "Parlez-moi de vous.",
+      "emotion": "neutre"
+    },
+    {
+      "qui": "R",
+      "texte": "Vous avez cinq ans d'expérience ?",
+      "emotion": "doute"
+    },
+    {
+      "qui": "R",
+      "texte": "Votre plus grand défaut ?",
+      "emotion": "neutre"
+    },
+    {
+      "qui": "R",
+      "texte": "Vous parlez japonais ?",
+      "emotion": "doute"
+    },
+    {
+      "qui": "R",
+      "texte": "Vous êtes engagé.",
+      "emotion": "neutre"
+    }
+  ]
+}
