@@ -44,7 +44,7 @@
       this.lm = o.landmarks; const P = this.P = this.lm.points; this.cfg = Object.assign({}, o.config || {});
       const p = i => P[i];
       // ----- échantillonneur de pixels -----
-      const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx0 = cv.getContext('2d', { willReadFrequently: true }); cx0.drawImage(o.image, 0, 0, W, H);
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx0 = this.cx0 = cv.getContext('2d', { willReadFrequently: true }); cx0.drawImage(o.image, 0, 0, W, H);
       this.sample = (x, y, r = 1) => { x = Math.round(x); y = Math.round(y); const d = cx0.getImageData(x - r, y - r, 2 * r + 1, 2 * r + 1).data; let R = 0, G = 0, B = 0, n = d.length / 4; for (let i = 0; i < d.length; i += 4) { R += d[i]; G += d[i + 1]; B += d[i + 2]; } return [R / n, G / n, B / n]; };
       // ----- géométrie de référence -----
       const oval = this.lm.indices.face_oval; let fx0 = 1e9, fx1 = -1e9; for (const i of oval) { fx0 = Math.min(fx0, P[i][0]); fx1 = Math.max(fx1, P[i][0]); }

@@ -9,7 +9,7 @@ BROW = {'A': [70, 63, 105, 66, 107, 46, 53, 52, 65, 55], 'B': [300, 293, 334, 29
 EYEUP = {'A': [33, 246, 161, 160, 159, 158, 157, 173, 133], 'B': [263, 466, 388, 387, 386, 385, 384, 398, 362]}
 EYELO = {'A': [33, 7, 163, 144, 145, 153, 154, 155, 133], 'B': [263, 249, 390, 373, 374, 380, 381, 382, 362]}
 # réglages par personnage : seuil de contraste (début, fin du fondu) en niveaux de luminance, marge ROI
-CFG = {'michael': dict(t0=55, t1=95, hw=12, th=9, smin=2500, xo=19), 'onyx': dict(t0=60, t1=105, hw=12, th=10, smin=2500, xo=19), 'lewis': dict(t0=35, t1=70, hw=12, th=9, thlo=4, smin=800, xo=19)}
+CFG = {'michael': dict(t0=70, t1=108, hw=12, th=9, smin=2500, xo=19), 'onyx': dict(t0=68, t1=110, hw=12, th=10, smin=2500, xo=19), 'lewis': dict(t0=42, t1=75, hw=12, th=9, thlo=4, smin=800, xo=19)}
 HD = (360, 300, 360, 930)   # zone portrait4x (x,y,w,h) en pixels 1080 ; échelle 4
 
 def lum(im): return (0.299 * im[..., 2] + 0.587 * im[..., 1] + 0.114 * im[..., 0]).astype(np.float32)
@@ -45,13 +45,15 @@ def run(k):
         for i in okx:
             x = xs_[i]; thlo = c.get('thlo', c['th']); v = np.clip(c['th'] + 0.5 - (yc[i] - yy[:, 0]), 0, 1) * np.clip(thlo + 0.5 - (yy[:, 0] - yc[i]), 0, 1); band[:, x] = v
         band = cv2.GaussianBlur(band, (0, 0), 1.0)
+        fade = np.clip((xs_ - (oc - c['xo'])) / 9.0, 0, 1) if s == 'A' else np.clip(((oc + c['xo']) - xs_) / 9.0, 0, 1)
+        band[:, xs_] *= (fade * fade * (3 - 2 * fade))[None, :]
         keep = band
         a = a * keep
         bw = (a > 0.2).astype(np.uint8); n_, lb_, st_, _ = cv2.connectedComponentsWithStats(bw, 8)
         if n_ > 1:
             big = 1 + int(np.argmax(st_[1:, cv2.CC_STAT_AREA])); kp = np.isin(lb_, [i for i in range(1, n_) if st_[i, cv2.CC_STAT_AREA] > 0.15 * st_[big, cv2.CC_STAT_AREA]]).astype(np.float32)
             a = a * cv2.GaussianBlur(cv2.dilate(kp, np.ones((5, 5), np.uint8)), (0, 0), 1.0)
-        a = cv2.GaussianBlur(a, (0, 0), 0.6); mask_all = np.maximum(mask_all, a)
+        a = np.clip((a - 0.06) / 0.94, 0, 1) ** 1.25; a = cv2.GaussianBlur(a, (0, 0), 0.6); mask_all = np.maximum(mask_all, a)
         res[s] = dict(ref=float(ref), bbox=[x0, y0, x1, y1])
     # sprite : zone commune
     ys, xs = np.where(mask_all > 0.02); bx0, bx1, by0, by1 = xs.min() - 6, xs.max() + 7, ys.min() - 6, ys.max() + 7
