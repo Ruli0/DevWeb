@@ -91,5 +91,5 @@
   }
   window.frame = (t) => { const a = performance.now(); render(t); return performance.now() - a; };
   window.capture = (fmt, q) => renderer.domElement.toDataURL(fmt || 'image/jpeg', q || 0.95);
-  window.rigs = rigs; window.studio = studio; window.pret = true;
+  window.rigs = rigs; window.cam = cam; window.studio = studio; window.pret = true;
 })().catch((e) => { console.error('ERREUR', e && e.stack || e); window.erreur = String(e && e.stack || e); });
