@@ -1,0 +1,169 @@
+{
+  "id": "amis-legumes-hb",
+  "titre": "Someone should warn the farmers (eyes)",
+  "voixIA": true,
+  "publication": "Someone should warn the farmers 😂 #funny #farmers #supermarket #fyp\n⚠️ AI-generated content (characters and voices).",
+  "personnages": {
+    "M": {
+      "nom": "Michael",
+      "voix": "am_michael*0.7+bm_fable*0.3",
+      "dossier": "videos/dialogues/images/michael",
+      "yeux": [
+        [
+          490,
+          775
+        ],
+        [
+          595,
+          775
+        ]
+      ],
+      "profil": "naturel",
+      "semitons": 0,
+      "vitesse": 0.93,
+      "peau": [
+        "rgb(217,166,126)",
+        "rgb(216,169,128)"
+      ],
+      "couleur": "#f2c14e",
+      "bande": {
+        "x": 380,
+        "y": 706,
+        "w": 320,
+        "h": 148
+      },
+      "confiance": true
+    },
+    "O": {
+      "nom": "Onyx",
+      "voix": "am_onyx*0.6+am_adam*0.4",
+      "dossier": "videos/dialogues/images/onyx",
+      "yeux": [
+        [
+          487,
+          776
+        ],
+        [
+          591,
+          776
+        ]
+      ],
+      "profil": "naturel",
+      "semitons": 0,
+      "vitesse": 0.93,
+      "peau": [
+        "rgb(213,157,116)",
+        "rgb(217,163,126)"
+      ],
+      "couleur": "#38b6a8",
+      "bande": {
+        "x": 380,
+        "y": 706,
+        "w": 320,
+        "h": 148
+      },
+      "confiance": true
+    },
+    "L": {
+      "nom": "Lewis",
+      "voix": "bm_fable",
+      "dossier": "videos/dialogues/images/lewis",
+      "yeux": [
+        [
+          490,
+          777
+        ],
+        [
+          593,
+          777
+        ]
+      ],
+      "profil": "naturel",
+      "semitons": 0,
+      "vitesse": 0.93,
+      "peau": [
+        "rgb(234,207,182)",
+        "rgb(236,206,183)"
+      ],
+      "couleur": "#9a8cff",
+      "bande": {
+        "x": 380,
+        "y": 706,
+        "w": 320,
+        "h": 148
+      },
+      "confiance": true
+    }
+  },
+  "lignes": [
+    {
+      "qui": "M",
+      "texte": "Onyx, I was wondering something.",
+      "emotion": "neutre",
+      "pause": 0.9
+    },
+    {
+      "qui": "O",
+      "texte": "Hm. Go on.",
+      "emotion": "doute",
+      "pause": 0.7
+    },
+    {
+      "qui": "M",
+      "texte": "Where do you buy your vegetables?",
+      "emotion": "neutre",
+      "pause": 0.8
+    },
+    {
+      "qui": "O",
+      "texte": "At the supermarket. Where else?",
+      "emotion": "doute",
+      "pause": 0.8
+    },
+    {
+      "qui": "M",
+      "texte": "Exactly. We should warn the farmers.",
+      "emotion": "neutre",
+      "pause": 0.8
+    },
+    {
+      "qui": "O",
+      "texte": "Warn them? About what, exactly?",
+      "emotion": "doute",
+      "pause": 0.8
+    },
+    {
+      "qui": "M",
+      "texte": "They spend their whole lives growing vegetables... without knowing they can just buy them.",
+      "emotion": "neutre",
+      "pause": 1.1
+    },
+    {
+      "qui": "O",
+      "texte": "Wow. And nobody ever told them?",
+      "emotion": "surpris",
+      "pause": 1.0
+    },
+    {
+      "qui": "L",
+      "texte": "I'm a farmer.",
+      "emotion": "neutre",
+      "pause": 1.1
+    },
+    {
+      "qui": "M",
+      "texte": "Perfect. Then you can tell them.",
+      "emotion": "sourire",
+      "pause": 0.9
+    },
+    {
+      "qui": "O",
+      "texte": "Tell them it's aisle seven.",
+      "emotion": "sourire",
+      "pause": 0.5
+    }
+  ],
+  "pause": 0.8,
+  "sombre": 0.25,
+  "ia_ecran": false
+}
