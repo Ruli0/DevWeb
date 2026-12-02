@@ -1,0 +1,62 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><title>Contrôle des personnages V3 (Rocketbox)</title>
+<body style="margin:0;background:#111;color:#ddd;font:13px system-ui">
+<!-- Servir la racine terrarium-labo : python3 -m http.server 8791 ; puis /essais/3d/personnages/controle.html?perso=michael&clip=Assis&vue=buste
+     Paramètres : perso (michael|onyx|lewis), clip (Assis|Repos|none), vue (buste|34|visage|visage34), bureau (0/1), ui (0/1), w, h, morph={"AK_25_JawOpen":0.3}
+     Modèles : Microsoft Rocketbox Business_Male (MIT, (c) 2020 Microsoft) — voir LICENSE-Rocketbox-MIT.txt -->
+<script type="importmap">{"imports":{"three":"../../../node_modules/three/build/three.module.js"}}</script>
+<div id="ui" style="position:fixed;left:6px;top:6px;z-index:2;background:#000a;padding:6px;border-radius:6px;max-width:300px"></div>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from '../../../node_modules/three/examples/jsm/loaders/GLTFLoader.js';
+const q=new URLSearchParams(location.search);
+const W=+(q.get('w')||540),H=+(q.get('h')||960);
+const st={perso:q.get('perso')||'michael',clip:q.get('clip')||'Assis',vue:q.get('vue')||'buste',bureau:q.get('bureau')!=='0',morph:JSON.parse(q.get('morph')||'{}')};
+if(q.get('ui')==='0')document.getElementById('ui').remove();
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);r.setPixelRatio(1);
+r.outputEncoding=THREE.sRGBEncoding;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=0.85;
+r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(r.domElement);
+const s=new THREE.Scene();
+{const c=document.createElement('canvas');c.width=4;c.height=256;const g=c.getContext('2d');const gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#a9c4e0');gr.addColorStop(1,'#6f8aa8');g.fillStyle=gr;g.fillRect(0,0,4,256);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;s.background=t;}
+s.add(new THREE.HemisphereLight(0xdfeaff,0x6a5d50,0.45));
+const k=new THREE.DirectionalLight(0xfff1e0,1.9);k.position.set(1.8,2.4,2.6);k.castShadow=true;k.shadow.mapSize.set(1024,1024);k.shadow.camera.left=-1.5;k.shadow.camera.right=1.5;k.shadow.camera.top=1.5;k.shadow.camera.bottom=-1.5;k.shadow.bias=-0.0008;s.add(k);
+const rim=new THREE.DirectionalLight(0x9fc0ff,1.4);rim.position.set(-2,1.8,-2);s.add(rim);
+const fill=new THREE.DirectionalLight(0xffffff,0.22);fill.position.set(-2.5,0.6,2);s.add(fill);
+const desk=new THREE.Mesh(new THREE.BoxGeometry(2.4,0.05,1.2),new THREE.MeshStandardMaterial({color:0xb4aea5,roughness:0.4}));desk.position.set(0,0.735,-0.12+0.6);desk.receiveShadow=true;s.add(desk);
+const cam=new THREE.PerspectiveCamera(30,W/H,0.05,50);
+let root=null,skms=[],mixer=null,gl=null;
+const loader=new GLTFLoader();
+async function load(){
+ if(root){s.remove(root);root=null;}
+ gl=await new Promise((ok,ko)=>loader.load((q.get('dir')||'')+st.perso+'.glb',ok,null,ko));
+ root=gl.scene;s.add(root);skms=[];
+ root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;if(o.morphTargetDictionary)skms.push(o);}});
+ mixer=new THREE.AnimationMixer(root);
+ apply();
+}
+function apply(){
+ mixer.stopAllAction();
+ const c=gl.animations.find(a=>a.name===st.clip);
+ if(c){mixer.clipAction(c).play();}
+ mixer.update(0.01);
+ skms.forEach(m=>{m.morphTargetInfluences.fill(0);for(const [n,v] of Object.entries(st.morph)){const i=m.morphTargetDictionary[n];if(i!==undefined)m.morphTargetInfluences[i]=v;}});
+ root.updateMatrixWorld(true);
+ desk.visible=st.bureau&&st.clip==='Assis';
+ let head=null;root.traverse(o=>{if(o.isBone&&o.name==='Bip01_Head')head=o});
+ const hp=head.getWorldPosition(new THREE.Vector3());
+ const V={buste:{cy:hp.y-0.17,d:1.6,ang:0,fov:30},'34':{cy:hp.y-0.17,d:1.6,ang:28,fov:30},'mains':{cy:hp.y,d:1,ang:0,fov:30},visage:{cy:hp.y+0.01,d:0.9,ang:0,fov:30},visage34:{cy:hp.y+0.01,d:0.9,ang:30,fov:30},profil:{cy:hp.y+0.0,d:1.0,ang:90,fov:30},profil_buste:{cy:hp.y-0.17,d:1.6,ang:90,fov:30},gros:{cy:hp.y+0.01,d:0.6,ang:12,fov:30},dessus:{cy:hp.y-0.05,d:0.8,ang:0,fov:30,el:55}}[st.vue];
+ if(st.clip!=='Assis'){V.cy=hp.y-0.25;V.d*=1.5}
+ if(st.vue==='mains'){let l=null,rr=null;root.traverse(o=>{if(o.isBone&&o.name==='Bip01_L_Hand')l=o;if(o.isBone&&o.name==='Bip01_R_Hand')rr=o});const m=l.getWorldPosition(new THREE.Vector3()).add(rr.getWorldPosition(new THREE.Vector3())).multiplyScalar(0.5);cam.fov=30;cam.updateProjectionMatrix();cam.position.set(m.x+0.1,m.y+0.45,m.z+0.55);cam.lookAt(m.x,m.y,m.z);r.render(s,cam);window.__done=1;return;}
+ const a=V.ang*Math.PI/180;cam.fov=V.fov;cam.updateProjectionMatrix();
+ const el=(V.el||0)*Math.PI/180;cam.position.set(hp.x+Math.sin(a)*V.d*Math.cos(el),V.cy+0.05+Math.sin(el)*V.d,hp.z+Math.cos(a)*V.d*Math.cos(el));cam.lookAt(hp.x,V.cy,hp.z);
+ r.render(s,cam);window.__done=1;window.__info={anims:gl.animations.map(a=>a.name),morphs:skms[0].morphTargetDictionary&&Object.keys(skms[0].morphTargetDictionary).length,prims:skms.length};
+}
+const ui=document.getElementById('ui');
+function mkui(){
+ if(!ui)return;
+ const sel=(lab,key,opts)=>{const d=document.createElement('div');d.textContent=lab+' ';const e=document.createElement('select');opts.forEach(o=>{const x=document.createElement('option');x.value=o;x.textContent=o;if(st[key]===o)x.selected=true;e.appendChild(x)});e.onchange=async()=>{st[key]=e.value;key==='perso'?await load():apply()};d.appendChild(e);ui.appendChild(d)};
+ sel('perso','perso',['michael','onyx','lewis']);sel('pose','clip',['Assis','Repos','none']);sel('vue','vue',['buste','34','visage','visage34','profil','profil_buste','gros','dessus']);
+ const sl=(lab,names)=>{const d=document.createElement('div');d.textContent=lab+' ';const e=document.createElement('input');e.type='range';e.min=0;e.max=1;e.step=0.01;e.value=0;e.oninput=()=>{names.forEach(n=>st.morph[n]=+e.value);apply()};d.appendChild(e);ui.appendChild(d)};
+ sl('bouche',['AK_25_JawOpen']);sl('sourire',['AK_44_MouthSmileLeft','AK_45_MouthSmileRight']);sl('clignement',['AK_09_EyeBlinkLeft','AK_10_EyeBlinkRight']);sl('sourcils bas',['AK_01_BrowDownLeft','AK_02_BrowDownRight']);sl('visème AA',['AA_VI_10_aa']);
+}
+mkui();load().catch(e=>{document.title='ERR '+e;console.error(e)});
+</script></html>
