@@ -76,6 +76,9 @@ me.materials.append(mo if mo else mkmat('hair_cards_empty',rough=0.6))
 me.materials.append(mye)
 for p,i in zip(me.polygons,_idx): p.material_index=i
 
+import geo
+GEO=geo.apply(A,M,dict(CFG.get('geo',{}),**(json.loads(os.environ['GEO_JSON']) if os.environ.get('GEO_JSON') else {})))
+
 # ---------- accessoires skinnés (rest pose monde)
 def rest_head(b): return A.matrix_world@A.data.bones[b].head_local
 def skin_to(ob,bone):
