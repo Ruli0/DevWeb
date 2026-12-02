@@ -30,7 +30,7 @@ node render.js clip --p trio --t0 18.8 --dur 7 --w 1080 --anim ../../../videos/d
 
 ## Temps (swiftshader, 4 coeurs partagés, ~1 coeur chromium)
 - Mise à jour CPU : 1-3 ms / tête ; peinture overlay : <1 ms.
-- Rendu + synchro GL : ≈290 ms/image à 1080x1920 (une tête), ≈560-640 ms/image pour le trio 1080x960 ; extraction JPEG+ffmpeg : +70-300 ms. Soit ~1 s/image pour le trio, 20-30 min pour une vidéo de 38 s. À 540x960 : ~4x plus rapide.
+- Rendu + synchro GL : ≈290 ms/image à 1080x1920 (une tête), ≈560-640 ms/image pour le trio 1080x960 ; extraction JPEG+ffmpeg : +70-300 ms. Soit ~1 s/image pour le trio, 20-30 min pour une vidéo de 38 s. À 540x960 : ≈210 ms/image (coût surtout fixe : téléversement des textures 4x et sommets).
 
 ## Limites constatées
 - Le fond (vitre, meneau) est étiré autour de la tête quand elle tourne (anneau de falloff) : visible à partir de ±8°, très net à ±15° ; une plaque de fond « nettoyée » résoudrait cela (non faite).
