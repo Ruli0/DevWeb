@@ -37,3 +37,23 @@ Les images (JPEG 0,95) sont mises dans `/tmp/fr-<layout>` ; une image existante 
 | cine | 2,7 s/image | ~6 s/image |
 `rapide` = `apercu` avec bokeh 12 taps, ss 1, MSAA 4, ombres 1024. Le rendu 720x1280 est suréchantillonné en 1080x1920 (Lanczos + netteté légère) : perte de finesse faible (comparé à 1080 natif : cheveux et grain un peu plus doux). Le `final` de `rendu/` (ss 1,5, 28 taps) a été écarté (x2,3).
 Rendu réel : voir la section « Résultats » ci-dessous.
+
+## Résultats (mesurés)
+Rendu final : 720x1280, préréglage `rapide`, 3 processus Chromium sur 4 coeurs (`CPUS=0-3`, taskset sur les 4 coeurs : épingler 0,1,2 a été 3x plus lent car un autre agent occupait ces coeurs), machine partagée (charge 12 à 13).
+| Vidéo | Images | Rendu | Assemblage x264 slow (1080x1920) | Fichier |
+|---|---|---|---|---|
+| haut-bas-3d.mp4 | 1127 | ~16 min effectifs (3 processus, 1,3 à 1,5 image/s) | ~5 min | 43 Mo |
+| cinema-3d.mp4 | 1127 | 15,2 min | ~5 min | 44 Mo |
+Total de calcul hors tâtonnements : ~42 min. Sortie : 1080x1920, 30 i/s, 37,57 s, H.264 High yuv420p CRF 21 (max 9 Mbit/s), AAC 44,1 kHz, faststart ; loudnorm 2 passes visant -14 LUFS (ebur128 mesure ~ -15,1 LUFS intégré).
+Couvertures : `couverture-haut-bas-3d.png`, `couverture-cinema-3d.png` (première réplique, locuteur éclairé). Les MP4 ne sont pas à committer.
+
+## Ce qui reste « jeu amateur »
+- **Cheveux de Michael** : cartes alpha, plaque sombre « en feuille » visible dès que la tête tourne (plans cinéma 3/4 : angle réduit à 0,3 rad pour limiter) ; reflets plastiques ; coupe d'Onyx très courte.
+- **Mains** : jointes par superposition (doigts en V, non entrelacés) ; geste « explique » : main un peu raide ; pas de contact réel avec le bureau.
+- **Bouche** : dents en bloc (« crocs ») sur certains visèmes, pas de langue crédible ; lèvres synchro correctes mais pas fines.
+- **Peau** : peau sans sous-diffusion, parfois cramée sous la clé chaude (haut-bas, côté éclairé) ; carrure plus fine que les portraits.
+- **Rayures** du costume : un peu de scintillement en mouvement (non filtré), chevrons aux coudes.
+- **Décor** : bureau simple (dalle sombre sans reflet, pas de plis, chaises supprimées car illisibles), skyline plate ; le supermarché reste en couleurs primaires de cubes (identique à la version 2D) et son éclairage passe par l'ACES du post, un peu plus lavé que l'original.
+- **Cinéma** : trois personnages en arc mais regards seulement approximatifs vers l'interlocuteur (l'`anim.json` ne connaît pas la géométrie) ; pas de plan large (le 9:16 ne tient pas trois personnages).
+- **Rendu** : 720x1280 suréchantillonné (grain/bruit un peu mou) ; grain JPEG 0,95 + x264.
+- Pas de vérification en lecture TikTok réelle ; zone sûre respectée côté haut/bas par construction du plan haut-bas mais non mesurée pixel par pixel sur le cinéma.
