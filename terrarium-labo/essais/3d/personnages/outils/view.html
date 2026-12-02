@@ -23,7 +23,7 @@ new GLTFLoader().load(q.get('m'),g=>{
  // pose lib
  if(q.get('pose')){ if(window.applyPose) window.applyPose(root,q.get('pose')); }
  if(q.get('rot'))root.rotation.y=+q.get('rot');
- const bones={};root.traverse(o=>{if(o.isBone)bones[o.name]=o});window.__bones=bones;
+ const bones={};root.traverse(o=>{if(o.isBone)bones[o.name.replace(/_/g,' ')]=o});window.__bones=bones;
  const go=()=>{
  root.updateMatrixWorld(true);
  const hb=bones['Bip01 Head'];const hp=hb.getWorldPosition(new THREE.Vector3());
