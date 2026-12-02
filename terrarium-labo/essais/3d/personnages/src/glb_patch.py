@@ -9,7 +9,7 @@ for m in j['materials']:
     if n=='hair_cards': m['alphaMode']='MASK';m['alphaCutoff']=0.38
     if n=='lunettes_verre': m['alphaMode']='BLEND'
     if n in('body','head','eye','watch_steel','watch_dial','lunettes_metal') : m.pop('alphaMode',None)
-j['asset']['copyright']='Base: Microsoft Rocketbox Business_Male avatars (MIT License, (c) Microsoft Corporation; Gonzalez-Franco et al. 2020). Textures repeintes, accessoires et poses: terrarium-labo.'
+j['asset']['copyright']='Base: Microsoft Rocketbox Business_Male avatars (MIT License, (c) 2020 Microsoft; Gonzalez-Franco et al. 2020). Textures repeintes, accessoires et poses: terrarium-labo.'
 j['asset'].setdefault('extras',{})['personnage']=perso
 js=json.dumps(j,separators=(',',':')).encode()
 js+=b' '*((4-len(js)%4)%4)

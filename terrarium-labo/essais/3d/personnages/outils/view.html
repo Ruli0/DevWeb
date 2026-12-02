@@ -6,13 +6,13 @@ import {GLTFLoader} from '/node_modules/three/examples/jsm/loaders/GLTFLoader.js
 const q=new URLSearchParams(location.search);
 const W=+(q.get('w')||540),H=+(q.get('h')||960);
 const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);r.setPixelRatio(1);
-r.outputEncoding=THREE.sRGBEncoding;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=+(q.get('exp')||1.0);
+r.outputEncoding=THREE.sRGBEncoding;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=+(q.get('exp')||0.85);
 r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(r.domElement);
 const s=new THREE.Scene();s.background=new THREE.Color(0x8fa6c0);
-s.add(new THREE.HemisphereLight(0xdfeaff,0x6a5d50,0.75));
-const k=new THREE.DirectionalLight(0xfff1e0,2.2);k.position.set(1.8,2.4,2.6);k.castShadow=true;k.shadow.mapSize.set(1024,1024);s.add(k);
+s.add(new THREE.HemisphereLight(0xdfeaff,0x6a5d50,0.45));
+const k=new THREE.DirectionalLight(0xfff1e0,1.9);k.position.set(1.8,2.4,2.6);k.castShadow=true;k.shadow.mapSize.set(1024,1024);s.add(k);
 const rim=new THREE.DirectionalLight(0x9fc0ff,1.4);rim.position.set(-2,1.8,-2);s.add(rim);
-const fill=new THREE.DirectionalLight(0xffffff,0.45);fill.position.set(-2.5,0.6,2);s.add(fill);
+const fill=new THREE.DirectionalLight(0xffffff,0.22);fill.position.set(-2.5,0.6,2);s.add(fill);
 window.__s=s;window.__THREE=THREE;
 new GLTFLoader().load(q.get('m'),g=>{
  const root=g.scene;s.add(root);window.__root=root;
@@ -32,7 +32,7 @@ new GLTFLoader().load(q.get('m'),g=>{
  const cx=+(q.get('cx')||hp.x);
  const d=+(q.get('d')||1.2);const ang=+(q.get('ang')||0)*Math.PI/180;
  const cam=new THREE.PerspectiveCamera(+(q.get('fov')||28),W/H,0.05,50);
- cam.position.set(cx+Math.sin(ang)*d,cy+(+(q.get('cu')||0.05)),hp.z+Math.cos(ang)*d);cam.lookAt(cx,cy-(+(q.get('dn')||0)),hp.z);
+ const cz=q.get('cz')!==null?+q.get('cz'):hp.z;cam.position.set(cx+Math.sin(ang)*d,cy+(+(q.get('cu')||0.05)),cz+Math.cos(ang)*d);cam.lookAt(cx,cy-(+(q.get('dn')||0)),cz);
  s.userData.cam=cam;
  if(q.get('desk')){const m=new THREE.Mesh(new THREE.BoxGeometry(2,0.05,1),new THREE.MeshStandardMaterial({color:0xcfc8bd,roughness:0.5}));m.position.set(0,+q.get('desk'),0.55);m.receiveShadow=true;s.add(m);}
  r.render(s,cam);window.__info={head:hp.toArray(),box:new THREE.Box3().setFromObject(root).min.toArray().concat(new THREE.Box3().setFromObject(root).max.toArray()),anims:window.__anims,morphs:skm?Object.keys(skm.morphTargetDictionary).length:0};

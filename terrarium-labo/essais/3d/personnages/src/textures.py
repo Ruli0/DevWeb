@@ -12,22 +12,22 @@ rng=np.random.default_rng(7)
 CHARS={
  'michael':dict(n=1,pre='m005',
    cls=dict(hands=[0,1],trousers=[3,4],shoes=[7,8,16,17],shirt=[11,12,13,14,19,20,23,24],tie=[15,18,27,28]),
-   suit=dict(base=(24,23,26),stripe=(118,108,98),stripe_a=0.62,period=20,w=1.7),
-   shirt=(176,206,238),tie=dict(kind='dots',base=(128,20,30),dot=(70,38,36)),
-   skin=(1.00,0.93,0.82),sat=1.08,blush=0.10,
+   suit=dict(base=(14,14,17),stripe=(120,112,104),stripe_a=0.42,period=23,w=1.5),
+   shirt=(150,184,224),tie=dict(kind='dots',base=(104,14,24),dot=(60,34,32)),
+   skin=(1.0,0.95,0.88),sat=1.0,blush=0.10,
    hair=dict(dark=(112,72,20),light=(246,206,112),gamma=0.7,thr=120),
    eyes=dict(dark=(30,46,66),light=(150,178,205)),beard=0,rough_skin=0.5),
  'onyx':dict(n=5,pre='m016',
    cls=dict(hands=[0,1],trousers=[3,4],shoes=[7,8,16,17],shirt=[11,12,13,20,21],tie=[14,15,22]),
-   suit=dict(base=(20,20,23),stripe=None,period=0,w=0),
+   suit=dict(base=(13,13,15),stripe=None,period=0,w=0),
    shirt=(30,31,40),tie=dict(kind='twill',base=(92,14,42)),
-   skin=(0.90,0.84,0.80),sat=1.0,blush=0.05,
+   skin=(1.03,0.97,0.92),sat=1.0,blush=0.05,
    hair=dict(dark=(14,11,10),light=(70,56,46),gamma=1.0,thr=0,keep=True),
    eyes=None,beard=1,rough_skin=0.52),
  'lewis':dict(n=3,pre='m020',
    cls=dict(hands=[0,1],trousers=[3,4],shoes=[7,8,17,18],shirt=[12,13,14,15,19,23,24],tie=[11,16,22]),
-   suit=dict(base=(22,30,60),stripe=(156,168,205),stripe_a=0.55,period=19,w=1.6),
-   shirt=(244,246,250),tie=dict(kind='twill',base=(26,46,168)),
+   suit=dict(base=(14,20,44),stripe=(150,160,200),stripe_a=0.40,period=22,w=1.5),
+   shirt=(226,229,236),tie=dict(kind='twill',base=(26,46,168)),
    skin=(0.98,0.95,0.93),sat=0.95,blush=0.06,
    hair=dict(dark=(84,86,92),light=(244,246,250),gamma=0.7,thr=120),
    eyes=dict(dark=(60,92,128),light=(170,205,235)),beard=0,rough_skin=0.5,vest=True),
@@ -104,8 +104,7 @@ def process(name):
     lab=grow(lab,14)
     lab[lab==0]=1
     L=lum(body)
-    shade=np.clip(blur(L,2.5)/np.maximum(blur(L,45),0.02),0.45,1.9)
-    shade=np.clip(shade,0.5,1.7)[...,None]
+    shade=np.clip(blur(L,2.5)/np.maximum(blur(L,45),0.02),0.75,1.5)[...,None]
     out=body.copy()
     su=cfg['suit']
     sb=np.array(su['base'],np.float32)/255
@@ -151,8 +150,7 @@ def process(name):
         g=lum(a)[...,None]
         a=g+(a-g)*cfg['sat']
         return a*skin
-    out=np.where((lab==6)[...,None],tint(body),out)
-    save(out,f'{od}/body_color.jpg',90)
+    handsrc=tint(body)
     # rugosité/métal (ORM : R=1, G=rugosité, B=métal)
     rough=np.full((S,S),0.8,np.float32)
     rough[lab==3]=0.72;rough[lab==4]=0.42;rough[lab==5]=0.28;rough[lab==6]=cfg['rough_skin']+0.08
@@ -190,18 +188,18 @@ def process(name):
     hs=np.where(noeye[...,None]&(yy<0.66)[...,None],hs,head)
     # barbe de 3 jours (Onyx)
     if cfg['beard']:
-        beard=blob(0.5,0.455,0.17,0.075)*1.0+blob(0.5,0.405,0.09,0.03)*0.9   # joues basses+menton+moustache
+        beard=blob(0.5,0.46,0.16,0.07)*0.9+blob(0.5,0.395,0.08,0.02)*0.6   # joues basses+menton+moustache
         cheek=blob(0.5,0.40,0.2,0.1)
         mouth=blob(0.5,0.405,0.05,0.012)
-        bm=np.clip(beard*0.85+cheek*0.35,0,1)*(1-0.95*mouth)
+        bm=np.clip(beard*0.8+cheek*0.12,0,1)*(1-0.95*mouth)
         bm=np.where(yy>0.34,bm,0);bm=np.where(yy<0.56,bm,0)
         bm=blur(bm,3)
-        dots=(rng.random((S,S),dtype=np.float32)<0.55*bm).astype(np.float32)
+        dots=(rng.random((S,S),dtype=np.float32)<0.40*bm).astype(np.float32)
         dots=blur(dots,0.9)*2.3
         dots=np.clip(dots,0,1)
-        shadow=bm*0.30
+        shadow=bm*0.10
         hs=hs*(1-shadow[...,None]*np.array([0.55,0.6,0.5],np.float32))
-        hs=hs*(1-0.75*dots[...,None])+np.array([0.07,0.055,0.05],np.float32)*dots[...,None]*0.75
+        hs=hs*(1-0.55*dots[...,None])+np.array([0.07,0.055,0.05],np.float32)*dots[...,None]*0.55
     # recoloration des cheveux
     if not hc.get('keep'):
         t=np.clip(Lh/(hc['thr']/255*1.05),0,1)**hc['gamma']
@@ -230,6 +228,12 @@ def process(name):
         mm=blur(im.astype(np.float32),1.0)[...,None]
         res=res*(1-mm)+col*mm
     save(res,f'{od}/head_color.jpg',92)
+    fm=res[int(.29*S):int(.34*S),int(.42*S):int(.58*S)].reshape(-1,3).mean(0)+res[int(.40*S):int(.52*S),int(.40*S):int(.45*S)].reshape(-1,3).mean(0)*0
+    hmk=(lab==6)&(lum(body)>0.25)
+    hmn=handsrc[hmk].mean(0)
+    k=np.clip(fm/np.maximum(hmn,1e-3),0.6,1.2)
+    out=np.where((lab==6)[...,None],np.clip(handsrc*k*np.array([1.0,0.99,0.98],np.float32),0,1),out)
+    save(out,f'{od}/body_color.jpg',90)
     # normale de la tête + pores
     hn=load(f'{src}/{pre}_head_normal.tga')
     nz=blur(rng.random((S,S),dtype=np.float32),0.9)-0.5
@@ -238,8 +242,8 @@ def process(name):
     pm=((yy<0.62)&(xx>0.2)&(xx<0.8)&(~((xx>0.33)&(xx<0.67)&(yy>0.25)&(yy<0.30)))).astype(np.float32)
     pm=blur(pm,8)
     hn2=hn.copy()
-    hn2[...,0]+=nz*2.0*0.30*pm+nz2*0.5*pm
-    hn2[...,1]+=nx*2.0*0.30*pm+nz2*0.4*pm
+    hn2[...,0]+=nz*2.0*0.10*pm+nz2*0.5*0.3*pm
+    hn2[...,1]+=nx*2.0*0.10*pm+nz2*0.4*0.3*pm
     save(hn2,f'{od}/head_normal.jpg',92)
     # ORM tête : peau lisse sur le visage, cheveux plus mats
     hr=np.full((S,S),cfg['rough_skin'],np.float32)

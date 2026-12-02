@@ -65,28 +65,34 @@ def clear(A):
 
 FINGERS=['Finger0','Finger1','Finger2','Finger3','Finger4']
 
+def ik2(S,W,l1,l2,pole):
+    d=W-S;D=d.length
+    D=min(max(D,abs(l1-l2)+1e-4),l1+l2-1e-4);dn=d.normalized()
+    a=(l1*l1-l2*l2+D*D)/(2*D);h=math.sqrt(max(l1*l1-a*a,0))
+    pv=Vector(pole);pv=(pv-dn*pv.dot(dn)).normalized()
+    return S+dn*a+pv*h
+
 def pose_seated(A,P=None):
     """assis derrière un bureau, avant-bras vers l'avant, mains jointes au centre."""
-    P=dict(dict(drop=0.43,elbow_y=-0.20,elbow_z=0.80,elbow_x=0.30,wrist_x=0.045,wrist_y=-0.50,wrist_z=0.79,dorsal_x=0.5,hand_dx=0.9,hand_dz=0.45,curl=0.30),**(P or {}))
+    P=dict(dict(drop=0.43,back=0.04,wrist_x=0.040,wrist_y=-0.30,wrist_z=0.785,pole=(1.0,0.25,-1.0),dorsal_x=0.3,hand_dx=0.9,hand_dz=0.45,curl=0.30),**(P or {}))
     clear(A)
     pel=A.pose.bones['Bip01 Pelvis']
-    translate(A,pel,Vector((0,0,-P['drop'])))
-    # jambes : cuisses vers l'avant, mollets vers le bas
+    translate(A,pel,Vector((0,P['back'],-P['drop'])))
     for s in 'LR':
         aim(A,f'Bip01 {s} Thigh',f'Bip01 {s} Calf',(0.03*(1 if s=='L' else -1),-1,-0.08))
         aim(A,f'Bip01 {s} Calf',f'Bip01 {s} Foot',(0,-0.08,-1))
         aim(A,f'Bip01 {s} Foot',f'Bip01 {s} Toe0',(0,-1,-0.1))
     for s,sg in (('L',1),('R',-1)):
         up=A.pose.bones[f'Bip01 {s} UpperArm'];fa=A.pose.bones[f'Bip01 {s} Forearm'];hd=A.pose.bones[f'Bip01 {s} Hand']
-        sh=_head(A,up)
-        el=Vector((sg*P['elbow_x'],P['elbow_y'],P['elbow_z']))
+        sh=_head(A,up);l1=(_head(A,fa)-sh).length;l2=(_head(A,hd)-_head(A,fa)).length
+        wr=Vector((sg*P['wrist_x'],P['wrist_y'],P['wrist_z']))
+        pole=(sg*P['pole'][0],P['pole'][1],P['pole'][2])
+        el=ik2(sh,wr,l1,l2,pole)
         aim(A,f'Bip01 {s} UpperArm',f'Bip01 {s} Forearm',el-sh)
         elb=_head(A,fa)
-        wr=Vector((sg*P['wrist_x'],P['wrist_y'],P['wrist_z']))
         aim(A,f'Bip01 {s} Forearm',f'Bip01 {s} Hand',wr-elb)
         axf=(wr-elb)
         roll_to(A,f'Bip01 {s} Forearm',axf,(sg,0,0),(sg*P['dorsal_x'],0,1))
-        # main : doigts vers l'avant et un peu vers l'intérieur/le bas
         fd=(-sg*0.12,-1,-0.10)
         aim(A,f'Bip01 {s} Hand',f'Bip01 {s} Finger2',fd)
         roll_to(A,f'Bip01 {s} Hand',fd,(sg,0,0),(sg*P['hand_dx'],0,P['hand_dz']))
