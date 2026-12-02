@@ -8,6 +8,7 @@ for(const p of ['michael','onyx','lewis']){
  jobs.push([`${p}_buste_34.png`,`perso=${p}&vue=34`]);
  jobs.push([`${p}_visage.png`,`perso=${p}&vue=visage`]);
  jobs.push([`${p}_visage34.png`,`perso=${p}&vue=visage34`]);
+ jobs.push([`${p}_mains.png`,`perso=${p}&vue=mains`]);
  jobs.push([`${p}_repos.png`,`perso=${p}&vue=buste&clip=Repos`]);
 }
 (async()=>{

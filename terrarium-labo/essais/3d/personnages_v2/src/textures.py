@@ -14,21 +14,21 @@ CHARS={
    cls=dict(hands=[0,1],trousers=[3,4],shoes=[7,8,16,17],shirt=[11,12,13,14,19,20,23,24],tie=[15,18,27,28]),
    suit=dict(base=(14,14,17),stripe=(120,112,104),stripe_a=0.42,period=23,w=1.5),
    shirt=(150,184,224),tie=dict(kind='dots',base=(104,14,24),dot=(60,34,32)),
-   skin=(1.0,0.95,0.88),sat=1.0,blush=0.10,
+   skin=(1.0,0.95,0.88),sat=1.0,blush=0.12,brow=(86,58,26),
    hair=dict(dark=(112,72,20),light=(246,206,112),gamma=0.7,thr=120),
    eyes=dict(dark=(30,46,66),light=(150,178,205)),beard=0,rough_skin=0.5),
  'onyx':dict(n=5,pre='m016',
    cls=dict(hands=[0,1],trousers=[3,4],shoes=[7,8,16,17],shirt=[11,12,13,20,21],tie=[14,15,22]),
    suit=dict(base=(13,13,15),stripe=None,period=0,w=0),
    shirt=(30,31,40),tie=dict(kind='twill',base=(92,14,42)),
-   skin=(1.03,0.97,0.92),sat=1.0,blush=0.05,
+   skin=(1.03,0.97,0.92),sat=1.0,blush=0.06,brow=(22,15,12),brow_grow=9,
    hair=dict(dark=(14,11,10),light=(70,56,46),gamma=1.0,thr=0,keep=True),
    eyes=None,beard=1,rough_skin=0.52),
  'lewis':dict(n=3,pre='m020',
    cls=dict(hands=[0,1],trousers=[3,4],shoes=[7,8,17,18],shirt=[12,13,14,15,19,23,24],tie=[11,16,22]),
    suit=dict(base=(14,20,44),stripe=(150,160,200),stripe_a=0.40,period=22,w=1.5),
    shirt=(226,229,236),tie=dict(kind='twill',base=(26,46,168)),
-   skin=(0.98,0.95,0.93),sat=0.95,blush=0.06,
+   skin=(0.98,0.95,0.93),sat=0.95,blush=0.08,brow=(112,112,118),
    hair=dict(dark=(84,86,92),light=(244,246,250),gamma=0.7,thr=120),
    eyes=dict(dark=(60,92,128),light=(170,205,235)),beard=0,rough_skin=0.5,vest=True),
 }
@@ -80,6 +80,36 @@ def stripes(shape,period,w):
     line=line*(0.85+0.15*np.sin(x*0.013))
     return np.broadcast_to(line[None,:],shape)
 
+
+def stripes_islands(isl,cfg):
+    """rayures tracées perpendiculairement au gradient de hauteur (z) de chaque îlot UV : elles suivent la verticale du costume / l'axe des manches
+    au lieu de rester verticales dans l'espace de la texture (fin des chevrons aux coudes)."""
+    su=cfg['suit'];period,w=su['period'],su['w']
+    nonj={k for l in cfg['cls'].values() for k in l}
+    out=np.zeros((S,S),np.float32);done=np.zeros((S,S),bool)
+    items=[]
+    for k,i_ in enumerate(isl):
+        if k in nonj: continue
+        pts=np.array([[u*S,(1-v)*S,z] for p in i_['polys'] for u,v,x,y,z in p])
+        A=np.c_[pts[:,0],pts[:,1],np.ones(len(pts))]
+        co=np.linalg.lstsq(A,pts[:,2],rcond=None)[0];g=np.hypot(co[0],co[1])
+        gx,gy=(co[0]/g,co[1]/g) if g>2e-4 else (0.0,-1.0)
+        if abs(gx)<0.55: gx,gy=0.0,(-1.0 if gy<0 else 1.0)       # panneaux du buste : rayures verticales (le gradient n'est fiable que sur les manches)
+        tmp=Image.new('L',(S,S),0);dd=ImageDraw.Draw(tmp)
+        for p in i_['polys']: dd.polygon([(u*S,(1-v)*S) for u,v,*_ in p],fill=255)
+        items.append((tmp,gx,gy))
+    for pas in (0,1):
+        for tmp,gx,gy in items:
+            m=np.asarray(tmp if pas==0 else tmp.filter(ImageFilter.MaxFilter(13)))>0
+            m&=~done
+            ys,xs=np.nonzero(m)
+            if len(xs)==0: continue
+            ph=(xs*(-gy)+ys*gx)%period
+            d=np.minimum(ph,period-ph)
+            line=np.clip(1-(d-w*0.5)/1.2,0,1)*(0.85+0.15*np.sin(ys*0.013+xs*0.007))
+            out[ys,xs]=line;done[ys,xs]=True
+    return out
+
 def tie_pattern(shape,kind,base,dot=None):
     base=np.array(base,np.float32)/255
     h,w=shape
@@ -94,6 +124,39 @@ def tie_pattern(shape,kind,base,dot=None):
         m=smooth(-r,-5.2,-3.6)
         col=col*(1-m[...,None]*0.85)+np.array(dot,np.float32)/255*m[...,None]*0.85
     return col
+
+
+CARDS={'michael':dict(dark=(92,58,16),light=(226,178,80),curly=True),
+       'onyx':dict(dark=(14,10,9),light=(78,58,46),curly=False),
+       'lewis':dict(dark=(104,106,114),light=(214,218,228),curly=False)}
+def hair_atlas(name,od):
+    c=CARDS[name];W,H=256,1024
+    r=np.random.default_rng({'michael':1,'onyx':2,'lewis':3}[name])
+    dk=np.array(c['dark'],np.float32)/255;lt=np.array(c['light'],np.float32)/255
+    yy,xx=np.mgrid[0:H,0:W].astype(np.float32);u=xx/W;v=yy/H      # v=0 racine
+    atlas=np.zeros((H,W*4,4),np.float32)
+    for cell in range(4):
+        al=np.zeros((H,W),np.float32);sh=np.zeros((H,W),np.float32)
+        ns=9
+        for k in range(ns):
+            uc=r.uniform(0.12,0.88);wi=r.uniform(0.06,0.11);ln=r.uniform(0.72,1.0)
+            amp=r.uniform(0.0,0.05);fr=r.uniform(0.5,2.0);ph=r.uniform(0,6.28)
+            cu=uc+amp*np.sin(2*np.pi*fr*v+ph)+0.06*(v**2)*r.uniform(-1,1)
+            wv=wi*(1-0.75*smooth(v,ln-0.35,ln))
+            line=np.exp(-((u-cu)/np.maximum(wv,1e-3))**2*1.4)*(v<ln)
+            tone=r.uniform(0.75,1.15)
+            sh=np.where(line>al,tone,sh);al=np.maximum(al,line)
+        # enveloppe de la mèche : large à la racine, effilée en pointe
+        env=np.clip(1-((u-0.5)/(0.5*(1-0.55*smooth(v,0.55,1.0))))**2,0,1)
+        a=np.clip(al*1.6,0,1)*env
+        a=np.where(v<0.05,np.maximum(a,env*0.9),a)             # racine pleine
+        grad=0.55+0.55*smooth(v,0.0,0.6)                       # racines plus sombres
+        t=np.clip(sh*grad*(0.85+0.3*r.random((1,1))),0,1)
+        col=dk+(lt-dk)*np.clip(t[...,None]*1.15-0.05,0,1)
+        atlas[:,cell*W:(cell+1)*W,:3]=col;atlas[:,cell*W:(cell+1)*W,3]=a
+    atlas=np.asarray(Image.fromarray((atlas*255+0.5).astype(np.uint8),'RGBA').resize((1024,1024),Image.LANCZOS),dtype=np.float32)/255
+    Image.fromarray((atlas*255+0.5).astype(np.uint8),'RGBA').save(f'{od}/hair_cards.png',optimize=True)
+    print(name,'atlas cheveux ok')
 
 def process(name):
     cfg=CHARS[name];n=cfg['n'];pre=cfg['pre'];src=f'{RB}/t{n}'
@@ -110,7 +173,7 @@ def process(name):
     sb=np.array(su['base'],np.float32)/255
     cloth=sb*shade**1.15
     if su['stripe']:
-        st=stripes((S,S),su['period'],su['w'])[...,None]*su['stripe_a']
+        st=stripes_islands(isl,cfg)[...,None]*su['stripe_a']
         cloth=cloth*(1-st)+np.array(su['stripe'],np.float32)/255*st*shade**0.6
     # trame fine du tissu
     noise=0.94+0.12*blur(rng.random((S,S),dtype=np.float32),0.8)
@@ -181,11 +244,21 @@ def process(name):
     # rougeur des joues / nez / oreilles (SSS factice)
     def blob(cx,cy,rx,ry): return np.exp(-(((xx-cx)/rx)**2+((yy-cy)/ry)**2))
     bl=(blob(0.385,0.36,0.05,0.045)+blob(0.615,0.36,0.05,0.045))*cfg['blush']*2.0
-    nose=blob(0.5,0.33,0.018,0.03)*0.06
+    nose=blob(0.5,0.345,0.020,0.03)*0.12+(blob(0.474,0.352,0.012,0.012)+blob(0.526,0.352,0.012,0.012))*0.16+blob(0.5,0.403,0.045,0.010)*0.12
     red=np.array([1.0,0.80,0.76],np.float32)
     amt=(bl+nose)[...,None]
     hs=hs*(1-amt)+hs*red*amt+hs*0.0
     hs=np.where(noeye[...,None]&(yy<0.66)[...,None],hs,head)
+    # sous-diffusion factice : orbites ombrées/rougies, sourcils épais et sombres
+    sock=(blob(0.43,0.283,0.052,0.024)+blob(0.571,0.283,0.052,0.024))
+    hs=np.where((yy<0.62)[...,None],hs*(1-0.20*np.clip(sock,0,1)[...,None]*np.array([0.5,0.8,0.85],np.float32)),hs)
+    bc=np.array(cfg.get('brow',(60,40,22)),np.float32)/255
+    by0,by1,bx0,bx1=int(.225*S),int(.272*S),int(.36*S),int(.64*S)
+    reg=hs[by0:by1,bx0:bx1];Lr=lum(reg);ref=np.median(lum(hs[int(.30*S):int(.33*S),bx0:bx1]))
+    bmk=smooth(-Lr,-ref*0.70,-ref*0.52)
+    bimg=Image.fromarray((bmk*255).astype(np.uint8)).filter(ImageFilter.MaxFilter(cfg.get('brow_grow',9)))
+    bmk=np.roll(np.asarray(bimg,dtype=np.float32)/255,3,0);bmk=blur(bmk,1.3)[...,None]
+    hs[by0:by1,bx0:bx1]=reg*(1-bmk*0.85)+bc*bmk*0.85
     # barbe de 3 jours (Onyx)
     if cfg['beard']:
         beard=blob(0.5,0.46,0.16,0.07)*0.9+blob(0.5,0.395,0.08,0.02)*0.6   # joues basses+menton+moustache
@@ -194,10 +267,10 @@ def process(name):
         bm=np.clip(beard*0.8+cheek*0.12,0,1)*(1-0.95*mouth)
         bm=np.where(yy>0.34,bm,0);bm=np.where(yy<0.56,bm,0)
         bm=blur(bm,3)
-        dots=(rng.random((S,S),dtype=np.float32)<0.40*bm).astype(np.float32)
+        dots=(rng.random((S,S),dtype=np.float32)<0.62*bm).astype(np.float32)
         dots=blur(dots,0.9)*2.3
         dots=np.clip(dots,0,1)
-        shadow=bm*0.10
+        shadow=bm*0.24
         hs=hs*(1-shadow[...,None]*np.array([0.55,0.6,0.5],np.float32))
         hs=hs*(1-0.55*dots[...,None])+np.array([0.07,0.055,0.05],np.float32)*dots[...,None]*0.55
     # recoloration des cheveux
@@ -250,17 +323,8 @@ def process(name):
     hr=hr*(1-hm)+0.68*hm
     hr=hr+0.06*blur(rng.random((S,S),dtype=np.float32),6)*pm
     save(np.asarray(Image.fromarray((np.stack([np.ones((S,S),np.float32),blur(hr,1),np.zeros((S,S),np.float32)],-1)*255).astype(np.uint8)).resize((1024,1024),Image.LANCZOS),dtype=np.float32)/255,f'{od}/head_orm.jpg',92)
-    # ---------------- cartes de cheveux (alpha)
-    of=f'{src}/{pre}_opacity_color.tga'
-    if os.path.exists(of) and os.path.getsize(of)>100 and not hc.get('keep'):
-        im=Image.open(of).convert('RGBA').resize((1024,1024),Image.LANCZOS);a=np.asarray(im,dtype=np.float32)/255
-        Lo=lum(a[...,:3]);t=np.clip(Lo/0.28,0,1)**hc['gamma']
-        dk=np.array(hc['dark'],np.float32)/255;lt=np.array(hc['light'],np.float32)/255
-        col=dk+(lt-dk)*t[...,None]
-        # étaler la couleur dans la marge transparente pour éviter les liserés
-        rgba=np.concatenate([col,a[...,3:]],-1)
-        Image.fromarray((rgba*255+0.5).astype(np.uint8),'RGBA').save(f'{od}/hair_cards.png',optimize=True)
-        print(name,'cartes cheveux ok')
+    # ---------------- atlas de mèches (alpha) : 4 mèches de 256 px, racine en haut
+    hair_atlas(name,od)
     print(name,'textures ->',od)
 
 if __name__=='__main__':

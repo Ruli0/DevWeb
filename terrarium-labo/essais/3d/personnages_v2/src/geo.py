@@ -29,9 +29,11 @@ DEFAULT=dict(
   trap=0.022,            # montée des trapèzes (m)
   jaw=0.045,             # largeur de mâchoire (fraction)
   brow=0.0045,           # arcade sourcilière avancée (m)
-  chin=0.06,             # menton plus carré
-  expr={'AK_01_BrowDownLeft':0.55,'AK_02_BrowDownRight':0.55,'AK_19_EyeSquintLeft':0.35,'AK_20_EyeSquintRight':0.35,
-        'AK_36_MouthPressLeft':0.25,'AK_37_MouthPressRight':0.25},
+  chin=0.06,
+  cuff_k=0.10,
+  tie_k=1.3,           # largeur de la cravate             # menton plus carré
+  expr={'AK_01_BrowDownLeft':1.0,'AK_02_BrowDownRight':1.0,'AK_19_EyeSquintLeft':0.8,'AK_20_EyeSquintRight':0.8,
+        'AK_36_MouthPressLeft':0.3,'AK_37_MouthPressRight':0.3},
 )
 
 def field(P,W,p):
@@ -56,12 +58,19 @@ def field(P,W,p):
             if bone.endswith('Forearm'): w=w*S(along,-0.03,0.04)*(1-S(along,L-0.04,L+0.02))
             else: w=w*(1-0.5*S(along,L*0.75,L))
             D+=np.outer(w*(k-1),np.ones(3))*perp*np.array([1,1,0.8])
+    if p.get('shirt_mask') is not None:       # manchettes : on rentre légèrement les sommets de chemise des poignets (supprime les dents de scie)
+        for s in 'LR':
+            h=p['_heads'][f'Bip01 {s} Forearm'];t=p['_heads'][f'Bip01 {s} Hand'];ax_=t-h;ax_/=np.linalg.norm(ax_)
+            cm=p['shirt_mask']*np.clip(W[f'Bip01 {s} Forearm']+W[f'Bip01 {s} Hand']-0.2,0,1)
+            q=P-h;perp=q-np.outer(q@ax_,ax_);D+=-perp*(p['cuff_k'])*cm[:,None]
     # profondeur de poitrine
     wy=(1-arm)*S(z,1.10,1.28)*(1-S(z,1.50,1.60))
     D[:,1]+= (y-0.02)*p['chest_depth']*wy
     # trapèzes : montée entre cou et épaule
     bump=S(ax,0.04,0.10)*(1-S(ax,0.14,0.26))
     D[:,2]+= p['trap']*bump*S(z,1.36,1.46)*(1-S(z,1.50,1.58))*(1-arm)
+    if p.get('tie_mask') is not None:
+        tm=p['tie_mask']*(1-S(z,1.40,1.47));D[:,0]+=x*(p['tie_k']-1)*tm;D[:,1]-=0.004*tm
     # cou (et col) : échelle radiale autour de l'axe du cou
     nk=1+(p['neck_k']-1)*S(z,1.455,1.50)*(1-S(z,1.590,1.640))
     nw=np.clip(W['Bip01 Neck']*1.6,0,1)       # seulement les sommets pondérés cou (pas la mâchoire)

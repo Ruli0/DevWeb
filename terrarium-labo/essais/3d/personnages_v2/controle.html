@@ -43,8 +43,9 @@ function apply(){
  desk.visible=st.bureau&&st.clip==='Assis';
  let head=null;root.traverse(o=>{if(o.isBone&&o.name==='Bip01_Head')head=o});
  const hp=head.getWorldPosition(new THREE.Vector3());
- const V={buste:{cy:hp.y-0.17,d:1.6,ang:0,fov:30},'34':{cy:hp.y-0.17,d:1.6,ang:28,fov:30},visage:{cy:hp.y+0.01,d:0.9,ang:0,fov:30},visage34:{cy:hp.y+0.01,d:0.9,ang:30,fov:30}}[st.vue];
+ const V={buste:{cy:hp.y-0.17,d:1.6,ang:0,fov:30},'34':{cy:hp.y-0.17,d:1.6,ang:28,fov:30},'mains':{cy:hp.y,d:1,ang:0,fov:30},visage:{cy:hp.y+0.01,d:0.9,ang:0,fov:30},visage34:{cy:hp.y+0.01,d:0.9,ang:30,fov:30}}[st.vue];
  if(st.clip!=='Assis'){V.cy=hp.y-0.25;V.d*=1.5}
+ if(st.vue==='mains'){let l=null,rr=null;root.traverse(o=>{if(o.isBone&&o.name==='Bip01_L_Hand')l=o;if(o.isBone&&o.name==='Bip01_R_Hand')rr=o});const m=l.getWorldPosition(new THREE.Vector3()).add(rr.getWorldPosition(new THREE.Vector3())).multiplyScalar(0.5);cam.fov=30;cam.updateProjectionMatrix();cam.position.set(m.x+0.1,m.y+0.45,m.z+0.55);cam.lookAt(m.x,m.y,m.z);r.render(s,cam);window.__done=1;return;}
  const a=V.ang*Math.PI/180;cam.fov=V.fov;cam.updateProjectionMatrix();
  cam.position.set(hp.x+Math.sin(a)*V.d,V.cy+0.05,hp.z+Math.cos(a)*V.d);cam.lookAt(hp.x,V.cy,hp.z);
  r.render(s,cam);window.__done=1;window.__info={anims:gl.animations.map(a=>a.name),morphs:skms[0].morphTargetDictionary&&Object.keys(skms[0].morphTargetDictionary).length,prims:skms.length};

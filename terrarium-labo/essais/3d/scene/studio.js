@@ -52,7 +52,7 @@
     verre.position.set(0, 1.8, ZB + 0.02); scene.add(verre);
     const ville = new T.Mesh(new T.PlaneGeometry(30, 60), new T.MeshBasicMaterial({ map: skylineTex(41), color: new T.Color(1.35, 1.3, 1.25), fog: false })); ville.position.set(0, 11.8, -12); scene.add(ville);
     // mobilier : étagère et plante à droite/gauche, lampe
-    const bureauMat = std(0x241810, 0.28, 0, { envMapIntensity: 0.8 });
+    const bureauMat = std(0x0e0804, 0.3, 0, { envMapIntensity: 0.6 });
     const lampe = new T.Mesh(new T.CylinderGeometry(0.1, 0.16, 0.3, 20, 1, true), new T.MeshStandardMaterial({ color: 0xe9d3a6, side: T.DoubleSide, emissive: 0xffc070, emissiveIntensity: 0.8, roughness: 0.6 })); lampe.position.set(-2.4, 1.32, -1.6); add(lampe, false, false);
     box(0.03, 1.0, 0.03, std(0x111111, 0.3, 0.9), -2.4, 0.8, -1.6);
     for (let i = 0; i < 3; i++) box(1.8, 0.04, 0.3, bureauMat, 3.8, 0.7 + i * 0.7, -2.4);
@@ -61,9 +61,9 @@
     const dalles = {};
     const hmap = { M: 0, O: 0.0006, L: 0.0012 };
     for (const k of ['M', 'O', 'L']) { const grp = new T.Group(); const d = new T.Mesh(new T.BoxGeometry(1.7, 0.05, 1.0), bureauMat); d.position.set(0, 0.725 + hmap[k], 0.62); d.receiveShadow = true; d.castShadow = false; grp.add(d);
-      const f = new T.Mesh(new T.BoxGeometry(1.7, 0.72, 0.04), std(0x120d09, 0.5)); f.position.set(0, 0.36, 1.1); grp.add(f); grp.userData.dalle = d; dalles[k] = grp; scene.add(grp); }
+      const f = new T.Mesh(new T.BoxGeometry(1.7, 0.72, 0.04), std(0x050302, 0.5)); f.position.set(0, 0.36, 1.1); grp.add(f); grp.userData.dalle = d; dalles[k] = grp; scene.add(grp); }
     // chaise : dossier derrière chaque personnage
-    const cuir = std(0x0e0b0a, 0.6, 0, { envMapIntensity: 0.15 });
+    const cuir = std(0x040303, 0.55, 0, { envMapIntensity: 0.2 });
     const chaises = {}; for (const k of ['M', 'O', 'L']) { const c = new T.Group(); const dos = new T.Mesh(new T.BoxGeometry(0.62, 0.8, 0.12), cuir); dos.position.set(0, 1.0, -0.26); dos.castShadow = true; c.add(dos); const as = new T.Mesh(new T.BoxGeometry(0.6, 0.1, 0.6), cuir); as.position.set(0, 0.44, 0.05); c.add(as); chaises[k] = c; scene.add(c); }
     // personnages
     const persos = o.persos; for (const k in persos) scene.add(persos[k].groupe);
@@ -83,7 +83,7 @@
     // éclairage pour un sujet (position monde du visage, force 0..1 de « locuteur », teinte du locuteur)
     st.eclairer = (cx, cz, force, coul, yaw) => {
       const f = 0.6 + 0.4 * force;
-      cle.position.set(cx - 1.9, 2.9, cz + 3.0); cle.target.position.set(cx, 1.25, cz); cle.intensity = 2.9 * f; cle.updateMatrixWorld();
+      cle.position.set(cx - 1.9, 2.9, cz + 3.0); cle.target.position.set(cx, 1.25, cz); cle.intensity = 2.2 * f; cle.updateMatrixWorld();
       contreR.position.set(cx - 3.0, 2.6, cz - 4); contreR.target.position.set(cx, 1.4, cz); contreB.position.set(cx + 3.0, 2.8, cz - 4); contreB.target.position.set(cx, 1.4, cz);
       contreR.intensity = 1.6 + 1.0 * force; contreB.intensity = 2.0 + 0.6 * force; hemi.intensity = 0.4 + 0.15 * force; bourrage.intensity = 0.3 + 0.2 * force;
       if (coul) { contreR.color.setRGB(1, 0.43, 0.66).lerp(coul, 0.45 * force); }

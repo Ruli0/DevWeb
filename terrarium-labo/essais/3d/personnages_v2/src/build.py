@@ -6,7 +6,7 @@ HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE)
 import pose
 name,out=sys.argv[-2:]
 RB=os.environ.get('RB_DIR','/tmp/w/rb2');TEX=os.environ.get('PERS_TEX','/tmp/w2/pers')+'/'+name
-CFG=dict(michael=dict(n=1,dial='silver',glasses=False,pocket=(0.90,0.90,0.92,0.9)),onyx=dict(n=5,dial='black',glasses=False,pocket=(0.05,0.008,0.02,0.45)),lewis=dict(n=3,dial='silver',glasses=True,pocket=(0.80,0.84,0.92,0.8)))[name]
+CFG=dict(michael=dict(n=1,geo=dict(tie_k=1.25),dial='silver',glasses=False,pocket=(0.90,0.90,0.92,0.9)),onyx=dict(n=5,geo=dict(tie_k=1.6),dial='black',glasses=False,pocket=(0.05,0.008,0.02,0.45)),lewis=dict(n=3,geo=dict(tie_k=1.3),dial='silver',glasses=True,pocket=(0.80,0.84,0.92,0.8)))[name]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.fbx(filepath=f'{RB}/bm0{CFG["n"]}.fbx')
 A=[o for o in bpy.data.objects if o.type=='ARMATURE'][0]
@@ -67,7 +67,7 @@ def mkmat(nm,color=None,orm=None,normal=None,alpha=False,rough=None,metal=None,b
     return m
 mb=mkmat('body',color=f'{TEX}/body_color.jpg',orm=f'{TEX}/body_orm.jpg',normal=f'{TEX}/body_normal.jpg')
 mh=mkmat('head',color=f'{TEX}/head_color.jpg',orm=f'{TEX}/head_orm.jpg',normal=f'{TEX}/head_normal.jpg')
-mo=mkmat('hair_cards',color=f'{TEX}/hair_cards.png',alpha=True,rough=0.6) if os.path.exists(f'{TEX}/hair_cards.png') else None
+mo=mkmat('hair_cards',color=f'{TEX}/hair_cards.png',alpha=True,rough=0.55)
 mye=mkmat('eye',color=f'{TEX}/head_color.jpg',rough=0.06,coat=1.0)
 _idx=[p.material_index for p in me.polygons]
 me.materials.clear()
@@ -76,8 +76,23 @@ me.materials.append(mo if mo else mkmat('hair_cards_empty',rough=0.6))
 me.materials.append(mye)
 for p,i in zip(me.polygons,_idx): p.material_index=i
 
-import geo
-GEO=geo.apply(A,M,dict(CFG.get('geo',{}),**(json.loads(os.environ['GEO_JSON']) if os.environ.get('GEO_JSON') else {})))
+import geo,hair
+import textures as _tx
+def _tie_mask(cl='tie'):
+    from mathutils import kdtree
+    d=[x for x in json.load(open(f'{HERE}/islands/d{CFG["n"]}.json')) if x['mat']==0]
+    kd=kdtree.KDTree(len(me.vertices))
+    for v in me.vertices: kd.insert(v.co,v.index)
+    kd.balance();m=np.zeros(len(me.vertices))
+    for k in _tx.CHARS[name]['cls'][cl]:
+        for poly in d[k]['polys']:
+            for u,vv,x,y,z in poly:
+                for co,i,dist in kd.find_range((x,y,z),0.05): m[i]=1
+    return m
+import numpy as np
+GEO=geo.apply(A,M,dict(CFG.get('geo',{}),tie_mask=_tie_mask(),shirt_mask=_tie_mask('shirt'),**(json.loads(os.environ['GEO_JSON']) if os.environ.get('GEO_JSON') else {})))
+
+hair.build_hair(M,hair.STYLES[name])
 
 # ---------- accessoires skinnés (rest pose monde)
 def rest_head(b): return A.matrix_world@A.data.bones[b].head_local
@@ -125,7 +140,7 @@ def torus(c,ax,R,r,segR=40,segr=8,sa=1.0):
 # montre au poignet gauche (os Forearm)
 fh=rest_head('Bip01 L Forearm');hh=rest_head('Bip01 L Hand')
 axis=(hh-fh).normalized()
-wc=hh-axis*0.07          # 5,5 cm avant l'articulation du poignet
+wc=hh-axis*0.028          # 5,5 cm avant l'articulation du poignet
 dors=Vector((1,0,0))       # dos de la main = vers l'extérieur en pose de repos
 dors=(dors-axis*dors.dot(axis)).normalized()
 steel=mkmat('watch_steel',base=(0.78,0.79,0.82,1),rough=0.22,metal=1.0)
