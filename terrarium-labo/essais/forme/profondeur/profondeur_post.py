@@ -7,6 +7,7 @@ H = os.path.dirname(os.path.abspath(__file__)); E = os.path.join(H,'..','..')
 REF = 0.45          # plage de hauteur (m) pour laquelle le relief du visage est calibré
 PX = 0.85/1080
 BEVEL = 0.07
+KNEE, KCOMP = 0.42, 0.35
 def box(x,r): return cv2.blur(x,(2*r+1,2*r+1),borderType=cv2.BORDER_REPLICATE)
 def guided(I,p,r,eps):
     mI,mp = box(I,r),box(p,r); cov = box(I*p,r)-mI*mp; var = box(I*I,r)-mI*mI
@@ -24,6 +25,8 @@ def run(n, slope=0.012):
     # 2) filtre guidé (guide = luminance de l'albédo, bords du dessin)
     g = cv2.cvtColor(r[...,:3],cv2.COLOR_BGR2GRAY).astype(np.float32)/255
     hg = guided(g,hf,10,2e-3); hg = 0.6*hg+0.4*cv2.GaussianBlur(hf,(0,0),2)
+    # 2b) compression douce des grandes hauteurs (avant-bras/mains très en avant : sinon traînées aux discontinuités)
+    hg = np.where(hg<KNEE, hg, KNEE+(hg-KNEE)*KCOMP)
     # 3) visage
     lm = json.load(open(os.path.join(E,'3d','landmarks',n+'.json'))); P = np.array(lm['points'],np.float32)
     fz = np.zeros(hg.shape,np.float32); fw = np.zeros(hg.shape,np.float32)

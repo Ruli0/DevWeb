@@ -25,7 +25,7 @@
       const tgt = new THREE.Vector3(cxp, o.ty || 1.22, 0); cam.fov = o.fov || 30; cam.updateProjectionMatrix();
       cam.position.set(tgt.x + D * Math.sin(yaw) * Math.cos(pit), tgt.y + D * Math.sin(pit), tgt.z + D * Math.cos(yaw) * Math.cos(pit)); cam.lookAt(tgt);
       for (const k in cartons) { const c = cartons[k]; c.place(XS[k], k === 'O' ? -0.012 : 0); c.body({ breath: 0, sway: 0, lean: 0.1, shrug: 0, hx: 0, hy: 0, hz: 0 });
-        if (o.relief && c.reliefOpts) RELIEF.regler(c, o.relief);
+        if (o.relief && c.reliefOpts) RELIEF.regler(c, o.relief); if (c.reliefOpts) RELIEF.actualiser(c, cam);
         const p = { }; c.renderHead(1.0, p, c.choisirNiveau(cam, W, H)); }
       if (dec.update) dec.update(1.0);
       for (const k in cartons) cartons[k].mesh.visible = cartons[k].mirror.visible = false;

@@ -17,9 +17,9 @@
   };
 
   const VS = `
-    uniform float hm, breath, sway, lean, shrug, tableY, mir, rise, depthK, hRef, thick; uniform vec4 hand;
-    attribute float hgt; attribute float wall;
-    varying vec2 vUv; varying vec3 vW; varying float vH, vWall;
+    uniform float hm, breath, sway, lean, shrug, tableY, mir, rise, depthK, hRef, layerZ; uniform vec4 hand;
+    attribute float hgt;
+    varying vec2 vUv; varying vec3 vW; varying float vH;
     vec3 deform(vec3 p, vec2 uv){
       float v = uv.y, u = uv.x;
       float yb = p.y + 0.5 * hm;
@@ -36,8 +36,8 @@
       return p;
     }
     void main(){
-      vUv = uv; vWall = wall;
-      vec3 p = position; p.z = (hgt - hRef) * depthK - wall * thick * depthK;
+      vUv = uv;
+      vec3 p = position; p.z = (hgt - hRef) * depthK - layerZ;
       vec4 w = modelMatrix * vec4(deform(p, uv), 1.0); vH = w.y - tableY;
       if (mir > 0.5) w.y = 2.0 * tableY - w.y;
       vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w;
@@ -46,26 +46,27 @@
   const FS = `
     uniform sampler2D map, bgTex, hTex; uniform vec2 dpx, invRes;
     uniform vec3 key, shade, rimL, rimR, wrapL, wrapR, lift; uniform float appear, expo, rimK, rimW, speak, bottomDark, keyDir, wrapK;
-    uniform float relight, shadowK, aoK, specK, rimK2, nStr, hScale, wm, hmeter, wallDark;
+    uniform float relight, shadowK, aoK, specK, rimK2, nStr, hScale, wm, hmeter, layerDark, isLayer;
     uniform vec3 Lk, Ck, Ls, Cs, Lf, Cf, CskyA, CgrdA;
-    varying vec2 vUv; varying vec3 vW; varying float vH, vWall;
+    varying vec2 vUv; varying vec3 vW; varying float vH;
     vec3 lin(vec3 c){ return mix(c/12.92, pow((c+0.055)/1.055, vec3(2.4)), step(0.04045, c)); }
     float Hh(vec2 uv){ return texture2D(hTex, vec2(uv.x, 1.0 - uv.y)).r * hScale; }       // hauteur (m)
     void main(){
       vec4 t = texture2D(map, vUv); float a = t.a;
       float ab1 = texture2D(map, vUv, 1.3).a; a = smoothstep(0.04, 0.96, mix(a, ab1, 0.55));
-      float isWall = step(0.001, vWall);
-      a = mix(a, 1.0, isWall);
       a *= appear; if (a < 0.02) discard;
       vec3 c = lin(t.rgb);
+      if (isLayer > 0.5) {   // couche d'épaisseur : albédo peint, assombri, sans lancer de rayon
+        float kk = smoothstep(0.05, 0.95, vUv.x * keyDir + (1.0 - keyDir) * 0.5 + (keyDir < 0.0 ? 1.0 : 0.0));
+        gl_FragColor = vec4(c * mix(key, shade, kk * 0.9) * (1.0 - layerDark) * expo * mix(0.80, 1.0, speak), a); return;
+      }
       vec3 V = normalize(cameraPosition - vW);
       // normale : carte de hauteur (front) ou géométrie (jupe)
       float e = 0.0045;
       float gx = (Hh(vUv + vec2(e, 0.0)) - Hh(vUv - vec2(e, 0.0))) / (2.0 * e * wm);
       float gy = (Hh(vUv + vec2(0.0, e)) - Hh(vUv - vec2(0.0, e))) / (2.0 * e * hmeter);
-      vec3 N = normalize(vec3(-gx * nStr, -gy * nStr, 1.0));
-      vec3 Nw = normalize(cross(dFdx(vW), dFdy(vW))); if (dot(Nw, V) < 0.0) Nw = -Nw;
-      N = normalize(mix(N, Nw, isWall));
+      vec2 gg = vec2(gx, gy) * nStr; float gl = length(gg); gg *= min(1.0, 1.1 / max(gl, 1e-4));
+      vec3 N = normalize(vec3(-gg, 1.0));
       float h0 = Hh(vUv);
       // éclairage (espace monde ; le carton n'est pas tourné) -------------------------------------------------
       float nk = max(dot(N, Lk), 0.0), ns = max(dot(N, Ls), 0.0), nf = max(dot(N, Lf), 0.0);
@@ -74,7 +75,7 @@
       vec2 lxy = Lk.xy; float ll = max(length(lxy), 1e-3); vec2 dir = lxy / ll / vec2(wm, hmeter);
       float slope = Lk.z / ll;
       for (int i = 1; i <= 12; i++) { float d = float(i) * 0.012; float rz = h0 + slope * d + 0.004; float hz = Hh(vUv + dir * d); sh = max(sh, smoothstep(0.0, 0.025, hz - rz)); }
-      float vis = 1.0 - shadowK * sh * (1.0 - isWall);
+      float vis = 1.0 - shadowK * sh;
       // occlusion ambiante : hauteur locale moins hauteur floutée (mip) -> creux assombris
       float hb = texture2D(hTex, vec2(vUv.x, 1.0 - vUv.y), 4.0).r * hScale;
       float ao = clamp(1.0 - aoK * max(hb - h0, 0.0) * 6.0, 0.0, 1.0);
@@ -95,7 +96,7 @@
       c *= 0.80 + 0.20 * smoothstep(0.0, 0.30, vUv.y);
       c *= mix(1.0, 0.72, bottomDark * (1.0 - smoothstep(0.0, 0.16, vUv.y)));
       c += (rim + sp * Ck) * relight;
-      c = mix(c, c * (1.0 - wallDark), isWall);
+      c *= 1.0 - layerDark * isLayer;
       c *= expo * mix(0.80, 1.0, speak);
       // light wrap (identique au carton plat)
       vec3 bg = texture2D(bgTex, gl_FragCoord.xy * invRes, 1.5).rgb;
@@ -130,63 +131,62 @@
       for (let yy = Math.max(0, py - r); yy <= Math.min(hp - 1, py + r); yy += 2) for (let xx = Math.max(0, px - r); xx <= Math.min(1079, px + r); xx += 2) { const a = ad[4 * (yy * 1080 + xx) + 3]; if (a > m) m = a; }
       av[j * vx + i] = m / 255; }
     const inF = (i, j) => i >= 0 && j >= 0 && i < vx && j < vy && av[j * vx + i] > 0.05;
-    const pos = [], uv = [], hg = [], wl = [], idx = []; const id = new Int32Array(vx * vy).fill(-1), idw = new Int32Array(vx * vy).fill(-1);
-    const add = (i, j, wall) => { const u = i / nx, v = j / ny; pos.push((u - 0.5) * wm, (0.5 - v) * hm, 0); uv.push(u, 1 - v); hg.push(bilin(H, u, v) * H.scale); wl.push(wall); return pos.length / 3 - 1; };
+    const pos = [], uv = [], hg = [], idx = []; const id = new Int32Array(vx * vy).fill(-1);
+    const add = (i, j) => { const u = i / nx, v = j / ny; pos.push((u - 0.5) * wm, (0.5 - v) * hm, 0); uv.push(u, 1 - v); hg.push(bilin(H, u, v) * H.scale); return pos.length / 3 - 1; };
     // sommets : tout sommet d'une case « pleine » (les 4 coins dans F)
     const full = (i, j) => inF(i, j) && inF(i + 1, j) && inF(i, j + 1) && inF(i + 1, j + 1);
-    const ens = (i, j) => { if (id[j * vx + i] < 0) id[j * vx + i] = add(i, j, 0); return id[j * vx + i]; };
+    const ens = (i, j) => { if (id[j * vx + i] < 0) id[j * vx + i] = add(i, j); return id[j * vx + i]; };
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) if (full(i, j)) { const a = ens(i, j), b = ens(i + 1, j), c = ens(i, j + 1), d = ens(i + 1, j + 1); idx.push(a, c, b, b, c, d); }
-    // jupe : arêtes de contour (une seule case pleine adjacente) extrudées vers l'arrière
-    const ensW = (i, j) => { if (idw[j * vx + i] < 0) idw[j * vx + i] = add(i, j, 1); return idw[j * vx + i]; };
-    const edge = (i0, j0, i1, j1, ci, cj) => { if (full(ci, cj)) return; const a = id[j0 * vx + i0], b = id[j1 * vx + i1]; const aw = ensW(i0, j0), bw = ensW(i1, j1); idx.push(a, b, bw, a, bw, aw); };
-    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) if (full(i, j)) {
-      edge(i, j, i + 1, j, i, j - 1); edge(i, j + 1, i + 1, j + 1, i, j + 1); edge(i, j, i, j + 1, i - 1, j); edge(i + 1, j, i + 1, j + 1, i + 1, j); }
     const geo = new T.BufferGeometry();
     geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
-    geo.setAttribute('hgt', new T.Float32BufferAttribute(hg, 1)); geo.setAttribute('wall', new T.Float32BufferAttribute(wl, 1)); geo.setIndex(idx);
+    geo.setAttribute('hgt', new T.Float32BufferAttribute(hg, 1)); geo.setIndex(idx);
     geo.boundingSphere = new T.Sphere(new T.Vector3(0, 0, 0), Math.max(wm, hm)); return geo;
   }
 
   // light : { Lk, Ck, Ls, Cs, Lf, Cf, sky, ground } (directions vers la lumière, monde ; couleurs linéaires)
   const LUM = {
-    Lk: [-0.50, 0.50, 0.70], Ck: [1.00, 0.80, 0.58],     // clé chaude de face-gauche, un peu au-dessus
+    Lk: [-0.38, 0.45, 0.81], Ck: [1.00, 0.82, 0.62],     // clé chaude de face-gauche, un peu au-dessus
     Ls: [0.62, 0.22, -0.75], Cs: [1.55, 0.62, 0.28],     // soleil couchant bas, derrière à droite (contre-jour orange)
-    Lf: [0.70, 0.10, 0.70], Cf: [0.16, 0.22, 0.42],      // remplissage froid (ciel/mer) de face-droite
-    sky: [0.34, 0.38, 0.52], ground: [0.30, 0.22, 0.17]  // ambiance : ciel violacé en haut, sable chaud en bas
+    Lf: [0.65, 0.10, 0.75], Cf: [0.26, 0.30, 0.48],      // remplissage froid (ciel/mer) de face-droite
+    sky: [0.42, 0.44, 0.58], ground: [0.34, 0.26, 0.20]  // ambiance : ciel violacé en haut, sable chaud en bas
   };
   R.LUM = LUM;
 
-  // Applique le relief à un carton. opts : { depth (m, plage totale de hauteur, déf. 0.45), thick (épaisseur de la jupe, m), cell (px de grille), relight, light, hRef }
+  // Applique le relief à un carton. opts : { depth (m, plage totale de hauteur, déf. 0.45), thick (épaisseur, m), layers (nb de couches d'épaisseur), cell (px de grille), relight (0..1), light, hRef (m : hauteur placée en z=0) }
   R.appliquer = (carton, h, opts) => {
-    opts = Object.assign({ depth: 0.45, thick: 0.07, cell: 4, relight: 1, hRef: 0.28, nStr: 1, shadowK: 0.75, aoK: 0.6, specK: 0.10, rimK2: 0.55, wallDark: 0.55 }, opts || {});
+    opts = Object.assign({ depth: 0.45, thick: 0.06, layers: 5, cell: 4, relight: 0.85, hRef: 0.16, nStr: 0.8, shadowK: 0.5, aoK: 0.5, specK: 0.10, rimK2: 0.55, layerDark: 0.5 }, opts || {});
     const L = Object.assign({}, LUM, opts.light || {});
-    const H = lireHauteurs(h.img, h.meta); H.scale = 1;            // hauteurs normalisées par zmax (1,2) : mètres = f * zmax * depth
-    const zmax = h.meta.zmax;
-    // hauteurs en unités de mètres/depth : le vertex shader multiplie par depthK = zmax*depth ; hRef en même unité (normalisé)
+    const H = lireHauteurs(h.img, h.meta); H.scale = 1; const zmax = h.meta.zmax;
     const geo = construire(carton, H, opts.cell);
     const tex = (() => { const n = H.w * H.h, d = new Uint16Array(n); for (let i = 0; i < n; i++) d[i] = T.DataUtils.toHalfFloat(H.f[i]);
       const t = new T.DataTexture(d, H.w, H.h, T.RedFormat, T.HalfFloatType); t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.wrapS = t.wrapT = T.ClampToEdgeWrapping; t.needsUpdate = true; return t; })();
-    const U = carton.mat.uniforms, v3 = (a, s) => new T.Vector3(a[0] * (s || 1), a[1] * (s || 1), a[2] * (s || 1));
-    const nl = (a) => new T.Vector3(a[0], a[1], a[2]).normalize();
-    const extra = { hTex: { value: tex }, depthK: { value: zmax * opts.depth }, hRef: { value: opts.hRef / zmax * 1.0 }, thick: { value: opts.thick / (zmax * opts.depth) * 1.0 },
-      hScale: { value: zmax * opts.depth }, wm: { value: carton.wm }, hmeter: { value: carton.hm }, relight: { value: opts.relight }, shadowK: { value: opts.shadowK }, aoK: { value: opts.aoK },
-      specK: { value: opts.specK }, rimK2: { value: opts.rimK2 }, nStr: { value: opts.nStr }, wallDark: { value: opts.wallDark },
-      Lk: { value: nl(L.Lk) }, Ck: { value: v3(L.Ck) }, Ls: { value: nl(L.Ls) }, Cs: { value: v3(L.Cs) }, Lf: { value: nl(L.Lf) }, Cf: { value: v3(L.Cf) }, CskyA: { value: v3(L.sky) }, CgrdA: { value: v3(L.ground) } };
-    // hRef et thick sont donnés en mètres dans opts ; le vertex shader calcule z = (hgt - hRef)*depthK - wall*thick*depthK  =>  hgt en unités normalisées
-    // (hRef normalisé = hRef_m / (zmax*depth) ; thick normalisé = thick_m / (zmax*depth)) : on recalcule à chaque changement de depth via R.regler
-    Object.assign(U, extra);
-    for (const m of [carton.mat, carton.matMir]) { m.vertexShader = VS; if (m === carton.mat) m.fragmentShader = FS; m.needsUpdate = true; if (m !== carton.mat) { m.uniforms.depthK = U.depthK; m.uniforms.hRef = U.hRef; m.uniforms.thick = U.thick; } }
+    const U = carton.mat.uniforms, v3 = (a) => new T.Vector3(a[0], a[1], a[2]), nl = (a) => v3(a).normalize();
+    Object.assign(U, { hTex: { value: tex }, depthK: { value: 1 }, hRef: { value: 0 }, layerZ: { value: 0 }, hScale: { value: 1 }, wm: { value: carton.wm }, hmeter: { value: carton.hm },
+      relight: { value: 1 }, shadowK: { value: 1 }, aoK: { value: 1 }, specK: { value: 1 }, rimK2: { value: 1 }, nStr: { value: 1 }, layerDark: { value: opts.layerDark }, isLayer: { value: 0 },
+      Lk: { value: nl(L.Lk) }, Ck: { value: v3(L.Ck) }, Ls: { value: nl(L.Ls) }, Cs: { value: v3(L.Cs) }, Lf: { value: nl(L.Lf) }, Cf: { value: v3(L.Cf) }, CskyA: { value: v3(L.sky) }, CgrdA: { value: v3(L.ground) } });
+    carton.mat.vertexShader = VS; carton.mat.fragmentShader = FS; carton.mat.needsUpdate = true;
+    carton.matMir.vertexShader = VS; carton.matMir.uniforms.hRef = U.hRef; carton.matMir.uniforms.layerZ = { value: 0 }; carton.matMir.uniforms.depthK = carton.mirK = { value: 0 }; carton.matMir.needsUpdate = true;
     carton.mesh.geometry = carton.mirror.geometry = geo; carton.geo = geo;
+    // couches d'épaisseur : copies décalées vers l'arrière, même silhouette (alpha de la texture), assombries ; masquées de face (R.actualiser)
+    carton.layers = [];
+    for (let i = 1; i <= opts.layers; i++) {
+      const uu = Object.assign({}, U, { layerZ: { value: 0 }, isLayer: { value: 1 } });
+      const m = new T.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, side: T.DoubleSide, alphaToCoverage: true, uniforms: uu });
+      const ms = new T.Mesh(geo, m); ms.frustumCulled = false; carton.mesh.add(ms); carton.layers.push(ms);
+    }
     carton.reliefOpts = opts; carton.reliefZmax = zmax; carton.reliefN = geo.attributes.position.count;
-    R.regler(carton, {});
-    return carton;
+    R.regler(carton, {}); return carton;
   };
-  // réglage à chaud : { depth, thick, hRef, relight, nStr, shadowK, aoK, specK, rimK2 }
+  // réglage à chaud : { depth, thick, hRef, relight, nStr, shadowK, aoK, specK, rimK2 } ; depth = 0 -> carton plat
   R.regler = (carton, o) => {
     const p = carton.reliefOpts = Object.assign(carton.reliefOpts, o), U = carton.mat.uniforms, zm = carton.reliefZmax;
-    const k = Math.max(zm * p.depth, 1e-4);
-    U.depthK.value = o.depth === 0 ? 0 : k; U.hRef.value = p.hRef / k; U.thick.value = p.thick / k; U.hScale.value = k;
+    const k = Math.max(zm * p.depth, 1e-5); U.depthK.value = k; U.hRef.value = p.hRef / k; U.hScale.value = k; if (p.depth === 0) U.depthK.value = 0; carton.mirK.value = U.depthK.value * 0.3;
     for (const n of ['relight', 'nStr', 'shadowK', 'aoK', 'specK', 'rimK2']) U[n].value = p[n];
-    if (o.depth === 0) { U.depthK.value = 0; U.hScale.value = 1e-4; }
+    carton.layers.forEach((l, i) => { l.material.uniforms.layerZ.value = p.thick * (i + 1) / carton.layers.length; });
+  };
+  // à appeler chaque image avant le rendu : les couches d'épaisseur ne servent qu'au-delà de ~2,5 degrés de côté / de plongée
+  R.actualiser = (carton, cam) => {
+    const d = cam.position.clone().sub(carton.mesh.position).normalize(), on = Math.acos(clamp(d.z, -1, 1)) > 0.04;
+    carton.layers.forEach((l) => { l.visible = on; });
   };
 })(window);

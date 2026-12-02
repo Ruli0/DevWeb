@@ -62,6 +62,7 @@
       this.lashC = [32, 22, 18];
       this.lidC = ['A', 'B'].map(s => { const u = IDX.eyeUp[s].map(i => P[i]), l = IDX.eyeLo[s].map(i => P[i]); return { top: this.sample(u[4][0], u[4][1] - 6, 1), mid: this.sample(u[4][0], u[4][1] - 3, 1), bot: this.sample(l[4][0], l[4][1] + 6, 1) }; });
       this.timing = { upd: 0, ov: 0, n: 0 };
+      this._breath = 0.5; this.vie = (root.Yeux && o.yeux) ? new root.Yeux(this, o.yeux) : null;   // yeux.js : regard, reflets, sourcils-sprite, éclat
     }
 
     // ----- yeux : contours, masque de protection, masque d'ouverture -----
@@ -147,7 +148,7 @@
       set('cheekA', 0, -0.07 * Wm * sl); set('cheekB', 0, -0.07 * Wm * sl);
       set('upperLip', 0, -(0.14 * ul + 0.05 * fu + 0.03 * pu) * Wm); set('lowerLip', 0, (0.2 * ll + 0.05 * fu) * Wm);
       const bu = p.browUp || 0, bd = p.browDown || 0, bin = p.browInnerUp || 0, by = -0.08 * E * bu + 0.05 * E * bd;
-      for (const s of ['A', 'B']) { set('brow' + s, 0, by); set('browIn' + s, (s === 'A' ? 1 : -1) * 0.04 * E * bd, -0.16 * E * bin); }
+      if (!(this.vie && this.vie.brows)) for (const s of ['A', 'B']) { set('brow' + s, 0, by); set('browIn' + s, (s === 'A' ? 1 : -1) * 0.04 * E * bd, -0.16 * E * bin); }
       const gx = clamp(p.gazeX || 0, -1.5, 1.5), gy = clamp(p.gazeY || 0, -1.5, 1.5);
       set('gazeA', gx * 0.05 * E, gy * 0.04 * E); set('gazeB', gx * 0.05 * E, gy * 0.04 * E);
     }
@@ -221,7 +222,7 @@
     update(t, p) {
       p = p || {}; const t0 = performance.now();
       const ex = { breath: p.breath != null ? p.breath : 0.5 + 0.5 * Math.sin(2 * Math.PI * t / 4.3), useExpr: true };
-      this.amplitudes(p);
+      this._breath = ex.breath; this.amplitudes(p); if (this.vie) { this.vie.pose = p; this.vie.update(t, p); }
       this.gA.pts.expr(this.amps); this.pose(this.gA, p, ex);
       if (this.gB) { this.gB.pts.expr(this.amps); this.pose(this.gB, p, ex); }
       this.probe.expr(this.amps);
@@ -235,6 +236,7 @@
       r.clearDepth(); r.render(this.gA.scene, this.camera);
       if (this.gB) { r.clearDepth(); r.render(this.gB.scene, this.camera); }
       r.render(this.gC.scene, this.camera);
+      if (this.vie) { if (this.vie.brows) r.render(this.vie.brows.scene, this.camera); if (this.vie.spec) r.render(this.vie.spec.scene, this.camera); }
       if (viewport) r.setScissorTest(false); r.autoClear = ac;
     }
 
@@ -243,10 +245,10 @@
       const ctx = this.ovX, R = this.R, S = R.S, G = this.G; let dirty = false;
       const bl = { A: clamp(p.blinkR != null ? p.blinkR : (p.blink || 0), 0, 1), B: clamp(p.blinkL != null ? p.blinkL : (p.blink || 0), 0, 1) };
       const inUp = this.pp('inUp'), inLo = this.pp('inLo'), h = inLo[5][1] - inUp[5][1];
-      const wantMouth = h > 2.2, wantEye = bl.A > 0.01 || bl.B > 0.01;
+      const wantMouth = h > 2.2, wantEye = !!this.vie || bl.A > 0.01 || bl.B > 0.01;
       if (!(wantMouth || wantEye || this.ovDirty)) return;
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, this.ovC.width, this.ovC.height); ctx.setTransform(S, 0, 0, S, -R.x0 * S, -R.y0 * S);
-      if (wantEye) for (const s of ['A', 'B']) if (bl[s] > 0.01) this.paintEye(ctx, s, bl[s]);
+      if (this.vie) this.vie.paintEyes(ctx, p); else if (wantEye) for (const s of ['A', 'B']) if (bl[s] > 0.01) this.paintEye(ctx, s, bl[s]);
       if (wantMouth) this.paintMouth(ctx, inUp, inLo, h, p);
       this.ovDirty = wantMouth || wantEye; this.texC.needsUpdate = true;
     }

@@ -10,10 +10,15 @@ const cmd = process.argv[2] || 'clip', who = arg('p', 'michael'), W = +arg('w', 
 const KEYS = who === 'trio' ? ['michael', 'onyx', 'lewis'] : who.split(','), trio = who === 'trio';
 const ID = { michael: 'M', onyx: 'O', lewis: 'L' };
 fs.mkdirSync(OUT, { recursive: true });
-const DATA = {}; for (const k of KEYS) { const d = path.join(ROOT, 'videos/dialogues/images', k); DATA[k] = { image: 'file://' + d + '/base.png', imageHD: 'file://' + d + '/portrait4x.png', landmarks: JSON.parse(fs.readFileSync(path.join(ROOT, 'essais/3d/landmarks', k + '.json'), 'utf8')), config: {} }; }
+const YEUX = arg('yeux', '1') !== '0', DD = path.join(__dirname, 'data'), PRM = arg('params') ? JSON.parse(arg('params')) : {};
+const DATA = {}; for (const k of KEYS) { const d = path.join(ROOT, 'videos/dialogues/images', k), lm = JSON.parse(fs.readFileSync(path.join(ROOT, 'essais/3d/landmarks', k + '.json'), 'utf8'));
+  DATA[k] = { image: 'file://' + (YEUX ? DD + '/' + k + '-base.png' : d + '/base.png'), imageHD: 'file://' + (YEUX ? DD + '/' + k + '-hd.png' : d + '/portrait4x.png'), landmarks: lm, config: {} };
+  if (YEUX) { const bj = JSON.parse(fs.readFileSync(DD + '/' + k + '-brows.json', 'utf8')), cal = fs.existsSync(DD + '/' + k + '-calib.json') ? JSON.parse(fs.readFileSync(DD + '/' + k + '-calib.json', 'utf8')) : {};
+    DATA[k].yeux = Object.assign({ brows: { image: 'file://' + DD + '/' + k + '-brows.png', rect: bj.rect }, params: PRM }, cal, { params: Object.assign({}, cal.params || {}, PRM) });
+    if (fs.existsSync(DD + '/' + k + '-spec.json')) { const sj = JSON.parse(fs.readFileSync(DD + '/' + k + '-spec.json', 'utf8')); DATA[k].yeux.spec = { image: 'file://' + DD + '/' + k + '-spec.png', rect: sj.rect }; } } }
 const html = `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body>
 <script>window.DATA=${JSON.stringify(DATA)};</script><script src="file://${ROOT}/node_modules/three/build/three.min.js"></script>
-<script src="file://${__dirname}/photohead.js"></script><script src="file://${__dirname}/animators.js"></script><script src="file://${__dirname}/page.js"></script></body></html>`;
+<script src="file://${__dirname}/yeux.js"></script><script src="file://${__dirname}/photohead.js"></script><script src="file://${__dirname}/animators.js"></script><script src="file://${__dirname}/page.js"></script></body></html>`;
 const HTML = path.join('/tmp', 'photohead-page-' + process.pid + '.html'); fs.writeFileSync(HTML, html);
 (async () => {
   const b = await chromium.launch({ args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files', '--num-raster-threads=2'] });
