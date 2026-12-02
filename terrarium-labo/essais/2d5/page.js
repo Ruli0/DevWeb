@@ -58,14 +58,14 @@
       const eb = (u) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2); };
       KS.forEach((k, i) => { const en = ENT.find((e) => e.k === k), c = cartons[k], u = c.mat.uniforms; let ap = 1, rs = 0, pulse = 0;
         if (en && !en.present) { const x = t - en.t0; if (x < 0) ap = 0; else { const uu = Math.min(1, x / ED); ap = sm(0, 0.45, uu); rs = -0.30 * (1 - eb(uu)); pulse = x < 1.0 ? Math.exp(-x / 0.28) * sm(0, 0.06, x) : 0; } }
-        c.U.appear.value = ap; c.U.rise.value = rs; c.absent = ap <= 0; const om = dec.ombres && dec.ombres[i]; if (om) om[0].visible = om[1].visible = ap > 0.4;
+        if (Q.get('close')) ap = 1; c.U.appear.value = ap; c.U.rise.value = rs; c.absent = ap <= 0; const om = dec.ombres && dec.ombres[i]; if (om) om[0].visible = om[1].visible = ap > 0.4;
         u.wrapK.value *= 1 + 2.6 * pulse; u.rimK.value *= 1 + 2.2 * pulse; u.expo.value = (c.base.expo || 1.25) * (1 + 0.35 * pulse); });
       for (const k of ['M', 'O', 'L']) { const c = cartons[k], sp = speak(k, t); c.mat.uniforms.speak.value = sp; vis[k] = !c.absent && c.visible(cam); c.mesh.visible = c.mirror.visible = vis[k]; if (!vis[k]) continue;
         const { b, r } = corps(k, t, sp); c.body(b);
         const p = Anim.fromAnim(anim.personnages[k], t, 30, { poseGain: GAIN });
         p.mouthSmile = (p.mouthSmile || 0) + r.smile; p.browUpA = r.browA; p.jawOpen = (p.jawOpen || 0) + r.jaw; if (r.jaw > 0.05) { p.mouthClose = 0; p.mouthPucker = 0; p.mouthFunnel = 0; } p.upperLipUp = (p.upperLipUp || 0) + r.upLip; p.smileAsym = r.asym; p.cheekUp = r.cheek; if (r.squint) p.blink = Math.max(p.blink || 0, r.squint); p.browUp = (p.browUp || 0) + r.brow; p.browDown = (p.browDown || 0) + r.browDown;
         p.roll = (p.roll || 0) + r.roll + 0.7 * Math.sin(TAU * t / 5.3 + PH[k]); p.pitch = (p.pitch || 0) + r.pitch + 0.6 * Math.sin(TAU * t / 6.7 + PH[k] * 2); p.gazeX = Math.max(-1, Math.min(1, (p.gazeX || 0) + r.gaze));
-        if (Q.get('close') && k === Q.get('close')) console.warn('P', JSON.stringify(p), JSON.stringify(r)); if (Q.get('dbg')) Object.assign(p, JSON.parse(Q.get('dbg'))); c.renderHead(t, p, c.choisirNiveau(cam, W, H)); }
+        if (Q.get('close') && k === Q.get('close')) console.warn('P', JSON.stringify(p), JSON.stringify(r)); if (Q.get('dbg')) { const d = JSON.parse(Q.get('dbg')); if (d._raw) for (const kk in p) delete p[kk]; Object.assign(p, d); } c.renderHead(t, p, c.choisirNiveau(cam, W, H)); }
       if (dec.update) dec.update(t);
       // fond seul (sans cartons ni reflets) : sert au light wrap
       for (const k of ['M', 'O', 'L']) cartons[k].mesh.visible = cartons[k].mirror.visible = false;
