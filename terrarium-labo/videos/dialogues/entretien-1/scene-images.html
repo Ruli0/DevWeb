@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:#000;overflow:hidden}#s{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+#cam{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:540px 800px}
+.p{position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover;visibility:hidden}
+#sub{position:absolute;left:80px;top:1290px;width:820px;text-align:center;font:900 56px/1.12 'DejaVu Sans','Arial Black',sans-serif;color:#ffe94a;
+ -webkit-text-stroke:11px #000;paint-order:stroke fill;text-shadow:0 5px 0 #000}
+#ia{position:absolute;left:80px;top:300px;width:820px;text-align:center;font:700 26px sans-serif;color:#fff;opacity:.85;text-shadow:0 2px 6px #000}
+</style></head><body><div id="s"><div id="cam"><img class="p" id="R-base" src="file:///home/user/DevWeb/terrarium-labo/videos/dialogues/images/recruteur/base.png"><img class="p" id="R-m1" src="file:///home/user/DevWeb/terrarium-labo/videos/dialogues/images/recruteur/m1.png"><img class="p" id="R-m2" src="file:///home/user/DevWeb/terrarium-labo/videos/dialogues/images/recruteur/m2.png"><img class="p" id="C-base" src="file:///home/user/DevWeb/terrarium-labo/videos/dialogues/images/candidat/base.png"><img class="p" id="C-m1" src="file:///home/user/DevWeb/terrarium-labo/videos/dialogues/images/candidat/m1.png"><img class="p" id="C-m2" src="file:///home/user/DevWeb/terrarium-labo/videos/dialogues/images/candidat/m2.png"></div>
+<div id="sub"></div><div id="ia">Contenu généré par IA</div></div>
+<script>
+const IM={"R":["base","m1","m2"],"C":["base","m1","m2"]};
+const L=[{"qui":"R","texte":"Parlez-moi de vous.","t0":0.25,"d":1.478},{"qui":"C","texte":"Je suis ponctuel. Toujours là à l'heure.","t0":2.008,"d":2.78},{"qui":"R","texte":"Vous avez cinq ans d'expérience ?","t0":5.068,"d":2.3459999999999996},{"qui":"C","texte":"Dix ans. Je suis né dans l'entreprise.","t0":7.694,"d":2.6559999999999997},{"qui":"R","texte":"Votre plus grand défaut ?","t0":10.63,"d":1.85},{"qui":"C","texte":"Je travaille trop. Surtout quand on me regarde.","t0":12.76,"d":3.214},{"qui":"R","texte":"Vous parlez japonais ?","t0":16.254,"d":1.664},{"qui":"C","texte":"Konnichiwa.","t0":18.198,"d":1.1},{"qui":"R","texte":"Vous êtes engagé.","t0":19.578,"d":1.354}];
+function maj(t){
+  let i=0; for(let k=0;k<L.length;k++) if(t>=L[k].t0) i=k;
+  const l=L[i], tl=t-l.t0, parle=tl>=0&&tl<=l.d, p=Math.max(0,Math.min(1,tl/l.d));
+  const mots=l.texte.split(' '), tot=l.texte.length; let acc=0, ouv=0;
+  if(parle) for(const m of mots){ const a=acc/tot, b=(acc+m.length)/tot; acc+=m.length+1; if(p>=a&&p<b){ const q=(p-a)/(b-a); ouv=Math.pow(Math.abs(Math.sin(q*Math.PI*Math.max(1,Math.round(m.length/2.6)))),0.8)*Math.min(1,q*8)*Math.min(1,(1-q)*8+0.3); break; } }
+  const blink=(t%3.4)<0.12;
+  let n='base'; if(blink&&IM[l.qui].includes('yeux')&&ouv<0.2) n='yeux'; else if(ouv>0.62&&IM[l.qui].includes('m2')) n='m2'; else if(ouv>0.22&&IM[l.qui].includes('m1')) n='m1';
+  document.querySelectorAll('.p').forEach(e=>e.style.visibility='hidden'); document.getElementById(l.qui+'-'+n).style.visibility='visible';
+  const z=1+0.05*Math.max(0,Math.min(1,tl/(l.d+0.3)));
+  document.getElementById('cam').style.transform='translate(0,'+(Math.sin(t*1.9)*3)+'px) scale('+z+')';
+  document.getElementById('sub').textContent=(tl>=-0.05&&tl<=l.d+0.25)?l.texte:'';
+}
+</script></body></html>
