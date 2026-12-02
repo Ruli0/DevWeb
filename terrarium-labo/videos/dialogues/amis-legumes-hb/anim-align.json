@@ -1,0 +1,3070 @@
+{
+"fps": 30,
+"replique": [
+{
+"i": 1,
+"qui": "M",
+"t0": 0.25,
+"d": 1.926,
+"texte": "Onyx, I was wondering something.",
+"ipa": "ˈɑː n ɪ k s,|aɪ|w ʌ z|w ˈʌ n d ɚ ɹ ɪ ŋ|s ˈʌ m θ ɪ ŋ.",
+"metriques": {
+"duree": 1.926,
+"debit": 0.937,
+"nPhonemes": 23,
+"nMots": 5,
+"phonemesSurSilence%": 0.0,
+"silencesInternes": 0,
+"silencesInternesCouverts%": null,
+"pausesPonctuation>=30ms": 1,
+"pausesSurSilence%": 0.0,
+"E_voyelles": 0.87,
+"E_occlusives_sourdes": 0.345,
+"E_fermeturesPP": 0.638,
+"E_silences": 0.094
+},
+"phonemes": [
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": -1,
+"role": "debut",
+"ponct": "",
+"t0": 0.0125,
+"t1": 0.0125
+},
+{
+"sym": "ɑː",
+"cls": "V",
+"acc": 2,
+"mot": 0,
+"role": "ph",
+"ponct": "",
+"t0": 0.0125,
+"t1": 0.2025
+},
+{
+"sym": "n",
+"cls": "N",
+"acc": 0,
+"mot": 0,
+"role": "ph",
+"ponct": "",
+"t0": 0.2025,
+"t1": 0.2525
+},
+{
+"sym": "ɪ",
+"cls": "V",
+"acc": 0,
+"mot": 0,
+"role": "ph",
+"ponct": "",
+"t0": 0.2525,
+"t1": 0.3125
+},
+{
+"sym": "k",
+"cls": "P",
+"acc": 0,
+"mot": 0,
+"role": "ph",
+"ponct": "",
+"t0": 0.3125,
+"t1": 0.3825
+},
+{
+"sym": "s",
+"cls": "S",
+"acc": 0,
+"mot": 0,
+"role": "ph",
+"ponct": "",
+"t0": 0.3825,
+"t1": 0.5325
+},
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": 0,
+"role": "pause",
+"ponct": ",",
+"t0": 0.5325,
+"t1": 0.5625
+},
+{
+"sym": "aɪ",
+"cls": "V",
+"acc": 0,
+"mot": 1,
+"role": "ph",
+"ponct": "",
+"t0": 0.5625,
+"t1": 0.6625
+},
+{
+"sym": "w",
+"cls": "N",
+"acc": 0,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 0.6625,
+"t1": 0.7125
+},
+{
+"sym": "ʌ",
+"cls": "V",
+"acc": 0,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 0.7125,
+"t1": 0.7825
+},
+{
+"sym": "z",
+"cls": "F",
+"acc": 0,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 0.7825,
+"t1": 0.8325
+},
+{
+"sym": "w",
+"cls": "N",
+"acc": 0,
+"mot": 3,
+"role": "ph",
+"ponct": "",
+"t0": 0.8325,
+"t1": 0.8825
+},
+{
+"sym": "ʌ",
+"cls": "V",
+"acc": 2,
+"mot": 3,
+"role": "ph",
+"ponct": "",
+"t0": 0.8825,
+"t1": 0.9825
+},
+{
+"sym": "n",
+"cls": "N",
+"acc": 0,
+"mot": 3,
+"role": "ph",
+"ponct": "",
+"t0": 0.9825,
+"t1": 1.0325
+},
+{
+"sym": "d",
+"cls": "B",
+"acc": 0,
+"mot": 3,
+"role": "ph",
+"ponct": "",
+"t0": 1.0325,
+"t1": 1.0725
+},
+{
+"sym": "ɚ",
+"cls": "V",
+"acc": 0,
+"mot": 3,
+"role": "ph",
+"ponct": "",
+"t0": 1.0725,
+"t1": 1.1225
+},
+{
+"sym": "ɹ",
+"cls": "N",
+"acc": 0,
+"mot": 3,
+"role": "ph",
+"ponct": "",
+"t0": 1.1225,
+"t1": 1.1725
+},
+{
+"sym": "ɪ",
+"cls": "V",
+"acc": 0,
+"mot": 3,
+"role": "ph",
+"ponct": "",
+"t0": 1.1725,
+"t1": 1.2225
+},
+{
+"sym": "ŋ",
+"cls": "N",
+"acc": 0,
+"mot": 3,
+"role": "ph",
+"ponct": "",
+"t0": 1.2225,
+"t1": 1.2725
+},
+{
+"sym": "s",
+"cls": "S",
+"acc": 0,
+"mot": 4,
+"role": "ph",
+"ponct": "",
+"t0": 1.2725,
+"t1": 1.3525
+},
+{
+"sym": "ʌ",
+"cls": "V",
+"acc": 2,
+"mot": 4,
+"role": "ph",
+"ponct": "",
+"t0": 1.3525,
+"t1": 1.4625
+},
+{
+"sym": "m",
+"cls": "N",
+"acc": 0,
+"mot": 4,
+"role": "ph",
+"ponct": "",
+"t0": 1.4625,
+"t1": 1.5225
+},
+{
+"sym": "θ",
+"cls": "S",
+"acc": 0,
+"mot": 4,
+"role": "ph",
+"ponct": "",
+"t0": 1.5225,
+"t1": 1.6025
+},
+{
+"sym": "ɪ",
+"cls": "V",
+"acc": 0,
+"mot": 4,
+"role": "ph",
+"ponct": "",
+"t0": 1.6025,
+"t1": 1.6825
+},
+{
+"sym": "ŋ",
+"cls": "N",
+"acc": 0,
+"mot": 4,
+"role": "ph",
+"ponct": "",
+"t0": 1.6825,
+"t1": 1.7625
+},
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": 4,
+"role": "pause",
+"ponct": ".",
+"t0": 1.7625,
+"t1": 1.7625
+},
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": -1,
+"role": "fin",
+"ponct": "",
+"t0": 1.7625,
+"t1": 1.9225
+}
+]
+},
+{
+"i": 2,
+"qui": "O",
+"t0": 3.076,
+"d": 1.888,
+"texte": "Hm. Go on.",
+"ipa": "ˌeɪ tʃ ˈɛ m.|ɡ ˌoʊ|ˈɔ n.",
+"metriques": {
+"duree": 1.888,
+"debit": 2.0,
+"nPhonemes": 5,
+"nMots": 3,
+"phonemesSurSilence%": 0.0,
+"silencesInternes": 1,
+"silencesInternesCouverts%": 86.2,
+"pausesPonctuation>=30ms": 1,
+"pausesSurSilence%": 100.0,
+"E_voyelles": 0.888,
+"E_occlusives_sourdes": null,
+"E_fermeturesPP": 0.776,
+"E_silences": 0.016
+},
+"phonemes": [
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": -1,
+"role": "debut",
+"ponct": "",
+"t0": 0.0125,
+"t1": 0.0125
+},
+{
+"sym": "m",
+"cls": "N",
+"acc": 3,
+"mot": 0,
+"role": "ph",
+"ponct": "",
+"t0": 0.0125,
+"t1": 0.7825
+},
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": 0,
+"role": "pause",
+"ponct": ".",
+"t0": 0.7825,
+"t1": 1.0525
+},
+{
+"sym": "ɡ",
+"cls": "B",
+"acc": 0,
+"mot": 1,
+"role": "ph",
+"ponct": "",
+"t0": 1.0525,
+"t1": 1.1525
+},
+{
+"sym": "oʊ",
+"cls": "V",
+"acc": 1,
+"mot": 1,
+"role": "ph",
+"ponct": "",
+"t0": 1.1525,
+"t1": 1.4125
+},
+{
+"sym": "ɔ",
+"cls": "V",
+"acc": 2,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 1.4125,
+"t1": 1.6325
+},
+{
+"sym": "n",
+"cls": "N",
+"acc": 0,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 1.6325,
+"t1": 1.7425
+},
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": 2,
+"role": "pause",
+"ponct": ".",
+"t0": 1.7425,
+"t1": 1.7425
+},
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": -1,
+"role": "fin",
+"ponct": "",
+"t0": 1.7425,
+"t1": 1.8825
+}
+]
+},
+{
+"i": 3,
+"qui": "M",
+"t0": 5.664,
+"d": 1.937,
+"texte": "Where do you buy your vegetables?",
+"ipa": "w ˌɛɹ|d ˈuː|j uː|b ˈaɪ|j ʊɹ|v ˈɛ dʒ ɪ ɾ ə b əl z?",
+"metriques": {
+"duree": 1.937,
+"debit": 1.037,
+"nPhonemes": 22,
+"nMots": 6,
+"phonemesSurSilence%": 0.0,
+"silencesInternes": 0,
+"silencesInternesCouverts%": null,
+"pausesPonctuation>=30ms": 0,
+"pausesSurSilence%": null,
+"E_voyelles": 0.819,
+"E_occlusives_sourdes": null,
+"E_fermeturesPP": 0.727,
+"E_silences": 0.0
+},
+"phonemes": [
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": -1,
+"role": "debut",
+"ponct": "",
+"t0": 0.0125,
+"t1": 0.0125
+},
+{
+"sym": "w",
+"cls": "N",
+"acc": 0,
+"mot": 0,
+"role": "ph",
+"ponct": "",
+"t0": 0.0125,
+"t1": 0.0725
+},
+{
+"sym": "ɛ",
+"cls": "V",
+"acc": 1,
+"mot": 0,
+"role": "ph",
+"ponct": "",
+"t0": 0.0725,
+"t1": 0.1725
+},
+{
+"sym": "ɹ",
+"cls": "N",
+"acc": 0,
+"mot": 0,
+"role": "ph",
+"ponct": "",
+"t0": 0.1725,
+"t1": 0.2325
+},
+{
+"sym": "d",
+"cls": "B",
+"acc": 0,
+"mot": 1,
+"role": "ph",
+"ponct": "",
+"t0": 0.2325,
+"t1": 0.2825
+},
+{
+"sym": "uː",
+"cls": "V",
+"acc": 2,
+"mot": 1,
+"role": "ph",
+"ponct": "",
+"t0": 0.2825,
+"t1": 0.4825
+},
+{
+"sym": "j",
+"cls": "N",
+"acc": 0,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 0.4825,
+"t1": 0.5525
+},
+{
+"sym": "uː",
+"cls": "V",
+"acc": 0,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 0.5525,
+"t1": 0.7125
+},
+{
+"sym": "b",
+"cls": "B",
+"acc": 0,
+"mot": 3,
+"role": "ph",
+"ponct": "",
+"t0": 0.7125,
+"t1": 0.7625
+},
+{
+"sym": "aɪ",
+"cls": "V",
+"acc": 2,
+"mot": 3,
+"role": "ph",
+"ponct": "",
+"t0": 0.7625,
+"t1": 0.9925
+},
+{
+"sym": "j",
+"cls": "N",
+"acc": 0,
+"mot": 4,
+"role": "ph",
+"ponct": "",
+"t0": 0.9925,
+"t1": 1.0625
+},
+{
+"sym": "ʊ",
+"cls": "V",
+"acc": 0,
+"mot": 4,
+"role": "ph",
+"ponct": "",
+"t0": 1.0625,
+"t1": 1.1425
+},
+{
+"sym": "ɹ",
+"cls": "N",
+"acc": 0,
+"mot": 4,
+"role": "ph",
+"ponct": "",
+"t0": 1.1425,
+"t1": 1.2125
+},
+{
+"sym": "v",
+"cls": "F",
+"acc": 0,
+"mot": 5,
+"role": "ph",
+"ponct": "",
+"t0": 1.2125,
+"t1": 1.2825
+},
+{
+"sym": "ɛ",
+"cls": "V",
+"acc": 2,
+"mot": 5,
+"role": "ph",
+"ponct": "",
+"t0": 1.2825,
+"t1": 1.4125
+},
+{
+"sym": "dʒ",
+"cls": "A",
+"acc": 0,
+"mot": 5,
+"role": "ph",
+"ponct": "",
+"t0": 1.4125,
+"t1": 1.4825
+},
+{
+"sym": "ɪ",
+"cls": "V",
+"acc": 0,
+"mot": 5,
+"role": "ph",
+"ponct": "",
+"t0": 1.4825,
+"t1": 1.5325
+},
+{
+"sym": "ɾ",
+"cls": "N",
+"acc": 0,
+"mot": 5,
+"role": "ph",
+"ponct": "",
+"t0": 1.5325,
+"t1": 1.5825
+},
+{
+"sym": "ə",
+"cls": "V",
+"acc": 0,
+"mot": 5,
+"role": "ph",
+"ponct": "",
+"t0": 1.5825,
+"t1": 1.6225
+},
+{
+"sym": "b",
+"cls": "B",
+"acc": 0,
+"mot": 5,
+"role": "ph",
+"ponct": "",
+"t0": 1.6225,
+"t1": 1.6725
+},
+{
+"sym": "ə",
+"cls": "V",
+"acc": 0,
+"mot": 5,
+"role": "ph",
+"ponct": "",
+"t0": 1.6725,
+"t1": 1.7125
+},
+{
+"sym": "l",
+"cls": "N",
+"acc": 0,
+"mot": 5,
+"role": "ph",
+"ponct": "",
+"t0": 1.7125,
+"t1": 1.7625
+},
+{
+"sym": "z",
+"cls": "F",
+"acc": 0,
+"mot": 5,
+"role": "ph",
+"ponct": "",
+"t0": 1.7625,
+"t1": 1.8425
+},
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": 5,
+"role": "pause",
+"ponct": "?",
+"t0": 1.8425,
+"t1": 1.8425
+},
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": -1,
+"role": "fin",
+"ponct": "",
+"t0": 1.8425,
+"t1": 1.9325
+}
+]
+},
+{
+"i": 4,
+"qui": "O",
+"t0": 8.401,
+"d": 2.418,
+"texte": "At the supermarket. Where else?",
+"ipa": "æ t|ð ə|s ˈuː p ɚ m ˌɑːɹ k ɪ t.|w ˌɛ ɹ|ˈɛ l s?",
+"metriques": {
+"duree": 2.418,
+"debit": 1.265,
+"nPhonemes": 20,
+"nMots": 5,
+"phonemesSurSilence%": 5.0,
+"silencesInternes": 1,
+"silencesInternesCouverts%": 75.9,
+"pausesPonctuation>=30ms": 1,
+"pausesSurSilence%": 100.0,
+"E_voyelles": 0.834,
+"E_occlusives_sourdes": 0.467,
+"E_fermeturesPP": 0.663,
+"E_silences": 0.004
+},
+"phonemes": [
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": -1,
+"role": "debut",
+"ponct": "",
+"t0": 0.0125,
+"t1": 0.0125
+},
+{
+"sym": "æ",
+"cls": "V",
+"acc": 0,
+"mot": 0,
+"role": "ph",
+"ponct": "",
+"t0": 0.0125,
+"t1": 0.1025
+},
+{
+"sym": "t",
+"cls": "P",
+"acc": 0,
+"mot": 0,
+"role": "ph",
+"ponct": "",
+"t0": 0.1025,
+"t1": 0.1525
+},
+{
+"sym": "ð",
+"cls": "F",
+"acc": 0,
+"mot": 1,
+"role": "ph",
+"ponct": "",
+"t0": 0.1525,
+"t1": 0.2125
+},
+{
+"sym": "ə",
+"cls": "V",
+"acc": 0,
+"mot": 1,
+"role": "ph",
+"ponct": "",
+"t0": 0.2125,
+"t1": 0.2725
+},
+{
+"sym": "s",
+"cls": "S",
+"acc": 0,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 0.2725,
+"t1": 0.3825
+},
+{
+"sym": "uː",
+"cls": "V",
+"acc": 2,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 0.3825,
+"t1": 0.7325
+},
+{
+"sym": "p",
+"cls": "P",
+"acc": 0,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 0.7325,
+"t1": 0.7825
+},
+{
+"sym": "ɚ",
+"cls": "V",
+"acc": 0,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 0.7825,
+"t1": 0.8625
+},
+{
+"sym": "m",
+"cls": "N",
+"acc": 0,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 0.8625,
+"t1": 0.9425
+},
+{
+"sym": "ɑː",
+"cls": "V",
+"acc": 1,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 0.9425,
+"t1": 1.0925
+},
+{
+"sym": "ɹ",
+"cls": "N",
+"acc": 0,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 1.0925,
+"t1": 1.1525
+},
+{
+"sym": "k",
+"cls": "P",
+"acc": 0,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 1.1525,
+"t1": 1.2325
+},
+{
+"sym": "ɪ",
+"cls": "V",
+"acc": 0,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 1.2325,
+"t1": 1.2925
+},
+{
+"sym": "t",
+"cls": "P",
+"acc": 0,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 1.2925,
+"t1": 1.3825
+},
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": 2,
+"role": "pause",
+"ponct": ".",
+"t0": 1.3825,
+"t1": 1.6125
+},
+{
+"sym": "w",
+"cls": "N",
+"acc": 0,
+"mot": 3,
+"role": "ph",
+"ponct": "",
+"t0": 1.6125,
+"t1": 1.6825
+},
+{
+"sym": "ɛ",
+"cls": "V",
+"acc": 1,
+"mot": 3,
+"role": "ph",
+"ponct": "",
+"t0": 1.6825,
+"t1": 1.8225
+},
+{
+"sym": "ɹ",
+"cls": "N",
+"acc": 0,
+"mot": 3,
+"role": "ph",
+"ponct": "",
+"t0": 1.8225,
+"t1": 1.8925
+},
+{
+"sym": "ɛ",
+"cls": "V",
+"acc": 2,
+"mot": 4,
+"role": "ph",
+"ponct": "",
+"t0": 1.8925,
+"t1": 2.0725
+},
+{
+"sym": "l",
+"cls": "N",
+"acc": 0,
+"mot": 4,
+"role": "ph",
+"ponct": "",
+"t0": 2.0725,
+"t1": 2.1525
+},
+{
+"sym": "s",
+"cls": "S",
+"acc": 0,
+"mot": 4,
+"role": "ph",
+"ponct": "",
+"t0": 2.1525,
+"t1": 2.3225
+},
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": 4,
+"role": "pause",
+"ponct": "?",
+"t0": 2.3225,
+"t1": 2.3225
+},
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": -1,
+"role": "fin",
+"ponct": "",
+"t0": 2.3225,
+"t1": 2.4125
+}
+]
+},
+{
+"i": 5,
+"qui": "M",
+"t0": 11.619,
+"d": 2.856,
+"texte": "Exactly. We should warn the farmers.",
+"ipa": "ɛ ɡ z ˈæ k t l i.|w iː|ʃ ˌʊ d|w ˈɔːɹ n|ð ə|f ˈɑːɹ m ɚ z.",
+"metriques": {
+"duree": 2.856,
+"debit": 1.176,
+"nPhonemes": 25,
+"nMots": 6,
+"phonemesSurSilence%": 0.0,
+"silencesInternes": 1,
+"silencesInternesCouverts%": 93.1,
+"pausesPonctuation>=30ms": 1,
+"pausesSurSilence%": 100.0,
+"E_voyelles": 0.857,
+"E_occlusives_sourdes": 0.394,
+"E_fermeturesPP": 0.577,
+"E_silences": 0.014
+},
+"phonemes": [
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": -1,
+"role": "debut",
+"ponct": "",
+"t0": 0.0125,
+"t1": 0.0125
+},
+{
+"sym": "ɛ",
+"cls": "V",
+"acc": 0,
+"mot": 0,
+"role": "ph",
+"ponct": "",
+"t0": 0.0125,
+"t1": 0.1125
+},
+{
+"sym": "ɡ",
+"cls": "B",
+"acc": 0,
+"mot": 0,
+"role": "ph",
+"ponct": "",
+"t0": 0.1125,
+"t1": 0.1625
+},
+{
+"sym": "z",
+"cls": "F",
+"acc": 0,
+"mot": 0,
+"role": "ph",
+"ponct": "",
+"t0": 0.1625,
+"t1": 0.2325
+},
+{
+"sym": "æ",
+"cls": "V",
+"acc": 2,
+"mot": 0,
+"role": "ph",
+"ponct": "",
+"t0": 0.2325,
+"t1": 0.4125
+},
+{
+"sym": "k",
+"cls": "P",
+"acc": 0,
+"mot": 0,
+"role": "ph",
+"ponct": "",
+"t0": 0.4125,
+"t1": 0.4825
+},
+{
+"sym": "t",
+"cls": "P",
+"acc": 0,
+"mot": 0,
+"role": "ph",
+"ponct": "",
+"t0": 0.4825,
+"t1": 0.5425
+},
+{
+"sym": "l",
+"cls": "N",
+"acc": 0,
+"mot": 0,
+"role": "ph",
+"ponct": "",
+"t0": 0.5425,
+"t1": 0.6225
+},
+{
+"sym": "i",
+"cls": "V",
+"acc": 0,
+"mot": 0,
+"role": "ph",
+"ponct": "",
+"t0": 0.6225,
+"t1": 0.8325
+},
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": 0,
+"role": "pause",
+"ponct": ".",
+"t0": 0.8325,
+"t1": 1.1325
+},
+{
+"sym": "w",
+"cls": "N",
+"acc": 0,
+"mot": 1,
+"role": "ph",
+"ponct": "",
+"t0": 1.1325,
+"t1": 1.1825
+},
+{
+"sym": "iː",
+"cls": "V",
+"acc": 0,
+"mot": 1,
+"role": "ph",
+"ponct": "",
+"t0": 1.1825,
+"t1": 1.2725
+},
+{
+"sym": "ʃ",
+"cls": "S",
+"acc": 0,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 1.2725,
+"t1": 1.3525
+},
+{
+"sym": "ʊ",
+"cls": "V",
+"acc": 1,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 1.3525,
+"t1": 1.4225
+},
+{
+"sym": "d",
+"cls": "B",
+"acc": 0,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 1.4225,
+"t1": 1.4825
+},
+{
+"sym": "w",
+"cls": "N",
+"acc": 0,
+"mot": 3,
+"role": "ph",
+"ponct": "",
+"t0": 1.4825,
+"t1": 1.5525
+},
+{
+"sym": "ɔː",
+"cls": "V",
+"acc": 2,
+"mot": 3,
+"role": "ph",
+"ponct": "",
+"t0": 1.5525,
+"t1": 1.7525
+},
+{
+"sym": "ɹ",
+"cls": "N",
+"acc": 0,
+"mot": 3,
+"role": "ph",
+"ponct": "",
+"t0": 1.7525,
+"t1": 1.8125
+},
+{
+"sym": "n",
+"cls": "N",
+"acc": 0,
+"mot": 3,
+"role": "ph",
+"ponct": "",
+"t0": 1.8125,
+"t1": 1.8725
+},
+{
+"sym": "ð",
+"cls": "F",
+"acc": 0,
+"mot": 4,
+"role": "ph",
+"ponct": "",
+"t0": 1.8725,
+"t1": 1.9325
+},
+{
+"sym": "ə",
+"cls": "V",
+"acc": 0,
+"mot": 4,
+"role": "ph",
+"ponct": "",
+"t0": 1.9325,
+"t1": 1.9825
+},
+{
+"sym": "f",
+"cls": "S",
+"acc": 0,
+"mot": 5,
+"role": "ph",
+"ponct": "",
+"t0": 1.9825,
+"t1": 2.0925
+},
+{
+"sym": "ɑː",
+"cls": "V",
+"acc": 2,
+"mot": 5,
+"role": "ph",
+"ponct": "",
+"t0": 2.0925,
+"t1": 2.3925
+},
+{
+"sym": "ɹ",
+"cls": "N",
+"acc": 0,
+"mot": 5,
+"role": "ph",
+"ponct": "",
+"t0": 2.3925,
+"t1": 2.4725
+},
+{
+"sym": "m",
+"cls": "N",
+"acc": 0,
+"mot": 5,
+"role": "ph",
+"ponct": "",
+"t0": 2.4725,
+"t1": 2.5525
+},
+{
+"sym": "ɚ",
+"cls": "V",
+"acc": 0,
+"mot": 5,
+"role": "ph",
+"ponct": "",
+"t0": 2.5525,
+"t1": 2.6225
+},
+{
+"sym": "z",
+"cls": "F",
+"acc": 0,
+"mot": 5,
+"role": "ph",
+"ponct": "",
+"t0": 2.6225,
+"t1": 2.7325
+},
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": 5,
+"role": "pause",
+"ponct": ".",
+"t0": 2.7325,
+"t1": 2.7325
+},
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": -1,
+"role": "fin",
+"ponct": "",
+"t0": 2.7325,
+"t1": 2.8525
+}
+]
+},
+{
+"i": 6,
+"qui": "O",
+"t0": 15.275,
+"d": 2.755,
+"texte": "Warn them? About what, exactly?",
+"ipa": "w ˈɔːɹ n|ð ˌɛ m?|ɐ b ˌaʊ t|w ˈʌ t,|ɛ ɡ z ˈæ k t l i?",
+"metriques": {
+"duree": 2.755,
+"debit": 1.221,
+"nPhonemes": 22,
+"nMots": 5,
+"phonemesSurSilence%": 0.0,
+"silencesInternes": 1,
+"silencesInternesCouverts%": 100.0,
+"pausesPonctuation>=30ms": 1,
+"pausesSurSilence%": 100.0,
+"E_voyelles": 0.869,
+"E_occlusives_sourdes": 0.471,
+"E_fermeturesPP": 0.776,
+"E_silences": 0.025
+},
+"phonemes": [
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": -1,
+"role": "debut",
+"ponct": "",
+"t0": 0.0125,
+"t1": 0.0125
+},
+{
+"sym": "w",
+"cls": "N",
+"acc": 0,
+"mot": 0,
+"role": "ph",
+"ponct": "",
+"t0": 0.0125,
+"t1": 0.0825
+},
+{
+"sym": "ɔː",
+"cls": "V",
+"acc": 2,
+"mot": 0,
+"role": "ph",
+"ponct": "",
+"t0": 0.0825,
+"t1": 0.3925
+},
+{
+"sym": "ɹ",
+"cls": "N",
+"acc": 0,
+"mot": 0,
+"role": "ph",
+"ponct": "",
+"t0": 0.3925,
+"t1": 0.4625
+},
+{
+"sym": "n",
+"cls": "N",
+"acc": 0,
+"mot": 0,
+"role": "ph",
+"ponct": "",
+"t0": 0.4625,
+"t1": 0.5325
+},
+{
+"sym": "ð",
+"cls": "F",
+"acc": 0,
+"mot": 1,
+"role": "ph",
+"ponct": "",
+"t0": 0.5325,
+"t1": 0.6025
+},
+{
+"sym": "ɛ",
+"cls": "V",
+"acc": 1,
+"mot": 1,
+"role": "ph",
+"ponct": "",
+"t0": 0.6025,
+"t1": 0.7125
+},
+{
+"sym": "m",
+"cls": "N",
+"acc": 0,
+"mot": 1,
+"role": "ph",
+"ponct": "",
+"t0": 0.7125,
+"t1": 0.7825
+},
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": 1,
+"role": "pause",
+"ponct": "?",
+"t0": 0.7825,
+"t1": 1.1625
+},
+{
+"sym": "ɐ",
+"cls": "V",
+"acc": 0,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 1.1625,
+"t1": 1.2225
+},
+{
+"sym": "b",
+"cls": "B",
+"acc": 0,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 1.2225,
+"t1": 1.2725
+},
+{
+"sym": "aʊ",
+"cls": "V",
+"acc": 1,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 1.2725,
+"t1": 1.4425
+},
+{
+"sym": "t",
+"cls": "P",
+"acc": 0,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 1.4425,
+"t1": 1.4925
+},
+{
+"sym": "w",
+"cls": "N",
+"acc": 0,
+"mot": 3,
+"role": "ph",
+"ponct": "",
+"t0": 1.4925,
+"t1": 1.5625
+},
+{
+"sym": "ʌ",
+"cls": "V",
+"acc": 2,
+"mot": 3,
+"role": "ph",
+"ponct": "",
+"t0": 1.5625,
+"t1": 1.7325
+},
+{
+"sym": "t",
+"cls": "P",
+"acc": 0,
+"mot": 3,
+"role": "ph",
+"ponct": "",
+"t0": 1.7325,
+"t1": 1.8125
+},
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": 3,
+"role": "pause",
+"ponct": ",",
+"t0": 1.8125,
+"t1": 1.8125
+},
+{
+"sym": "ɛ",
+"cls": "V",
+"acc": 0,
+"mot": 4,
+"role": "ph",
+"ponct": "",
+"t0": 1.8125,
+"t1": 1.9125
+},
+{
+"sym": "ɡ",
+"cls": "B",
+"acc": 0,
+"mot": 4,
+"role": "ph",
+"ponct": "",
+"t0": 1.9125,
+"t1": 1.9725
+},
+{
+"sym": "z",
+"cls": "F",
+"acc": 0,
+"mot": 4,
+"role": "ph",
+"ponct": "",
+"t0": 1.9725,
+"t1": 2.0625
+},
+{
+"sym": "æ",
+"cls": "V",
+"acc": 2,
+"mot": 4,
+"role": "ph",
+"ponct": "",
+"t0": 2.0625,
+"t1": 2.2625
+},
+{
+"sym": "k",
+"cls": "P",
+"acc": 0,
+"mot": 4,
+"role": "ph",
+"ponct": "",
+"t0": 2.2625,
+"t1": 2.3225
+},
+{
+"sym": "t",
+"cls": "P",
+"acc": 0,
+"mot": 4,
+"role": "ph",
+"ponct": "",
+"t0": 2.3225,
+"t1": 2.3825
+},
+{
+"sym": "l",
+"cls": "N",
+"acc": 0,
+"mot": 4,
+"role": "ph",
+"ponct": "",
+"t0": 2.3825,
+"t1": 2.4525
+},
+{
+"sym": "i",
+"cls": "V",
+"acc": 0,
+"mot": 4,
+"role": "ph",
+"ponct": "",
+"t0": 2.4525,
+"t1": 2.5925
+},
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": 4,
+"role": "pause",
+"ponct": "?",
+"t0": 2.5925,
+"t1": 2.5925
+},
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": -1,
+"role": "fin",
+"ponct": "",
+"t0": 2.5925,
+"t1": 2.7425
+}
+]
+},
+{
+"i": 7,
+"qui": "M",
+"t0": 18.829,
+"d": 5.408,
+"texte": "They spend their whole lives growing vegetables... without knowing they can just buy them.",
+"ipa": "ð eɪ|s p ˈɛ n d|ð ɛɹ|h ˈoʊ l|l ˈaɪ v z|ɡ ɹ ˈoʊ ɪ ŋ|v ˈɛ dʒ ɪ ɾ ə b əl z…|w ɪ ð ˌaʊ t|n ˈoʊ ɪ ŋ|ð eɪ|k æ n|dʒ ˈʌ s t|b ˈaɪ|ð ˌɛ m.",
+"metriques": {
+"duree": 5.408,
+"debit": 1.056,
+"nPhonemes": 55,
+"nMots": 14,
+"phonemesSurSilence%": 0.0,
+"silencesInternes": 1,
+"silencesInternesCouverts%": 88.9,
+"pausesPonctuation>=30ms": 1,
+"pausesSurSilence%": 100.0,
+"E_voyelles": 0.842,
+"E_occlusives_sourdes": 0.322,
+"E_fermeturesPP": 0.334,
+"E_silences": 0.016
+},
+"phonemes": [
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": -1,
+"role": "debut",
+"ponct": "",
+"t0": 0.0125,
+"t1": 0.0125
+},
+{
+"sym": "ð",
+"cls": "F",
+"acc": 0,
+"mot": 0,
+"role": "ph",
+"ponct": "",
+"t0": 0.0125,
+"t1": 0.0525
+},
+{
+"sym": "eɪ",
+"cls": "V",
+"acc": 0,
+"mot": 0,
+"role": "ph",
+"ponct": "",
+"t0": 0.0525,
+"t1": 0.1325
+},
+{
+"sym": "s",
+"cls": "S",
+"acc": 0,
+"mot": 1,
+"role": "ph",
+"ponct": "",
+"t0": 0.1325,
+"t1": 0.2025
+},
+{
+"sym": "p",
+"cls": "P",
+"acc": 0,
+"mot": 1,
+"role": "ph",
+"ponct": "",
+"t0": 0.2025,
+"t1": 0.2625
+},
+{
+"sym": "ɛ",
+"cls": "V",
+"acc": 2,
+"mot": 1,
+"role": "ph",
+"ponct": "",
+"t0": 0.2625,
+"t1": 0.4825
+},
+{
+"sym": "n",
+"cls": "N",
+"acc": 0,
+"mot": 1,
+"role": "ph",
+"ponct": "",
+"t0": 0.4825,
+"t1": 0.5525
+},
+{
+"sym": "d",
+"cls": "B",
+"acc": 0,
+"mot": 1,
+"role": "ph",
+"ponct": "",
+"t0": 0.5525,
+"t1": 0.6125
+},
+{
+"sym": "ð",
+"cls": "F",
+"acc": 0,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 0.6125,
+"t1": 0.6925
+},
+{
+"sym": "ɛ",
+"cls": "V",
+"acc": 0,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 0.6925,
+"t1": 0.8025
+},
+{
+"sym": "ɹ",
+"cls": "N",
+"acc": 0,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 0.8025,
+"t1": 0.8625
+},
+{
+"sym": "h",
+"cls": "S",
+"acc": 0,
+"mot": 3,
+"role": "ph",
+"ponct": "",
+"t0": 0.8625,
+"t1": 0.9225
+},
+{
+"sym": "oʊ",
+"cls": "V",
+"acc": 2,
+"mot": 3,
+"role": "ph",
+"ponct": "",
+"t0": 0.9225,
+"t1": 1.0825
+},
+{
+"sym": "l",
+"cls": "N",
+"acc": 0,
+"mot": 3,
+"role": "ph",
+"ponct": "",
+"t0": 1.0825,
+"t1": 1.1425
+},
+{
+"sym": "l",
+"cls": "N",
+"acc": 0,
+"mot": 4,
+"role": "ph",
+"ponct": "",
+"t0": 1.1425,
+"t1": 1.2025
+},
+{
+"sym": "aɪ",
+"cls": "V",
+"acc": 2,
+"mot": 4,
+"role": "ph",
+"ponct": "",
+"t0": 1.2025,
+"t1": 1.3525
+},
+{
+"sym": "v",
+"cls": "F",
+"acc": 0,
+"mot": 4,
+"role": "ph",
+"ponct": "",
+"t0": 1.3525,
+"t1": 1.4125
+},
+{
+"sym": "z",
+"cls": "F",
+"acc": 0,
+"mot": 4,
+"role": "ph",
+"ponct": "",
+"t0": 1.4125,
+"t1": 1.4725
+},
+{
+"sym": "ɡ",
+"cls": "B",
+"acc": 0,
+"mot": 5,
+"role": "ph",
+"ponct": "",
+"t0": 1.4725,
+"t1": 1.5325
+},
+{
+"sym": "ɹ",
+"cls": "N",
+"acc": 0,
+"mot": 5,
+"role": "ph",
+"ponct": "",
+"t0": 1.5325,
+"t1": 1.5925
+},
+{
+"sym": "oʊ",
+"cls": "V",
+"acc": 2,
+"mot": 5,
+"role": "ph",
+"ponct": "",
+"t0": 1.5925,
+"t1": 1.9625
+},
+{
+"sym": "ɪ",
+"cls": "V",
+"acc": 0,
+"mot": 5,
+"role": "ph",
+"ponct": "",
+"t0": 1.9625,
+"t1": 2.0325
+},
+{
+"sym": "ŋ",
+"cls": "N",
+"acc": 0,
+"mot": 5,
+"role": "ph",
+"ponct": "",
+"t0": 2.0325,
+"t1": 2.0925
+},
+{
+"sym": "v",
+"cls": "F",
+"acc": 0,
+"mot": 6,
+"role": "ph",
+"ponct": "",
+"t0": 2.0925,
+"t1": 2.1625
+},
+{
+"sym": "ɛ",
+"cls": "V",
+"acc": 2,
+"mot": 6,
+"role": "ph",
+"ponct": "",
+"t0": 2.1625,
+"t1": 2.3025
+},
+{
+"sym": "dʒ",
+"cls": "A",
+"acc": 0,
+"mot": 6,
+"role": "ph",
+"ponct": "",
+"t0": 2.3025,
+"t1": 2.3725
+},
+{
+"sym": "ɪ",
+"cls": "V",
+"acc": 0,
+"mot": 6,
+"role": "ph",
+"ponct": "",
+"t0": 2.3725,
+"t1": 2.4325
+},
+{
+"sym": "ɾ",
+"cls": "N",
+"acc": 0,
+"mot": 6,
+"role": "ph",
+"ponct": "",
+"t0": 2.4325,
+"t1": 2.4925
+},
+{
+"sym": "ə",
+"cls": "V",
+"acc": 0,
+"mot": 6,
+"role": "ph",
+"ponct": "",
+"t0": 2.4925,
+"t1": 2.5325
+},
+{
+"sym": "b",
+"cls": "B",
+"acc": 0,
+"mot": 6,
+"role": "ph",
+"ponct": "",
+"t0": 2.5325,
+"t1": 2.5925
+},
+{
+"sym": "ə",
+"cls": "V",
+"acc": 0,
+"mot": 6,
+"role": "ph",
+"ponct": "",
+"t0": 2.5925,
+"t1": 2.6425
+},
+{
+"sym": "l",
+"cls": "N",
+"acc": 0,
+"mot": 6,
+"role": "ph",
+"ponct": "",
+"t0": 2.6425,
+"t1": 2.6925
+},
+{
+"sym": "z",
+"cls": "F",
+"acc": 0,
+"mot": 6,
+"role": "ph",
+"ponct": "",
+"t0": 2.6925,
+"t1": 2.7725
+},
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": 6,
+"role": "pause",
+"ponct": "…",
+"t0": 2.7725,
+"t1": 3.0125
+},
+{
+"sym": "w",
+"cls": "N",
+"acc": 0,
+"mot": 7,
+"role": "ph",
+"ponct": "",
+"t0": 3.0125,
+"t1": 3.0625
+},
+{
+"sym": "ɪ",
+"cls": "V",
+"acc": 0,
+"mot": 7,
+"role": "ph",
+"ponct": "",
+"t0": 3.0625,
+"t1": 3.1125
+},
+{
+"sym": "ð",
+"cls": "F",
+"acc": 0,
+"mot": 7,
+"role": "ph",
+"ponct": "",
+"t0": 3.1125,
+"t1": 3.1725
+},
+{
+"sym": "aʊ",
+"cls": "V",
+"acc": 1,
+"mot": 7,
+"role": "ph",
+"ponct": "",
+"t0": 3.1725,
+"t1": 3.3225
+},
+{
+"sym": "t",
+"cls": "P",
+"acc": 0,
+"mot": 7,
+"role": "ph",
+"ponct": "",
+"t0": 3.3225,
+"t1": 3.3825
+},
+{
+"sym": "n",
+"cls": "N",
+"acc": 0,
+"mot": 8,
+"role": "ph",
+"ponct": "",
+"t0": 3.3825,
+"t1": 3.4425
+},
+{
+"sym": "oʊ",
+"cls": "V",
+"acc": 2,
+"mot": 8,
+"role": "ph",
+"ponct": "",
+"t0": 3.4425,
+"t1": 3.7625
+},
+{
+"sym": "ɪ",
+"cls": "V",
+"acc": 0,
+"mot": 8,
+"role": "ph",
+"ponct": "",
+"t0": 3.7625,
+"t1": 3.8325
+},
+{
+"sym": "ŋ",
+"cls": "N",
+"acc": 0,
+"mot": 8,
+"role": "ph",
+"ponct": "",
+"t0": 3.8325,
+"t1": 3.9025
+},
+{
+"sym": "ð",
+"cls": "F",
+"acc": 0,
+"mot": 9,
+"role": "ph",
+"ponct": "",
+"t0": 3.9025,
+"t1": 3.9725
+},
+{
+"sym": "eɪ",
+"cls": "V",
+"acc": 0,
+"mot": 9,
+"role": "ph",
+"ponct": "",
+"t0": 3.9725,
+"t1": 4.0925
+},
+{
+"sym": "k",
+"cls": "P",
+"acc": 0,
+"mot": 10,
+"role": "ph",
+"ponct": "",
+"t0": 4.0925,
+"t1": 4.1625
+},
+{
+"sym": "æ",
+"cls": "V",
+"acc": 0,
+"mot": 10,
+"role": "ph",
+"ponct": "",
+"t0": 4.1625,
+"t1": 4.2625
+},
+{
+"sym": "n",
+"cls": "N",
+"acc": 0,
+"mot": 10,
+"role": "ph",
+"ponct": "",
+"t0": 4.2625,
+"t1": 4.3225
+},
+{
+"sym": "dʒ",
+"cls": "A",
+"acc": 0,
+"mot": 11,
+"role": "ph",
+"ponct": "",
+"t0": 4.3225,
+"t1": 4.3925
+},
+{
+"sym": "ʌ",
+"cls": "V",
+"acc": 2,
+"mot": 11,
+"role": "ph",
+"ponct": "",
+"t0": 4.3925,
+"t1": 4.5025
+},
+{
+"sym": "s",
+"cls": "S",
+"acc": 0,
+"mot": 11,
+"role": "ph",
+"ponct": "",
+"t0": 4.5025,
+"t1": 4.5925
+},
+{
+"sym": "t",
+"cls": "P",
+"acc": 0,
+"mot": 11,
+"role": "ph",
+"ponct": "",
+"t0": 4.5925,
+"t1": 4.6625
+},
+{
+"sym": "b",
+"cls": "B",
+"acc": 0,
+"mot": 12,
+"role": "ph",
+"ponct": "",
+"t0": 4.6625,
+"t1": 4.7125
+},
+{
+"sym": "aɪ",
+"cls": "V",
+"acc": 2,
+"mot": 12,
+"role": "ph",
+"ponct": "",
+"t0": 4.7125,
+"t1": 5.0025
+},
+{
+"sym": "ð",
+"cls": "F",
+"acc": 0,
+"mot": 13,
+"role": "ph",
+"ponct": "",
+"t0": 5.0025,
+"t1": 5.0725
+},
+{
+"sym": "ɛ",
+"cls": "V",
+"acc": 1,
+"mot": 13,
+"role": "ph",
+"ponct": "",
+"t0": 5.0725,
+"t1": 5.1725
+},
+{
+"sym": "m",
+"cls": "N",
+"acc": 0,
+"mot": 13,
+"role": "ph",
+"ponct": "",
+"t0": 5.1725,
+"t1": 5.2425
+},
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": 13,
+"role": "pause",
+"ponct": ".",
+"t0": 5.2425,
+"t1": 5.2425
+},
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": -1,
+"role": "fin",
+"ponct": "",
+"t0": 5.2425,
+"t1": 5.4025
+}
+]
+},
+{
+"i": 8,
+"qui": "O",
+"t0": 25.337,
+"d": 2.637,
+"texte": "Wow. And nobody ever told them?",
+"ipa": "w ˈaʊ.|æ n d|n ˈoʊ b ɑː d i|ˈɛ v ɚ|t ˈoʊ l d|ð ˌɛ m?",
+"metriques": {
+"duree": 2.637,
+"debit": 1.145,
+"nPhonemes": 21,
+"nMots": 6,
+"phonemesSurSilence%": 0.0,
+"silencesInternes": 1,
+"silencesInternesCouverts%": 100.0,
+"pausesPonctuation>=30ms": 1,
+"pausesSurSilence%": 100.0,
+"E_voyelles": 0.834,
+"E_occlusives_sourdes": 0.342,
+"E_fermeturesPP": 0.68,
+"E_silences": 0.02
+},
+"phonemes": [
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": -1,
+"role": "debut",
+"ponct": "",
+"t0": 0.0125,
+"t1": 0.0125
+},
+{
+"sym": "w",
+"cls": "N",
+"acc": 0,
+"mot": 0,
+"role": "ph",
+"ponct": "",
+"t0": 0.0125,
+"t1": 0.0825
+},
+{
+"sym": "aʊ",
+"cls": "V",
+"acc": 2,
+"mot": 0,
+"role": "ph",
+"ponct": "",
+"t0": 0.0825,
+"t1": 0.4625
+},
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": 0,
+"role": "pause",
+"ponct": ".",
+"t0": 0.4625,
+"t1": 0.7825
+},
+{
+"sym": "æ",
+"cls": "V",
+"acc": 0,
+"mot": 1,
+"role": "ph",
+"ponct": "",
+"t0": 0.7825,
+"t1": 0.8925
+},
+{
+"sym": "n",
+"cls": "N",
+"acc": 0,
+"mot": 1,
+"role": "ph",
+"ponct": "",
+"t0": 0.8925,
+"t1": 0.9525
+},
+{
+"sym": "d",
+"cls": "B",
+"acc": 0,
+"mot": 1,
+"role": "ph",
+"ponct": "",
+"t0": 0.9525,
+"t1": 1.0025
+},
+{
+"sym": "n",
+"cls": "N",
+"acc": 0,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 1.0025,
+"t1": 1.0625
+},
+{
+"sym": "oʊ",
+"cls": "V",
+"acc": 2,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 1.0625,
+"t1": 1.3425
+},
+{
+"sym": "b",
+"cls": "B",
+"acc": 0,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 1.3425,
+"t1": 1.3925
+},
+{
+"sym": "ɑː",
+"cls": "V",
+"acc": 0,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 1.3925,
+"t1": 1.5425
+},
+{
+"sym": "d",
+"cls": "B",
+"acc": 0,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 1.5425,
+"t1": 1.6225
+},
+{
+"sym": "i",
+"cls": "V",
+"acc": 0,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 1.6225,
+"t1": 1.6825
+},
+{
+"sym": "ɛ",
+"cls": "V",
+"acc": 2,
+"mot": 3,
+"role": "ph",
+"ponct": "",
+"t0": 1.6825,
+"t1": 1.7525
+},
+{
+"sym": "v",
+"cls": "F",
+"acc": 0,
+"mot": 3,
+"role": "ph",
+"ponct": "",
+"t0": 1.7525,
+"t1": 1.8125
+},
+{
+"sym": "ɚ",
+"cls": "V",
+"acc": 0,
+"mot": 3,
+"role": "ph",
+"ponct": "",
+"t0": 1.8125,
+"t1": 1.8725
+},
+{
+"sym": "t",
+"cls": "P",
+"acc": 0,
+"mot": 4,
+"role": "ph",
+"ponct": "",
+"t0": 1.8725,
+"t1": 1.9425
+},
+{
+"sym": "oʊ",
+"cls": "V",
+"acc": 2,
+"mot": 4,
+"role": "ph",
+"ponct": "",
+"t0": 1.9425,
+"t1": 2.1225
+},
+{
+"sym": "l",
+"cls": "N",
+"acc": 0,
+"mot": 4,
+"role": "ph",
+"ponct": "",
+"t0": 2.1225,
+"t1": 2.1825
+},
+{
+"sym": "d",
+"cls": "B",
+"acc": 0,
+"mot": 4,
+"role": "ph",
+"ponct": "",
+"t0": 2.1825,
+"t1": 2.2425
+},
+{
+"sym": "ð",
+"cls": "F",
+"acc": 0,
+"mot": 5,
+"role": "ph",
+"ponct": "",
+"t0": 2.2425,
+"t1": 2.3125
+},
+{
+"sym": "ɛ",
+"cls": "V",
+"acc": 1,
+"mot": 5,
+"role": "ph",
+"ponct": "",
+"t0": 2.3125,
+"t1": 2.4225
+},
+{
+"sym": "m",
+"cls": "N",
+"acc": 0,
+"mot": 5,
+"role": "ph",
+"ponct": "",
+"t0": 2.4225,
+"t1": 2.4925
+},
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": 5,
+"role": "pause",
+"ponct": "?",
+"t0": 2.4925,
+"t1": 2.4925
+},
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": -1,
+"role": "fin",
+"ponct": "",
+"t0": 2.4925,
+"t1": 2.6325
+}
+]
+},
+{
+"i": 9,
+"qui": "L",
+"t0": 28.974,
+"d": 1.435,
+"texte": "I'm a farmer.",
+"ipa": "aɪ m|ɐ|f ˈɑː m ə.",
+"metriques": {
+"duree": 1.435,
+"debit": 1.363,
+"nPhonemes": 7,
+"nMots": 3,
+"phonemesSurSilence%": 0.0,
+"silencesInternes": 0,
+"silencesInternesCouverts%": null,
+"pausesPonctuation>=30ms": 0,
+"pausesSurSilence%": null,
+"E_voyelles": 0.827,
+"E_occlusives_sourdes": null,
+"E_fermeturesPP": 0.925,
+"E_silences": 0.205
+},
+"phonemes": [
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": -1,
+"role": "debut",
+"ponct": "",
+"t0": 0.0125,
+"t1": 0.0325
+},
+{
+"sym": "aɪ",
+"cls": "V",
+"acc": 0,
+"mot": 0,
+"role": "ph",
+"ponct": "",
+"t0": 0.0325,
+"t1": 0.2125
+},
+{
+"sym": "m",
+"cls": "N",
+"acc": 0,
+"mot": 0,
+"role": "ph",
+"ponct": "",
+"t0": 0.2125,
+"t1": 0.2825
+},
+{
+"sym": "ɐ",
+"cls": "V",
+"acc": 0,
+"mot": 1,
+"role": "ph",
+"ponct": "",
+"t0": 0.2825,
+"t1": 0.3525
+},
+{
+"sym": "f",
+"cls": "S",
+"acc": 0,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 0.3525,
+"t1": 0.4925
+},
+{
+"sym": "ɑː",
+"cls": "V",
+"acc": 2,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 0.4925,
+"t1": 0.7325
+},
+{
+"sym": "m",
+"cls": "N",
+"acc": 0,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 0.7325,
+"t1": 0.8125
+},
+{
+"sym": "ə",
+"cls": "V",
+"acc": 0,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 0.8125,
+"t1": 0.8825
+},
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": 2,
+"role": "pause",
+"ponct": ".",
+"t0": 0.8825,
+"t1": 0.8825
+},
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": -1,
+"role": "fin",
+"ponct": "",
+"t0": 0.8825,
+"t1": 1.4325
+}
+]
+},
+{
+"i": 10,
+"qui": "M",
+"t0": 31.509,
+"d": 2.586,
+"texte": "Perfect. Then you can tell them.",
+"ipa": "p ˈɜː f ɛ k t.|ð ˈɛ n|j uː|k æ n|t ˈɛ l|ð ˌɛ m.",
+"metriques": {
+"duree": 2.586,
+"debit": 1.222,
+"nPhonemes": 20,
+"nMots": 6,
+"phonemesSurSilence%": 0.0,
+"silencesInternes": 1,
+"silencesInternesCouverts%": 100.0,
+"pausesPonctuation>=30ms": 1,
+"pausesSurSilence%": 100.0,
+"E_voyelles": 0.86,
+"E_occlusives_sourdes": 0.523,
+"E_fermeturesPP": 0.655,
+"E_silences": 0.021
+},
+"phonemes": [
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": -1,
+"role": "debut",
+"ponct": "",
+"t0": 0.0125,
+"t1": 0.0125
+},
+{
+"sym": "p",
+"cls": "P",
+"acc": 0,
+"mot": 0,
+"role": "ph",
+"ponct": "",
+"t0": 0.0125,
+"t1": 0.0625
+},
+{
+"sym": "ɜː",
+"cls": "V",
+"acc": 2,
+"mot": 0,
+"role": "ph",
+"ponct": "",
+"t0": 0.0625,
+"t1": 0.2625
+},
+{
+"sym": "f",
+"cls": "S",
+"acc": 0,
+"mot": 0,
+"role": "ph",
+"ponct": "",
+"t0": 0.2625,
+"t1": 0.3525
+},
+{
+"sym": "ɛ",
+"cls": "V",
+"acc": 0,
+"mot": 0,
+"role": "ph",
+"ponct": "",
+"t0": 0.3525,
+"t1": 0.5125
+},
+{
+"sym": "k",
+"cls": "P",
+"acc": 0,
+"mot": 0,
+"role": "ph",
+"ponct": "",
+"t0": 0.5125,
+"t1": 0.6225
+},
+{
+"sym": "t",
+"cls": "P",
+"acc": 0,
+"mot": 0,
+"role": "ph",
+"ponct": "",
+"t0": 0.6225,
+"t1": 0.7325
+},
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": 0,
+"role": "pause",
+"ponct": ".",
+"t0": 0.7325,
+"t1": 1.0425
+},
+{
+"sym": "ð",
+"cls": "F",
+"acc": 0,
+"mot": 1,
+"role": "ph",
+"ponct": "",
+"t0": 1.0425,
+"t1": 1.1125
+},
+{
+"sym": "ɛ",
+"cls": "V",
+"acc": 2,
+"mot": 1,
+"role": "ph",
+"ponct": "",
+"t0": 1.1125,
+"t1": 1.2725
+},
+{
+"sym": "n",
+"cls": "N",
+"acc": 0,
+"mot": 1,
+"role": "ph",
+"ponct": "",
+"t0": 1.2725,
+"t1": 1.3425
+},
+{
+"sym": "j",
+"cls": "N",
+"acc": 0,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 1.3425,
+"t1": 1.4125
+},
+{
+"sym": "uː",
+"cls": "V",
+"acc": 0,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 1.4125,
+"t1": 1.5725
+},
+{
+"sym": "k",
+"cls": "P",
+"acc": 0,
+"mot": 3,
+"role": "ph",
+"ponct": "",
+"t0": 1.5725,
+"t1": 1.6425
+},
+{
+"sym": "æ",
+"cls": "V",
+"acc": 0,
+"mot": 3,
+"role": "ph",
+"ponct": "",
+"t0": 1.6425,
+"t1": 1.7425
+},
+{
+"sym": "n",
+"cls": "N",
+"acc": 0,
+"mot": 3,
+"role": "ph",
+"ponct": "",
+"t0": 1.7425,
+"t1": 1.8125
+},
+{
+"sym": "t",
+"cls": "P",
+"acc": 0,
+"mot": 4,
+"role": "ph",
+"ponct": "",
+"t0": 1.8125,
+"t1": 1.8925
+},
+{
+"sym": "ɛ",
+"cls": "V",
+"acc": 2,
+"mot": 4,
+"role": "ph",
+"ponct": "",
+"t0": 1.8925,
+"t1": 2.0725
+},
+{
+"sym": "l",
+"cls": "N",
+"acc": 0,
+"mot": 4,
+"role": "ph",
+"ponct": "",
+"t0": 2.0725,
+"t1": 2.1425
+},
+{
+"sym": "ð",
+"cls": "F",
+"acc": 0,
+"mot": 5,
+"role": "ph",
+"ponct": "",
+"t0": 2.1425,
+"t1": 2.2125
+},
+{
+"sym": "ɛ",
+"cls": "V",
+"acc": 1,
+"mot": 5,
+"role": "ph",
+"ponct": "",
+"t0": 2.2125,
+"t1": 2.3325
+},
+{
+"sym": "m",
+"cls": "N",
+"acc": 0,
+"mot": 5,
+"role": "ph",
+"ponct": "",
+"t0": 2.3325,
+"t1": 2.4225
+},
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": 5,
+"role": "pause",
+"ponct": ".",
+"t0": 2.4225,
+"t1": 2.4225
+},
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": -1,
+"role": "fin",
+"ponct": "",
+"t0": 2.4225,
+"t1": 2.5825
+}
+]
+},
+{
+"i": 11,
+"qui": "O",
+"t0": 34.995,
+"d": 1.667,
+"texte": "Tell them it's aisle seven.",
+"ipa": "t ˈɛ l|ð ˌɛ m|ɪ t s|ˈaɪə l|s ˈɛ v ə n.",
+"metriques": {
+"duree": 1.667,
+"debit": 1.091,
+"nPhonemes": 17,
+"nMots": 5,
+"phonemesSurSilence%": 0.0,
+"silencesInternes": 0,
+"silencesInternesCouverts%": null,
+"pausesPonctuation>=30ms": 0,
+"pausesSurSilence%": null,
+"E_voyelles": 0.897,
+"E_occlusives_sourdes": 0.601,
+"E_fermeturesPP": 0.978,
+"E_silences": 0.019
+},
+"phonemes": [
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": -1,
+"role": "debut",
+"ponct": "",
+"t0": 0.0125,
+"t1": 0.0125
+},
+{
+"sym": "t",
+"cls": "P",
+"acc": 0,
+"mot": 0,
+"role": "ph",
+"ponct": "",
+"t0": 0.0125,
+"t1": 0.0625
+},
+{
+"sym": "ɛ",
+"cls": "V",
+"acc": 2,
+"mot": 0,
+"role": "ph",
+"ponct": "",
+"t0": 0.0625,
+"t1": 0.1625
+},
+{
+"sym": "l",
+"cls": "N",
+"acc": 0,
+"mot": 0,
+"role": "ph",
+"ponct": "",
+"t0": 0.1625,
+"t1": 0.2125
+},
+{
+"sym": "ð",
+"cls": "F",
+"acc": 0,
+"mot": 1,
+"role": "ph",
+"ponct": "",
+"t0": 0.2125,
+"t1": 0.2625
+},
+{
+"sym": "ɛ",
+"cls": "V",
+"acc": 1,
+"mot": 1,
+"role": "ph",
+"ponct": "",
+"t0": 0.2625,
+"t1": 0.3525
+},
+{
+"sym": "m",
+"cls": "N",
+"acc": 0,
+"mot": 1,
+"role": "ph",
+"ponct": "",
+"t0": 0.3525,
+"t1": 0.4025
+},
+{
+"sym": "ɪ",
+"cls": "V",
+"acc": 0,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 0.4025,
+"t1": 0.4625
+},
+{
+"sym": "t",
+"cls": "P",
+"acc": 0,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 0.4625,
+"t1": 0.5225
+},
+{
+"sym": "s",
+"cls": "S",
+"acc": 0,
+"mot": 2,
+"role": "ph",
+"ponct": "",
+"t0": 0.5225,
+"t1": 0.6125
+},
+{
+"sym": "aɪ",
+"cls": "V",
+"acc": 2,
+"mot": 3,
+"role": "ph",
+"ponct": "",
+"t0": 0.6125,
+"t1": 0.8225
+},
+{
+"sym": "ə",
+"cls": "V",
+"acc": 0,
+"mot": 3,
+"role": "ph",
+"ponct": "",
+"t0": 0.8225,
+"t1": 0.8725
+},
+{
+"sym": "l",
+"cls": "N",
+"acc": 0,
+"mot": 3,
+"role": "ph",
+"ponct": "",
+"t0": 0.8725,
+"t1": 0.9325
+},
+{
+"sym": "s",
+"cls": "S",
+"acc": 0,
+"mot": 4,
+"role": "ph",
+"ponct": "",
+"t0": 0.9325,
+"t1": 1.0725
+},
+{
+"sym": "ɛ",
+"cls": "V",
+"acc": 2,
+"mot": 4,
+"role": "ph",
+"ponct": "",
+"t0": 1.0725,
+"t1": 1.3125
+},
+{
+"sym": "v",
+"cls": "F",
+"acc": 0,
+"mot": 4,
+"role": "ph",
+"ponct": "",
+"t0": 1.3125,
+"t1": 1.3825
+},
+{
+"sym": "ə",
+"cls": "V",
+"acc": 0,
+"mot": 4,
+"role": "ph",
+"ponct": "",
+"t0": 1.3825,
+"t1": 1.4425
+},
+{
+"sym": "n",
+"cls": "N",
+"acc": 0,
+"mot": 4,
+"role": "ph",
+"ponct": "",
+"t0": 1.4425,
+"t1": 1.5225
+},
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": 4,
+"role": "pause",
+"ponct": ".",
+"t0": 1.5225,
+"t1": 1.5225
+},
+{
+"sym": "",
+"cls": "SIL",
+"acc": 0,
+"mot": -1,
+"role": "fin",
+"ponct": "",
+"t0": 1.5225,
+"t1": 1.6625
+}
+]
+}
+]
+}

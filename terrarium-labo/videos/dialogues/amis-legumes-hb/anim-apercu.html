@@ -1,0 +1,42 @@
+<!doctype html><meta charset="utf-8"><title>Aperçu anim.json</title>
+<style>body{margin:0;background:#222;color:#ddd;font:13px sans-serif}#w{display:flex;gap:10px;padding:10px}canvas{background:#e8c9a8;border-radius:8px}</style>
+<div id="w"></div><div style="padding:6px 10px" id="i"></div>
+<script>
+// Aperçu de contrôle : une bouche/visage stylisé par personnage, piloté par anim.json. ?anim=chemin&t=secondes (t absent = lecture).
+const q = new URLSearchParams(location.search), URL_ = q.get('anim') || 'anim.json';
+(window.__ANIM ? Promise.resolve(window.__ANIM) : fetch(URL_).then(r => r.json())).then(A => {   // window.__ANIM : injecté par Playwright (file:// interdit fetch)
+
+  const w = document.getElementById('w'), cs = {};
+  for (const k in A.personnages) { const c = document.createElement('canvas'); c.width = 300; c.height = 340; w.appendChild(c); cs[k] = c.getContext('2d'); }
+  const L = (a, i) => a[Math.min(a.length - 1, Math.max(0, i))];
+  function dessiner(k, i) {
+    const P = A.personnages[k], g = n => L(P.canaux[n], i), x = cs[k]; x.clearRect(0, 0, 300, 340);
+    x.save(); x.translate(150, 170); x.rotate(L(P.tete.rz, i) * Math.PI / 180); x.translate(0, L(P.tete.rx, i) * 2);
+    x.fillStyle = '#e8c9a8'; x.beginPath(); x.ellipse(0, 0, 105, 135, 0, 0, 7); x.fill();
+    // yeux
+    for (const s of [-1, 1]) {
+      const ex = s * 42, ey = -45 - 12 * g('eyeWide');
+      const ouv = Math.max(0.04, 1 - g('eyeBlink') - 0.4 * g('eyeSquint') + 0.3 * g('eyeWide'));
+      x.fillStyle = '#fff'; x.beginPath(); x.ellipse(ex, ey, 20, 13 * ouv, 0, 0, 7); x.fill();
+      x.fillStyle = '#321'; x.beginPath(); x.arc(ex + P.regard.x[Math.min(i, P.regard.x.length - 1)] * 8, ey - P.regard.y[Math.min(i, P.regard.y.length - 1)] * 5, 6.5 * Math.min(1, ouv + .2), 0, 7); x.fill();
+      x.strokeStyle = '#4a3020'; x.lineWidth = 5; x.beginPath();
+      const by = ey - 24 - 22 * g('browOuterUp') * (s > 0 ? 1 : .8) - 10 * g('browInnerUp') + 16 * g('browDown');
+      x.moveTo(ex - 20, by + 6 * g('browDown') * s - 8 * g('browInnerUp') * -s); x.lineTo(ex + 20, by - 4 * g('browOuterUp')); x.stroke();
+    }
+    // bouche
+    const jaw = g('jawOpen'), cl = g('mouthClose'), fun = g('mouthFunnel'), puc = g('mouthPucker'), smi = g('mouthSmile'), str = g('mouthStretch');
+    const wd = 34 + 20 * smi + 14 * str - 20 * fun - 22 * puc, h = 3 + 62 * jaw * (1 - cl) + 10 * g('lowerLipDown');
+    const my = 62 + 22 * jaw, up = g('upperLipUp') * 5;
+    x.fillStyle = '#5a1d1d'; x.strokeStyle = '#a04848'; x.lineWidth = 9; x.lineJoin = 'round';
+    x.beginPath(); x.ellipse(0, my, Math.max(8, wd), Math.max(1.5, h / 2), 0, 0, 7);
+    if (cl > .5 || h < 6) { x.stroke(); } else { x.fill(); x.stroke(); }
+    if (g('mouthRollLower') > .4) { x.fillStyle = '#fff'; x.fillRect(-wd * .6, my - h / 2 - up, wd * 1.2, 7); }
+    if (g('tongueOut') > .3) { x.fillStyle = '#d66'; x.fillRect(-12, my + h / 2 - 5, 24, 10 + 10 * g('tongueOut')); }
+    x.restore(); x.fillStyle = '#222'; x.font = '14px sans-serif'; x.fillText(k + '  jaw ' + jaw.toFixed(2) + ' close ' + cl.toFixed(2), 8, 330);
+  }
+  const maj = i => { for (const k in cs) dessiner(k, i); document.getElementById('i').textContent = 't = ' + (i / A.fps).toFixed(2) + ' s'; };
+  window.rendre = t => maj(Math.round(t * A.fps));
+  if (q.get('t') != null) maj(Math.round(parseFloat(q.get('t')) * A.fps));
+  else { let n = 0; setInterval(() => maj(n++ % A.nbImages), 1000 / A.fps); }
+});
+</script>
