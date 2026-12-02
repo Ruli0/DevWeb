@@ -4,11 +4,6 @@
   "voixIA": true,
   "publication": "Someone should warn the farmers 😂 #funny #farmers #supermarket\n⚠️ AI-generated content (characters and voices).",
   "personnages": {
-    "O": {
-      "nom": "Onyx",
-      "voix": "am_onyx",
-      "dossier": "videos/dialogues/images/onyx"
-    },
     "M": {
       "nom": "Michael",
       "voix": "am_michael",
@@ -79,10 +74,145 @@
       ],
       "profondeur": 420
     },
+    "O": {
+      "nom": "Onyx",
+      "voix": "am_onyx",
+      "dossier": "videos/dialogues/images/onyx",
+      "bouche": {
+        "x": 542,
+        "y": 880,
+        "w": 58,
+        "h": 20
+      },
+      "relief": [
+        {
+          "x": 540,
+          "y": 1750,
+          "rx": 900,
+          "ry": 420,
+          "d": 0.5,
+          "bord": 0.6
+        },
+        {
+          "x": 540,
+          "y": 1450,
+          "rx": 620,
+          "ry": 560,
+          "d": 0.62,
+          "bord": 0.5
+        },
+        {
+          "x": 540,
+          "y": 1230,
+          "rx": 400,
+          "ry": 340,
+          "d": 0.74,
+          "bord": 0.6
+        },
+        {
+          "x": 545,
+          "y": 1010,
+          "rx": 115,
+          "ry": 120,
+          "d": 0.78,
+          "bord": 0.7
+        },
+        {
+          "x": 543,
+          "y": 790,
+          "rx": 185,
+          "ry": 250,
+          "d": 0.88,
+          "bord": 0.62
+        },
+        {
+          "x": 543,
+          "y": 860,
+          "rx": 45,
+          "ry": 75,
+          "d": 0.96,
+          "bord": 0.8
+        },
+        {
+          "x": 540,
+          "y": 1610,
+          "rx": 200,
+          "ry": 115,
+          "d": 0.98,
+          "bord": 0.6
+        }
+      ],
+      "profondeur": 420
+    },
     "L": {
       "nom": "Lewis",
       "voix": "bm_lewis",
-      "dossier": "videos/dialogues/images/lewis"
+      "dossier": "videos/dialogues/images/lewis",
+      "bouche": {
+        "x": 542,
+        "y": 884,
+        "w": 56,
+        "h": 20
+      },
+      "relief": [
+        {
+          "x": 540,
+          "y": 1750,
+          "rx": 900,
+          "ry": 420,
+          "d": 0.5,
+          "bord": 0.6
+        },
+        {
+          "x": 540,
+          "y": 1450,
+          "rx": 620,
+          "ry": 560,
+          "d": 0.62,
+          "bord": 0.5
+        },
+        {
+          "x": 540,
+          "y": 1230,
+          "rx": 400,
+          "ry": 340,
+          "d": 0.74,
+          "bord": 0.6
+        },
+        {
+          "x": 545,
+          "y": 1010,
+          "rx": 115,
+          "ry": 120,
+          "d": 0.78,
+          "bord": 0.7
+        },
+        {
+          "x": 543,
+          "y": 790,
+          "rx": 185,
+          "ry": 250,
+          "d": 0.88,
+          "bord": 0.62
+        },
+        {
+          "x": 543,
+          "y": 860,
+          "rx": 45,
+          "ry": 75,
+          "d": 0.96,
+          "bord": 0.8
+        },
+        {
+          "x": 540,
+          "y": 1610,
+          "rx": 200,
+          "ry": 115,
+          "d": 0.98,
+          "bord": 0.6
+        }
+      ],
+      "profondeur": 420
     }
   },
   "lignes": [
