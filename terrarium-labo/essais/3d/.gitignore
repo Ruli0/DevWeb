@@ -1,0 +1,5 @@
+# gros fichiers générés : ne plus les versionner (les scripts les régénèrent)
+*.mp4
+**/frames/
+**/tmp/
+**/segments/
