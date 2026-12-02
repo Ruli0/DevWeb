@@ -1,0 +1,144 @@
+{
+  "id": "amis-legumes-2",
+  "titre": "He grew the salad you're eating",
+  "voixIA": true,
+  "publication": "They laughed at farmers… until Lewis spoke 😂 #funny #farmers #supermarket\n⚠️ AI-generated content (characters and voices).",
+  "personnages": {
+    "O": {
+      "nom": "Onyx",
+      "voix": "am_onyx",
+      "dossier": "videos/dialogues/images/onyx"
+    },
+    "M": {
+      "nom": "Michael",
+      "voix": "am_michael",
+      "dossier": "videos/dialogues/images/michael",
+      "bouche": {
+        "x": 543,
+        "y": 880,
+        "w": 58,
+        "h": 20
+      },
+      "relief": [
+        {
+          "x": 540,
+          "y": 1750,
+          "rx": 900,
+          "ry": 420,
+          "d": 0.5,
+          "bord": 0.6
+        },
+        {
+          "x": 540,
+          "y": 1450,
+          "rx": 620,
+          "ry": 560,
+          "d": 0.62,
+          "bord": 0.5
+        },
+        {
+          "x": 540,
+          "y": 1230,
+          "rx": 400,
+          "ry": 340,
+          "d": 0.74,
+          "bord": 0.6
+        },
+        {
+          "x": 545,
+          "y": 1010,
+          "rx": 115,
+          "ry": 120,
+          "d": 0.78,
+          "bord": 0.7
+        },
+        {
+          "x": 543,
+          "y": 790,
+          "rx": 185,
+          "ry": 250,
+          "d": 0.88,
+          "bord": 0.62
+        },
+        {
+          "x": 543,
+          "y": 860,
+          "rx": 45,
+          "ry": 75,
+          "d": 0.96,
+          "bord": 0.8
+        },
+        {
+          "x": 540,
+          "y": 1610,
+          "rx": 200,
+          "ry": 115,
+          "d": 0.98,
+          "bord": 0.6
+        }
+      ],
+      "profondeur": 420
+    },
+    "L": {
+      "nom": "Lewis",
+      "voix": "bm_lewis",
+      "dossier": "videos/dialogues/images/lewis"
+    }
+  },
+  "lignes": [
+    {
+      "qui": "O",
+      "texte": "Farmers spend their whole lives growing vegetables.",
+      "dit": "Farmers spend their whole lives growing vegetables. [laugh]",
+      "emotion": "sourire"
+    },
+    {
+      "qui": "M",
+      "texte": "While we just walk into a supermarket.",
+      "dit": "While we just walk into a supermarket. [laugh]",
+      "emotion": "sourire"
+    },
+    {
+      "qui": "O",
+      "texte": "Aisle seven. Already washed. Best salad ever.",
+      "dit": "Aisle seven. Already washed. Best salad ever.",
+      "emotion": "sourire"
+    },
+    {
+      "qui": "M",
+      "texte": "Where do they even come from? The back of the store?",
+      "dit": "Where do they even come from? The back of the store?",
+      "emotion": "doute"
+    },
+    {
+      "qui": "O",
+      "texte": "A giant room full of vegetables.",
+      "dit": "[laugh] A giant room full of vegetables. [laugh]",
+      "emotion": "sourire"
+    },
+    {
+      "qui": "L",
+      "texte": "I'm a farmer.",
+      "dit": "I'm a farmer.",
+      "emotion": "neutre"
+    },
+    {
+      "qui": "O",
+      "texte": "Good one, Lewis.",
+      "dit": "Good one, Lewis. [laugh]",
+      "emotion": "sourire"
+    },
+    {
+      "qui": "L",
+      "texte": "That salad you're eating? I grew it.",
+      "dit": "That salad you're eating? I grew it.",
+      "emotion": "neutre"
+    },
+    {
+      "qui": "O",
+      "texte": "...Do you deliver?",
+      "dit": "Do you deliver?",
+      "emotion": "surpris"
+    }
+  ]
+}

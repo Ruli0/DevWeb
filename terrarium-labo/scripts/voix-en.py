@@ -16,11 +16,30 @@ def grave(src, dst):
     f = 2 ** (SEMI / 12)
     flt = f'asetrate=24000*{f:.5f},aresample=24000,atempo={1/f:.5f},equalizer=f=110:t=q:w=1.2:g=4,equalizer=f=6500:t=q:w=1:g=-4,acompressor=threshold=-18dB:ratio=2.5:attack=15:release=200,loudnorm=I=-16:TP=-1.5,apad=pad_dur=0.1'
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', src, '-af', flt, '-ar', '44100', dst], check=True)
+def brut(texte, voix, vitesse=None):
+    a, sr = k.create(texte, voice=voix, speed=vitesse or VIT, lang='en-us' if voix.startswith('a') else 'en-gb'); return a.astype(np.float32), sr
+def rogner(a, seuil=0.02):
+    idx = np.where(np.abs(a) > seuil)[0]; return a[idx[0]:idx[-1] + 1] if len(idx) else a
+def tonalite(a, r): # r > 1 : plus aigu (et plus court)
+    n = int(len(a) / r); return np.interp(np.linspace(0, len(a) - 1, n), np.arange(len(a)), a).astype(np.float32)
+def rire(voix, n=5, sr=24000):
+    """Rire : « Ha » répété (hauteur qui descend, intervalles qui se resserrent, volume qui baisse), souffle entre les syllabes, « heh » final."""
+    ha, _ = brut('Ha!', voix, 1.35); ha = rogner(ha); ha = ha[:int(sr * 0.22)] * np.linspace(1, 0.15, min(len(ha), int(sr * 0.22)))
+    rng = np.random.default_rng(len(voix) + n); out = np.zeros(int(sr * (0.2 * n + 0.8)), np.float32); t = 0.0
+    for i in range(n):
+        r = 1.10 - 0.035 * i + rng.uniform(-0.02, 0.02); x = tonalite(ha, r) * (0.95 - 0.1 * i); p = int(t * sr)
+        out[p:p + len(x)] += x[:len(out) - p]; souffle = rng.normal(0, 0.012, int(sr * 0.14)).astype(np.float32) * np.hanning(int(sr * 0.14)); q = p + len(x) // 2
+        out[q:q + len(souffle)] += souffle[:max(0, len(out) - q)]; t += 0.19 - 0.012 * i + rng.uniform(-0.015, 0.015)
+    return rogner(out, 0.005) * 0.9
 def dire(texte, voix, dst, semi=None):
     global SEMI
     if semi is not None: SEMI = semi
-    a, sr = k.create(texte, voice=voix, speed=VIT, lang='en-us' if voix.startswith('a') else 'en-gb')
-    tmp = dst + '.brut.wav'; sf.write(tmp, a, sr); grave(tmp, dst); os.remove(tmp)
+    morceaux = []; sr = 24000
+    for j, seg in enumerate(texte.split('[laugh]')):
+        seg = seg.strip()
+        if j: morceaux += [np.zeros(int(sr * 0.12), np.float32), rire(voix), np.zeros(int(sr * 0.1), np.float32)]
+        if seg: a, sr = brut(seg, voix); morceaux += [a, np.zeros(int(sr * 0.08), np.float32)]
+    tmp = dst + '.brut.wav'; sf.write(tmp, np.concatenate(morceaux), sr); grave(tmp, dst); os.remove(tmp)
 if sys.argv[1] == 'essais':
     d = sys.argv[2]; os.makedirs(d, exist_ok=True)
     for v in ['am_michael', 'am_onyx', 'am_adam', 'bm_george', 'bm_lewis']:
@@ -30,7 +49,7 @@ else:
     P = spec.get('personnages', {}); base = SEMI
     for i, l in enumerate(spec['lignes']):
         p = P.get(l.get('qui'), {}); v = p.get('voix', voix); SEMI = base   # voix par personnage (champ "voix"), sinon l'argument
-        dire(l.get('texte_en', l['texte']), v, f'{d}/l{i+1}.wav', p.get('semitons')); print(i + 1, l['qui'], v, l.get('texte_en', l['texte']))
+        dire(l.get('dit', l.get('texte_en', l['texte'])), v, f'{d}/l{i+1}.wav', p.get('semitons')); print(i + 1, l['qui'], v, l.get('dit', l['texte']))
     # écoute d'ensemble : toutes les répliques à la suite (0,28 s entre deux)
     lst = os.path.join(d, 'liste.txt'); sil = os.path.join(d, 'silence.wav'); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=mono', '-t', '0.28', sil], check=True)
     open(lst, 'w').write(''.join(f"file 'l{i+1}.wav'\nfile 'silence.wav'\n" for i in range(len(spec['lignes']))))
