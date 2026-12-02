@@ -193,9 +193,11 @@
  },
  {
   "t0": 36.7,
-  "t1": 37.57,
-  "type": "plan",
+  "t1": 40.2,
+  "type": "aura",
   "qui": "trio",
-  "cut": true
+  "cut": true,
+  "freeze_t0": 39.6,
+  "note": "sourire des trois, poussée lente jusqu'à freeze_t0 puis image figée (le grain continue)"
  }
 ]

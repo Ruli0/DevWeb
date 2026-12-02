@@ -2,6 +2,20 @@
 
 Vidéo TikTok 1080x1920, 30 i/s, 37,57 s, du dialogue `videos/dialogues/amis-legumes-hb` (Michael, Onyx, Lewis). Les trois portraits IA sont **découpés** (fond retiré), leur visage reste **animé** (clignements, visèmes, sourcils, légère rotation de tête, respiration, issus de `anim.json`), puis ils sont posés comme des cartons assis à une longue table dans un décor three.js r149 (sans GPU, swiftshader) filmé par une caméra qui pousse, travelle, passe en contre-plongée / plongée et coupe franchement (champ / contre-champ).
 
+## v2 (rythme, corps vivant, intégration, plage) : à lire en premier
+Vidéos v2 : `plage-2d5-v2.mp4` (priorité : bar de plage au coucher du soleil) et `plage-2d5-v2-muet.mp4` (sans piste audio, même timeline) ; option : `bureau-2d5-v2(.mp4|-muet.mp4)`. Durée **40,2 s** (voix d'origine 37,57 s, le reste = plan « aura » final + freeze, l'audio est complété par du silence). `coupes.json` = liste exacte des plans / coupes / impacts (généré par `node coupes.js` depuis `plans.js`, types `plan|reaction|punch|pause|impact|aura`).
+- **Montage** (`plans.js`, 25 plans, 0,8 à 2,9 s) : plans de réaction (écouteur : sourire, sourcil, regard vers le locuteur, haussement d'épaules), plans courts sur les répliques rapides, rythme qui accélère avant la chute, **pause en gros plan** d'Onyx (27,3 s) puis **punch-in sec + coup de caméra amorti** sur « I'm a farmer » (28,95), « Perfect… » (31,45), « Tell them… » (34,9), puis plan final **aura** (36,7 -> 40,2 : trois visages serrés, regard caméra, sourire moqueur + sourcil, poussée lente, freeze à partir de 39,6). **Caméra quasi frontale** : écart latéral <= ~8°, plongée <= ~8° (la chute monte de <= 5°), plus aucune orbite.
+- **Corps** (`carton.js`, vertex shader, déterministe en t, ancré au bas du carton) : respiration (buste/épaules), sway lent, penché (le locuteur s'avance, l'écouteur se redresse / se penche à la chute), haussement d'épaules, micro-mouvements des mains (déformation douce de la zone des mains). Surcouche d'expressions des écouteurs dans `plans.js` (`reactions`, `gestes`).
+- **Intégration** : reflet miroir flouté du carton sur le plateau (alpha, dégradé, coupé au bord de la table), ombres de contact + ombre portée douce (`decor.js: ombresPieds`), **light wrap** (le fond sans personnages est rendu dans une texture et déborde sur les contours intérieurs, alpha de bord adouci) à la place du liseré rose/bleu, noirs relevés vers l'ambiance, grain/étalonnage communs (post).
+- **Plage** (`decor-plage.js`) : ciel peint dégradé + soleil bas + nuages, mer animée (shader : vagues, chemin de scintillement, écume), sable, comptoir en bois, palmiers qui se balancent, parasols, guirlandes lumineuses (bokeh), torches, silhouettes, voiliers.
+```
+node coupes.js                                                                   # coupes.json
+nohup node rendre.js tout --decor plage --w 1080 --h 1920 --preset final --procs 3 --cpus 0,1,2 --dir /tmp/fr-plage > /tmp/rendu-plage.log 2>&1 &
+node assembler.js --dir /tmp/fr-plage --out plage-2d5-v2.mp4 --cover couverture-plage-2d5.png   # écrit aussi plage-2d5-v2-muet.mp4
+# idem avec --decor bureau / --dir /tmp/fr-bureau2 / --out bureau-2d5-v2.mp4
+```
+Le texte « Résultats / Fichiers » ci-dessous décrit la v1 ; `plans.js` et `page.js` sont ceux de la v2 (v1 : voir `bureau-2d5.mp4`).
+
 ## Résultats
 - `bureau-2d5.mp4` (bureau vitré, skyline, lumière dorée) + `couverture-bureau-2d5.png`
 - `tapis-2d5.mp4` (tapis rouge au crépuscule, couleurs recalées : peu de rose) + `couverture-tapis-2d5.png`

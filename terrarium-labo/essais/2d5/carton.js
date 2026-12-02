@@ -141,6 +141,7 @@
     }
     // état du corps (déterministe) : b = {breath, sway (m), lean 0..1, shrug 0..1, hx, hy, hz (m)}
     body(b) { const u = this.U; u.breath.value = b.breath; u.sway.value = b.sway; u.lean.value = b.lean; u.shrug.value = b.shrug; u.hand.value.set(b.hx, b.hy, b.hz || 0, 0); }
+    place(x, z) { this.mesh.position.x = this.mirror.position.x = x; this.mesh.position.z = this.mirror.position.z = z; this.mesh.updateMatrixWorld(true); this.mirror.updateMatrixWorld(true); this.center.x = x; }
     visible(cam) { cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert(); const f = new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); return f.intersectsObject(this.mesh); }
     // animation + rendu de la tête dans la texture
     renderHead(t, params, level) {

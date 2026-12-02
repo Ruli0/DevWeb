@@ -9,35 +9,36 @@
   const S = (t0, type, qui, plan, extra) => Object.assign({ t0, type, qui, plan }, extra || {});
 
   g.PLANS_DIALOGUE = {
-    fin: 37.57,
     // plans : t0 (début), type, qui, plan caméra. cut=true : coupe franche à t0 (tous, sauf indication)
     shots: [
-      S(0.00, 'plan', 'trio', W([-0.6, 2.4, 6.7], [0.1, 2.15, 5.8], [0, 1.15, 0], { fov: 40 })),                                   // 1 plan large d'ouverture (court)
-      S(1.45, 'plan', 'M', P('M', [-0.15, 1.35, 2.6], [-0.35, 1.35, 2.35], { ty: 1.2, fov: 38 })),                                   // 2 Michael, fin de la réplique 1
-      S(2.95, 'plan', 'O', P('O', [-0.55, 1.0, 1.9], [-0.25, 1.05, 1.65], { ty: 1.33, fov: 34 })),                                    // 3 Onyx « Hm. Go on. » (contre-plongée légère)
-      S(4.30, 'reaction', 'M', P('M', [-0.45, 1.3, 1.8], [-0.58, 1.32, 1.62], { ty: 1.38, fov: 30, handheld: 0.45 })),                // 4 Michael écoute / attend (court)
-      S(5.20, 'plan', 'M', P('M', [-1.15, 1.15, 1.8], [-0.95, 1.18, 1.6], { ty: 1.33, fov: 34 })),                                    // 5 Michael « Where do you buy… »
-      S(6.85, 'reaction', 'O', P('O', [0.38, 1.2, 1.65], [0.24, 1.22, 1.5], { ty: 1.4, fov: 30, handheld: 0.45 })),                   // 6 Onyx sourcil, doute
-      S(8.30, 'plan', 'O', P('O', [-0.4, 0.95, 2.6], [0.3, 1.0, 2.4], { ty: 1.3, fov: 38 })),                                         // 7 Onyx « At the supermarket »
-      S(9.90, 'reaction', 'M', P('M', [-0.62, 1.4, 1.55], [-0.7, 1.42, 1.4], { ty: 1.43, fov: 28, handheld: 0.5 })),                   // 8 Michael micro-sourire (serré)
-      S(11.45, 'plan', 'M', P('M', [-0.5, 1.4, 2.7], [-0.65, 1.4, 2.2], { ty: 1.2, fov: 38 })),                                       // 9 Michael « Exactly. We should warn… »
-      S(13.15, 'reaction', 'L', P('L', [1.0, 1.3, 1.9], [0.9, 1.33, 1.75], { ty: 1.38, fov: 32, handheld: 0.4 })),                    // 10 Lewis écoute (amorce)
-      S(14.95, 'plan', 'O', P('O', [0.6, 1.2, 2.5], [0.2, 1.25, 2.3], { ty: 1.2, fov: 38 })),                                         // 11 Onyx « Warn them? »
-      S(16.90, 'reaction', 'M', P('M', [-0.3, 1.15, 2.0], [-0.55, 1.18, 1.55], { ty: 1.33, fov: 34 })),                               // 12 Michael sourit puis commence sa longue réplique (poussée)
-      S(19.80, 'reaction', 'O', P('O', [0.3, 1.3, 1.6], [0.15, 1.32, 1.4], { ty: 1.4, fov: 30, handheld: 0.45 })),                    // 13 Onyx écoute, secoue la tête
-      S(21.30, 'plan', 'M', P('M', [-1.05, 1.45, 1.5], [-0.95, 1.45, 1.35], { ty: 1.42, fov: 28 })),                                  // 14 Michael serré (fin de réplique 7)
-      S(22.35, 'plan', 'trio', W([1.6, 1.7, 4.6], [0.6, 1.6, 4.3], [0, 1.1, 0], { fov: 40 })),                                        // 15 plan large : Lewis entre dans le cadre
-      S(23.90, 'reaction', 'L', P('L', [1.15, 1.65, 2.0], [1.0, 1.6, 1.7], { ty: 1.33, fov: 34, handheld: 0.4 })),                    // 16 Lewis, regard (plante la chute)
-      S(25.20, 'plan', 'O', P('O', [-0.3, 1.1, 1.7], [-0.1, 1.15, 1.55], { ty: 1.35, fov: 34 })),                                     // 17 Onyx surpris « Wow. »
-      S(26.50, 'reaction', 'M', P('M', [-1.0, 1.25, 2.0], [-0.9, 1.27, 1.8], { ty: 1.35, fov: 32 })),                                 // 18 Michael savoure (très court)
-      S(27.30, 'pause', 'O', P('O', [0.1, 1.4, 1.35], [0.03, 1.42, 1.05], { ty: 1.47, fov: 24, handheld: 0.15, ouverture: 1.3 })),     // 19 gros plan Onyx : silence tendu avant la chute
-      S(28.95, 'punch', 'L', P('L', [0.75, 1.45, 1.5], [0.78, 1.45, 1.3], { ty: 1.43, fov: 27, handheld: 0.5, zoom: { k: 1.14, dur: 0.22 } }), { impact: 1.0 }),   // 20 « I'm a farmer. » punch-in + coup
-      S(30.30, 'reaction', 'O', P('O', [0.35, 1.35, 1.9], [0.25, 1.37, 1.75], { ty: 1.38, fov: 32, handheld: 0.4 })),                 // 21 Onyx sidéré
-      S(31.45, 'punch', 'M', P('M', [-0.95, 1.4, 1.7], [-0.82, 1.4, 1.45], { ty: 1.4, fov: 30, handheld: 0.4, zoom: { k: 1.12, dur: 0.2 } }), { impact: 0.55 }),   // 22 « Perfect. Then you can tell them. »
-      S(33.15, 'reaction', 'L', P('L', [0.5, 1.3, 1.8], [0.7, 1.32, 1.6], { ty: 1.38, fov: 32, handheld: 0.35 })),                    // 23 Lewis impassible
-      S(34.90, 'punch', 'O', P('O', [0.15, 1.38, 1.6], [0.05, 1.4, 1.3], { ty: 1.42, fov: 28, handheld: 0.4, zoom: { k: 1.12, dur: 0.2 } }), { impact: 0.7 }),    // 24 « Tell them it's aisle seven. »
-      S(36.70, 'plan', 'trio', W([0.2, 2.1, 4.6], [0.4, 2.4, 6.4], [0, 1.1, 0], { fov: 40 })),                                        // 25 plan large final (recul)
+      S(0.00, 'plan', 'trio', W([-0.35, 1.75, 6.6], [0.05, 1.6, 5.6], [0, 1.15, 0], { fov: 40 })),                                    // 1 plan large d'ouverture (court)
+      S(1.45, 'plan', 'M', P('M', [-0.7, 1.45, 2.6], [-0.85, 1.4, 2.3], { ty: 1.25, fov: 38 })),                                      // 2 Michael, fin de la réplique 1
+      S(2.95, 'plan', 'O', P('O', [-0.12, 1.25, 1.9], [-0.04, 1.28, 1.65], { ty: 1.35, fov: 34 })),                                   // 3 Onyx « Hm. Go on. »
+      S(4.30, 'reaction', 'M', P('M', [-0.68, 1.4, 1.8], [-0.78, 1.42, 1.62], { ty: 1.4, fov: 30, handheld: 0.45 })),                 // 4 Michael écoute / attend (court)
+      S(5.20, 'plan', 'M', P('M', [-0.95, 1.3, 1.8], [-0.83, 1.32, 1.6], { ty: 1.35, fov: 34 })),                                     // 5 Michael « Where do you buy… »
+      S(6.85, 'reaction', 'O', P('O', [0.15, 1.38, 1.65], [0.06, 1.4, 1.5], { ty: 1.42, fov: 30, handheld: 0.45 })),                  // 6 Onyx sourcil, doute
+      S(8.30, 'plan', 'O', P('O', [-0.2, 1.3, 2.6], [0.1, 1.32, 2.35], { ty: 1.32, fov: 38 })),                                       // 7 Onyx « At the supermarket »
+      S(9.90, 'reaction', 'M', P('M', [-0.72, 1.42, 1.55], [-0.78, 1.43, 1.4], { ty: 1.43, fov: 28, handheld: 0.5 })),                // 8 Michael micro-sourire (serré)
+      S(11.45, 'plan', 'M', P('M', [-0.95, 1.4, 2.7], [-0.78, 1.4, 2.2], { ty: 1.25, fov: 38 })),                                     // 9 Michael « Exactly. We should warn… »
+      S(13.15, 'reaction', 'L', P('L', [0.88, 1.38, 1.9], [0.82, 1.4, 1.75], { ty: 1.4, fov: 32, handheld: 0.4 })),                   // 10 Lewis écoute (amorce)
+      S(14.95, 'plan', 'O', P('O', [0.2, 1.35, 2.5], [0.05, 1.33, 2.3], { ty: 1.25, fov: 38 })),                                      // 11 Onyx « Warn them? »
+      S(16.90, 'reaction', 'M', P('M', [-0.9, 1.3, 2.0], [-0.78, 1.38, 1.55], { ty: 1.33, fov: 34 })),                                // 12 Michael sourit puis longue réplique (poussée + légère montée)
+      S(19.80, 'reaction', 'O', P('O', [0.12, 1.38, 1.6], [0.05, 1.4, 1.4], { ty: 1.42, fov: 30, handheld: 0.45 })),                  // 13 Onyx écoute, secoue la tête
+      S(21.30, 'plan', 'M', P('M', [-0.9, 1.45, 1.5], [-0.82, 1.45, 1.35], { ty: 1.43, fov: 28 })),                                   // 14 Michael serré (fin de réplique 7)
+      S(22.35, 'plan', 'trio', W([0.5, 1.7, 4.6], [0.0, 1.6, 4.2], [0, 1.1, 0], { fov: 40 })),                                        // 15 plan large : travelling latéral très léger
+      S(23.90, 'reaction', 'L', P('L', [0.95, 1.45, 2.0], [0.85, 1.43, 1.7], { ty: 1.35, fov: 34, handheld: 0.4 })),                  // 16 Lewis, regard (plante la chute)
+      S(25.20, 'plan', 'O', P('O', [-0.15, 1.3, 1.7], [-0.03, 1.34, 1.55], { ty: 1.38, fov: 34 })),                                   // 17 Onyx surpris « Wow. »
+      S(26.50, 'reaction', 'M', P('M', [-0.9, 1.35, 2.0], [-0.82, 1.37, 1.8], { ty: 1.38, fov: 32 })),                                // 18 Michael savoure (très court)
+      S(27.30, 'pause', 'O', P('O', [0.05, 1.43, 1.35], [0.02, 1.44, 1.05], { ty: 1.47, fov: 24, handheld: 0.15, ouverture: 1.3 })),   // 19 gros plan Onyx : silence tendu avant la chute
+      S(28.95, 'punch', 'L', P('L', [0.78, 1.45, 1.5], [0.8, 1.5, 1.3], { ty: 1.43, fov: 27, handheld: 0.5, zoom: { k: 1.14, dur: 0.22 } }), { impact: 1.0 }),   // 20 « I'm a farmer. » punch-in + coup (poussée frontale + montée <= 5°)
+      S(30.30, 'reaction', 'O', P('O', [0.2, 1.38, 1.9], [0.1, 1.4, 1.75], { ty: 1.4, fov: 32, handheld: 0.4 })),                     // 21 Onyx sidéré
+      S(31.45, 'punch', 'M', P('M', [-0.88, 1.42, 1.7], [-0.82, 1.45, 1.45], { ty: 1.4, fov: 30, handheld: 0.4, zoom: { k: 1.12, dur: 0.2 } }), { impact: 0.55 }),   // 22 « Perfect. Then you can tell them. »
+      S(33.15, 'reaction', 'L', P('L', [0.68, 1.38, 1.8], [0.78, 1.4, 1.6], { ty: 1.4, fov: 32, handheld: 0.35 })),                   // 23 Lewis impassible
+      S(34.90, 'punch', 'O', P('O', [0.08, 1.4, 1.6], [0.02, 1.43, 1.3], { ty: 1.42, fov: 28, handheld: 0.4, zoom: { k: 1.12, dur: 0.2 } }), { impact: 0.7 }),    // 24 « Tell them it's aisle seven. »
+      // 25 AURA FARMING : les trois serrés épaule contre épaule (cartons rapprochés à la coupe), frontal, poussée très lente, sourire assuré, freeze final
+      S(36.70, 'aura', 'trio', P('O', [0.0, 1.46, 3.4], [0.0, 1.46, 3.0], { ty: 1.38, fov: 46, handheld: 0.12, ease: 'doux', ouverture: 0.7, focusSur: [0, 1.43, 0] }), { aura: true }),
     ],
+    fin: 40.2, freeze: 39.6, auraX: 0.52,
     // réactions du visage (écouteur) : enveloppe lisse sur [t0,t1] ; smile/brow/browDown 0..1, roll/pitch en degrés, gaze = regard (-1 gauche écran .. +1 droite)
     reactions: [
       { k: 'M', t0: 4.10, t1: 5.60, smile: 0.35, brow: 0.30, gaze: 0.6, roll: 1.5, lean: 0.4 },
@@ -52,7 +53,10 @@
       { k: 'O', t0: 29.20, t1: 31.60, brow: 0.9, browDown: 0.0, gaze: 0.6, pitch: -1.5, lean: 1.0 },
       { k: 'L', t0: 33.00, t1: 34.90, brow: 0.15, smile: 0.25, gaze: -0.8, roll: 3, lean: 0.2 },
       { k: 'M', t0: 35.00, t1: 36.80, smile: 0.75, gaze: 0.5, roll: 2, lean: 0.2 },
-      { k: 'M', t0: 36.60, t1: 37.60, smile: 0.7, gaze: 0.0 }, { k: 'L', t0: 36.70, t1: 37.60, smile: 0.35 }, { k: 'O', t0: 36.85, t1: 37.60, smile: 0.6 },
+      // aura : sourire assuré / moqueur, sourcil levé, léger plissement, regard caméra (gaze 0) ; monte lentement puis tient
+      { k: 'M', t0: 36.75, t1: 41.0, smile: 1.15, browA: 1.8, squint: 0.3, gaze: -0.0, roll: 1.5, pitch: -1.5, lean: 0.15, aura: 1 },
+      { k: 'O', t0: 36.95, t1: 41.0, smile: 1.25, browA: 2.0, squint: 0.3, gaze: 0.0, pitch: -2, lean: 0.3, aura: 1 },
+      { k: 'L', t0: 37.15, t1: 41.0, smile: 1.15, browA: 1.6, squint: 0.35, gaze: 0.0, roll: -1.5, pitch: -1.5, lean: 0.15, aura: 1 },
     ],
     // haussements / sursauts de corps ponctuels : { k, t, d, shrug, lean } (bosse lisse de durée d)
     gestes: [

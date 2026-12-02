@@ -15,7 +15,7 @@ const ARGS = ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--en
 const MIME = { '.js': 'text/javascript', '.html': 'text/html', '.json': 'application/json', '.glb': 'model/gltf-binary', '.png': 'image/png', '.wav': 'audio/wav' };
 const PAGE_OPTS = ['w', 'h', 'preset', 'gain', 'total', 'dialogue', 'decor'];
 const anim = () => JSON.parse(fs.readFileSync(path.join(RACINE, 'videos/dialogues', DIAL, 'anim.json'), 'utf8'));
-const dureeTotale = () => { const L = anim().lignes, l = L[L.length - 1]; return A.total ? +A.total : +(l.t0 + l.d + 0.9).toFixed(2); };
+const dureeTotale = () => { if (A.total) return +A.total; global.window = global; try { require('./plans.js'); if (global.PLANS_DIALOGUE && global.PLANS_DIALOGUE.fin) return global.PLANS_DIALOGUE.fin; } catch (e) {} const L = anim().lignes, l = L[L.length - 1]; return +(l.t0 + l.d + 0.9).toFixed(2); };
 const nbImages = () => Math.round(dureeTotale() * FPS);
 function serveur() { return new Promise((ok) => { const s = http.createServer((q, r) => { const f = path.join(RACINE, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(RACINE)) { r.writeHead(403); return r.end(); }
   fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); }).listen(0, '127.0.0.1', () => ok(s)); }); }

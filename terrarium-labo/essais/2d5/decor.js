@@ -36,12 +36,14 @@
     const ct = contactTex(), pt = portTex(); ct.encoding = pt.encoding = T.LinearEncoding;
     const mk = (tex, op) => new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, color: 0x000000, opacity: op, polygonOffset: true, polygonOffsetFactor: -2 });
     const mc = mk(ct, 0.8 * k), mp = mk(pt, 0.42 * k);
+    const res = [];
     for (const x of xs) {
       const p = new T.Mesh(new T.PlaneGeometry(1.25, 0.62), mp); p.rotation.x = -Math.PI / 2; p.position.set(x + 0.16, tableY + 0.001, -0.02); scene.add(p);
-      const q = new T.Mesh(new T.PlaneGeometry(0.80, 0.22), mc); q.rotation.x = -Math.PI / 2; q.position.set(x + 0.02, tableY + 0.002, 0.085); scene.add(q);
+      const q = new T.Mesh(new T.PlaneGeometry(0.80, 0.22), mc); q.rotation.x = -Math.PI / 2; q.position.set(x + 0.02, tableY + 0.002, 0.085); scene.add(q); res.push([p, q]);
     }
+    return res;
   }
-  D.TABLE_Y = TABLE_Y;
+  D.TABLE_Y = TABLE_Y; D.ombresPieds = ombresPieds;
   D.bureau = function (renderer, o) {
     o = Object.assign({ cartonX: [-0.8, 0, 0.8] }, o || {});
     const scene = new T.Scene(); scene.background = new T.Color(0x0b0f18);
@@ -73,7 +75,7 @@
     box(L - 0.1, 0.72, 0.04, std(0x2b2d33, 0.5, 0.1, { envMapIntensity: 0.15 }), 0, TABLE_Y / 2 - 0.035, 0.66);
     box(L - 0.4, 0.012, 0.02, new T.MeshBasicMaterial({ color: new T.Color(1, 0.72, 0.42).multiplyScalar(3.0) }), 0, 0.2, 0.675);
     for (const x of [-2.2, 2.2]) box(0.06, 0.72, 1.2, std(0x1c1e22, 0.5, 0.4), x, TABLE_Y / 2 - 0.035, 0.3);
-    ombresPieds(scene, o.cartonX, TABLE_Y, 1.0);
+    const omb = ombresPieds(scene, o.cartonX, TABLE_Y, 1.0);
     // accessoires : lampes de bureau aux extrémités (abat-jour lumineux = bokeh), carafe/verre, papier
     for (const x of [-1.95, 1.95]) { box(0.02, 0.32, 0.02, std(0x111, 0.3, 0.9), x, TABLE_Y + 0.16, -0.25);
       const ab = new T.Mesh(new T.CylinderGeometry(0.09, 0.15, 0.2, 20, 1, true), new T.MeshBasicMaterial({ color: new T.Color(1, 0.82, 0.55).multiplyScalar(2.4), side: T.DoubleSide })); ab.position.set(x, TABLE_Y + 0.36, -0.25); add(ab); }
@@ -90,7 +92,7 @@
     const cle = new T.DirectionalLight(0xffd8a8, 0.85); cle.position.set(-3, 3.2, 4); cle.target.position.set(0, 0.8, 0); scene.add(cle, cle.target);
     const fill = new T.DirectionalLight(0xb7cdf0, 0.3); fill.position.set(4, 2, 3); scene.add(fill);
     const contre = new T.DirectionalLight(0xffb59a, 1.2); contre.position.set(-3, 2.6, -4); contre.target.position.set(0, 1, 0); scene.add(contre, contre.target);
-    const dec = { scene, tableY: TABLE_Y, nom: 'bureau', ville };
+    const dec = { scene, tableY: TABLE_Y, nom: 'bureau', ville, ombres: omb };
     dec.update = function () {};
     // grade des cartons propre au décor
     dec.carton = { key: [1.06, 0.97, 0.85], shade: [0.88, 0.92, 1.02], rimL: [1.0, 0.62, 0.45], rimR: [0.45, 0.65, 1.0], rimK: 0.16, rimW: 5, wrapL: [1.0, 0.9, 0.78], wrapR: [0.85, 0.95, 1.12], wrapK: 0.2, lift: [0.006, 0.006, 0.008], reflet: 0.5, reach: 0.42 };

@@ -147,7 +147,7 @@
       set('cheekA', 0, -0.07 * Wm * sl); set('cheekB', 0, -0.07 * Wm * sl);
       set('upperLip', 0, -(0.14 * ul + 0.05 * fu + 0.03 * pu) * Wm); set('lowerLip', 0, (0.2 * ll + 0.05 * fu) * Wm);
       const bu = p.browUp || 0, bd = p.browDown || 0, bin = p.browInnerUp || 0, by = -0.08 * E * bu + 0.05 * E * bd;
-      for (const s of ['A', 'B']) { set('brow' + s, 0, by); set('browIn' + s, (s === 'A' ? 1 : -1) * 0.04 * E * bd, -0.16 * E * bin); }
+      for (const s of ['A', 'B']) { set('brow' + s, 0, by - (s === 'A' ? 0.08 * E * (p.browUpA || 0) : 0)); set('browIn' + s, (s === 'A' ? 1 : -1) * 0.04 * E * bd, -0.16 * E * bin); }
       const gx = clamp(p.gazeX || 0, -1.5, 1.5), gy = clamp(p.gazeY || 0, -1.5, 1.5);
       set('gazeA', gx * 0.05 * E, gy * 0.04 * E); set('gazeB', gx * 0.05 * E, gy * 0.04 * E);
     }

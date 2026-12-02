@@ -20,10 +20,10 @@
     const SS = post.o.ss || 1, cg = dec.carton;
     for (const k of ['M', 'O', 'L']) { const u = cartons[k].mat.uniforms; u.bgTex.value = bgRT.texture; u.invRes.value.set(1 / Math.round(W * SS), 1 / Math.round(H * SS));
       for (const n of ['wrapL', 'wrapR', 'lift']) if (cg[n]) u[n].value.set(...cg[n]); for (const n of ['wrapK', 'rimK', 'rimW']) if (cg[n] != null) u[n].value = cg[n];
-      const m = cartons[k].matMir.uniforms; if (cg.reflet != null) m.alpha.value = cg.reflet; if (cg.reach != null) m.reach.value = cg.reach; }
+      cartons[k].base = { wrapK: u.wrapK.value, rimK: u.rimK.value }; const m = cartons[k].matMir.uniforms; if (cg.reflet != null) m.alpha.value = cg.reflet; if (cg.reach != null) m.reach.value = cg.reach; }
     // plans v2 : temps absolus (plans.js), durée = jusqu'au plan suivant
-    const L = anim.lignes, total = +(Q.get('total') || PLANS_DIALOGUE.fin), SH = PLANS_DIALOGUE.shots;
-    const plans = SH.map((e, k) => Object.assign({}, e.plan, { d: (k + 1 < SH.length ? SH[k + 1].t0 : total + 5) - e.t0 })), debuts = SH.map((e) => e.t0), seq = RENDU.Cine.sequence(plans);
+    const L = anim.lignes, total = +(Q.get('total') || PLANS_DIALOGUE.fin), SH = PLANS_DIALOGUE.shots, FREEZE = PLANS_DIALOGUE.freeze || 1e9, AUX = PLANS_DIALOGUE.auraX || 0.62;
+    const plans = SH.map((e, k) => Object.assign({}, e.plan, { d: (k + 1 < SH.length ? SH[k + 1].t0 : Math.min(FREEZE, total) ) - e.t0 })), debuts = SH.map((e) => e.t0), seq = RENDU.Cine.sequence(plans);
     const IMP = SH.filter((e) => e.impact).map((e) => ({ t: e.t0, amp: e.impact }));
     const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
     const speak = (k, t) => { let v = 0; for (const l of L) if (l.qui === k) v = Math.max(v, sm(l.t0 - 0.12, l.t0 + 0.1, t) * (1 - sm(l.t0 + l.d, l.t0 + l.d + 0.35, t))); return v; };
@@ -47,15 +47,17 @@
       const dir = st.cible.clone().sub(st.pos), Ld = dir.length(); dir.normalize(); const right = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)).normalize(), up = new THREE.Vector3().crossVectors(right, dir).normalize();
       st.cible.addScaledVector(right, ya * Ld).addScaledVector(up, pi * Ld); st.pos.addScaledVector(dir, pu); st.roll += ro;
     }
-    window.frame = function (t) {
-      const t0 = performance.now(), st = seq.at(t), sh = SH[st.plan];
+    window.frame = function (tReel) {
+      const t = Math.min(tReel, FREEZE), t0 = performance.now(), st = seq.at(t), sh = SH[st.plan];
       if (sh.plan.zoom) { const z = sh.plan.zoom, u = Math.min(1, st.tl / z.dur); st.fov /= 1 + (z.k - 1) * (1 - (1 - u) * (1 - u) * (1 - u)); }   // punch-in sec
       secousse(st, t); RENDU.Cine.appliquer(cam, st);
+      const TA = SH[SH.length - 1].t0, aura = sm(TA, TA + 0.9, t), isAura = t >= TA, XN = { M: -0.8, O: 0, L: 0.8 }, XA = { M: -AUX, O: 0, L: AUX };
+      const KS = ['M', 'O', 'L']; KS.forEach((k, i) => { const c = cartons[k], x = isAura ? XA[k] : XN[k], z = k === 'O' ? (isAura ? 0.05 : -0.012) : 0; c.place(x, z); const om = dec.ombres && dec.ombres[i]; if (om) { om[0].position.x = x + 0.16; om[1].position.x = x + 0.02; } const u = c.mat.uniforms, b = c.base; u.wrapK.value = b.wrapK * (1 + 1.3 * aura); u.rimK.value = b.rimK * (1 + 1.0 * aura); });
       const vis = {};
       for (const k of ['M', 'O', 'L']) { const c = cartons[k], sp = speak(k, t); c.mat.uniforms.speak.value = sp; vis[k] = c.visible(cam); c.mesh.visible = c.mirror.visible = vis[k]; if (!vis[k]) continue;
         const { b, r } = corps(k, t, sp); c.body(b);
         const p = Anim.fromAnim(anim.personnages[k], t, 30, { poseGain: GAIN });
-        p.mouthSmile = (p.mouthSmile || 0) + r.smile; p.browUp = (p.browUp || 0) + r.brow; p.browDown = (p.browDown || 0) + r.browDown;
+        p.mouthSmile = (p.mouthSmile || 0) + r.smile; p.browUpA = r.browA; if (r.squint) p.blink = Math.max(p.blink || 0, r.squint); p.browUp = (p.browUp || 0) + r.brow; p.browDown = (p.browDown || 0) + r.browDown;
         p.roll = (p.roll || 0) + r.roll + 0.7 * Math.sin(TAU * t / 5.3 + PH[k]); p.pitch = (p.pitch || 0) + r.pitch + 0.6 * Math.sin(TAU * t / 6.7 + PH[k] * 2); p.gazeX = Math.max(-1, Math.min(1, (p.gazeX || 0) + r.gaze));
         c.renderHead(t, p, c.choisirNiveau(cam, W, H)); }
       if (dec.update) dec.update(t);
@@ -63,7 +65,7 @@
       for (const k of ['M', 'O', 'L']) cartons[k].mesh.visible = cartons[k].mirror.visible = false;
       renderer.setRenderTarget(bgRT); renderer.clear(); renderer.render(dec.scene, cam);
       for (const k of ['M', 'O', 'L']) cartons[k].mesh.visible = cartons[k].mirror.visible = vis[k];
-      renderer.setRenderTarget(null); post.render(dec.scene, cam, t, st.dof);
+      renderer.setRenderTarget(null); post.render(dec.scene, cam, tReel, st.dof);
       const px = new Uint8Array(4); renderer.getContext().readPixels(0, 0, 1, 1, renderer.getContext().RGBA, renderer.getContext().UNSIGNED_BYTE, px);
       return performance.now() - t0;
     };
