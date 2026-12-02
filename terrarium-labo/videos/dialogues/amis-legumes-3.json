@@ -172,7 +172,7 @@
     },
     "L": {
       "nom": "Lewis",
-      "voix": "am_michael",
+      "voix": "bm_fable",
       "dossier": "videos/dialogues/images/lewis",
       "bouche": {
         "x": 542,
@@ -250,8 +250,8 @@
         ]
       ],
       "profil": "charme",
-      "semitons": -1.5,
-      "vitesse": 0.87
+      "semitons": -1,
+      "vitesse": 0.88
     }
   },
   "lignes": [
