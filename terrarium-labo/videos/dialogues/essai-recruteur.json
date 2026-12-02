@@ -1,0 +1,44 @@
+{
+  "id": "essai-recruteur",
+  "titre": "Il a menti à chaque question et il a été embauché",
+  "voixIA": true,
+  "publication": "Il a menti à chaque question… et il a été embauché 😂 #humour #entretien #travail\n⚠️ Contenu généré par IA (personnages et voix).",
+  "personnages": {
+    "R": {
+      "dossier": "videos/dialogues/images/recruteur",
+      "bouche": {
+        "x": 543,
+        "y": 880,
+        "w": 58,
+        "h": 20
+      }
+    }
+  },
+  "lignes": [
+    {
+      "qui": "R",
+      "texte": "Parlez-moi de vous.",
+      "emotion": "neutre"
+    },
+    {
+      "qui": "R",
+      "texte": "Vous avez cinq ans d'expérience ?",
+      "emotion": "doute"
+    },
+    {
+      "qui": "R",
+      "texte": "Votre plus grand défaut ?",
+      "emotion": "neutre"
+    },
+    {
+      "qui": "R",
+      "texte": "Vous parlez japonais ?",
+      "emotion": "doute"
+    },
+    {
+      "qui": "R",
+      "texte": "Vous êtes engagé.",
+      "emotion": "neutre"
+    }
+  ]
+}

@@ -38,10 +38,10 @@ html,body{margin:0;background:#000;overflow:hidden}#s{position:absolute;left:0;t
  -webkit-text-stroke:11px #000;paint-order:stroke fill;text-shadow:0 5px 0 #000}
 #ia{position:absolute;left:80px;top:300px;width:820px;text-align:center;font:700 26px sans-serif;color:#fff;opacity:.85;text-shadow:0 2px 6px #000}
 </style></head><body><div id="s"><div id="cam">${Object.entries(imgs).map(([k, m]) => Object.entries(m).map(([n, u]) => `<img class="p" id="${k}-${n}" src="${u}">`).join('')).join('')}</div>
-<div id="sub"></div>${spec.voixIA ? '<div id="ia">Contenu généré par IA</div>' : ''}</div>
+${Object.entries(spec.personnages).map(([k, v]) => v.bouche ? `<div class="bo" id="bo-${k}" style="position:absolute;left:${v.bouche.x - v.bouche.w / 2}px;top:${v.bouche.y}px;width:${v.bouche.w}px;height:4px;border-radius:50%;background:radial-gradient(#3a1210 60%,#6a3430);box-shadow:0 0 0 2px #8a4a40;visibility:hidden;overflow:hidden"><div style="position:absolute;left:14%;right:14%;top:0;height:26%;background:#e9e2d6;border-radius:0 0 40% 40%"></div></div>` : '').join('')}<div id="sub"></div>${spec.voixIA ? '<div id="ia">Contenu généré par IA</div>' : ''}</div>
 <script>
 const IM=${JSON.stringify(Object.fromEntries(Object.entries(imgs).map(([k, m]) => [k, Object.keys(m)])))};
-const L=${JSON.stringify(lignes.map(l => ({ qui: l.qui, texte: l.texte, t0: l.t0, d: l.d })))};
+const L=${JSON.stringify(lignes.map(l => ({ qui: l.qui, texte: l.texte, t0: l.t0, d: l.d })))}, BO=${JSON.stringify(Object.fromEntries(Object.entries(spec.personnages).filter(([, v]) => v.bouche).map(([k, v]) => [k, v.bouche])))};
 function maj(t){
   let i=0; for(let k=0;k<L.length;k++) if(t>=L[k].t0) i=k;
   const l=L[i], tl=t-l.t0, parle=tl>=0&&tl<=l.d, p=Math.max(0,Math.min(1,tl/l.d));
@@ -50,6 +50,8 @@ function maj(t){
   const blink=(t%3.4)<0.12;
   let n='base'; if(blink&&IM[l.qui].includes('yeux')&&ouv<0.2) n='yeux'; else if(ouv>0.62&&IM[l.qui].includes('m2')) n='m2'; else if(ouv>0.22&&IM[l.qui].includes('m1')) n='m1';
   document.querySelectorAll('.p').forEach(e=>e.style.visibility='hidden'); document.getElementById(l.qui+'-'+n).style.visibility='visible';
+  document.querySelectorAll('.bo').forEach(e=>e.style.visibility='hidden'); const bo=document.getElementById('bo-'+l.qui);
+  if(bo&&!IM[l.qui].includes('m1')&&ouv>0.08){ bo.style.visibility='visible'; bo.style.height=(3+ouv*BO[l.qui].h)+'px'; bo.style.top=(BO[l.qui].y-1)+'px'; }
   const z=1+0.05*Math.max(0,Math.min(1,tl/(l.d+0.3)));
   document.getElementById('cam').style.transform='translate(0,'+(Math.sin(t*1.9)*3)+'px) scale('+z+')';
   document.getElementById('sub').textContent=(tl>=-0.05&&tl<=l.d+0.25)?l.texte:'';

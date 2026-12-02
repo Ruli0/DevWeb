@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:#000;overflow:hidden}#s{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+#cam{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:540px 800px}
+.p{position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover;visibility:hidden}
+#sub{position:absolute;left:80px;top:1290px;width:820px;text-align:center;font:900 56px/1.12 'DejaVu Sans','Arial Black',sans-serif;color:#ffe94a;
+ -webkit-text-stroke:11px #000;paint-order:stroke fill;text-shadow:0 5px 0 #000}
+#ia{position:absolute;left:80px;top:300px;width:820px;text-align:center;font:700 26px sans-serif;color:#fff;opacity:.85;text-shadow:0 2px 6px #000}
+</style></head><body><div id="s"><div id="cam"><img class="p" id="R-base" src="file:///home/user/DevWeb/terrarium-labo/videos/dialogues/images/recruteur/base.png"></div>
+<div class="bo" id="bo-R" style="position:absolute;left:514px;top:880px;width:58px;height:4px;border-radius:50%;background:radial-gradient(#3a1210 60%,#6a3430);box-shadow:0 0 0 2px #8a4a40;visibility:hidden;overflow:hidden"><div style="position:absolute;left:14%;right:14%;top:0;height:26%;background:#e9e2d6;border-radius:0 0 40% 40%"></div></div><div id="sub"></div><div id="ia">Contenu généré par IA</div></div>
+<script>
+const IM={"R":["base"]};
+const L=[{"qui":"R","texte":"Parlez-moi de vous.","t0":0.25,"d":1.478},{"qui":"R","texte":"Vous avez cinq ans d'expérience ?","t0":2.008,"d":2.3459999999999996},{"qui":"R","texte":"Votre plus grand défaut ?","t0":4.634,"d":1.85},{"qui":"R","texte":"Vous parlez japonais ?","t0":6.764,"d":1.664},{"qui":"R","texte":"Vous êtes engagé.","t0":8.708,"d":1.354}], BO={"R":{"x":543,"y":880,"w":58,"h":20}};
+function maj(t){
+  let i=0; for(let k=0;k<L.length;k++) if(t>=L[k].t0) i=k;
+  const l=L[i], tl=t-l.t0, parle=tl>=0&&tl<=l.d, p=Math.max(0,Math.min(1,tl/l.d));
+  const mots=l.texte.split(' '), tot=l.texte.length; let acc=0, ouv=0;
+  if(parle) for(const m of mots){ const a=acc/tot, b=(acc+m.length)/tot; acc+=m.length+1; if(p>=a&&p<b){ const q=(p-a)/(b-a); ouv=Math.pow(Math.abs(Math.sin(q*Math.PI*Math.max(1,Math.round(m.length/2.6)))),0.8)*Math.min(1,q*8)*Math.min(1,(1-q)*8+0.3); break; } }
+  const blink=(t%3.4)<0.12;
+  let n='base'; if(blink&&IM[l.qui].includes('yeux')&&ouv<0.2) n='yeux'; else if(ouv>0.62&&IM[l.qui].includes('m2')) n='m2'; else if(ouv>0.22&&IM[l.qui].includes('m1')) n='m1';
+  document.querySelectorAll('.p').forEach(e=>e.style.visibility='hidden'); document.getElementById(l.qui+'-'+n).style.visibility='visible';
+  document.querySelectorAll('.bo').forEach(e=>e.style.visibility='hidden'); const bo=document.getElementById('bo-'+l.qui);
+  if(bo&&!IM[l.qui].includes('m1')&&ouv>0.08){ bo.style.visibility='visible'; bo.style.height=(3+ouv*BO[l.qui].h)+'px'; bo.style.top=(BO[l.qui].y-1)+'px'; }
+  const z=1+0.05*Math.max(0,Math.min(1,tl/(l.d+0.3)));
+  document.getElementById('cam').style.transform='translate(0,'+(Math.sin(t*1.9)*3)+'px) scale('+z+')';
+  document.getElementById('sub').textContent=(tl>=-0.05&&tl<=l.d+0.25)?l.texte:'';
+}
+</script></body></html>
