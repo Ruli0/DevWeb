@@ -1,0 +1,155 @@
+{
+  "id": "amis-legumes",
+  "titre": "Three friends who know exactly where food comes from",
+  "voixIA": true,
+  "publication": "They really think vegetables come from the back of the store 😂 #funny #supermarket #farmers\n⚠️ AI-generated content (characters and voices).",
+  "personnages": {
+    "R": {
+      "nom": "Ami 1",
+      "voix": "am_michael",
+      "dossier": "videos/dialogues/images/recruteur",
+      "bouche": {
+        "x": 543,
+        "y": 880,
+        "w": 58,
+        "h": 20
+      },
+      "relief": [
+        {
+          "x": 540,
+          "y": 1750,
+          "rx": 900,
+          "ry": 420,
+          "d": 0.5,
+          "bord": 0.6
+        },
+        {
+          "x": 540,
+          "y": 1450,
+          "rx": 620,
+          "ry": 560,
+          "d": 0.62,
+          "bord": 0.5
+        },
+        {
+          "x": 540,
+          "y": 1230,
+          "rx": 400,
+          "ry": 340,
+          "d": 0.74,
+          "bord": 0.6
+        },
+        {
+          "x": 545,
+          "y": 1010,
+          "rx": 115,
+          "ry": 120,
+          "d": 0.78,
+          "bord": 0.7
+        },
+        {
+          "x": 543,
+          "y": 790,
+          "rx": 185,
+          "ry": 250,
+          "d": 0.88,
+          "bord": 0.62
+        },
+        {
+          "x": 543,
+          "y": 860,
+          "rx": 45,
+          "ry": 75,
+          "d": 0.96,
+          "bord": 0.8
+        },
+        {
+          "x": 540,
+          "y": 1610,
+          "rx": 200,
+          "ry": 115,
+          "d": 0.98,
+          "bord": 0.6
+        }
+      ],
+      "profondeur": 420
+    },
+    "C": {
+      "nom": "Ami 2",
+      "voix": "am_onyx",
+      "dossier": "videos/dialogues/images/candidat1"
+    },
+    "D": {
+      "nom": "Ami 3",
+      "voix": "bm_lewis",
+      "dossier": "videos/dialogues/images/candidat2"
+    }
+  },
+  "lignes": [
+    {
+      "qui": "R",
+      "texte": "Farmers. Spending their whole lives growing vegetables.",
+      "emotion": "neutre"
+    },
+    {
+      "qui": "C",
+      "texte": "Right? Why would anyone do that? Ha ha ha.",
+      "emotion": "sourire"
+    },
+    {
+      "qui": "D",
+      "texte": "Honestly, it's baffling. You just walk into a supermarket.",
+      "emotion": "doute"
+    },
+    {
+      "qui": "R",
+      "texte": "Aisle seven. Carrots. Already washed.",
+      "emotion": "sourire"
+    },
+    {
+      "qui": "C",
+      "texte": "No mud. No waking up at five in the morning. Ha ha.",
+      "emotion": "sourire"
+    },
+    {
+      "qui": "D",
+      "texte": "Who has time to wait months for one tomato?",
+      "emotion": "doute"
+    },
+    {
+      "qui": "R",
+      "texte": "Exactly. The supermarket always has tomatoes.",
+      "emotion": "neutre"
+    },
+    {
+      "qui": "C",
+      "texte": "Wait. Where does the supermarket get them?",
+      "emotion": "doute"
+    },
+    {
+      "qui": "D",
+      "texte": "The back of the store, I assume.",
+      "emotion": "neutre"
+    },
+    {
+      "qui": "R",
+      "texte": "There's probably a huge room back there. Full of vegetables.",
+      "emotion": "sourire"
+    },
+    {
+      "qui": "C",
+      "texte": "Ha ha ha! Farmers are so silly.",
+      "emotion": "sourire"
+    },
+    {
+      "qui": "D",
+      "texte": "Imagine not knowing where food comes from.",
+      "emotion": "surpris"
+    },
+    {
+      "qui": "R",
+      "texte": "Couldn't be us. Ha ha ha.",
+      "emotion": "sourire"
+    }
+  ]
+}
