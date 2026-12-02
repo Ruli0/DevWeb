@@ -22,7 +22,7 @@ node rendre.js clip    --mode solo --perso M --ligne 7 --out clip.mp4  # 540x960
 node rendre.js clip    --mode cc|cote --t0 11.3 --duree 7.4 --out trio.mp4
 node rendre.js bench   --w 1080 --h 1920
 ```
-Options : `--dialogue <id>` (défaut `amis-legumes-hb`), `--audio tout|perso|non`, `--camera portrait|visage|plan`, `--glbM/--glbO/--glbL chemin`, `--bande px` (hauteur des trois panneaux du mode `cote`).
+Options : `--dialogue <id>` (défaut `amis-legumes-hb`), `--audio tout|perso|non`, `--camera portrait|visage|plan|profil`, `--glbM/--glbO/--glbL chemin`, `--bande px` (hauteur des trois panneaux du mode `cote`).
 Modes : `solo` = un personnage plein cadre ; `cote` = trois panneaux côte à côte (le locuteur est éclairé, les autres assombris) dans la bande du haut, comme `scripts/dialogue-haut-bas.js` (le reste de l'image est laissé à un décor) ; `cc` = champ/contre-champ : un plan sur le locuteur, coupe à chaque réplique, léger travelling avant, caméra de 3/4.
 Les GLB sont cherchés dans `essais/3d/personnages/{michael,onyx,lewis}.glb`, sinon `assets/models/Business_Male_01_rocketbox.glb` (c'est le cas tant que les trois GLB finaux n'existent pas : les trois personnages sont alors identiques).
 
@@ -53,6 +53,8 @@ Les morphs sont repérés par nom sans numéro (`AK_JawOpen`, `AA_aa`…) : le r
 | tete {rx,ry,rz} | 65 % os `Head`, 35 % os `Neck` (rx>0 vers le bas, ry>0 vers la droite de l'écran, rz>0 roulis horaire) |
 | regard {x,y} | os `Eye` L/R : ±24° en lacet, ±14° en tangage (option `regardMorph` pour les morphs `AK_EyeLook*`, désactivée) |
 | respiration | amplitude de la respiration thoracique (omoplates + torse) |
+
+Contrôle de profil (`controle/profil.png`) : avant-bras et poignets au-dessus du plan du bureau, sans pénétration visible.
 
 Les 30 « Vive », `SR_*`, `HB_*` et `AU_*` ne sont pas utilisés.
 

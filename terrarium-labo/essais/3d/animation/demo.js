@@ -63,7 +63,7 @@
     const a1 = performance.now();
     renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H); renderer.setClearColor(0x14161c, 1); renderer.clear();
     if (MODE === 'solo') {
-      const p = Q.get('camera') === 'plan' ? { d: 3.4, y: 1.0 } : Q.get('camera') === 'visage' ? { d: 0.8, y: 1.2 } : {}; visee(PERSO, Object.assign(p, { d: (p.d || 2.0) - 0.02 * Math.sin(t * 0.3) })); renderer.render(scene, cam);
+      const p = Q.get('camera') === 'plan' ? { d: 3.4, y: 1.0 } : Q.get('camera') === 'visage' ? { d: 0.8, y: 1.2 } : Q.get('camera') === 'profil' ? { d: 1.5, y: 0.95, yaw: 1.5, fov: 34 } : {}; visee(PERSO, Object.assign(p, { d: (p.d || 2.0) - 0.02 * Math.sin(t * 0.3) })); renderer.render(scene, cam);
     } else if (MODE === 'cote') {
       const bh = +(Q.get('bande') || H / 2), pw = W / 3, sp = qui(t);
       renderer.setScissorTest(true);
