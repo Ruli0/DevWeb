@@ -88,9 +88,10 @@ if sys.argv[1] == 'essais':
         if True: dire(os.environ.get('PHRASE', "Tell me about yourself. Take your time. I have all day."), v, f"{d}/{v.replace('*', '').replace('+', '_')}.wav"); print(v)
 else:
     spec = json.load(open(sys.argv[2])); voix = sys.argv[3]; d = os.path.join(os.path.dirname(sys.argv[2]), spec['id']); os.makedirs(d, exist_ok=True)
-    P = spec.get('personnages', {}); base = SEMI
+    P = spec.get('personnages', {}); base = SEMI; base_profil = os.environ.get('PROFIL', ''); base_vit = VIT
     for i, l in enumerate(spec['lignes']):
         p = P.get(l.get('qui'), {}); v = p.get('voix', voix); SEMI = base   # voix par personnage (champ "voix"), sinon l'argument
+        os.environ['PROFIL'] = p.get('profil', base_profil); VIT = float(p.get('vitesse', base_vit))   # "profil" ("charme"), "vitesse", "semitons" propres au personnage
         dire(l.get('dit', l.get('texte_en', l['texte'])), v, f'{d}/l{i+1}.wav', p.get('semitons')); print(i + 1, l['qui'], v, l.get('dit', l['texte']))
     # écoute d'ensemble : toutes les répliques à la suite (pause = champ "pause" de la réplique, sinon du dialogue, sinon 0,28 s)
     lst = os.path.join(d, 'liste.txt'); sils = []; lignes_txt = ''

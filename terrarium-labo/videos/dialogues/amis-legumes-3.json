@@ -6,7 +6,7 @@
   "personnages": {
     "M": {
       "nom": "Michael",
-      "voix": "am_michael",
+      "voix": "am_michael*0.7+bm_fable*0.3",
       "dossier": "videos/dialogues/images/michael",
       "bouche": {
         "x": 543,
@@ -82,7 +82,10 @@
           595,
           775
         ]
-      ]
+      ],
+      "profil": "charme",
+      "semitons": -1.5,
+      "vitesse": 0.9
     },
     "O": {
       "nom": "Onyx",
