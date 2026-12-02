@@ -89,7 +89,7 @@
     },
     "O": {
       "nom": "Onyx",
-      "voix": "am_onyx",
+      "voix": "am_michael*0.5+am_fenrir*0.5",
       "dossier": "videos/dialogues/images/onyx",
       "bouche": {
         "x": 542,
@@ -165,11 +165,14 @@
           591,
           776
         ]
-      ]
+      ],
+      "profil": "charme",
+      "semitons": -1.5,
+      "vitesse": 0.9
     },
     "L": {
       "nom": "Lewis",
-      "voix": "bm_lewis",
+      "voix": "am_michael",
       "dossier": "videos/dialogues/images/lewis",
       "bouche": {
         "x": 542,
@@ -245,7 +248,10 @@
           593,
           777
         ]
-      ]
+      ],
+      "profil": "charme",
+      "semitons": -1.5,
+      "vitesse": 0.9
     }
   },
   "lignes": [
