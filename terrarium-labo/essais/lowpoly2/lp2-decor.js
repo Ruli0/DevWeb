@@ -86,15 +86,16 @@
     for (const sx of [-1, 1]) { const sx0 = sx * 1.2; mesh(D, new THREE.BoxGeometry(0.9, 0.05, 0.3), wood, sx0, 0.78, shelfZ, 0, 0, 0, false); mesh(D, new THREE.BoxGeometry(0.9, 0.05, 0.3), wood, sx0, 1.28, shelfZ, 0, 0, 0, false);
       const cols = [[40, 150, 110], [250, 150, 60], [120, 60, 150], [220, 70, 90], [60, 140, 200]]; for (let i = 0; i < 5; i++) { const bx = sx0 - 0.34 + i * 0.17, hh = 0.2 + (i % 3) * 0.04; for (const yy of [0.805, 1.305]) { mesh(D, new THREE.CylinderGeometry(0.035, 0.04, hh, 8), mat(null, cols[(i + (yy > 1 ? 2 : 0)) % 5], { spec: 0.9 }), bx, yy + hh / 2, shelfZ, 0, 0, 0, false); mesh(D, new THREE.CylinderGeometry(0.014, 0.02, 0.1, 6), mat(null, cols[(i + (yy > 1 ? 2 : 0)) % 5], { spec: 0.9 }), bx, yy + hh + 0.04, shelfZ, 0, 0, 0, false); } } }
     // plateau du comptoir (bas, peu de surface plate)
-    const wt = woodTop(), wf = woodFront(); sky.counterTop = mesh(D, new THREE.BoxGeometry(9, 3, 0.66), mat(wt, [150, 128, 118], { spec: 0.7, rim: 0.35 }), 0, -1.5, 0.48, 0, 0, 0, false);
-    mesh(D, new THREE.BoxGeometry(9, 0.05, 0.08), mat(null, [60, 32, 22], { spec: 0.5 }), 0, 0.0, 0.84, 0, 0, 0, false); mesh(D, new THREE.BoxGeometry(9, 0.03, 0.04), mat(null, [190, 140, 90], { spec: 0.9 }), 0, 0.035, 0.84, 0, 0, 0, false);
-    const front = plane(D, 9, 3.2, mat(wf, [175, 150, 140], { lit: 1, rim: 0.25 }), 0, -1.6, 0.82);
+    const wt = woodTop(), wf = woodFront(); sky.counterTop = mesh(D, new THREE.BoxGeometry(9, 3, 0.66), mat(wt, [150, 128, 118], { spec: 0.7, rim: 0.35 }), 0, -1.38, 0.48, 0, 0, 0, false);
+    mesh(D, new THREE.BoxGeometry(9, 0.05, 0.08), mat(null, [60, 32, 22], { spec: 0.5 }), 0, 0.12, 0.84, 0, 0, 0, false); mesh(D, new THREE.BoxGeometry(9, 0.03, 0.04), mat(null, [190, 140, 90], { spec: 0.9 }), 0, 0.155, 0.84, 0, 0, 0, false);
+    const front = plane(D, 9, 3.2, mat(wf, [175, 150, 140], { lit: 1, rim: 0.25 }), 0, -1.48, 0.82);
     // accessoires sur le comptoir
-    const cup = (x, z, col) => { mesh(D, new THREE.CylinderGeometry(0.08, 0.055, 0.17, 12), mat(null, col, { spec: 0.8 }), x, 0.085, z, 0, 0, 0, false); mesh(D, new THREE.SphereGeometry(0.075, 10, 6, 0, 6.28, 0, 0.9), mat(null, [255, 235, 200]), x, 0.17, z, 0, 0, 0, false); mesh(D, new THREE.CylinderGeometry(0.004, 0.004, 0.28, 5), mat(null, [250, 250, 250]), x + 0.03, 0.27, z, 0, 0, -0.25, false); mesh(D, new THREE.CylinderGeometry(0.0, 0.07, 0.04, 8, 1, true), mat(null, [255, 90, 130], { double: true }), x - 0.04, 0.34, z, 0.2, 0, 0.3, false); };
+    const D0 = D; const PG = new THREE.Group(); PG.position.y = 0.12; D.add(PG);
+    const cup = (x, z, col) => { mesh(PG, new THREE.CylinderGeometry(0.08, 0.055, 0.17, 12), mat(null, col, { spec: 0.8 }), x, 0.085, z, 0, 0, 0, false); mesh(PG, new THREE.SphereGeometry(0.075, 10, 6, 0, 6.28, 0, 0.9), mat(null, [255, 235, 200]), x, 0.17, z, 0, 0, 0, false); mesh(PG, new THREE.CylinderGeometry(0.004, 0.004, 0.28, 5), mat(null, [250, 250, 250]), x + 0.03, 0.27, z, 0, 0, -0.25, false); mesh(PG, new THREE.CylinderGeometry(0.0, 0.07, 0.04, 8, 1, true), mat(null, [255, 90, 130], { double: true }), x - 0.04, 0.34, z, 0.2, 0, 0.3, false); };
     cup(-0.95, 0.35, [250, 140, 90]); cup(0.98, 0.42, [240, 100, 150]); cup(-1.25, 0.2, [255, 220, 120]);
-    mesh(D, new THREE.SphereGeometry(0.1, 10, 8), mat(null, [86, 52, 36], { spec: 0.2 }), 1.25, 0.1, 0.3, 0, 0, 0, false);
+    mesh(PG, new THREE.SphereGeometry(0.1, 10, 8), mat(null, [86, 52, 36], { spec: 0.2 }), 1.25, 0.1, 0.3, 0, 0, 0, false);
     // lanterne (verre lumineux)
-    mesh(D, new THREE.CylinderGeometry(0.07, 0.08, 0.16, 6), mat(null, [255, 200, 120], { lit: 0 }), 0.75, 0.1, 0.5, 0, 0, 0, false); mesh(D, new THREE.ConeGeometry(0.1, 0.07, 6), mat(null, [60, 36, 28]), 0.75, 0.22, 0.5, 0, 0, 0, false);
+    mesh(PG, new THREE.CylinderGeometry(0.07, 0.08, 0.16, 6), mat(null, [255, 200, 120], { lit: 0 }), 0.75, 0.1, 0.5, 0, 0, 0, false); mesh(PG, new THREE.ConeGeometry(0.1, 0.07, 6), mat(null, [60, 36, 28]), 0.75, 0.22, 0.5, 0, 0, 0, false);
     sky.sparkTex = starTex(); sky.D = D; return sky;
   }
   window.LPDecor = { build, sky };

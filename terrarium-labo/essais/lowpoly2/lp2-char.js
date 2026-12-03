@@ -13,10 +13,10 @@
   const gauss = (dx, dy) => Math.exp(-(dx * dx + dy * dy));
 
   // ---------------- torse ----------------
-  const RY = [-0.10, 0.0, 0.10, 0.20, 0.30, 0.345, 0.372, 0.390, 0.412, 0.435];
-  const RX = [0.290, 0.300, 0.315, 0.330, 0.342, 0.352, 0.350, 0.262, 0.170, 0.120];
+  const RY = [-0.10, 0.0, 0.10, 0.20, 0.29, 0.335, 0.365, 0.390, 0.412, 0.435];
+  const RX = [0.285, 0.295, 0.310, 0.325, 0.338, 0.340, 0.318, 0.250, 0.168, 0.122];
   const RZ = [0.125, 0.130, 0.140, 0.150, 0.155, 0.150, 0.135, 0.110, 0.092, 0.082];
-  const NEXP = 4.4, PER = 1.2, YB = -0.10, YT = 0.435;
+  const NEXP = 3.4, PER = 1.2, YB = -0.10, YT = 0.435;
   function interp(arr, y) { if (y <= RY[0]) return arr[0]; for (let i = 0; i < RY.length - 1; i++) if (y <= RY[i + 1]) { const k = (y - RY[i]) / (RY[i + 1] - RY[i]); return arr[i] + (arr[i + 1] - arr[i]) * k; } return arr[arr.length - 1]; }
   function frontZ(x, y, wd) { const wx = interp(RX, y) * wd, wz = interp(RZ, y), q = Math.min(Math.abs(x) / wx, 1); return wz * Math.pow(1 - Math.pow(q, NEXP), 1 / NEXP); }
   const tu = (x) => 0.5 + x / PER, tv = (y) => (y - YB) / (YT - YB);
@@ -184,54 +184,50 @@
   const cbox = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 
   // ---------------- mains ----------------
-  const FING = [{ x: 0.030, len: [0.034, 0.022, 0.019], r: 0.0104 }, { x: 0.010, len: [0.038, 0.025, 0.021], r: 0.0106 }, { x: -0.010, len: [0.035, 0.024, 0.020], r: 0.0100 }, { x: -0.028, len: [0.028, 0.018, 0.017], r: 0.0090 }];
-  function seg(parent, len, r0, r1, m, tip) { const g = new THREE.CylinderGeometry(r1, r0, len + r0 * 0.7, 6, 1, !tip); g.translate(0, len / 2 - r0 * 0.35, 0); return mesh(parent, g, m, 0, 0, 0, 0, 0, 0, true); }
-  function buildHand(skinMat) {
-    const G = new THREE.Group(), fingers = [];
-    mesh(G, new THREE.BoxGeometry(0.084, 0.078, 0.028), skinMat, 0, 0.0, 0, 0, 0, 0, true);
-    mesh(G, new THREE.BoxGeometry(0.086, 0.014, 0.024), skinMat, 0, 0.04, 0.004, 0, 0, 0, true);             // ligne des phalanges
-    for (const f of FING) {
-      const root = new THREE.Group(); root.position.set(f.x, 0.043, 0.0); G.add(root); const chain = [root]; let par = root;
-      seg(root, f.len[0], f.r, f.r * 0.93, skinMat); const j2 = new THREE.Group(); j2.position.y = f.len[0]; root.add(j2); seg(j2, f.len[1], f.r * 0.93, f.r * 0.86, skinMat);
-      const j3 = new THREE.Group(); j3.position.y = f.len[1]; j2.add(j3); seg(j3, f.len[2], f.r * 0.86, f.r * 0.74, skinMat, true); fingers.push([root, j2, j3]);
-    }
-    const th = new THREE.Group(); G.add(th); const t1 = new THREE.Group(); th.add(t1); seg(t1, 0.036, 0.0125, 0.0112, skinMat); const t2 = new THREE.Group(); t2.position.y = 0.036; t1.add(t2); seg(t2, 0.028, 0.0112, 0.0098, skinMat, true);
-    mesh(G, new THREE.BoxGeometry(0.030, 0.040, 0.020), skinMat, 0.036, -0.012, -0.004, 0, 0, -0.3, true);   // base du pouce
-    return { G, fingers, th, t1, t2 };
+  const HT = { open: { c: 0.06, th: 0.1 }, rel: { c: 0.30, th: 0.3 }, flat: { c: 0.02, th: 0.05 }, fist: { c: 1, th: 0.9 }, clasp: { c: 0.34, th: 0.35 } };
+  function buildHand(skinMat) {   // paume biseautée + 4 doigts groupés (3 volumes) + pouce séparé
+    const G = new THREE.Group(); mesh(G, bevBox(0.080, 0.082, 0.030, 0.013), skinMat, 0, 0, 0, 0, 0, 0, true);
+    const lens = [0.040, 0.028, 0.024], widths = [0.078, 0.072, 0.062], th = [0.026, 0.023, 0.020];
+    const root = new THREE.Group(); root.position.set(0, 0.040, 0); G.add(root); const joints = [root]; let par = root;
+    for (let i = 0; i < 3; i++) { const j = i === 0 ? root : new THREE.Group(); if (i > 0) { j.position.y = lens[i - 1]; par.add(j); joints.push(j); } let geo; if (i < 2) { geo = new THREE.CylinderGeometry(0.5, 0.5, 1, 10); geo.scale(widths[i], lens[i] + 0.004, th[i]); } else { geo = new THREE.SphereGeometry(0.5, 10, 8); geo.scale(widths[i], lens[i] * 1.5, th[i]); } mesh(j, geo, skinMat, 0, lens[i] / 2 + (i === 2 ? 0.002 : 0), 0, 0, 0, 0, true); par = j; }
+    const thg = new THREE.Group(); G.add(thg); const t1 = new THREE.Group(); thg.add(t1);
+    const g1 = new THREE.CylinderGeometry(0.0125, 0.0145, 0.036, 8); g1.translate(0, 0.018, 0); mesh(t1, g1, skinMat, 0, 0, 0, 0, 0, 0, true);
+    const t2 = new THREE.Group(); t2.position.y = 0.036; t1.add(t2); const g2 = new THREE.CylinderGeometry(0.0105, 0.0125, 0.030, 8); g2.translate(0, 0.015, 0); mesh(t2, g2, skinMat, 0, 0, 0, 0, 0, 0, true);
+    mesh(G, new THREE.SphereGeometry(0.021, 8, 6), skinMat, 0.034, -0.015, -0.004, 0, 0, 0, true);   // base du pouce
+    return { G, joints, th: thg, t1, t2 };
   }
-  const HT = { open: { c: [0.05, 0.09, 0.12, 0.18], th: 0.15, sp: 0.25 }, rel: { c: [0.25, 0.32, 0.40, 0.48], th: 0.3, sp: 0.10 }, flat: { c: [0, 0.02, 0.04, 0.07], th: 0.05, sp: 0.06 }, fist: { c: [1, 1, 1, 1], th: 0.9, sp: 0 }, point: { c: [0, 1, 1, 1], th: 0.55, sp: 0.02 }, clasp: { c: [0.5, 0.58, 0.66, 0.74], th: 0.35, sp: 0.04 } };
   function applyHand(h, s, a) {
-    const c = a.c; h.fingers.forEach((f, i) => { const k = c[i], sp = a.sp * (i - 1.5) * -0.5 * s * 0.5; f[0].rotation.set(-1.35 * k, 0, sp * (1 - k * 0.8)); f[1].rotation.set(-1.65 * k, 0, 0); f[2].rotation.set(-1.0 * k, 0, 0); });
-    h.th.position.set(s * 0.040, -0.012, -0.002); h.th.rotation.set(0, 0, -s * (0.5 - 0.5 * a.th)); h.t1.rotation.set(-0.15 - 0.55 * a.th, 0, 0); h.t2.rotation.set(-0.35 * a.th, 0, 0);
+    const k = a.c; h.joints[0].rotation.set(-1.30 * k, 0, 0); h.joints[1].rotation.set(-1.55 * k, 0, 0); h.joints[2].rotation.set(-0.95 * k, 0, 0);
+    h.th.position.set(s * 0.040, -0.012, -0.002); h.th.rotation.set(0, 0, -s * (0.45 - 0.45 * a.th)); h.t1.rotation.set(-0.15 - 0.5 * a.th, 0, 0); h.t2.rotation.set(-0.3 * a.th, 0, 0);
   }
 
   // ---------------- personnage ----------------
   function buildChar(key) {
     const S = SPEC[key], root = new THREE.Group(), T = new THREE.Group(); root.add(T); const A = { key, S, root, T }; const t0 = LP.TRIS; const wd = S.wide;
-    const skin = ASSETS[key].head.skin, mSkin = mat(null, skin, { spec: 0.05 }), mJ = mat(torsoTex(S), null, { spec: 0.06 }), mL = mat(lapelTex(S), [236, 236, 240], { spec: 0.08, double: true }), mS = mat(sleeveTex(S), null, { spec: 0.06 }), mShirt = mat(null, S.shirt, { spec: 0.05 }), mShirtD = mat(null, S.shirt, { spec: 0.05, double: true });
+    const skin = ASSETS[key].head.skin, mSkin = mat(null, skin.map((v, i) => Math.min(255, v * 1.06 + [4, 8, 10][i])), { spec: 0.03, lit: 0.55, rim: 0.6 }), mJ = mat(torsoTex(S), null, { spec: 0.06 }), mL = mat(lapelTex(S), [236, 236, 240], { spec: 0.08, double: true }), mS = mat(sleeveTex(S), null, { spec: 0.06 }), mShirt = mat(null, S.shirt, { spec: 0.05 }), mShirtD = mat(null, S.shirt, { spec: 0.05, double: true });
     mesh(T, torsoGeo(wd), mJ, 0, 0, 0, 0, 0, 0, true);
     for (const sd of [-1, 1]) mesh(T, flap(LAP, sd, wd, { lift: 0.011, roll: 0.012 }), mL, 0, 0, 0, 0, 0, 0, true);
     // col de veste dressé et plat (ouvert devant) + col de chemise droit (sans ailes)
-    mesh(T, new THREE.CylinderGeometry(0.108, 0.116, 0.045, 16, 1, true, 0.62, Math.PI * 2 - 1.24), mat(sleeveTex(S), [215, 215, 220], { spec: 0.08, double: true }), 0, 0.424, -0.012, 0, 0, 0, true);
+    mesh(T, new THREE.CylinderGeometry(0.104, 0.112, 0.034, 16, 1, true, 0.9, Math.PI * 2 - 1.8), mat(sleeveTex(S), [215, 215, 220], { spec: 0.08, double: true }), 0, 0.414, -0.012, 0, 0, 0, true);
     mesh(T, new THREE.CylinderGeometry(0.092, 0.096, 0.055, 16, 1, true), mShirtD, 0, 0.428, -0.012, 0, 0, 0, true);
     mesh(T, tieGeo(wd, S), mat(tieTex(S), null, { spec: 0.25 }), 0, 0, 0, 0, 0, 0, true);
     const knot = mesh(T, bevBox(0.048, 0.036, 0.03, 0.007), mat(tieTex(S), null, { spec: 0.2 }), 0, 0.392, frontZ(0, 0.392, wd) + 0.016, 0, 0, 0, true);
     const btn = mat(null, [26, 22, 22], { spec: 0.6 }); for (const y of S.vest ? [0.15, 0.08, 0.01] : [0.02, -0.05]) mesh(T, new THREE.CylinderGeometry(0.0095, 0.0095, 0.006, 8), btn, S.vest ? 0.0 : 0.0, y, frontZ(0, y, wd) + 0.008, Math.PI / 2, 0, 0, true);
     // cou
     const neck = mesh(T, new THREE.CylinderGeometry(0.078, 0.112, 0.18, 12, 1, false), mat(skinTex(skin), null, { spec: 0, lit: 0.5, rim: 0.6 }), 0, 0.44, -0.02, 0, 0, 0, true);
-    A.shoulder = 0.352 * wd;
+    A.shoulder = 0.335 * wd;
     // bras
     A.arms = {}; for (const side of ['L', 'R']) {
       const s = side === 'R' ? 1 : -1;
-      const cap = mesh(T, bevBox(0.17, 0.085, 0.25, 0.024), mS, 0, 0, 0, 0, 0, 0, true);
-      const up = mesh(T, oct(0.074, 0.084, 0.30, true), mS, 0, 0, 0, 0, 0, 0, true);
-      const elb = mesh(T, bevBox(0.128, 0.128, 0.128, 0.026), mS, 0, 0, 0, 0, 0, 0, true);
-      const fo = mesh(T, oct(0.056, 0.074, 0.28, true), mS, 0, 0, 0, 0, 0, 0, true);
-      const cuff = mesh(T, oct(0.060, 0.060, 0.05, true), mShirtD, 0, 0, 0, 0, 0, 0, true);
+      const cap = mesh(T, new THREE.SphereGeometry(0.080, 14, 10), mS, 0, 0, 0, 0, 0, 0, true);
+      const up = mesh(T, new THREE.CylinderGeometry(0.063, 0.080, 0.30, 14, 1, true), mS, 0, 0, 0, 0, 0, 0, true);
+      const elb = mesh(T, new THREE.SphereGeometry(0.063, 12, 8), mS, 0, 0, 0, 0, 0, 0, true);
+      const fo = mesh(T, new THREE.CylinderGeometry(0.047, 0.063, 0.28, 14, 1, true), mS, 0, 0, 0, 0, 0, 0, true);
+      const cuff = mesh(T, new THREE.CylinderGeometry(0.052, 0.052, 0.05, 14, 1, true), mShirtD, 0, 0, 0, 0, 0, 0, true); const wrist = mesh(T, new THREE.CylinderGeometry(0.039, 0.041, 0.075, 12), mSkin, 0, 0, 0, 0, 0, 0, true);
       const hand = buildHand(mSkin); T.add(hand.G); hand.G.traverse(o => o.frustumCulled = false);
-      let watch = null; if (s > 0) { watch = mesh(T, new THREE.CylinderGeometry(0.063, 0.063, 0.026, 8, 1, false), mat(null, S.watch, { spec: 0.9 }), 0, 0, 0, 0, 0, 0, true); }
+      let watch = null; if (s > 0) { watch = mesh(T, new THREE.CylinderGeometry(0.057, 0.057, 0.024, 14, 1, false), mat(null, S.watch, { spec: 0.9 }), 0, 0, 0, 0, 0, 0, true); }
       const sb = []; for (let i = 0; i < 3; i++) sb.push(mesh(T, new THREE.SphereGeometry(0.0075, 5, 4), btn, 0, 0, 0, 0, 0, 0, true));
-      A.arms[side] = { cap, up, elb, fo, cuff, hand, watch, sb };
+      A.arms[side] = { cap, up, elb, fo, cuff, wrist, hand, watch, sb };
     }
     // tête
     const piv = new THREE.Group(); piv.position.set(0, 0.47, 0); T.add(piv); A.pivot = piv; const Hd = new THREE.Group(); Hd.position.set(0, 0.13, 0.02); Hd.scale.setScalar(HS); piv.add(Hd); A.head = Hd;
@@ -242,24 +238,20 @@
   // ---------------- poses ----------------
   const L1 = 0.30, L2 = 0.28;
   const mirV = (a) => [-a[0], a[1], a[2]];
-  const REST = { t: [0.36, 0.05, 0.40], p: [0.8, -0.6, -0.2], pn: [0, -1, 0], h: 'rel' };
   const POSES = {
-    rest: { lean: 0, yaw: 0, roll: 0, shrug: 0, head: [0, 0, 0], R: REST, L: 'mir' },
-    joined: { lean: 0.02, yaw: 0, roll: 0, shrug: 0, head: [0.02, 0, 0], R: { t: [0.050, 0.095, 0.46], p: [0.8, -0.5, -0.1], pn: [-1, -0.25, 0.1], h: 'clasp' }, L: { t: [-0.050, 0.082, 0.44], p: [-0.8, -0.5, -0.1], pn: [1, -0.2, 0.1], h: 'clasp' } },
-    explain: { lean: 0.03, yaw: -0.05, roll: 0, shrug: 0, head: [0, 0.05, 0.03], R: { t: [0.34, 0.52, 0.40], p: [0.6, -1, -0.3], pn: [-0.3, 0.8, 0.5], h: 'open' }, L: 'mir' },
-    explain2: { lean: 0.05, yaw: 0, roll: 0, shrug: 0, head: [0.03, 0, -0.03], R: { t: [0.30, 0.44, 0.44], p: [0.7, -1, -0.2], pn: [-0.7, 0.4, 0.5], h: 'open' }, L: { t: [-0.30, 0.42, 0.42], p: [-0.7, -1, -0.2], pn: [0.7, 0.4, 0.5], h: 'open' } },
-    chin: { lean: 0.05, yaw: 0.04, roll: 0.02, shrug: 0, head: [0.07, -0.08, -0.08], R: { t: [0.05, 0.41, 0.20], p: [0.6, -1, 0.1], pn: [-0.5, 0.3, -0.7], h: 'fist' }, L: { t: [0.15, 0.13, 0.34], p: [-0.2, -1, 0.1], pn: [-0.4, 0.4, -0.5], h: 'rel' } },
-    shrug: { lean: 0, yaw: 0, roll: 0.03, shrug: 1, head: [0, 0, 0.1], R: { t: [0.44, 0.24, 0.40], p: [0.3, -1, -0.2], pn: [-0.1, 1, 0.3], h: 'open' }, L: 'mir' },
-    crossed: { lean: -0.02, yaw: 0, roll: 0, shrug: 0, head: [-0.02, 0.05, 0.04], R: { t: [-0.20, 0.17, 0.25], p: [0.4, -1, 0.1], pn: [0.2, -0.6, -0.8], h: 'rel' }, L: { t: [0.22, 0.225, 0.31], p: [-0.2, -1, 0.1], pn: [-0.2, -0.5, -0.8], h: 'fist' } },
-    lean: { lean: 0.2, yaw: 0, roll: 0, shrug: 0, head: [-0.1, 0, 0], R: { t: [0.40, 0.05, 0.52], p: [0.8, -0.6, -0.2], pn: [0, -1, 0], h: 'flat' }, L: 'mir' },
-    point: { lean: 0.06, yaw: -0.06, roll: 0, shrug: 0, head: [0, 0.07, -0.04], R: { t: [0.26, 0.40, 0.56], p: [0.7, -0.7, -0.2], pn: [-0.8, -0.5, 0], h: 'point' }, L: { t: [-0.06, 0.09, 0.42], p: [-0.8, -0.5, -0.1], pn: [0.8, -0.3, 0.2], h: 'fist' } },
-    chest: { lean: 0, yaw: 0, roll: 0, shrug: 0.3, head: [-0.06, 0, 0.05], R: { t: [-0.10, 0.20, 0.20], p: [0.8, -0.6, -0.4], pn: [0.2, -0.2, -1], h: 'flat' }, L: { t: [-0.31, 0.05, 0.40], p: [-0.8, -0.6, -0.2], pn: [0, -1, 0], h: 'rel' } },
-    proud: { lean: -0.04, yaw: 0, roll: 0, shrug: 0, head: [-0.03, 0, 0.06], R: { t: [0.050, 0.095, 0.46], p: [0.8, -0.5, -0.1], pn: [-1, -0.25, 0.1], h: 'clasp' }, L: { t: [-0.050, 0.082, 0.44], p: [-0.8, -0.5, -0.1], pn: [1, -0.2, 0.1], h: 'clasp' } },
+    hidden: { lean: 0, yaw: 0, roll: 0, shrug: 0, head: [0, 0, 0], R: { t: [0.36, 0.03, 0.26], p: [0.8, -0.8, -0.2], pn: [-0.3, -1, 0], h: 'rel' }, L: 'mir' },
+    joined: { lean: 0.02, yaw: 0, roll: 0, shrug: 0, head: [0.02, 0, 0], R: { t: [0.065, 0.205, 0.44], p: [0.8, -0.6, -0.1], pn: [0.1, -1, 0], hd: [-0.15, 0, 1], h: 'clasp' }, L: { t: [-0.035, 0.160, 0.46], p: [-0.8, -0.6, -0.1], pn: [0, -1, 0], hd: [0.25, 0, 1], h: 'clasp' } },
+    explain: { lean: 0.03, yaw: -0.05, roll: 0, shrug: 0, head: [0, 0.05, 0.03], R: { t: [0.24, 0.35, 0.47], p: [0.8, -1, -0.3], pn: [-0.15, 0.95, 0.2], h: 'open' }, L: { t: [-0.33, 0.04, 0.28], p: [-0.8, -0.8, -0.2], pn: [0.3, -1, 0], h: 'rel' } },
+    explain2: { lean: 0.03, yaw: 0.05, roll: 0, shrug: 0, head: [0, -0.05, -0.03], R: { t: [0.33, 0.04, 0.28], p: [0.8, -0.8, -0.2], pn: [-0.3, -1, 0], h: 'rel' }, L: { t: [-0.24, 0.35, 0.47], p: [-0.8, -1, -0.3], pn: [0.15, 0.95, 0.2], h: 'open' } },
+    chin: { lean: 0.04, yaw: 0.03, roll: 0.02, shrug: 0, head: [0.05, -0.06, -0.06], R: { t: [0.07, 0.33, 0.23], p: [0.6, -1, 0.1], pn: [-0.5, 0.3, -0.7], h: 'rel' }, L: { t: [-0.33, 0.04, 0.28], p: [-0.8, -0.8, -0.2], pn: [0.3, -1, 0], h: 'rel' } },
+    shrug: { lean: 0, yaw: 0, roll: 0.03, shrug: 0.9, head: [0, 0, 0.08], R: { t: [0.40, 0.17, 0.36], p: [0.4, -1, -0.2], pn: [-0.1, 1, 0.3], h: 'open' }, L: 'mir' },
+    lean: { lean: 0.12, yaw: 0, roll: 0, shrug: 0, head: [-0.08, 0, 0], R: { t: [0.065, 0.205, 0.50], p: [0.8, -0.6, -0.1], pn: [0.1, -1, 0], hd: [-0.15, 0, 1], h: 'clasp' }, L: { t: [-0.035, 0.160, 0.52], p: [-0.8, -0.6, -0.1], pn: [0, -1, 0], hd: [0.25, 0, 1], h: 'clasp' } },
   };
-  function resArm(a) { const H = HT[a.h]; return { t: a.t, p: a.p, pn: a.pn, c: H.c, th: H.th, sp: H.sp }; }
-  function resolve(name) { const p = POSES[name] || POSES.rest; const Rr = p.R, Ll = p.L === 'mir' ? { t: mirV(Rr.t), p: mirV(Rr.p), pn: mirV(Rr.pn), h: Rr.h } : p.L; return { lean: p.lean, yaw: p.yaw, roll: p.roll, shrug: p.shrug, head: p.head, R: resArm(Rr), L: resArm(Ll) }; }
+  Object.assign(POSES, { rest: POSES.hidden, crossed: POSES.joined, point: POSES.explain, chest: POSES.hidden, proud: POSES.joined });
+  function resArm(a) { const H = HT[a.h]; return { t: a.t, p: a.p, pn: a.pn, hd: a.hd || null, c: H.c, th: H.th }; }
+  function resolve(name) { const p = POSES[name] || POSES.rest; const Rr = p.R, Ll = p.L === 'mir' ? { t: mirV(Rr.t), p: mirV(Rr.p), pn: mirV(Rr.pn), hd: Rr.hd ? mirV(Rr.hd) : null, h: Rr.h } : p.L; return { lean: p.lean, yaw: p.yaw, roll: p.roll, shrug: p.shrug, head: p.head, R: resArm(Rr), L: resArm(Ll) }; }
   function blend(a, b, k) {
-    const m = (x, y) => x + (y - x) * k, v = (x, y) => x.map((e, i) => m(e, y[i])); const arm = (x, y) => ({ t: v(x.t, y.t), p: v(x.p, y.p), pn: v(x.pn, y.pn), c: v(x.c, y.c), th: m(x.th, y.th), sp: m(x.sp, y.sp) });
+    const m = (x, y) => x + (y - x) * k, v = (x, y) => x.map((e, i) => m(e, y[i])); const arm = (x, y) => { const hx = x.hd || y.hd, hy = y.hd || x.hd; const fx = x.hd ? 1 : 0, fy = y.hd ? 1 : 0; return { t: v(x.t, y.t), p: v(x.p, y.p), pn: v(x.pn, y.pn), hd: hx ? v(hx, hy) : null, hk: m(fx, fy), c: m(x.c, y.c), th: m(x.th, y.th) }; };
     return { lean: m(a.lean, b.lean), yaw: m(a.yaw, b.yaw), roll: m(a.roll, b.roll), shrug: m(a.shrug, b.shrug), head: v(a.head, b.head), R: arm(a.R, b.R), L: arm(a.L, b.L) };
   }
   const Y = V3(0, 1, 0), _q = new THREE.Quaternion(), _m = new THREE.Matrix4();
@@ -267,17 +259,18 @@
   function applyPose(A, pose) {
     A.T.rotation.set(pose.lean, pose.yaw, pose.roll); A.pivot.rotation.set(pose.head[0], pose.head[1], pose.head[2]);
     for (const side of ['L', 'R']) {
-      const s = side === 'R' ? 1 : -1, a = pose[side], Sv = V3(s * A.shoulder, 0.305 + pose.shrug * 0.04, -0.005), Tv = V3(a.t[0], a.t[1], a.t[2]), pole = V3(a.p[0], a.p[1], a.p[2]).normalize();
+      const s = side === 'R' ? 1 : -1, a = pose[side], Sv = V3(s * A.shoulder, 0.300 + pose.shrug * 0.04, -0.005), Tv = V3(a.t[0], a.t[1], a.t[2]), pole = V3(a.p[0], a.p[1], a.p[2]).normalize();
       const d = Tv.clone().sub(Sv); let len = d.length(); const mx = L1 + L2 - 0.004; if (len > mx) { d.multiplyScalar(mx / len); len = mx; } const dir = d.clone().normalize();
       const aa = (L1 * L1 - L2 * L2 + len * len) / (2 * len), h = Math.sqrt(Math.max(L1 * L1 - aa * aa, 0)); const pp = pole.clone().sub(dir.clone().multiplyScalar(pole.dot(dir))).normalize();
       const E = Sv.clone().add(dir.clone().multiplyScalar(aa)).add(pp.multiplyScalar(h)), Hn = Sv.clone().add(d), fd = Hn.clone().sub(E).normalize();
-      const o = A.arms[side]; o.cap.position.copy(Sv); o.cap.position.y += 0.034; o.cap.position.x += s * 0.012; o.cap.rotation.z = -s * 0.08; segPlace(o.up, Sv, E); o.elb.position.copy(E); segPlace(o.fo, E, Hn.clone().addScaledVector(fd, -0.02));
+      const o = A.arms[side]; o.cap.position.copy(Sv); segPlace(o.up, Sv, E); o.elb.position.copy(E); segPlace(o.fo, E, Hn.clone().addScaledVector(fd, -0.02));
       o.cuff.position.copy(Hn).addScaledVector(fd, -0.012); o.cuff.quaternion.setFromUnitVectors(Y, fd);
+      o.wrist.position.copy(Hn).addScaledVector(fd, 0.022); o.wrist.quaternion.setFromUnitVectors(Y, fd);
       if (o.watch) { o.watch.position.copy(Hn).addScaledVector(fd, -0.046); o.watch.quaternion.copy(o.cuff.quaternion); }
       o.sb.forEach((b, i) => { b.position.copy(Hn).addScaledVector(fd, -0.075 - i * 0.0).add(V3(0, 0, 0)); const ang = (i - 1) * 0.5; const nrm = V3(0, 0, 1); const ax = fd.clone().cross(nrm); const side2 = fd.clone().cross(V3(0, 1, 0)); b.position.addScaledVector(side2.normalize(), (i - 1) * 0.014); b.position.y += 0.052; b.visible = false; });
       // main : base (Y = doigts, Z = dos de la main, X = Y x Z)
-      let pn = V3(a.pn[0], a.pn[1], a.pn[2]); pn.sub(fd.clone().multiplyScalar(pn.dot(fd))); if (pn.length() < 0.05) pn = V3(0, -1, 0).sub(fd.clone().multiplyScalar(-fd.y)); pn.normalize();
-      const Zb = pn.clone().negate(), Xb = fd.clone().cross(Zb).normalize(); _m.makeBasis(Xb, fd, Zb); const hg = o.hand.G; hg.quaternion.setFromRotationMatrix(_m); hg.position.copy(Hn).addScaledVector(fd, 0.036);
+      const hdir = a.hd ? fd.clone().lerp(V3(a.hd[0], a.hd[1], a.hd[2]).normalize(), a.hk == null ? 1 : a.hk).normalize() : fd; let pn = V3(a.pn[0], a.pn[1], a.pn[2]); pn.sub(hdir.clone().multiplyScalar(pn.dot(hdir))); if (pn.length() < 0.05) pn = V3(0, -1, 0).sub(hdir.clone().multiplyScalar(-hdir.y)); pn.normalize();
+      const Zb = pn.clone().negate(), Xb = hdir.clone().cross(Zb).normalize(); _m.makeBasis(Xb, hdir, Zb); const hg = o.hand.G; hg.quaternion.setFromRotationMatrix(_m); hg.position.copy(Hn).addScaledVector(hdir, 0.036);
       applyHand(o.hand, s, a);
     }
   }

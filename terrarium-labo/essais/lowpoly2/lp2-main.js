@@ -99,6 +99,6 @@ void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb;
     renderer.setRenderTarget(rt); renderer.setClearColor(0x201030, 1); renderer.clear(); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(postScene, postCam);
     return 0;
   }
-  Object.assign(Q, { dk: 0.86, dkTrio: 1.14, ty: 0.30, cy: 0.58, tyTrio: 0.66, cyTrio: 0.55 }, window.OPTS);
+  Object.assign(Q, { dk: 0.86, dkTrio: 1.10, ty: 0.30, cy: 0.58, tyTrio: 0.66, cyTrio: 0.55 }, window.OPTS);
   window.init = init; window.frame = frame; window.capture = () => renderer.domElement.toDataURL('image/png'); window.CH = CH;
 })();
