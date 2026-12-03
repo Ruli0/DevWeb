@@ -184,7 +184,7 @@
   const cbox = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 
   // ---------------- mains ----------------
-  const HT = { open: { c: 0.06, th: 0.1 }, rel: { c: 0.30, th: 0.3 }, flat: { c: 0.02, th: 0.05 }, fist: { c: 1, th: 0.9 }, clasp: { c: 0.34, th: 0.35 } };
+  const HT = { open: { c: 0.06, th: 0.1 }, rel: { c: 0.30, th: 0.3 }, flat: { c: 0.02, th: 0.05 }, fist: { c: 1, th: 0.9 }, clasp: { c: 0.18, th: 0.3 } };
   function buildHand(skinMat) {   // paume biseautée + 4 doigts groupés (3 volumes) + pouce séparé
     const G = new THREE.Group(); mesh(G, bevBox(0.080, 0.082, 0.030, 0.013), skinMat, 0, 0, 0, 0, 0, 0, true);
     const lens = [0.040, 0.028, 0.024], widths = [0.078, 0.072, 0.062], th = [0.026, 0.023, 0.020];
@@ -240,12 +240,12 @@
   const mirV = (a) => [-a[0], a[1], a[2]];
   const POSES = {
     hidden: { lean: 0, yaw: 0, roll: 0, shrug: 0, head: [0, 0, 0], R: { t: [0.36, 0.03, 0.26], p: [0.8, -0.8, -0.2], pn: [-0.3, -1, 0], h: 'rel' }, L: 'mir' },
-    joined: { lean: 0.02, yaw: 0, roll: 0, shrug: 0, head: [0.02, 0, 0], R: { t: [0.065, 0.205, 0.44], p: [0.8, -0.6, -0.1], pn: [0.1, -1, 0], hd: [-0.15, 0, 1], h: 'clasp' }, L: { t: [-0.035, 0.160, 0.46], p: [-0.8, -0.6, -0.1], pn: [0, -1, 0], hd: [0.25, 0, 1], h: 'clasp' } },
+    joined: { lean: 0.02, yaw: 0, roll: 0, shrug: 0, head: [0.02, 0, 0], R: { t: [0.065, 0.205, 0.44], p: [0.8, -0.6, -0.1], pn: [0.1, -1, 0], hd: [-0.62, 0, 0.78], h: 'clasp' }, L: { t: [-0.035, 0.160, 0.46], p: [-0.8, -0.6, -0.1], pn: [0, -1, 0], hd: [0.62, 0, 0.78], h: 'clasp' } },
     explain: { lean: 0.03, yaw: -0.05, roll: 0, shrug: 0, head: [0, 0.05, 0.03], R: { t: [0.24, 0.35, 0.47], p: [0.8, -1, -0.3], pn: [-0.15, 0.95, 0.2], h: 'open' }, L: { t: [-0.33, 0.04, 0.28], p: [-0.8, -0.8, -0.2], pn: [0.3, -1, 0], h: 'rel' } },
     explain2: { lean: 0.03, yaw: 0.05, roll: 0, shrug: 0, head: [0, -0.05, -0.03], R: { t: [0.33, 0.04, 0.28], p: [0.8, -0.8, -0.2], pn: [-0.3, -1, 0], h: 'rel' }, L: { t: [-0.24, 0.35, 0.47], p: [-0.8, -1, -0.3], pn: [0.15, 0.95, 0.2], h: 'open' } },
     chin: { lean: 0.04, yaw: 0.03, roll: 0.02, shrug: 0, head: [0.05, -0.06, -0.06], R: { t: [0.07, 0.33, 0.23], p: [0.6, -1, 0.1], pn: [-0.5, 0.3, -0.7], h: 'rel' }, L: { t: [-0.33, 0.04, 0.28], p: [-0.8, -0.8, -0.2], pn: [0.3, -1, 0], h: 'rel' } },
     shrug: { lean: 0, yaw: 0, roll: 0.03, shrug: 0.9, head: [0, 0, 0.08], R: { t: [0.40, 0.17, 0.36], p: [0.4, -1, -0.2], pn: [-0.1, 1, 0.3], h: 'open' }, L: 'mir' },
-    lean: { lean: 0.12, yaw: 0, roll: 0, shrug: 0, head: [-0.08, 0, 0], R: { t: [0.065, 0.205, 0.50], p: [0.8, -0.6, -0.1], pn: [0.1, -1, 0], hd: [-0.15, 0, 1], h: 'clasp' }, L: { t: [-0.035, 0.160, 0.52], p: [-0.8, -0.6, -0.1], pn: [0, -1, 0], hd: [0.25, 0, 1], h: 'clasp' } },
+    lean: { lean: 0.12, yaw: 0, roll: 0, shrug: 0, head: [-0.08, 0, 0], R: { t: [0.065, 0.205, 0.50], p: [0.8, -0.6, -0.1], pn: [0.1, -1, 0], hd: [-0.62, 0, 0.78], h: 'clasp' }, L: { t: [-0.035, 0.160, 0.52], p: [-0.8, -0.6, -0.1], pn: [0, -1, 0], hd: [0.62, 0, 0.78], h: 'clasp' } },
   };
   Object.assign(POSES, { rest: POSES.hidden, crossed: POSES.joined, point: POSES.explain, chest: POSES.hidden, proud: POSES.joined });
   function resArm(a) { const H = HT[a.h]; return { t: a.t, p: a.p, pn: a.pn, hd: a.hd || null, c: H.c, th: H.th }; }
