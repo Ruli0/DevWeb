@@ -327,7 +327,7 @@
       // dents du bas : seulement bouche très ouverte, dans l'ombre
       const thL = Math.min(0.3 * Math.max(0, h - 0.3 * Wm), 0.065 * Wm) * (1 - fu);
       if (thL > 1.2) { const xa = x0 + 0.2 * hw, xb = x1 - 0.2 * hw; const pth = new Path2D(); for (let i = 0; i <= 20; i++) { const x = lerp(xa, xb, i / 20), y = yAt(loS, x) - thL * prof(x); i ? pth.lineTo(x, y) : pth.moveTo(x, y); } for (let i = 20; i >= 0; i--) { const x = lerp(xa, xb, i / 20); pth.lineTo(x, yAt(loS, x) + 0.8); } pth.closePath();
-        const gr = ctx.createLinearGradient(0, yBot - thL - 2, 0, yBot); gr.addColorStop(0, 'rgb(214,196,178)'); gr.addColorStop(1, 'rgb(140,112,100)'); ctx.fillStyle = gr; ctx.fill(pth); }
+        const gr = ctx.createLinearGradient(0, yBot - thL - 2, 0, yBot); gr.addColorStop(0, 'rgb(168,146,130)'); gr.addColorStop(1, 'rgb(96,72,66)'); ctx.fillStyle = gr; ctx.fill(pth); }
       // ombres : bords de bouche + coins + dessous de la lèvre haute
       const sh = ctx.createLinearGradient(x0, 0, x1, 0); sh.addColorStop(0, 'rgba(10,2,2,0.75)'); sh.addColorStop(0.16, 'rgba(10,2,2,0)'); sh.addColorStop(0.84, 'rgba(10,2,2,0)'); sh.addColorStop(1, 'rgba(10,2,2,0.75)'); ctx.fillStyle = sh; ctx.fillRect(x0 - 2, yTop - 2, x1 - x0 + 4, yBot - yTop + 4);
       const sv = ctx.createLinearGradient(0, yTop, 0, yTop + Math.max(3, h * 0.3)); sv.addColorStop(0, 'rgba(10,2,2,0.5)'); sv.addColorStop(1, 'rgba(10,2,2,0)'); ctx.fillStyle = sv; ctx.fillRect(x0 - 2, yTop - 2, x1 - x0 + 4, Math.max(3, h * 0.3) + 2);

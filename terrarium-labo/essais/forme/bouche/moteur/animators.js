@@ -45,6 +45,8 @@
     const k = opts.poseGain == null ? 1 : opts.poseGain;
     if (rx !== undefined) p.pitch = toDeg(rx) * k * (opts.pitchSign || 1); if (ry !== undefined) p.yaw = toDeg(ry) * k * (opts.yawSign || 1); if (rz !== undefined) p.roll = toDeg(rz) * k * (opts.rollSign || 1);
     const rg = pers.regard || {}, gx = g(rg.x), gy = g(rg.y); if (gx !== undefined) p.gazeX = gx; if (gy !== undefined) p.gazeY = gy;
+    // post-traitement « bouche » : ouverture plafonnée (pas de bouche béante), fermeture nette sur p/b/m (mouthClose > 0.45 -> lèvres jointes)
+    if (opts.viseme !== false && p.jawOpen !== undefined) { const mc = Math.min(1, (p.mouthClose || 0) * 1.25); p.jawOpen = Math.min(0.72, 0.75 * p.jawOpen) * (1 - 0.9 * mc); if (mc > 0.45) { p.mouthClose = 1; p.jawOpen = Math.min(p.jawOpen, 0.04); } if (p.mouthSmile) p.mouthSmile *= 0.85; }
     return p;
   }
   root.Anim = { testParams, PRESETS, fromAnim };
