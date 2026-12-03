@@ -19,7 +19,9 @@ exports.open = async function (o) {
   await pg.goto('file://' + HTML);
   const cfg = { keys: KEYS, mode: o.mode || 'single', scale: o.scale || 1, config: o.config || {} }; if (o.canvas) cfg.canvas = o.canvas; if (o.view) cfg.view = o.view;
   const sz = await pg.evaluate(c => window.setup(c), cfg);
-  return { pg, size: sz,
+  const ANIMF = o.anim ? JSON.parse(fs.readFileSync(o.anim, 'utf8')) : null; if (ANIMF) await pg.evaluate(([A, vie]) => { window.ANIM = A; window.VIE = vie ? Vie.build(A, {seed: 1}) : null; }, [ANIMF, o.vie !== false]);
+  return { pg, size: sz, anim: ANIMF,
+    async paramsAt(t, ids, gain) { return pg.evaluate(([t, ids, g]) => { const P = {}; for (const k in ids) P[k] = window.VIE ? Vie.fromAnim(window.VIE, window.ANIM, ids[k], t, { poseGain: g }) : Anim.fromAnim(window.ANIM.personnages[ids[k]], t, 30, { poseGain: g }); return P; }, [t, ids, gain || 2.5]); },
     async png(file, P, t) { const ms = await pg.evaluate(([t, P]) => window.frame(t, P), [t || 1, P]); const d = await pg.evaluate(() => window.grab('image/png')); fs.writeFileSync(file, Buffer.from(d.split(',')[1], 'base64')); return ms; },
     async close() { await b.close(); fs.unlinkSync(HTML); } };
 };

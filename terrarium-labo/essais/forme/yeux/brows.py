@@ -9,7 +9,7 @@ BROW = {'A': [70, 63, 105, 66, 107, 46, 53, 52, 65, 55], 'B': [300, 293, 334, 29
 EYEUP = {'A': [33, 246, 161, 160, 159, 158, 157, 173, 133], 'B': [263, 466, 388, 387, 386, 385, 384, 398, 362]}
 EYELO = {'A': [33, 7, 163, 144, 145, 153, 154, 155, 133], 'B': [263, 249, 390, 373, 374, 380, 381, 382, 362]}
 # réglages par personnage : seuil de contraste (début, fin du fondu) en niveaux de luminance, marge ROI
-CFG = {'michael': dict(t0=70, t1=108, hw=12, th=9, smin=2500, xo=19), 'onyx': dict(t0=68, t1=110, hw=12, th=10, smin=2500, xo=19), 'lewis': dict(t0=42, t1=75, hw=12, th=9, thlo=4, smin=800, xo=19)}
+CFG = {'michael': dict(t0=48, t1=88, hw=12, th=11, smin=2500, xo=19), 'onyx': dict(t0=40, t1=85, hw=12, th=14, smin=2500, xo=19), 'lewis': dict(t0=42, t1=75, hw=12, th=10, thlo=4, smin=800, xo=19)}
 HD = (360, 300, 360, 930)   # zone portrait4x (x,y,w,h) en pixels 1080 ; échelle 4
 
 def lum(im): return (0.299 * im[..., 2] + 0.587 * im[..., 1] + 0.114 * im[..., 0]).astype(np.float32)
@@ -32,7 +32,7 @@ def run(k):
         cal = json.load(open(f'{OUT}/{k}-calib.json'))['eyes'][s]; shift = cal['top'] - eu[4][1]
         lidz = np.zeros((H, W), np.float32); eus = eu[np.argsort(eu[:, 0])]
         for xx in range(int(eus[0][0]) - 3, int(eus[-1][0]) + 4):
-            yy = np.interp(xx, eus[:, 0], eus[:, 1]); lidz[int(round(yy + shift - c.get('band', 4.5))):, xx] = 1
+            yy = np.interp(xx, eus[:, 0], eus[:, 1]); lidz[int(round(yy + shift - c.get('band', 3.5))):, xx] = 1
         lidz_all = np.maximum(lidz_all, lidz)
         a = np.clip((ref - L - c['t0']) / (c['t1'] - c['t0']), 0, 1) * roi * (1 - eye) * (1 - lidz)
         a = a.astype(np.float32)
@@ -70,12 +70,15 @@ def run(k):
     for s_ in 'AB': cv2.fillPoly(eyes, [np.vstack([P[EYEUP[s_]], P[EYELO[s_]][::-1]]).astype(np.int32)], 1)
     eyes = cv2.dilate(eyes, np.ones((11, 11), np.uint8))
     refL = np.mean([res['A']['ref'], res['B']['ref']])
-    valid = ((rm == 0) & (eyes == 0) & (L > c.get('lmin', 0.62) * refL)).astype(np.float32)
+    valid = ((rm == 0) & (eyes == 0) & (L > c.get('lmin', 0.5) * refL)).astype(np.float32)
     imgf = img.astype(np.float32); fill = np.zeros_like(imgf); wsum = np.zeros((H, W), np.float32)
     for sg in (4, 9, 20):
         num = cv2.GaussianBlur(imgf * valid[..., None], (0, 0), sg); den = cv2.GaussianBlur(valid, (0, 0), sg)[..., None]
         f = num / np.maximum(den, 1e-4); w = np.clip(den / 0.25, 0, 1) ; fill = np.where(wsum[..., None] < 0.99, fill + (1 - wsum[..., None]) * w * f, fill); wsum = np.clip(wsum + (1 - wsum) * w[..., 0], 0, 1)
     mf = cv2.GaussianBlur(rm.astype(np.float32), (0, 0), 1.6)[..., None]; mf = np.clip(mf * 1.25, 0, 1) * (1 - cv2.GaussianBlur(lidz_all, (0, 0), 0.7))[..., None]
+    # ombre de la paupière : on assombrit la peau reconstruite près de l'œil (le fond rempli est plus clair que l'original)
+    dist = cv2.distanceTransform((1 - (eyes > 0)).astype(np.uint8), cv2.DIST_L2, 3); shade = 1 - 0.12 * np.exp(-np.maximum(dist - 4, 0) / 6.0)
+    fill = fill * shade[..., None]
     clean = (imgf * (1 - mf) + fill * mf).astype(np.uint8)
     cv2.imwrite(f'{OUT}/{k}-base.png', clean)
     hd = cv2.imread(f'{R}/videos/dialogues/images/{k}/portrait4x.png'); hx, hy, hw, hh = HD
@@ -91,7 +94,7 @@ def run(k):
     # sprite RGBA (S x) : couleur décontaminée de la peau, alpha = masque
     sub = img[by0:by1, bx0:bx1].astype(np.float32); al = mask_all[by0:by1, bx0:bx1]; cl = clean[by0:by1, bx0:bx1].astype(np.float32)
     core_ = (al > 0.55).astype(np.float32)[..., None]; num = cv2.GaussianBlur(sub * core_, (0, 0), 2.0); den = cv2.GaussianBlur(core_, (0, 0), 2.0)[..., None]
-    ext = num / np.maximum(den, 1e-3); rgb = np.where(al[..., None] > 0.55, sub, np.where(den > 0.02, ext, sub)); rgb = np.clip(rgb, 0, 255); rgb[..., 0] = np.maximum(rgb[..., 0], rgb[..., 2] * 1.05)   # BGR : borne le bleu parasite des franges
+    ext = num / np.maximum(den, 1e-3); rgb = np.where(al[..., None] > 0.55, sub, np.where(den > 0.02, ext, sub)); rgb = np.clip(rgb, 0, 255); rgb[..., 0] = np.minimum(rgb[..., 0], rgb[..., 2] * 0.9)   # BGR : borne le bleu parasite des franges
     rgb = cv2.resize(rgb, None, fx=S, fy=S, interpolation=cv2.INTER_CUBIC); al = cv2.resize(al, None, fx=S, fy=S, interpolation=cv2.INTER_CUBIC)
     # ancrage de la couleur dans les zones transparentes (évite le liseré) : remplace rgb là où alpha ~ 0 par rgb dilaté
     rgba = np.dstack([rgb.astype(np.uint8), (np.clip(al, 0, 1) * 255).astype(np.uint8)])

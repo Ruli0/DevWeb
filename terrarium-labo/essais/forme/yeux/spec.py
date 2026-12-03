@@ -8,7 +8,7 @@ def run(k):
     ov = P[lm['indices']['face_oval']].astype(np.int32); face = np.zeros((H, W), np.uint8); cv2.fillConvexPoly(face, cv2.convexHull(ov), 1)
     face = cv2.erode(face, np.ones((25, 25), np.uint8)).astype(np.float32); face = cv2.GaussianBlur(face, (0, 0), 7)
     L = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY).astype(np.float32); hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
-    ref = np.median(L[face > 0.9]); skin = ((L > 0.55 * ref) & (L < 1.25 * ref)).astype(np.float32)   # exclut cheveux sombres / sourcils / bouche sombre
+    ref = np.median(L[face > 0.9]); skin = ((L > 0.55 * ref)).astype(np.float32)   # exclut cheveux sombres / sourcils / bouche sombre
     ex = np.ones((H, W), np.float32)
     def hole(idx, d, sg):
         m = np.zeros((H, W), np.uint8); cv2.fillConvexPoly(m, cv2.convexHull(P[idx].astype(np.int32)), 1); m = cv2.dilate(m, np.ones((d, d), np.uint8)); return 1 - cv2.GaussianBlur(m.astype(np.float32), (0, 0), sg)
