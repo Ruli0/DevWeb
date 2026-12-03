@@ -79,7 +79,7 @@
     sky.bulbs = []; const bm = mat(bulbTex(), null, { lit: 0 });
     for (const x of [-1.85, 1.85]) { mesh(D, new THREE.CylinderGeometry(0.07, 0.09, 4.2, 8), mat(trunkTex(), null, { lit: 1, rim: 1.2 }), x, 0.9, -1.1, 0, 0, 0, false); }
     function garland(z, y0, sag, span, n, seed) { const r = rng(seed); let prev = null; const wire = mat(null, [22, 14, 30], { lit: 0 }); for (let i = 0; i <= n; i++) { const u = i / n, x = -span + 2 * span * u, y = y0 - sag * Math.sin(Math.PI * u); if (prev) { const dx = x - prev[0], dy = y - prev[1], L = Math.hypot(dx, dy); mesh(D, new THREE.BoxGeometry(L, 0.012, 0.012), wire, (x + prev[0]) / 2, (y + prev[1]) / 2, z, 0, 0, Math.atan2(dy, dx), false); } prev = [x, y]; }
-      for (let i = 0; i <= n * 2; i++) { const u = i / (n * 2), x = -span + 2 * span * u, y = y0 - sag * Math.sin(Math.PI * u) - 0.07; const b = plane(D, 0.3, 0.3, bm, x, y, z + 0.01); sky.bulbs.push({ b, ph: r() }); } }
+      for (let i = 0; i <= n * 2; i++) { const u = i / (n * 2), x = -span + 2 * span * u, y = y0 - sag * Math.sin(Math.PI * u) - 0.07; const b = plane(D, 0.22, 0.22, bm, x, y, z + 0.01); sky.bulbs.push({ b, ph: r() }); } }
     garland(-1.1, 2.6, 0.55, 1.85, 8, 1); garland(-2.4, 1.78, 0.34, 2.4, 9, 2); garland(-4.2, 2.35, 0.5, 4.2, 11, 3);
     // bar : étagère + bouteilles derrière, torches tiki, lanterne
     const shelfZ = -1.35, wood = mat(null, [74, 44, 34], { lit: 1 });

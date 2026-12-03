@@ -45,6 +45,13 @@ def run(n):
     m = cv2.GaussianBlur(m, (0, 0), 1.0); mb = (m > 150).astype(np.uint8); mb = cv2.erode(mb, np.ones((3, 3), np.uint8))
     # étalement des couleurs hors masque (plus proche pixel valide)
     idx = ndi.distance_transform_edt(mb == 0, return_distances=False, return_indices=True); sm = col[idx[0], idx[1]]
+    if n == 'lewis':   # retire les montures peintes (remplacées par une vraie géométrie fine)
+        LENS = [(130, 323), (142, 316), (210, 314), (232, 320), (239, 334), (236, 352), (224, 378), (205, 389), (165, 388), (142, 372), (129, 345)]
+        band = np.zeros((TH, TW), np.uint8)
+        for poly in (LENS, [(511 - x, y) for x, y in LENS]): cv2.polylines(band, [np.array(poly, np.int32)], True, 255, 11)
+        cv2.line(band, (232, 330), (280, 330), 255, 11); cv2.line(band, (96, 326), (132, 326), 255, 12); cv2.line(band, (380, 326), (415, 326), 255, 12)
+        dd = np.abs(sm.astype(int) - cv2.medianBlur(sm, 13).astype(int)).sum(2); gm = ((dd > 18) & (band > 0)).astype(np.uint8) * 255
+        gm = cv2.dilate(gm, np.ones((3, 3), np.uint8)); sm = cv2.inpaint(sm, gm, 4, cv2.INPAINT_TELEA)
     alpha = cv2.GaussianBlur((mb * 255).astype(np.uint8), (0, 0), 0.8)
     # landmarks -> texels / espace tête
     def toX(p):  # px portrait -> (X,Y) tête

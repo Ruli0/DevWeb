@@ -6,7 +6,7 @@ window.LP = (function () {
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
   const U = {
     uGrid: { value: new THREE.Vector2(W * Q.grid * 0.5, H * Q.grid * 0.5) },
-    uKeyDir: { value: new THREE.Vector3(0.42, 0.5, 0.75).normalize() }, uKeyCol: { value: new THREE.Vector3(0.78, 0.60, 0.46) },
+    uKeyDir: { value: new THREE.Vector3(0.42, 0.5, 0.75).normalize() }, uKeyCol: { value: new THREE.Vector3(0.72, 0.60, 0.50) },
     uFillDir: { value: new THREE.Vector3(-0.7, 0.1, 0.5).normalize() }, uFillCol: { value: new THREE.Vector3(0.20, 0.17, 0.30) },
     uAmb: { value: new THREE.Vector3(0.50, 0.42, 0.50) }, uAmb2: { value: new THREE.Vector3(0.34, 0.26, 0.36) },
     uRimDir: { value: new THREE.Vector3(0.55, 0.35, -0.75).normalize() }, uRimCol: { value: new THREE.Vector3(1.0, 0.55, 0.22) },

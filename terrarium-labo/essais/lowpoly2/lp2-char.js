@@ -33,14 +33,18 @@
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
   }
   const LAP = [[0.060, 0.412], [0.150, 0.392], [0.142, 0.342], [0.212, 0.322], [0.172, 0.168], [0.052, 0.036]];
-  const COL = [[0.045, 0.418], [0.088, 0.424], [0.128, 0.356], [0.066, 0.372]];
-  function extruded(poly, side, wd, o) {   // forme (x>0) miroir si side<0, extrudée, plaquée sur le torse
-    const sh = new THREE.Shape(); poly.forEach((p, i) => { const x = side * p[0]; i ? sh.lineTo(x, p[1]) : sh.moveTo(x, p[1]); });
-    const g = new THREE.ExtrudeGeometry(sh, { depth: o.depth, bevelEnabled: true, bevelThickness: o.bev, bevelSize: o.bev, bevelSegments: 1, curveSegments: 1 });
-    const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); p.setZ(i, z + frontZ(x, y, wd) + o.lift + (o.roll || 0) * clamp((Math.abs(x) - 0.05) / 0.14, 0, 1)); uv.setXY(i, tu(x), tv(y)); }
-    g.computeVertexNormals(); const nn = g.attributes.normal; let pz = 0, nz = 0; for (let i = 0; i < nn.count; i++) { const z = nn.getZ(i); if (z > 0.5) pz++; else if (z < -0.5) nz++; }
-    if (nz > pz) { const P = g.attributes.position, UV = g.attributes.uv; for (let i = 0; i < P.count; i += 3) { for (const A of [P, UV]) { const x = A.getX(i + 1), y = A.getY(i + 1), z = A.itemSize > 2 ? A.getZ(i + 1) : 0; A.setX(i + 1, A.getX(i + 2)); A.setY(i + 1, A.getY(i + 2)); if (A.itemSize > 2) A.setZ(i + 1, A.getZ(i + 2)); A.setX(i + 2, x); A.setY(i + 2, y); if (A.itemSize > 2) A.setZ(i + 2, z); } } g.computeVertexNormals(); }
-    return g;
+  const COL = [[0.046, 0.418], [0.080, 0.408], [0.104, 0.350], [0.062, 0.364]];
+  function flap(poly, side, wd, o) {   // plaque polygonale subdivisée, posée sur le torse (z = surface + décalage + relevé), avec jupe sur le contour
+    const P = poly.map(p => new THREE.Vector2(side * p[0], p[1])); const tri = THREE.ShapeUtils.triangulateShape(P.slice(), []); const pos = [], uv = []; const Z = (x, y, up) => frontZ(x, y, wd) + up + (o.roll || 0) * clamp((Math.abs(x) - 0.05) / 0.14, 0, 1);
+    const push = (A, B, C, up, flipTo) => { let a = A, b = B, c = C; const za = Z(a.x, a.y, up), zb = Z(b.x, b.y, up), zc = Z(c.x, c.y, up); const nz = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x); if (nz < 0) { const t = b; b = c; c = t; } for (const v of [a, b, c]) { pos.push(v.x, v.y, Z(v.x, v.y, up)); uv.push(tu(v.x), tv(v.y)); } };
+    const sub = (a, b, c, d) => { const ab = a.distanceTo(b), bc = b.distanceTo(c), ca = c.distanceTo(a), m = Math.max(ab, bc, ca); if (m < 0.024 || d > 5) { push(a, b, c, o.lift); return; } if (ab === m) { const mm = a.clone().add(b).multiplyScalar(0.5); sub(a, mm, c, d + 1); sub(mm, b, c, d + 1); } else if (bc === m) { const mm = b.clone().add(c).multiplyScalar(0.5); sub(a, b, mm, d + 1); sub(a, mm, c, d + 1); } else { const mm = c.clone().add(a).multiplyScalar(0.5); sub(a, b, mm, d + 1); sub(mm, b, c, d + 1); } };
+    for (const t of tri) sub(P[t[0]], P[t[1]], P[t[2]], 0);
+    // jupe
+    const cen = P.reduce((s, p) => s.add(p), new THREE.Vector2()).multiplyScalar(1 / P.length);
+    for (let i = 0; i < P.length; i++) { const A = P[i], B = P[(i + 1) % P.length], n = Math.max(1, Math.ceil(A.distanceTo(B) / 0.024)); for (let k = 0; k < n; k++) { const p0 = A.clone().lerp(B, k / n), p1 = A.clone().lerp(B, (k + 1) / n); const out = new THREE.Vector2((p0.x + p1.x) / 2 - cen.x, (p0.y + p1.y) / 2 - cen.y);
+      const q = [[p0, o.lift], [p1, o.lift], [p1, -0.004], [p0, -0.004]]; const pv = q.map(([p, u]) => new THREE.Vector3(p.x, p.y, Z(p.x, p.y, u))); const tris = [[0, 1, 2], [0, 2, 3]];
+      for (const t of tris) { let [a, b, c] = t.map(j => pv[j]); const nrm = b.clone().sub(a).cross(c.clone().sub(a)); if (nrm.x * out.x + nrm.y * out.y < 0) { const tmp = b; b = c; c = tmp; } for (const v of [a, b, c]) { pos.push(v.x, v.y, v.z); uv.push(tu(v.x), tv(v.y)); } } } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); return g;
   }
   function torsoTex(S) {
     const c = canvas(512, 512), g = c.getContext('2d'); const X = (m) => 256 + m * (512 / PER), Yp = (y) => (YT - y) * (512 / (YT - YB));
@@ -49,7 +53,7 @@
     // ligne d'ouverture + chemise / gilet
     const poly = (pts, fill) => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(X(p[0]), Yp(p[1])) : g.moveTo(X(p[0]), Yp(p[1]))); g.closePath(); g.fillStyle = fill; g.fill(); };
     const vshirt = [[-0.075, 0.44], [0.075, 0.44], [0.0, 0.032]];
-    for (const sgn of [-1, 1]) { g.save(); g.shadowColor = 'rgba(0,0,0,0.6)'; g.shadowBlur = 8; g.shadowOffsetX = 4000; g.shadowOffsetY = 3; g.translate(-4000, 0); poly(LAP.map(p => [sgn * p[0], p[1]]), rgb(S.suit)); g.restore(); }
+    for (const sgn of [-1, 1]) { g.save(); g.shadowColor = 'rgba(0,0,0,0.38)'; g.shadowBlur = 8; g.shadowOffsetX = 4000; g.shadowOffsetY = 3; g.translate(-4000, 0); poly(LAP.map(p => [sgn * p[0], p[1]]), rgb(S.suit)); g.restore(); }
     const sg = g.createLinearGradient(0, Yp(0.43), 0, Yp(0.03)); sg.addColorStop(0, rgb(S.shirt, -8)); sg.addColorStop(1, rgb(S.shirt, -40)); poly(vshirt, sg);
     if (S.vest) { const vp = [[-0.082, 0.262], [-0.0, 0.03], [0.082, 0.262], [0.07, 0.262]]; poly([[-0.092, 0.262], [0, 0.026], [0.092, 0.262]], rgb(S.vest, 4)); g.fillStyle = rgb(S.stripe, 0, 0.85); for (let m = -0.1; m < 0.1; m += 0.0235) g.fillRect(X(m) - 0.7, Yp(0.26), 1.4, Yp(0.03) - Yp(0.26)); poly([[-0.04, 0.262], [0, 0.20], [0.04, 0.262]], rgb(S.shirt, -10)); }
     // ombre interne de l'ouverture
@@ -60,7 +64,7 @@
     if (S.pocketSq) { poly([[0.130, 0.164], [0.150, 0.208], [0.170, 0.178], [0.188, 0.212], [0.200, 0.164]], rgb(S.pocketSq)); g.strokeStyle = rgb(S.pocketSq, -50, 0.8); g.lineWidth = 1; g.stroke(); }
     return tex(c);
   }
-  function lapelTex(S) { const c = canvas(512, 512), g = c.getContext('2d'); const X = (m) => 256 + m * (512 / PER); g.fillStyle = rgb(S.suit, 12); g.fillRect(0, 0, 512, 512); g.fillStyle = rgb(S.stripe, 8, S.stripeA * 0.9); for (let m = -0.7; m < 0.7; m += 0.0235) g.fillRect(X(m) - 0.9, 0, 1.8, 512); return tex(c); }
+  function lapelTex(S) { const c = canvas(512, 512), g = c.getContext('2d'); const X = (m) => 256 + m * (512 / PER); g.fillStyle = rgb(S.suit, 5); g.fillRect(0, 0, 512, 512); g.fillStyle = rgb(S.stripe, 0, S.stripeA * 0.85); for (let m = -0.7; m < 0.7; m += 0.0235) g.fillRect(X(m) - 0.9, 0, 1.8, 512); return tex(c); }
   function sleeveTex(S) { const c = canvas(128, 64), g = c.getContext('2d'); g.fillStyle = rgb(S.suit, 4); g.fillRect(0, 0, 128, 64); g.fillStyle = rgb(S.stripe, 0, S.stripeA); for (let i = 0; i < 16; i++) g.fillRect(i * 8 + 3, 0, 1.6, 64); return tex(c, { repeat: true }); }
   function tieTex(S) { const c = canvas(64, 256), g = c.getContext('2d'); g.fillStyle = rgb(S.tie); g.fillRect(0, 0, 64, 256); const gr = g.createLinearGradient(0, 0, 64, 0); gr.addColorStop(0, 'rgba(255,255,255,0.14)'); gr.addColorStop(0.5, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.25)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 256);
     if (S.dots !== S.tie) { g.fillStyle = rgb(S.dots); for (let y = 6; y < 256; y += 14) for (let x = 5 + ((y / 14) & 1) * 7; x < 64; x += 14) { g.beginPath(); g.arc(x, y, 2.4, 0, 7); g.fill(); } }
@@ -155,16 +159,23 @@
     }
     A.headGeo.attributes.position.needsUpdate = true;
   }
-  function glassesBuild(Hd, hd) {   // lunettes de Lewis en géométrie fine (cadre extrudé) calées sur les yeux
-    const gm = mat(null, [255, 0, 255], { spec: 0.6, double: true, lit: 0 });
-    const lens = (cx, cy) => { const w = 0.050, h = 0.036, r = 0.011; const sh = new THREE.Shape(); sh.moveTo(-w + r, -h); sh.lineTo(w - r, -h); sh.quadraticCurveTo(w, -h, w, -h + r); sh.lineTo(w, h - r); sh.quadraticCurveTo(w, h, w - r, h); sh.lineTo(-w + r, h); sh.quadraticCurveTo(-w, h, -w, h - r); sh.lineTo(-w, -h + r); sh.quadraticCurveTo(-w, -h, -w + r, -h);
-      const t = 0.0032, w2 = w - t, h2 = h - t, r2 = r - 0.002, ho = new THREE.Path(); ho.moveTo(-w2 + r2, -h2); ho.lineTo(w2 - r2, -h2); ho.quadraticCurveTo(w2, -h2, w2, -h2 + r2); ho.lineTo(w2, h2 - r2); ho.quadraticCurveTo(w2, h2, w2 - r2, h2); ho.lineTo(-w2 + r2, h2); ho.quadraticCurveTo(-w2, h2, -w2, h2 - r2); ho.lineTo(-w2, -h2 + r2); ho.quadraticCurveTo(-w2, -h2, -w2 + r2, -h2); sh.holes.push(ho);
-      const g = new THREE.ExtrudeGeometry(sh, { depth: 0.003, bevelEnabled: false, curveSegments: 3 }); g.translate(cx, cy, 0); return g; };
+  const LENS = [[130, 323], [142, 316], [210, 314], [232, 320], [239, 334], [236, 352], [224, 378], [205, 389], [165, 388], [142, 372], [129, 345]];
+  function glassesBuild(Hd, hd, A) {   // lunettes de Lewis : cadre extrudé fin qui épouse le relief du visage + pont + branches
+    const gm = mat(null, [188, 192, 204], { spec: 0.9 }), base = A.headBase, Hs = 0.0046; const grid = new Map();
+    for (let i = 0; i < hd.nv; i++) grid.set(Math.round((base[i * 3] + hd.XW) / Hs) + ',' + Math.round((base[i * 3 + 1] - hd.YMIN) / Hs), base[i * 3 + 2]);
+    const zAt = (x, y) => { const fx = (x + hd.XW) / Hs, fy = (y - hd.YMIN) / Hs, i = Math.floor(fx), j = Math.floor(fy), tx = fx - i, ty = fy - j; const g = (a, b) => { const v = grid.get(a + ',' + b); return v == null ? 0 : v; }; return (g(i, j) * (1 - tx) + g(i + 1, j) * tx) * (1 - ty) + (g(i, j + 1) * (1 - tx) + g(i + 1, j + 1) * tx) * ty; };
+    const X = (px) => -hd.XW + px / hd.TW * 2 * hd.XW, Yq = (py) => hd.YMAX - py / hd.TH * (hd.YMAX - hd.YMIN);
     const grp = new THREE.Group(); Hd.add(grp);
-    const zf = 0.118; const cl = (hd.eyeL[0] + hd.eyeR[0]) / 2;
-    mesh(grp, lens(hd.eyeL[0], hd.eyeL[1] - 0.002), gm, 0, 0, zf, 0, 0, 0, true); mesh(grp, lens(hd.eyeR[0], hd.eyeR[1] - 0.002), gm, 0, 0, zf, 0, 0, 0, true);
-    mesh(grp, cbox(0.026, 0.004, 0.004), gm, 0, hd.eyeL[1] + 0.012, zf + 0.002, 0, 0, 0, true);   // pont
-    for (const s of [-1, 1]) mesh(grp, cbox(0.003, 0.003, 0.11), gm, s * 0.098, hd.eyeL[1] + 0.012, zf - 0.055, 0, 0, 0, true);   // branches
+    for (const mirror of [false, true]) {
+      const pts = LENS.map(([x, y]) => [X(mirror ? 511 - x : x), Yq(y)]); if (mirror) pts.reverse(); const sh = new THREE.Shape(); pts.forEach((p, i) => i ? sh.lineTo(p[0], p[1]) : sh.moveTo(p[0], p[1]));
+      const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length, cy = pts.reduce((s, p) => s + p[1], 0) / pts.length, ho = new THREE.Path(); pts.slice().reverse().forEach((p, i) => { const q = [cx + (p[0] - cx) * 0.915, cy + (p[1] - cy) * 0.875]; i ? ho.lineTo(q[0], q[1]) : ho.moveTo(q[0], q[1]); }); sh.holes.push(ho);
+      const g = new THREE.ExtrudeGeometry(sh, { depth: 0.0022, bevelEnabled: false }); const P = g.attributes.position; for (let i = 0; i < P.count; i++) P.setZ(i, P.getZ(i) + zAt(P.getX(i), P.getY(i)) + 0.006); g.computeVertexNormals();
+      mesh(grp, g, mat(null, [150, 146, 146], { spec: 1.0, double: true, lit: 0.5 }), 0, 0, 0, 0, 0, 0, true);
+      // branche : de l'angle externe vers l'oreille
+      const ox = X(mirror ? 511 - 129 : 129), oy = Yq(330), oz = zAt(ox, oy) + 0.007; const s = mirror ? 1 : -1;
+      const rod = mesh(grp, new THREE.BoxGeometry(0.0035, 0.0035, 0.10), mat(null, [150, 146, 146], { spec: 0.8, lit: 0.5 }), ox + s * 0.006, oy, oz - 0.05, 0, s * -0.1, 0, true);
+    }
+    const bz = zAt(0, Yq(330)) + 0.008; mesh(grp, new THREE.BoxGeometry(0.018, 0.0045, 0.0045), mat(null, [150, 146, 146], { spec: 1.0, lit: 0.5 }), 0, Yq(333), bz, 0, 0, 0, true);
     return grp;
   }
   const cbox = (w, h, d) => new THREE.BoxGeometry(w, h, d);
@@ -194,10 +205,10 @@
   // ---------------- personnage ----------------
   function buildChar(key) {
     const S = SPEC[key], root = new THREE.Group(), T = new THREE.Group(); root.add(T); const A = { key, S, root, T }; const t0 = LP.TRIS; const wd = S.wide;
-    const skin = ASSETS[key].head.skin, mSkin = mat(null, skin, { spec: 0.05 }), mJ = mat(torsoTex(S), null, { spec: 0.06 }), mL = mat(lapelTex(S), [255, 255, 255], { spec: 0.18 }), mS = mat(sleeveTex(S), null, { spec: 0.06 }), mShirt = mat(null, S.shirt, { spec: 0.05 });
+    const skin = ASSETS[key].head.skin, mSkin = mat(null, skin, { spec: 0.05 }), mJ = mat(torsoTex(S), null, { spec: 0.06 }), mL = mat(lapelTex(S), [236, 236, 240], { spec: 0.08, double: true }), mS = mat(sleeveTex(S), null, { spec: 0.06 }), mShirt = mat(null, S.shirt, { spec: 0.05 }), mShirtD = mat(null, S.shirt, { spec: 0.05, double: true });
     mesh(T, torsoGeo(wd), mJ, 0, 0, 0, 0, 0, 0, true);
-    for (const sd of [-1, 1]) mesh(T, extruded(LAP, sd, wd, { depth: 0.006, bev: 0.0045, lift: 0.003, roll: 0.012 }), mL, 0, 0, 0, 0, 0, 0, true);
-    for (const sd of [-1, 1]) mesh(T, extruded(COL, sd, wd, { depth: 0.006, bev: 0.003, lift: 0.002, roll: 0.0 }), mShirt, 0, 0.0, 0.008, 0, 0, 0, true);
+    for (const sd of [-1, 1]) mesh(T, flap(LAP, sd, wd, { lift: 0.011, roll: 0.012 }), mL, 0, 0, 0, 0, 0, 0, true);
+    for (const sd of [-1, 1]) mesh(T, flap(COL, sd, wd, { lift: 0.010, roll: 0.0 }), mShirtD, 0, 0.0, 0.008, 0, 0, 0, true);
     mesh(T, tieGeo(wd, S), mat(tieTex(S), null, { spec: 0.25 }), 0, 0, 0, 0, 0, 0, true);
     const knot = mesh(T, new THREE.SphereGeometry(0.030, 8, 6), mat(tieTex(S), null, { spec: 0.2 }), 0, 0.385, 0.076, 0, 0, 0, true); knot.scale.set(0.95, 0.75, 0.7);
     const btn = mat(null, [26, 22, 22], { spec: 0.6 }); for (const y of S.vest ? [0.15, 0.08, 0.01] : [0.02, -0.05]) mesh(T, new THREE.CylinderGeometry(0.0095, 0.0095, 0.006, 8), btn, S.vest ? 0.0 : 0.0, y, frontZ(0, y, wd) + 0.008, Math.PI / 2, 0, 0, true);
@@ -220,7 +231,7 @@
     }
     // tête
     const piv = new THREE.Group(); piv.position.set(0, 0.47, 0); T.add(piv); A.pivot = piv; const Hd = new THREE.Group(); Hd.position.set(0, 0.13, 0.02); Hd.scale.setScalar(HS); piv.add(Hd); A.head = Hd;
-    buildHead(A, key, S); if (key === 'L') A.glasses = glassesBuild(Hd, ASSETS[key].head);
+    buildHead(A, key, S); if (key === 'L') A.glasses = glassesBuild(Hd, ASSETS[key].head, A);
     A.tris = LP.TRIS - t0; return A;
   }
 
@@ -231,13 +242,13 @@
   const POSES = {
     rest: { lean: 0, yaw: 0, roll: 0, shrug: 0, head: [0, 0, 0], R: REST, L: 'mir' },
     joined: { lean: 0.02, yaw: 0, roll: 0, shrug: 0, head: [0.02, 0, 0], R: { t: [0.050, 0.095, 0.46], p: [0.8, -0.5, -0.1], pn: [-1, -0.25, 0.1], h: 'clasp' }, L: { t: [-0.050, 0.082, 0.44], p: [-0.8, -0.5, -0.1], pn: [1, -0.2, 0.1], h: 'clasp' } },
-    explain: { lean: 0.03, yaw: -0.05, roll: 0, shrug: 0, head: [0, 0.05, 0.03], R: { t: [0.46, 0.46, 0.32], p: [0.6, -1, -0.3], pn: [-0.3, 0.8, 0.5], h: 'open' }, L: 'mir' },
-    explain2: { lean: 0.05, yaw: 0, roll: 0, shrug: 0, head: [0.03, 0, -0.03], R: { t: [0.45, 0.38, 0.40], p: [0.7, -1, -0.2], pn: [-0.7, 0.4, 0.5], h: 'open' }, L: { t: [-0.45, 0.35, 0.38], p: [-0.7, -1, -0.2], pn: [0.7, 0.4, 0.5], h: 'open' } },
-    chin: { lean: 0.05, yaw: 0.04, roll: 0.02, shrug: 0, head: [0.07, -0.08, -0.08], R: { t: [0.07, 0.49, 0.20], p: [0.5, -1, 0.1], pn: [-0.6, 0.2, -0.6], h: 'fist' }, L: { t: [0.15, 0.13, 0.34], p: [-0.2, -1, 0.1], pn: [-0.4, 0.4, -0.5], h: 'rel' } },
-    shrug: { lean: 0, yaw: 0, roll: 0.03, shrug: 1, head: [0, 0, 0.1], R: { t: [0.60, 0.20, 0.34], p: [0.2, -1, -0.2], pn: [-0.1, 1, 0.3], h: 'open' }, L: 'mir' },
+    explain: { lean: 0.03, yaw: -0.05, roll: 0, shrug: 0, head: [0, 0.05, 0.03], R: { t: [0.34, 0.52, 0.40], p: [0.6, -1, -0.3], pn: [-0.3, 0.8, 0.5], h: 'open' }, L: 'mir' },
+    explain2: { lean: 0.05, yaw: 0, roll: 0, shrug: 0, head: [0.03, 0, -0.03], R: { t: [0.30, 0.44, 0.44], p: [0.7, -1, -0.2], pn: [-0.7, 0.4, 0.5], h: 'open' }, L: { t: [-0.30, 0.42, 0.42], p: [-0.7, -1, -0.2], pn: [0.7, 0.4, 0.5], h: 'open' } },
+    chin: { lean: 0.05, yaw: 0.04, roll: 0.02, shrug: 0, head: [0.07, -0.08, -0.08], R: { t: [0.05, 0.41, 0.20], p: [0.6, -1, 0.1], pn: [-0.5, 0.3, -0.7], h: 'fist' }, L: { t: [0.15, 0.13, 0.34], p: [-0.2, -1, 0.1], pn: [-0.4, 0.4, -0.5], h: 'rel' } },
+    shrug: { lean: 0, yaw: 0, roll: 0.03, shrug: 1, head: [0, 0, 0.1], R: { t: [0.44, 0.24, 0.40], p: [0.3, -1, -0.2], pn: [-0.1, 1, 0.3], h: 'open' }, L: 'mir' },
     crossed: { lean: -0.02, yaw: 0, roll: 0, shrug: 0, head: [-0.02, 0.05, 0.04], R: { t: [-0.20, 0.17, 0.25], p: [0.4, -1, 0.1], pn: [0.2, -0.6, -0.8], h: 'rel' }, L: { t: [0.22, 0.225, 0.31], p: [-0.2, -1, 0.1], pn: [-0.2, -0.5, -0.8], h: 'fist' } },
     lean: { lean: 0.2, yaw: 0, roll: 0, shrug: 0, head: [-0.1, 0, 0], R: { t: [0.40, 0.05, 0.52], p: [0.8, -0.6, -0.2], pn: [0, -1, 0], h: 'flat' }, L: 'mir' },
-    point: { lean: 0.06, yaw: -0.06, roll: 0, shrug: 0, head: [0, 0.07, -0.04], R: { t: [0.32, 0.38, 0.56], p: [0.7, -0.7, -0.2], pn: [-0.8, -0.5, 0], h: 'point' }, L: { t: [-0.06, 0.09, 0.42], p: [-0.8, -0.5, -0.1], pn: [0.8, -0.3, 0.2], h: 'fist' } },
+    point: { lean: 0.06, yaw: -0.06, roll: 0, shrug: 0, head: [0, 0.07, -0.04], R: { t: [0.26, 0.40, 0.56], p: [0.7, -0.7, -0.2], pn: [-0.8, -0.5, 0], h: 'point' }, L: { t: [-0.06, 0.09, 0.42], p: [-0.8, -0.5, -0.1], pn: [0.8, -0.3, 0.2], h: 'fist' } },
     chest: { lean: 0, yaw: 0, roll: 0, shrug: 0.3, head: [-0.06, 0, 0.05], R: { t: [-0.10, 0.20, 0.20], p: [0.8, -0.6, -0.4], pn: [0.2, -0.2, -1], h: 'flat' }, L: { t: [-0.31, 0.05, 0.40], p: [-0.8, -0.6, -0.2], pn: [0, -1, 0], h: 'rel' } },
     proud: { lean: -0.04, yaw: 0, roll: 0, shrug: 0, head: [-0.03, 0, 0.06], R: { t: [0.050, 0.095, 0.46], p: [0.8, -0.5, -0.1], pn: [-1, -0.25, 0.1], h: 'clasp' }, L: { t: [-0.050, 0.082, 0.44], p: [-0.8, -0.5, -0.1], pn: [1, -0.2, 0.1], h: 'clasp' } },
   };
@@ -266,5 +277,5 @@
       applyHand(o.hand, s, a);
     }
   }
-  LP.Char = { SPEC, buildChar, resolve, blend, applyPose, composeFace, morphHead, HS };
+  LP.Char = { torsoTex, SPEC, buildChar, resolve, blend, applyPose, composeFace, morphHead, HS };
 })();

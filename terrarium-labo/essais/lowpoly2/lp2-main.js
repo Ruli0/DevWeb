@@ -3,7 +3,7 @@
 (function () {
   const { W, H, Q, clamp, mat, mesh, rng } = LP; const C = LP.Char;
   let renderer, rt, scene, camera, postScene, postCam, postMat, PLAN, SK; const CH = {}; let sparkles = [], SEQ = {}, FRAMEI = 0;
-  const TRIO = { M: { x: -0.36, z: -0.04, yaw: 0.22 }, O: { x: 0, z: 0.10, yaw: 0 }, L: { x: 0.36, z: -0.04, yaw: -0.22 } };
+  const TRIO = { M: { x: -0.40, z: -0.10, yaw: 0.2 }, O: { x: 0, z: 0.08, yaw: 0 }, L: { x: 0.40, z: -0.10, yaw: -0.2 } };
   function buildSeq() {
     SEQ = { M: [{ t: -1, name: 'rest' }], O: [{ t: -1, name: 'rest' }], L: [{ t: -1, name: 'rest' }] };
     for (const l of PLAN.lignes) { const cut = Math.max(0, l.t0 - 0.13); l.poses.forEach(([f, n], k) => SEQ[l.qui].push({ t: k === 0 ? cut + 0.22 : l.t0 + f * l.d, name: n })); }
@@ -51,20 +51,20 @@
     const B = [0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22, 3, 35, 11, 43, 1, 33, 9, 41, 51, 19, 59, 27, 49, 17, 57, 25, 15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23, 61, 29, 53, 21];
     const bd = new Uint8Array(64 * 4); B.forEach((v, i) => { const x = Math.round((v + 0.5) / 64 * 255); bd[i * 4] = bd[i * 4 + 1] = bd[i * 4 + 2] = x; bd[i * 4 + 3] = 255; });
     const bt = new THREE.DataTexture(bd, 8, 8, THREE.RGBAFormat); bt.magFilter = bt.minFilter = THREE.NearestFilter; bt.wrapS = bt.wrapT = THREE.RepeatWrapping; bt.needsUpdate = true;
-    postMat = new THREE.ShaderMaterial({ uniforms: { tDiffuse: { value: rt.texture }, tBayer: { value: bt }, uLev: { value: new THREE.Vector3(...Q.levels) }, uAmt: { value: Q.dither }, uGrain: { value: Q.grain }, uSeed: { value: 0 } },
+    postMat = new THREE.ShaderMaterial({ uniforms: { tDiffuse: { value: rt.texture }, tBayer: { value: bt }, uLev: { value: new THREE.Vector3(...Q.levels) }, uAmt: { value: Q.dither }, uGrain: { value: Q.grain }, uSeed: { value: 0 }, uAura: { value: 0 } },
       vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }',
-      fragmentShader: `uniform sampler2D tDiffuse, tBayer; uniform vec3 uLev; uniform float uAmt, uGrain, uSeed; varying vec2 vUv;
+      fragmentShader: `uniform sampler2D tDiffuse, tBayer; uniform vec3 uLev; uniform float uAmt, uGrain, uSeed, uAura; varying vec2 vUv;
 float hash(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233))+uSeed*1.7)*43758.5453); }
 void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb;
   c = pow(c, vec3(0.92)); c = clamp((c-0.5)*1.08+0.5, 0.0, 1.0); float l = dot(c, vec3(0.3,0.5,0.2)); c = mix(vec3(l), c, 1.12); c += vec3(0.02,0.0,-0.015)*(1.0-l);
-  vec2 q = vUv-0.5; c *= 1.0 - 0.38*dot(q,q)*1.6;
+  vec2 q = vUv-0.5; c *= 1.0 - 0.38*dot(q,q)*1.6; vec2 qa=(vUv-vec2(0.5,0.60))*vec2(1.0,0.62); c += vec3(1.0,0.74,0.40)*uAura*pow(max(1.0-length(qa)*1.7,0.0),2.0)*0.42;
   float b = texture2D(tBayer, gl_FragCoord.xy/8.0).r; vec3 L = uLev-1.0; c += (hash(gl_FragCoord.xy)-0.5)*uGrain;
   c = floor(c*L + 0.5 + (b-0.5)*uAmt)/L; gl_FragColor = vec4(c,1.0); }` });
     postScene = new THREE.Scene(); postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMat));
     window.TRIS_CHARS = { M: CH.M.tris, O: CH.O.tris, L: CH.L.tris }; window.pret = true; return true;
   }
   function frame(t0, ov) {
-    ov = ov || {}; const T = Math.min(t0, PLAN.freeze), T8 = Math.floor(T * 8) / 8, T4 = Math.floor(T * 4) / 4; FRAMEI = Math.round(t0 * 30);
+    ov = ov || {}; const T = Math.min(t0, PLAN.freeze), T8 = Math.floor(T * 8) / 8, T4 = Math.floor(T * 4) / 4; FRAMEI = Math.round(T * 30);
     let shot = PLAN.plans[0]; for (const p of PLAN.plans) if (T >= p.t0) shot = p; if (ov.shot) shot = ov.shot; const trio = shot.qui === 'trio';
     const line = shot.ligne ? PLAN.lignes[shot.ligne - 1] : null;
     for (const k of ['M', 'O', 'L']) {
@@ -83,7 +83,7 @@ void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb;
       C.composeFace(A, st); C.morphHead(A, st);
     }
     // caméra : frontale, poussée douce, un coup sec à l'impact
-    const u = clamp((T - shot.t0) / Math.max(0.1, shot.t1 - shot.t0), 0, 1), dist = shot.d * Q.dk * (1 - shot.push * ease(u)); let shake = 0;
+    const u = clamp((T - shot.t0) / Math.max(0.1, shot.t1 - shot.t0), 0, 1), dist = shot.d * (trio ? Q.dkTrio : Q.dk) * (1 - shot.push * ease(u)); let shake = 0;
     const ti = T - PLAN.impact; if (ti >= 0 && ti < 0.5 && shot.ligne === 9) shake = Math.sin(ti * 60) * 0.03 * (1 - ti / 0.5);
     const yaw = shot.yaw * Math.PI / 180, ty = trio ? Q.tyTrio : Q.ty, cy = (trio ? Q.cyTrio : Q.cy) + shake, tz = trio ? 0.03 : 0;
     if (ov.cam) { camera.position.set(ov.cam[0], ov.cam[1], ov.cam[2]); camera.lookAt(ov.cam[3], ov.cam[4], ov.cam[5]); camera.fov = ov.cam[6] || Q.fov; camera.updateProjectionMatrix(); }
@@ -95,10 +95,10 @@ void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb;
     SK.bulbs.forEach(b => { const on = ((Math.floor(T * 3 + b.ph * 5) + (b.ph > 0.7 ? 1 : 0)) % 4) !== 3; b.b.scale.setScalar(on ? 1 : 0.78); });
     sparkles.forEach(q => { q.visible = false; });
     if (trio && !ov.who) { const ks = ['M', 'O', 'L']; sparkles.forEach((q, i) => { const k = ks[i % 3], A = CH[k], t = T - (PLAN.trio + [0.9, 1.15, 1.4][i % 3] + (i >= 3 ? 1.0 : 0)); if (t > 0 && t < 0.5) { const s = [0.3, 0.8, 1, 0.8, 0.4][Math.min(4, Math.floor(t / 0.1))]; q.visible = true; q.scale.setScalar(s * 1.1); q.position.set(TRIO[k].x + (i % 2 ? 0.07 : -0.07), 0.56, TRIO[k].z + 0.2); q.quaternion.copy(camera.quaternion); } }); }
-    postMat.uniforms.uSeed.value = (FRAMEI % 97) * 0.37;
+    postMat.uniforms.uSeed.value = (FRAMEI % 97) * 0.37; postMat.uniforms.uAura.value = trio ? clamp((T - PLAN.trio - 0.6) / 1.4, 0, 1) : 0;
     renderer.setRenderTarget(rt); renderer.setClearColor(0x201030, 1); renderer.clear(); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(postScene, postCam);
     return 0;
   }
-  Object.assign(Q, { dk: 0.85, ty: 0.26, cy: 0.62, tyTrio: 0.36, cyTrio: 0.7 }, window.OPTS);
+  Object.assign(Q, { dk: 0.77, dkTrio: 1.02, ty: 0.335, cy: 0.58, tyTrio: 0.66, cyTrio: 0.55 }, window.OPTS);
   window.init = init; window.frame = frame; window.capture = () => renderer.domElement.toDataURL('image/png'); window.CH = CH;
 })();
