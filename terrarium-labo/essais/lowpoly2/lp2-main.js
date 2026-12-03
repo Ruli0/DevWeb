@@ -3,7 +3,7 @@
 (function () {
   const { W, H, Q, clamp, mat, mesh, rng } = LP; const C = LP.Char;
   let renderer, rt, scene, camera, postScene, postCam, postMat, PLAN, SK; const CH = {}; let sparkles = [], SEQ = {}, FRAMEI = 0;
-  const TRIO = { M: { x: -0.40, z: -0.10, yaw: 0.2 }, O: { x: 0, z: 0.08, yaw: 0 }, L: { x: 0.40, z: -0.10, yaw: -0.2 } };
+  const TRIO = { M: { x: -0.37, z: -0.10, yaw: 0.2 }, O: { x: 0, z: 0.08, yaw: 0 }, L: { x: 0.37, z: -0.10, yaw: -0.2 } };
   function buildSeq() {
     SEQ = { M: [{ t: -1, name: 'rest' }], O: [{ t: -1, name: 'rest' }], L: [{ t: -1, name: 'rest' }] };
     for (const l of PLAN.lignes) { const cut = Math.max(0, l.t0 - 0.13); l.poses.forEach(([f, n], k) => SEQ[l.qui].push({ t: k === 0 ? cut + 0.22 : l.t0 + f * l.d, name: n })); }
@@ -99,6 +99,6 @@ void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb;
     renderer.setRenderTarget(rt); renderer.setClearColor(0x201030, 1); renderer.clear(); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(postScene, postCam);
     return 0;
   }
-  Object.assign(Q, { dk: 0.77, dkTrio: 1.02, ty: 0.335, cy: 0.58, tyTrio: 0.66, cyTrio: 0.55 }, window.OPTS);
+  Object.assign(Q, { dk: 0.86, dkTrio: 1.14, ty: 0.30, cy: 0.58, tyTrio: 0.66, cyTrio: 0.55 }, window.OPTS);
   window.init = init; window.frame = frame; window.capture = () => renderer.domElement.toDataURL('image/png'); window.CH = CH;
 })();
