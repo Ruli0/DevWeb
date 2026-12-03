@@ -91,7 +91,7 @@ def run(k):
     # sprite RGBA (S x) : couleur décontaminée de la peau, alpha = masque
     sub = img[by0:by1, bx0:bx1].astype(np.float32); al = mask_all[by0:by1, bx0:bx1]; cl = clean[by0:by1, bx0:bx1].astype(np.float32)
     core_ = (al > 0.55).astype(np.float32)[..., None]; num = cv2.GaussianBlur(sub * core_, (0, 0), 2.0); den = cv2.GaussianBlur(core_, (0, 0), 2.0)[..., None]
-    ext = num / np.maximum(den, 1e-3); rgb = np.where(al[..., None] > 0.55, sub, np.where(den > 0.02, ext, sub)); rgb = np.clip(rgb, 0, 255)
+    ext = num / np.maximum(den, 1e-3); rgb = np.where(al[..., None] > 0.55, sub, np.where(den > 0.02, ext, sub)); rgb = np.clip(rgb, 0, 255); rgb[..., 0] = np.maximum(rgb[..., 0], rgb[..., 2] * 1.05)   # BGR : borne le bleu parasite des franges
     rgb = cv2.resize(rgb, None, fx=S, fy=S, interpolation=cv2.INTER_CUBIC); al = cv2.resize(al, None, fx=S, fy=S, interpolation=cv2.INTER_CUBIC)
     # ancrage de la couleur dans les zones transparentes (évite le liseré) : remplace rgb là où alpha ~ 0 par rgb dilaté
     rgba = np.dstack([rgb.astype(np.uint8), (np.clip(al, 0, 1) * 255).astype(np.uint8)])

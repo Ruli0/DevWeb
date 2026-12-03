@@ -144,8 +144,9 @@
       const Aj = 0.45 * Wm, jd = Aj * jaw;
       set('jaw', 0, jd); set('jawBand', 0, -jd * clamp(mc, 0, 1));
       const inw = 0.2 * Wm * fu + 0.3 * Wm * pu, ox = 0.07 * Wm * sl + 0.13 * Wm * st;
-      set('cornerA', inw - ox, -0.15 * Wm * sl + 0.01 * Wm * st); set('cornerB', -inw + ox, -0.15 * Wm * sl + 0.01 * Wm * st);
-      set('cheekA', 0, -0.07 * Wm * sl); set('cheekB', 0, -0.07 * Wm * sl);
+      const slA = p.mouthSmileA != null ? p.mouthSmileA : sl, slB = p.mouthSmileB != null ? p.mouthSmileB : sl, oxA = 0.07 * Wm * slA + 0.13 * Wm * st, oxB = 0.07 * Wm * slB + 0.13 * Wm * st;
+      set('cornerA', inw - oxA, -0.15 * Wm * slA + 0.01 * Wm * st); set('cornerB', -inw + oxB, -0.15 * Wm * slB + 0.01 * Wm * st);
+      set('cheekA', 0, -0.07 * Wm * slA); set('cheekB', 0, -0.07 * Wm * slB);
       set('upperLip', 0, -(0.14 * ul + 0.05 * fu + 0.03 * pu) * Wm); set('lowerLip', 0, (0.2 * ll + 0.05 * fu) * Wm);
       const bu = p.browUp || 0, bd = p.browDown || 0, bin = p.browInnerUp || 0, by = -0.08 * E * bu + 0.05 * E * bd;
       if (!(this.vie && this.vie.brows)) for (const s of ['A', 'B']) { set('brow' + s, 0, by); set('browIn' + s, (s === 'A' ? 1 : -1) * 0.04 * E * bd, -0.16 * E * bin); }
