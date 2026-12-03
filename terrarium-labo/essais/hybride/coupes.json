@@ -1,0 +1,134 @@
+[
+ {
+  "t0": 0,
+  "t1": 2.85,
+  "type": "plan",
+  "qui": "M",
+  "cut": false
+ },
+ {
+  "t0": 0,
+  "t1": 0,
+  "type": "entree",
+  "qui": "M",
+  "cut": false,
+  "note": "présent dès la première image"
+ },
+ {
+  "t0": 2.85,
+  "t1": 5.5,
+  "type": "plan",
+  "qui": "O",
+  "cut": true
+ },
+ {
+  "t0": 2.85,
+  "t1": 3.75,
+  "type": "entree",
+  "qui": "O",
+  "cut": false,
+  "note": "apparition : fondu + montée + pop de contre-jour"
+ },
+ {
+  "t0": 5.5,
+  "t1": 8.2,
+  "type": "plan",
+  "qui": "M",
+  "cut": true
+ },
+ {
+  "t0": 8.2,
+  "t1": 11.4,
+  "type": "plan",
+  "qui": "O",
+  "cut": true
+ },
+ {
+  "t0": 11.4,
+  "t1": 15,
+  "type": "plan",
+  "qui": "M",
+  "cut": true
+ },
+ {
+  "t0": 15,
+  "t1": 18.6,
+  "type": "plan",
+  "qui": "O",
+  "cut": true
+ },
+ {
+  "t0": 18.6,
+  "t1": 21.6,
+  "type": "plan",
+  "qui": "M",
+  "cut": true
+ },
+ {
+  "t0": 21.6,
+  "t1": 24.5,
+  "type": "reaction",
+  "qui": "O",
+  "cut": true
+ },
+ {
+  "t0": 24.5,
+  "t1": 27.4,
+  "type": "plan",
+  "qui": "O",
+  "cut": true
+ },
+ {
+  "t0": 27.4,
+  "t1": 28.85,
+  "type": "pause",
+  "qui": "O",
+  "cut": true
+ },
+ {
+  "t0": 28.85,
+  "t1": 31.3,
+  "type": "punch",
+  "qui": "L",
+  "cut": true
+ },
+ {
+  "t0": 28.85,
+  "t1": 29.75,
+  "type": "entree",
+  "qui": "L",
+  "cut": false,
+  "note": "apparition : fondu + montée + pop de contre-jour"
+ },
+ {
+  "t0": 28.97,
+  "t1": 29.47,
+  "type": "impact",
+  "qui": "L",
+  "cut": false,
+  "force": 0.5
+ },
+ {
+  "t0": 31.3,
+  "t1": 34.6,
+  "type": "plan",
+  "qui": "M",
+  "cut": true
+ },
+ {
+  "t0": 34.6,
+  "t1": 36.7,
+  "type": "plan",
+  "qui": "O",
+  "cut": true
+ },
+ {
+  "t0": 36.7,
+  "t1": 40.2,
+  "type": "aura",
+  "qui": "trio",
+  "cut": true,
+  "freeze_t0": 39.6,
+  "note": "sourire des trois, poussée lente jusqu'à freeze_t0 puis image figée (le grain continue)"
+ }
+]

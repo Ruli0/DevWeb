@@ -1,0 +1,29 @@
+# hybride : portrait en relief DÉCIMÉ en low poly (look PS1/PS2)
+
+Idée : garder le visage et la tenue du portrait IA (beauté et ressemblance) comme texture, mais en faire un vrai objet 3D : maillage-relief tiré de la carte de profondeur (`../forme/profondeur/cartes`), réduit à ~3 800 triangles par personnage, éclairé à plat par facette, rendu en 540x960 puis agrandi x2 sans lissage.
+Livrables : `hybride-plage-final.mp4` (1080x1920, 30 i/s, 40,2 s, voix + sous-titres jaunes + sound design plage, non committé), `couverture-hybride.png`, `planche-comparative.png` (portrait / carton plat V3 / hybride, même cadrage de gros plan, sourire « aura »), `stills-visages.png` (3 visages à 0°, ±12°, ±20°).
+
+## Commandes (depuis `essais/hybride`)
+```
+/tmp/venv-seg/bin/python construire.py [--tris 3600]          # décimation -> maillages/{michael,onyx,lewis}.json (8 s)
+bash stills.sh /tmp/hy_stills.png '{}' "0 -12 12 -20 20" 1.5  # gros plans des visages (opts JSON de look en 2e argument)
+node rendre.js image --t 6.4 --out f.png [--ov '{"who":"M","yaw":12,"d":1.0,"fov":24,"cy":1.42}']
+nohup node rendre.js tout --dir /tmp/hy/fr --procs 2 --cpus 0,1 > /tmp/hy/rendu.log 2>&1 &   # 1206 images 540x960
+bash assembler.sh /tmp/hy/fr                                  # x2 nearest -> sous-titres -> sound-design --decor plage -> final
+```
+Temps mesurés (2 coeurs, swiftshader) : décimation 8 s ; rendu 1206 images = **1,5 min** (0,14 s/image/processus ; une image de test seule 0,45 s) ; assemblage 1,7 min. Beaucoup plus rapide que le carton V3 (11 min) car le rendu interne est 4x plus petit et sans post lourd.
+
+## Comment c'est fait
+- `construire.py` (décimation) : silhouette de la découpe `2d5/decoupe2` (ouverture 5x5 pour retirer les mèches fines, +1 px) -> contour simplifié (Douglas-Peucker 2,2 px, côtés < 26 px) = sommets imposés ; sommets intérieurs tirés selon une densité (gradient + laplacien de la profondeur, x3,4 sur le visage d'après les landmarks) puis relaxés (Lloyd pondéré, 14 itérations) ; triangulation de Delaunay ; triangles hors silhouette supprimés. Hauteur z = carte Depth-Anything lissée (sigma 2,6 px) x `zmax` x 0,45, biseau sur le bord. Réglage : `--tris` (3600 faces avant => ~3 800 triangles avec les parois ; 2 000 = visage anguleux, 6 000 = facettes presque invisibles).
+- `moteur.js` (three.js r149, dérivé de `../lowpoly/lowpoly.js`) : sommets accrochés à la grille écran (1 px, `grid`), normales plates par facette adoucies vers la caméra (`nflat` 0,5), éclairage par sommet par paliers (`steps` 12) en RAPPORT à l'éclairage de face (clé chaude face-gauche, ciel/remplissage froid, soleil couchant orange en contre-jour sur les facettes de bord), parois de 3 cm autour du contour (couleur échantillonnée à l'intérieur, test alpha à l'intérieur), pas de dos plein. Post : palette par canal `levels` [28,32,28] + tramage de Bayer 8x8 (`dither` 1). Interne 540x960 (`W`,`H`).
+- Visage : la texture du maillage est la tête animée de `../2d5/photohead.js` (clignements, visèmes de `anim.json`, sourcils, regard, sourire « aura ») rendue dans une cible 512 px (`tex`, bilinéaire `bilin` 1 ; `bilin:0` = nearest plus PS1, `tex:256` = très crunchy). Ce n'est donc PAS un moteur de bouche peinte propre à la basse résolution : c'est le moteur V3 réduit.
+- Corps : déformation dans le vertex shader (respiration, bascule du buste, penché, haussement, mains/manchettes comme V3, mais balancement x2 et rotation de buste de +-3° pour lire en basse définition), mise à jour du corps à 15 Hz. Chorégraphie = `../2d5/plans.js` / `coupes.json` (entrées une à une, plan final trio 36,7 s, freeze 39,6 s), caméra `RENDU.Cine` avec focale x0,88 (plans un peu plus serrés).
+- Décor : plage de `lowpoly` (ciel en bandes, soleil pixelisé, mer, palmiers, parasols, guirlandes) remonté à la hauteur du comptoir V3 + fanions et liteau sur la face du comptoir pour casser la grande surface plane.
+- Options de look : `--opts '{"tex":512,"bilin":1,"levels":[28,32,28],"dither":1,"grid":1,"relief":1,"relight":0.4,"steps":12,"nflat":0.5,"thick":0.03,"fovK":0.88,"W":540,"H":960,"dbg":1}'` (`dbg` : maillage gris, parois en bleu).
+
+## Honnêtement : ce que ça donne
+- **Beauté / ressemblance** : excellentes, bien meilleures que `lowpoly` (visages génériques) : on reconnaît Michael, Onyx, Lewis au premier coup d'oeil, costume, cravate, montre, lunettes, mains jointes y compris. Charme : les facettes sur la peau + tramage + soleil pixelisé donnent un vrai rendu « jeu PS2 » sans perdre le charisme. Plus « jeu vidéo » que le carton V3, moins lisse/glamour (peau un peu terne et marbrée par les facettes).
+- **Volume** : tient à 0° et ±12° ; à ±20° le nez devient un bec étiré et les cheveux frisés de Michael montrent des franges ; la tête animée ne bouge pas avec la géométrie (la carte est statique), donc limité à une caméra quasi frontale (c'est le cas du montage).
+- **Défauts** : visage plus flou que V3 dès que le plan est serré (texture 512 pour tout le corps : pas de gros plans à < 1,3 m) ; facettes parfois sales/marbrées (carte de profondeur bruitée, surtout joues et front) ; bouche = même rendu que V3 mais pas de déformation de maillage ; contour des cheveux un peu crénelé ; sous-titres jaunes nets sur image pixelisée ; le trio final est petit ; mouvements de corps subtils (pas de vrais gestes de bras : les mains restent jointes).
+- **Coût** : faible (rendu 1,5 min, 3 800 triangles/perso), 3 fichiers JSON de 160 Ko, aucune dépendance nouvelle (venv-seg pour la décimation).
+- **Par rapport aux deux autres voies** : plus beau et ressemblant que `lowpoly`/`lowpoly2` (mais moins « construit », pas de vraies poses de bras) ; plus 3D et plus stylisé que le carton V3 (parallaxe, facettes, lumière de contre-jour) mais moins lisse et un peu moins net. Compromis qui marche si l'on veut le look jeu rétro avec les vrais visages.
