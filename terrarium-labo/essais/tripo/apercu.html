@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#222}canvas{display:block}</style></head><body>
+<script src="../../node_modules/three/build/three.min.js"></script>
+<script src="../3d/animation/vendor/GLTFLoader.classic.js"></script>
+<script>
+const W=540,H=960, r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setSize(W,H); r.outputEncoding=THREE.sRGBEncoding; document.body.appendChild(r.domElement);
+const sc=new THREE.Scene(); sc.background=new THREE.Color(0x3a3f4a); sc.add(new THREE.HemisphereLight(0xffffff,0x555566,1.1)); const k=new THREE.DirectionalLight(0xffffff,1.8); k.position.set(2,3,4); sc.add(k);
+const cam=new THREE.PerspectiveCamera(28,W/H,0.01,50);
+new THREE.GLTFLoader().load(new URLSearchParams(location.search).get('f'),g=>{ const o=g.scene; sc.add(o); const b=new THREE.Box3().setFromObject(o), c=b.getCenter(new THREE.Vector3()), s=b.getSize(new THREE.Vector3());
+ window.info={size:s.toArray(),center:c.toArray()}; window.vue=(yaw,haut,dist)=>{ const R=s.y*(dist||1.6), a=yaw*Math.PI/180; cam.position.set(c.x+Math.sin(a)*R, c.y+s.y*(haut||0.05), c.z+Math.cos(a)*R); cam.lookAt(c.x,c.y+s.y*(haut||0.05),c.z); r.render(sc,cam); }; window.pret=true; },undefined,e=>{window.err=String(e)});
+</script></body></html>
