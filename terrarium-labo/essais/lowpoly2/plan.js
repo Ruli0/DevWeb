@@ -16,7 +16,7 @@ const CHOREO = {
   4:  { poses: [[0.35, 'shrug']],                       cam: { d: 3.4, yaw: 5, cy: 0.50, push: 0.06 } },     // « At the supermarket. Where else? »
   5:  { poses: [[0.4, 'point']],                        cam: { d: 3.4, yaw: -5, cy: 0.52, push: 0.07 } },    // « Exactly. We should warn the farmers. »
   6:  { poses: [[0.0, 'chin']],                         cam: { d: 3.5, yaw: 2, cy: 0.50, push: 0.05 } },     // « Warn them? About what, exactly? »
-  7:  { poses: [[0.0, 'lean'], [0.58, 'explain2']],     cam: { d: 3.6, yaw: -4, cy: 0.52, push: 0.10 } },    // la longue réplique : se penche, puis ouvre les mains
+  7:  { poses: [[0.0, 'lean'], [0.5, 'explain2'], [0.9, 'drink']],     cam: { d: 3.6, yaw: -4, cy: 0.52, push: 0.10 } },    // la longue réplique : se penche, puis ouvre les mains
   8:  { poses: [[0.0, 'chest']],                        cam: { d: 3.35, yaw: 4, cy: 0.50, push: 0.07 } },    // « Wow. And nobody ever told them? »
   9:  { poses: [[0.0, 'rest']],                         cam: { d: 3.15, yaw: -2, cy: 0.54, push: 0.04 } },   // « I'm a farmer. » (punch : plan plus serré + impact)
   10: { poses: [[0.0, 'proud']],                        cam: { d: 3.5, yaw: -4, cy: 0.52, push: 0.06 } },    // « Perfect. Then you can tell them. »

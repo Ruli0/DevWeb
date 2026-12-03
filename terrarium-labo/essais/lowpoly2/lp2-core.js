@@ -30,11 +30,11 @@ void main(){
   gl_Position=p; vUv=uv;
 }`;
   const FS = `
-uniform sampler2D uMap; uniform vec3 uTint; uniform vec2 uOff; uniform float uAlpha;
+uniform sampler2D uMap; uniform vec3 uTint; uniform vec2 uOff; uniform float uAlpha, uOpa;
 varying vec2 vUv; varying vec3 vCol; varying vec3 vSp;
 void main(){
   vec4 t = texture2D(uMap, vUv+uOff); if(t.a<uAlpha) discard;
-  gl_FragColor = vec4(t.rgb*uTint*vCol + vSp, 1.0);
+  gl_FragColor = vec4(t.rgb*uTint*vCol + vSp, uOpa);
 }`;
   function canvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
   function tex(c, o) { o = o || {}; const t = c.isTexture ? c : new THREE.CanvasTexture(c); t.magFilter = THREE.LinearFilter; t.minFilter = o.mip ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.generateMipmaps = !!o.mip; if (o.repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; if (o.nearest) t.magFilter = t.minFilter = THREE.NearestFilter; t.anisotropy = 4; return t; }
@@ -43,9 +43,9 @@ void main(){
   const WHITE = (() => { const c = canvas(2, 2), g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 2, 2); return tex(c); })();
   function mat(map, tint, o) {
     o = o || {}; tint = tint || [255, 255, 255];
-    return new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, side: o.double ? THREE.DoubleSide : THREE.FrontSide,
+    const op = o.opa == null ? 1 : o.opa; return new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, transparent: op < 1, depthWrite: op >= 1, side: o.double ? THREE.DoubleSide : THREE.FrontSide,
       uniforms: Object.assign({}, U, { uMap: { value: map || WHITE }, uTint: { value: new THREE.Vector3(tint[0] / 255, tint[1] / 255, tint[2] / 255) }, uLit: { value: o.lit == null ? 1 : o.lit },
-        uSpec: { value: o.spec || 0 }, uRim: { value: o.rim == null ? 1 : o.rim }, uAlpha: { value: o.alpha == null ? 0.5 : o.alpha }, uOff: { value: new THREE.Vector2() } }) });
+        uSpec: { value: o.spec || 0 }, uRim: { value: o.rim == null ? 1 : o.rim }, uAlpha: { value: o.alpha == null ? 0.5 : o.alpha }, uOpa: { value: op }, uOff: { value: new THREE.Vector2() } }) });
   }
   let TRIS = 0;
   const trisOf = (g) => (g.index ? g.index.count : g.attributes.position.count) / 3;

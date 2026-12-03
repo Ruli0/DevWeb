@@ -7,11 +7,11 @@
   function buildSeq() {
     SEQ = { M: [{ t: -1, name: 'rest' }], O: [{ t: -1, name: 'rest' }], L: [{ t: -1, name: 'rest' }] };
     for (const l of PLAN.lignes) { const cut = Math.max(0, l.t0 - 0.13); l.poses.forEach(([f, n], k) => SEQ[l.qui].push({ t: k === 0 ? cut + 0.22 : l.t0 + f * l.d, name: n })); }
-    SEQ.M.push({ t: PLAN.trio + 0.05, name: 'joined' }); SEQ.O.push({ t: PLAN.trio + 0.05, name: 'crossed' }); SEQ.L.push({ t: PLAN.trio + 0.05, name: 'proud' });
+    for (const k of ['M', 'O', 'L']) SEQ[k].push({ t: PLAN.trio + 0.05, name: 'toast' });
   }
   function poseAt(key, t) {
     const s = SEQ[key]; let k = 0; for (let i = 0; i < s.length; i++) if (s[i].t <= t) k = i;
-    const cur = C.resolve(s[k].name), prev = C.resolve(k > 0 ? s[k - 1].name : s[k].name); const p = clamp((t - s[k].t) / 0.35, 0, 1), e = p * p * (3 - 2 * p);   // transition douce (30 i/s, sans paliers)
+    const cur = C.resolve(s[k].name, key), prev = C.resolve(k > 0 ? s[k - 1].name : s[k].name, key); const p = clamp((t - s[k].t) / 0.35, 0, 1), e = p * p * (3 - 2 * p);   // transition douce (30 i/s, sans paliers)
     return C.blend(prev, cur, p >= 1 ? 1 : e);
   }
   function mouthState(key, f, line) {
@@ -71,7 +71,7 @@ void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb;
       const A = CH[k], vis = ov.who ? ov.who === k : (trio || shot.qui === k); A.root.visible = vis; if (!vis) continue;
       const e = PLAN.entrees[k]; let rise = 0; if (e > 0) { const u = clamp((T - e - 0.02) / 0.5, 0, 1); rise = u >= 1 ? 0 : -0.95 * (1 - ease(u)); if (u <= 0) rise = -0.95; }
       const pz = trio ? TRIO[k] : { x: 0, z: 0, yaw: 0 }; A.root.position.set(pz.x, rise, pz.z); A.root.rotation.set(0, pz.yaw, 0);
-      const pose = ov.pose ? C.resolve(ov.pose) : poseAt(k, T);
+      const pose = ov.pose ? C.resolve(ov.pose, k) : poseAt(k, T); A.time = T;
       const sp = !trio && line && line.qui === k, br = Math.sin(T * 2.2 + k.charCodeAt(0)) * 0.006, sway = Math.sin(T * 0.9 + k.charCodeAt(0) * 2) * 0.018;
       pose.lean += br * 1.5; pose.yaw += sway * 0.5; pose.roll += sway * 0.3;
       const f = Math.min(Math.round(T * 30), PLAN.canaux[k].tete[0].length - 1), tt = PLAN.canaux[k].tete; const jawNow = PLAN.canaux[k].jawOpen[f];
@@ -99,6 +99,6 @@ void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb;
     renderer.setRenderTarget(rt); renderer.setClearColor(0x201030, 1); renderer.clear(); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(postScene, postCam);
     return 0;
   }
-  Object.assign(Q, { dk: 0.86, dkTrio: 1.10, ty: 0.30, cy: 0.58, tyTrio: 0.66, cyTrio: 0.55 }, window.OPTS);
+  Object.assign(Q, { dk: 0.86, dkTrio: 1.10, ty: 0.34, cy: 0.58, tyTrio: 0.66, cyTrio: 0.55 }, window.OPTS);
   window.init = init; window.frame = frame; window.capture = () => renderer.domElement.toDataURL('image/png'); window.CH = CH;
 })();
