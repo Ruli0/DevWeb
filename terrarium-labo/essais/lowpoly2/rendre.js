@@ -13,7 +13,7 @@ const PLAN = JSON.parse(fs.readFileSync(path.join(__dirname, 'plan.json'), 'utf8
 const fich = (dir, n) => path.join(dir, 'f' + String(n).padStart(5, '0') + '.png');
 async function ouvrir(b) {
   const pg = await b.newPage({ viewport: { width: 540, height: 960 } }); pg.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/GL Driver|GPU stall|swiftshader/i.test(m.text())) console.log('[page]', m.text().slice(0, 300)); }); pg.on('pageerror', (e) => console.log('[erreur]', e.message));
-  if (A.opts) await pg.addInitScript('window.OPTS=' + A.opts);
+  { const oo = A.opts ? JSON.parse(A.opts) : {}; if (A.variante) oo.variante = +A.variante; if (Object.keys(oo).length) await pg.addInitScript('window.OPTS=' + JSON.stringify(oo)); }
   await pg.goto('file://' + path.join(__dirname, 'page.html')); await pg.evaluate((p) => window.init(p), PLAN);
   return pg;
 }
@@ -22,7 +22,7 @@ const cap = async (pg) => Buffer.from((await pg.evaluate(() => window.capture())
   const cmd = A._[0] || 'image';
   if (cmd === 'tout') {
     const dir = A.dir, P = +(A.procs || 2), cpus = String(A.cpus || '0,1').split(','), BL = +(A.bloc || 30); fs.mkdirSync(dir, { recursive: true }); const t0 = Date.now(); const f = [];
-    for (let p = 0; p < P; p++) f.push(new Promise((ok) => { const a = ['-c', cpus[p % cpus.length], 'node', __filename, 'seg', '--dir', dir, '--proc', String(p), '--procs', String(P), '--bloc', String(BL), ...(A.opts ? ['--opts', A.opts] : [])]; spawn('taskset', a, { stdio: 'inherit' }).on('close', ok); }));
+    for (let p = 0; p < P; p++) f.push(new Promise((ok) => { const a = ['-c', cpus[p % cpus.length], 'node', __filename, 'seg', '--dir', dir, '--proc', String(p), '--procs', String(P), '--bloc', String(BL), ...(A.opts ? ['--opts', A.opts] : []), ...(A.variante ? ['--variante', String(A.variante)] : [])]; spawn('taskset', a, { stdio: 'inherit' }).on('close', ok); }));
     await Promise.all(f); console.log(`tout : ${N} images en ${((Date.now() - t0) / 60000).toFixed(1)} min`); return;
   }
   const b = await chromium.launch({ args: ARGS }); const pg = await ouvrir(b);

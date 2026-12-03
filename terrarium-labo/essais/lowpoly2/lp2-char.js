@@ -4,19 +4,23 @@
   const { W, H, Q, clamp, rng, canvas, tex, rgb, mix, mat, mesh, plane } = LP;
   const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
   const SPEC = {
-    M: { nom: 'Michael', outfit: 'suit', suit: [26, 26, 32], stripe: [104, 104, 118], shirt: [166, 198, 236], tie: [128, 24, 36], dots: [196, 130, 134], vest: null, wide: 1.0, pocketSq: [236, 230, 240], watch: [190, 196, 204], stripeA: 0.85, hand: 1, gr: 0.036, goff: 0.034, gripType: 'grip', toast: [0.12, 0.37, 0.34] },
-    O: { nom: 'Onyx', outfit: 'bomber', jacket: [38, 33, 35], jacketHi: [92, 82, 80], tee: [20, 20, 25], chain: [220, 178, 78], rib: [52, 48, 52], wide: 1.04, watch: [60, 64, 72], hand: -1, gr: 0.0295, goff: 0.032, gripType: 'grip', toast: [0.02, 0.36, 0.36] },
-    L: { nom: 'Lewis', outfit: 'linen', shirt: [224, 216, 198], gilet: [196, 180, 148], gilet2: [140, 122, 94], wide: 0.97, watch: [196, 202, 212], hand: -1, gr: 0.008, goff: 0.042, gripType: 'stem', toast: [0.14, 0.37, 0.34] },
+    M: { nom: 'Michael', outfit: 'suit', suit: [26, 26, 32], stripe: [104, 104, 118], shirt: [166, 198, 236], tie: [128, 24, 36], dots: [196, 130, 134], vest: null, wide: 1.0, pocketSq: [236, 230, 240], watch: [190, 196, 204], stripeA: 0.85, hand: 1, pbase: 0.046, gr: 0.036, goff: 0.034, gripType: 'grip', toast: [0.12, 0.37, 0.34] },
+    O: { nom: 'Onyx', outfit: 'bomber', jacket: [38, 33, 35], jacketHi: [92, 82, 80], tee: [20, 20, 25], chain: [220, 178, 78], rib: [52, 48, 52], wide: 1.04, watch: [60, 64, 72], hand: -1, pbase: 0.071, gr: 0.0295, goff: 0.032, gripType: 'grip', toast: [0.02, 0.36, 0.36] },
+    L: { nom: 'Lewis', outfit: 'linen', shirt: [224, 216, 198], gilet: [196, 180, 148], gilet2: [140, 122, 94], wide: 0.97, watch: [196, 202, 212], hand: -1, pbase: 0.0415, gr: 0.008, goff: 0.042, gripType: 'stem', toast: [0.14, 0.37, 0.34] },
   };
-  const HS = 1.17;   // échelle de la tête
+  // ---- paramètres de morphologie (défaut = V6 ; variantes : lp2-variantes.js, --variante N)
+  const BASE = { hs: 1.17, ww: 0.222, wc: 0.252, ws: 0.286, trap: [0.937, 0.72, 0.475], nexp: 2.9, dz: 1.0, fit: 1.0, neck: 1.0, neckUp: 0, sh: 0.290, shy: 0.300, arm: 1.0, delt: 1.0, pole: 0.12, cre: 1.0, hidden: false };
+  const VSEL = (window.VARIANTES || [])[((LP.Q.variante | 0) || 0) - 1];
+  const PV = Object.assign({}, BASE, VSEL ? VSEL.p : {});
+  let HS = PV.hs;   // échelle de la tête
   const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   const gauss = (dx, dy) => Math.exp(-(dx * dx + dy * dy));
 
   // ---------------- torse ----------------
   const RY = [-0.10, 0.0, 0.10, 0.20, 0.29, 0.335, 0.362, 0.385, 0.412, 0.440];
-  const RX = [0.214, 0.222, 0.236, 0.252, 0.272, 0.286, 0.268, 0.206, 0.136, 0.100];
-  const RZ = [0.108, 0.112, 0.121, 0.129, 0.134, 0.129, 0.114, 0.095, 0.078, 0.069];
-  const BW = 1.07, NEXP = 2.9, PER = 1.2, YB = -0.10, YT = 0.44;
+  const RX = (() => { const f = PV.trap, fit = PV.fit; return [PV.ww * 0.965, PV.ww, PV.ww + (PV.wc - PV.ww) * 0.45, PV.wc, PV.wc + (PV.ws - PV.wc) * 0.75, PV.ws, PV.ws * f[0], PV.ws * f[1], PV.ws * f[2], 0.100 * (1 + (PV.neck - 1) * 0.9)].map(v => v * fit); })();
+  const RZ = [0.108, 0.112, 0.121, 0.129, 0.134, 0.129, 0.114, 0.095, 0.078, 0.069].map(v => v * PV.dz * (0.5 + 0.5 * PV.fit));
+  const BW = clamp(1.07 * PV.ws / 0.286, 0.8, 1.3), NEXP = PV.nexp, PER = 1.2, YB = -0.10, YT = 0.44;
   function interp(arr, y) { if (y <= RY[0]) return arr[0]; for (let i = 0; i < RY.length - 1; i++) if (y <= RY[i + 1]) { const k = (y - RY[i]) / (RY[i + 1] - RY[i]); return arr[i] + (arr[i + 1] - arr[i]) * k; } return arr[arr.length - 1]; }
   function frontZ(x, y, wd) { const wx = interp(RX, y) * wd, wz = interp(RZ, y), q = Math.min(Math.abs(x) / wx, 1); return wz * Math.pow(1 - Math.pow(q, NEXP), 1 / NEXP); }
   const tu = (x) => 0.5 + x / PER, tv = (y) => (y - YB) / (YT - YB);
@@ -101,13 +105,13 @@
     else if (o === 'bomber') { const gr = g.createLinearGradient(0, 0, 128, 0); gr.addColorStop(0, rgb(S.jacket, -14)); gr.addColorStop(0.35, rgb(S.jacketHi, -22)); gr.addColorStop(0.6, rgb(S.jacket, 2)); gr.addColorStop(1, rgb(S.jacket, -16)); g.fillStyle = gr; g.fillRect(0, 0, 128, 64); for (let i = 0; i < 22; i++) { const x = r() * 110, y = r() * 60; g.strokeStyle = r() < 0.55 ? 'rgba(0,0,0,0.30)' : rgb(S.jacketHi, 0, 0.18); g.lineWidth = 1.2 + r() * 1.4; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 8, y + (r() - 0.5) * 5, x + 18 + r() * 14, y); g.stroke(); } }
     else { g.fillStyle = rgb(S.shirt); g.fillRect(0, 0, 128, 64); g.fillStyle = 'rgba(120,100,70,0.06)'; for (let y = 0; y < 64; y += 2) g.fillRect(0, y, 128, 1); for (let i = 0; i < 12; i++) { const x = r() * 100, y = r() * 56; g.strokeStyle = r() < 0.5 ? 'rgba(110,90,60,0.12)' : 'rgba(255,255,250,0.18)'; g.lineWidth = 2 + r() * 2; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 12, y + 6, x + 28, y + (r() - 0.5) * 10); g.stroke(); } }
     if (part === 'up' && o !== 'linen') {   // plis de tension : manche tendue sur le biceps/triceps
-      const ta = o === 'bomber' ? 0.36 : 0.22;
+      const ta = (o === 'bomber' ? 0.36 : 0.22) * PV.cre;
       for (let i = 0; i < 6; i++) { const x = 6 + i * 21 + r() * 6, y = 14 + r() * 26; g.strokeStyle = `rgba(0,0,0,${ta})`; g.lineWidth = 1.2 + r(); g.beginPath(); g.moveTo(x, y + 14); g.quadraticCurveTo(x + 6, y + 4, x + 3, y - 8); g.stroke(); g.strokeStyle = o === 'bomber' ? rgb(S.jacketHi, 0, 0.26) : 'rgba(255,255,255,0.10)'; g.beginPath(); g.moveTo(x + 2.5, y + 14); g.quadraticCurveTo(x + 8.5, y + 4, x + 5.5, y - 8); g.stroke(); }
       const hl = g.createLinearGradient(40, 0, 88, 0); hl.addColorStop(0, 'rgba(255,255,255,0)'); hl.addColorStop(0.5, o === 'bomber' ? 'rgba(255,240,230,0.13)' : 'rgba(255,255,255,0.06)'); hl.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = hl; g.fillRect(40, 8, 48, 40);
     }
     if (part) {   // plis de tissu peints autour du coude : en haut (v=1) pour le haut du bras, en bas (v=0) pour l'avant-bras
       const y0 = part === 'up' ? 0 : 50, y1 = part === 'up' ? 14 : 64;   // canvas : y=0 en haut = v 1
-      const fa = o === 'bomber' ? 0.42 : 0.26;
+      const fa = (o === 'bomber' ? 0.42 : 0.26) * PV.cre;
       for (let i = 0; i < 7; i++) { const x = 4 + i * 18 + r() * 8, y = y0 + 2 + r() * (y1 - y0 - 6); g.strokeStyle = `rgba(0,0,0,${fa})`; g.lineWidth = 1.4 + r() * 1.2; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 8, y + (part === 'up' ? 5 : -5), x + 16, y + (r() - 0.5) * 3); g.stroke(); g.strokeStyle = o === 'linen' ? 'rgba(255,255,250,0.22)' : (o === 'bomber' ? rgb(S.jacketHi, 0, 0.22) : 'rgba(255,255,255,0.10)'); g.beginPath(); g.moveTo(x, y + 2.6); g.quadraticCurveTo(x + 8, y + 2.6 + (part === 'up' ? 5 : -5), x + 16, y + 2.6); g.stroke(); }
     }
     return tex(c, { repeat: true });
@@ -313,46 +317,48 @@
     const btn = mat(null, [26, 22, 22], { spec: 0.6 });
     if (o === 'suit') {
       for (const sd of [-1, 1]) mesh(T, flap(LAP, sd, wd, { lift: 0.010, roll: 0.010 }), mL, 0, 0, 0, 0, 0, 0, true);
-      mesh(T, new THREE.CylinderGeometry(0.108, 0.118, 0.040, 18, 1, true, 0.9, Math.PI * 2 - 1.8), mat(sleeveTex(S, 'up'), [215, 215, 220], { spec: 0.08, double: true }), 0, 0.424, -0.012, 0, 0, 0, true);
-      mesh(T, new THREE.CylinderGeometry(0.087, 0.091, 0.05, 18, 1, true), mShirtD, 0, 0.441, -0.014, 0, 0, 0, true);
+      mesh(T, new THREE.CylinderGeometry(0.108 + (PV.neck - 1) * 0.075, 0.118 + (PV.neck - 1) * 0.075, 0.040, 18, 1, true, 0.9, Math.PI * 2 - 1.8), mat(sleeveTex(S, 'up'), [215, 215, 220], { spec: 0.08, double: true }), 0, 0.424, -0.012, 0, 0, 0, true);
+      mesh(T, new THREE.CylinderGeometry(0.087 + (PV.neck - 1) * 0.07, 0.091 + (PV.neck - 1) * 0.07, 0.05 + PV.neckUp * 0.6, 18, 1, true), mShirtD, 0, 0.441 + PV.neckUp * 0.3, -0.014, 0, 0, 0, true);
       mesh(T, tieGeo(wd, S), mat(tieTex(S), null, { spec: 0.25 }), 0, 0, 0, 0, 0, 0, true);
       mesh(T, bevBox(0.044, 0.032, 0.026, 0.006), mat(tieTex(S), null, { spec: 0.2 }), 0, 0.402, frontZ(0, 0.402, wd) + 0.012, 0, 0, 0, true);
       for (const y of [0.02, -0.05]) mesh(T, new THREE.CylinderGeometry(0.0085, 0.0085, 0.006, 8), btn, 0, y, frontZ(0, y, wd) + 0.008, Math.PI / 2, 0, 0, true);
     } else if (o === 'bomber') {
-      mesh(T, new THREE.CylinderGeometry(0.104, 0.116, 0.056, 20, 1, true, 0.62, Math.PI * 2 - 1.24), mat(ribTex(S.rib), null, { spec: 0.15, double: true }), 0, 0.432, -0.014, 0, 0, 0, true);
+      mesh(T, new THREE.CylinderGeometry(0.104 + (PV.neck - 1) * 0.075, 0.116 + (PV.neck - 1) * 0.075, 0.056, 20, 1, true, 0.62, Math.PI * 2 - 1.24), mat(ribTex(S.rib), null, { spec: 0.15, double: true }), 0, 0.432, -0.014, 0, 0, 0, true);
       mesh(T, chainGeo(wd), mat(null, S.chain, { spec: 1.0, lit: 0.85, rim: 1.2 }), 0, 0, 0, 0, 0, 0, true);
       mesh(T, bevBox(0.014, 0.020, 0.006, 0.002), mat(null, S.chain, { spec: 1.0, lit: 0.85 }), 0, 0.372, frontZ(0, 0.372, wd) + 0.008, 0, 0, 0, true);
     } else {
       for (const sd of [-1, 1]) mesh(T, flap(COLO, sd, wd, { lift: 0.009, roll: 0.006 }), mShirtD, 0, 0, 0, 0, 0, 0, true);
-      mesh(T, new THREE.CylinderGeometry(0.086, 0.092, 0.026, 18, 1, true, 0.95, Math.PI * 2 - 1.9), mShirtD, 0, 0.428, -0.016, 0, 0, 0, true);
+      mesh(T, new THREE.CylinderGeometry(0.086 + (PV.neck - 1) * 0.07, 0.092 + (PV.neck - 1) * 0.07, 0.026, 18, 1, true, 0.95, Math.PI * 2 - 1.9), mShirtD, 0, 0.428, -0.016, 0, 0, 0, true);
     }
     // cou fin et long
-    mesh(T, new THREE.CylinderGeometry(0.073, 0.088, 0.21, 14, 1, false), mat(skinTex(skin), null, { spec: 0, lit: 0.5, rim: 0.6 }), 0, 0.455, -0.030, 0, 0, 0, true);
-    A.shoulder = 0.290 * wd;
+    mesh(T, new THREE.CylinderGeometry(0.073 * PV.neck, 0.088 * PV.neck, 0.21 + PV.neckUp * 1.4, 14, 1, false), mat(skinTex(skin), null, { spec: 0, lit: 0.5, rim: 0.6 }), 0, 0.455 + PV.neckUp * 0.7, -0.030, 0, 0, 0, true);
+    A.shoulder = PV.sh * wd; A.shoulderY = PV.shy;
     // bras organiques : profils effilés (léger biceps, avant-bras musclé près du coude, poignet net), plis peints, coude doux
     const skinC = skinf; const mSkinArm = mat(skinArmTex(skinC), null, { spec: 0.03, lit: 0.55, rim: 0.6 });
     const rib = mat(ribTex(S.rib || [60, 56, 60]), null, { spec: 0.1, double: true }), sUp = mat(sleeveTex(S, 'up'), dim, { spec: o === 'bomber' ? 0.5 : 0.06 }), sFo = mat(sleeveTex(S, 'fo'), dim, { spec: o === 'bomber' ? 0.5 : 0.06 });
     const sPlain = mat(sleeveTex(S), dim, { spec: o === 'bomber' ? 0.5 : 0.06 }); const kS = o === 'bomber' ? 1.12 : o === 'linen' ? 0.97 : 1.0;
-    const upG = limb([[0, 0.064], [0.12, 0.0695], [0.32, 0.0745], [0.55, 0.0675], [0.8, 0.0565], [1, 0.0505]].map(p => [p[0], p[1] * kS]), 0.30, 18);
-    const foProf = o === 'bomber' ? [[0, 0.0515 * kS], [0.18, 0.0555 * kS], [0.65, 0.047 * kS], [0.92, 0.0425], [1, 0.039]] : [[0, 0.0505], [0.18, 0.0535], [0.55, 0.0432], [1, 0.0348]];
-    const foG = o === 'linen' ? limb([[0, 0.0505 * kS], [0.4, 0.0495 * kS], [1, 0.0432 * kS]], 0.112, 16) : limb(foProf, 0.26, 16);
-    const foSkinG = limb([[0, 0.0425], [0.22, 0.0425], [0.65, 0.034], [1, 0.0295]], 0.168, 14);
+    const kA = (t) => 1 + (PV.arm - 1) * (1 - t * 0.0), kF = (t) => 1 + (PV.arm - 1) * (1 - t * 0.85);
+    const upG = limb([[0, 0.064], [0.12, 0.0695], [0.32, 0.0745], [0.55, 0.0675], [0.8, 0.0565], [1, 0.0505]].map(p => [p[0], p[1] * kS * kA(p[0])]), 0.30, 18);
+    const foProf = (o === 'bomber' ? [[0, 0.0515 * kS], [0.18, 0.0555 * kS], [0.65, 0.047 * kS], [0.92, 0.0425], [1, 0.039]] : [[0, 0.0505], [0.18, 0.0535], [0.55, 0.0432], [1, 0.0348]]).map(p => [p[0], p[1] * kF(p[0])]);
+    const foG = o === 'linen' ? limb([[0, 0.0505 * kS * kF(0)], [0.4, 0.0495 * kS * kF(0.3)], [1, 0.0432 * kS * kF(0.4)]], 0.112, 16) : limb(foProf, 0.26, 16);
+    const foSkinG = limb([[0, 0.0425 * kF(0.4)], [0.22, 0.0425 * kF(0.5)], [0.65, 0.034 * kF(0.8)], [1, 0.0295]], 0.168, 14);
     A.arms = {}; for (const side of ['L', 'R']) {
       const s = side === 'R' ? 1 : -1;
-      const cap = mesh(T, new THREE.SphereGeometry(0.0685 * kS, 18, 12), sPlain, 0, 0, 0, 0, 0, 0, true);
+      const cap = mesh(T, new THREE.SphereGeometry(0.0685 * kS * PV.delt * (0.6 + 0.4 * PV.arm), 18, 12), sPlain, 0, 0, 0, 0, 0, 0, true);
       const up = mesh(T, upG, sUp, 0, 0, 0, 0, 0, 0, true);
-      const elb = mesh(T, new THREE.SphereGeometry(0.0515 * kS, 14, 10), sFo, 0, 0, 0, 0, 0, 0, true);
+      const elb = mesh(T, new THREE.SphereGeometry(0.0515 * kS * kF(0), 14, 10), sFo, 0, 0, 0, 0, 0, 0, true);
       let fo, fo2 = null, cuff = null, roll = null, roll2 = null;
       if (o === 'linen') { fo = mesh(T, foG, sFo, 0, 0, 0, 0, 0, 0, true); fo2 = mesh(T, foSkinG, mSkinArm, 0, 0, 0, 0, 0, 0, true); roll = mesh(T, new THREE.TorusGeometry(0.0495, 0.0118, 8, 18), mat(sleeveTex(S), [214, 208, 198], { spec: 0.05 }), 0, 0, 0, 0, 0, 0, true); roll2 = mesh(T, new THREE.TorusGeometry(0.0462, 0.0058, 6, 18), mat(null, [168, 156, 136], { spec: 0.04 }), 0, 0, 0, 0, 0, 0, true); }
       else { fo = mesh(T, foG, sFo, 0, 0, 0, 0, 0, 0, true); const cr = o === 'suit' ? 0.0335 : 0.0345, cl = o === 'suit' ? 0.05 : 0.055; const cg = limb([[0, cr], [1, cr * (o === 'suit' ? 1.0 : 0.97)]], cl, 16); cuff = mesh(T, cg, o === 'suit' ? mShirtD : rib, 0, 0, 0, 0, 0, 0, true); }
       const wrist = mesh(T, new THREE.CylinderGeometry(0.0285, 0.0300, 0.075, 12), mSkin, 0, 0, 0, 0, 0, 0, true);
       const act = (s === S.hand); const hand = buildHand(mSkin, skinC, act); hand.G.scale.setScalar(0.95); T.add(hand.G); hand.G.traverse(q => q.frustumCulled = false);
       let watch = null; if (s > 0 && o !== 'bomber') watch = mesh(T, new THREE.CylinderGeometry(0.044, 0.044, 0.022, 14, 1, false), mat(null, S.watch, { spec: 0.9 }), 0, 0, 0, 0, 0, 0, true);
-      if (act) { const prop = buildProp(S); prop.position.set(0, S.goff, -(S.gr + 0.008)); prop.rotation.z = s * Math.PI / 2; hand.G.add(prop); A.prop = prop; }
+      if (act && !PV.hidden) { const prop = buildProp(S); prop.position.set(0, S.goff, -(S.gr + 0.008)); prop.rotation.z = s * Math.PI / 2; hand.G.add(prop); A.prop = prop; }
+      if (act && PV.hidden) { const prop = buildProp(S); prop.position.set(S.hand * 0.17, 0.12 + S.pbase, 0.46); root.add(prop); A.prop = prop; }
       A.arms[side] = { cap, up, elb, fo, fo2, roll, roll2, cuff, wrist, hand, watch };
     }
     // tête (pivot plus haut : cou plus long)
-    const piv = new THREE.Group(); piv.position.set(0, 0.488, 0); T.add(piv); A.pivot = piv; const Hd = new THREE.Group(); Hd.position.set(0, 0.13, 0.02); Hd.scale.setScalar(HS); piv.add(Hd); A.head = Hd;
+    const piv = new THREE.Group(); piv.position.set(0, 0.488 + PV.neckUp, 0); T.add(piv); A.pivot = piv; const Hd = new THREE.Group(); Hd.position.set(0, 0.13, 0.02); Hd.scale.setScalar(HS); piv.add(Hd); A.head = Hd;
     buildHead(A, key, S); if (key === 'L') A.glasses = glassesBuild(Hd, ASSETS[key].head, A);
     A.tris = LP.TRIS - t0; return A;
   }
@@ -363,9 +369,9 @@
   function grip(S, G, phi) {   // main-poing refermée autour d'un objet : doigts qui s'enroulent autour de l'axe vertical, objet côté paume
     phi = phi || 0; const hd = [-Math.cos(phi), Math.sin(phi), 0], pn = [0, 0, 1], off = S.goff, depth = S.gr + 0.008;
     const P = [G[0] - hd[0] * off - pn[0] * depth, G[1] - hd[1] * off - pn[1] * depth, G[2] - hd[2] * off - pn[2] * depth];
-    return { t: [P[0] - hd[0] * 0.036 * 0.95, P[1] - hd[1] * 0.036 * 0.95, P[2] - hd[2] * 0.036 * 0.95], p: [0.12, -1, -0.30], pn, hd, h: S.gripType };
+    return { t: [P[0] - hd[0] * 0.036 * 0.95, P[1] - hd[1] * 0.036 * 0.95, P[2] - hd[2] * 0.036 * 0.95], p: [PV.pole, -1, -0.30], pn, hd, h: S.gripType };
   }
-  const IDLE = { t: [0.30, 0.03, 0.10], p: [0.1, -1, -0.4], pn: [-0.3, -1, 0], hd: null, h: 'rel' };
+  const IDLE = { t: [0.30, 0.03, 0.10], p: [PV.pole * 0.6, -1, -0.4], pn: [-0.3, -1, 0], hd: null, h: 'rel' };
   const PD = (lean, A, o) => Object.assign({ lean, yaw: 0, roll: 0, shrug: 0, swirl: 0, head: [0, 0, 0], A, B: IDLE }, o || {});
   const POSES = {
     hold: PD(0.02, (S) => grip(S, [0.12, 0.165, 0.46], 0), { head: [0.02, 0, 0] }),
@@ -381,7 +387,7 @@
   const mirArm = (a) => ({ t: mirV(a.t), p: mirV(a.p), pn: mirV(a.pn), hd: a.hd ? mirV(a.hd) : null, h: a.h });
   const resArm = (a) => { const H = HT[a.h]; return { t: a.t, p: a.p, pn: a.pn, hd: a.hd || null, c: H.c, th: H.th, tf: H.tf }; };
   function resolve(name, key) {
-    const p = POSES[name] || POSES.hold, S = SPEC[key], act = p.A(S), idl = p.B; let R, L;
+    const p = POSES[name] || POSES.hold, S = SPEC[key], act = PV.hidden ? p.B : p.A(S), idl = p.B; let R, L;
     if (S.hand > 0) { R = act; L = mirArm(idl); } else { L = mirArm(act); R = idl; }
     return { lean: p.lean, yaw: p.yaw, roll: p.roll, shrug: p.shrug, swirl: p.swirl, head: p.head, R: resArm(R), L: resArm(L) };
   }
@@ -395,7 +401,7 @@
   function applyPose(A, pose) {
     A.T.rotation.set(pose.lean, pose.yaw, pose.roll); A.pivot.rotation.set(pose.head[0], pose.head[1], pose.head[2]);
     for (const side of ['L', 'R']) {
-      const s = side === 'R' ? 1 : -1, a = pose[side], Sv = V3(s * A.shoulder, 0.300 + pose.shrug * 0.04, -0.005), Tv = V3(a.t[0], a.t[1], a.t[2]), pole = V3(a.p[0], a.p[1], a.p[2]).normalize();
+      const s = side === 'R' ? 1 : -1, a = pose[side], Sv = V3(s * A.shoulderY * 0 + s * A.shoulder, A.shoulderY + pose.shrug * 0.04, -0.005), Tv = V3(a.t[0], a.t[1], a.t[2]), pole = V3(a.p[0], a.p[1], a.p[2]).normalize();
       if (pose.swirl && s === A.S.hand) { Tv.x += 0.016 * pose.swirl * Math.sin((A.time || 0) * 5.5); Tv.z += 0.016 * pose.swirl * Math.cos((A.time || 0) * 5.5); }
       const d = Tv.clone().sub(Sv); let len = d.length(); const mx = L1 + L2 - 0.004; if (len > mx) { d.multiplyScalar(mx / len); len = mx; } const dir = d.clone().normalize();
       const aa = (L1 * L1 - L2 * L2 + len * len) / (2 * len), h = Math.sqrt(Math.max(L1 * L1 - aa * aa, 0)); const pp = pole.clone().sub(dir.clone().multiplyScalar(pole.dot(dir))).normalize();
