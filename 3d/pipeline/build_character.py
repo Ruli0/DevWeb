@@ -47,8 +47,8 @@ def main():
     out = ROOT / "out" / "studio" / f"iter_{a.iter}"
     out.mkdir(parents=True, exist_ok=True)
     sc = R.reset_scene()
-    sc.frame_start, sc.frame_end = 1, 48
-    ctx = SimpleNamespace(scene=sc, frames=(1, 48), fps=24, meshes=[], rig=None, cameras={}, bounds=None)
+    sc.frame_start, sc.frame_end = 1, 47
+    ctx = SimpleNamespace(scene=sc, frames=(1, 47), fps=24, meshes=[], rig=None, cameras={}, bounds=None)
     report = {"iter": a.iter, "modules": {}}
 
     for mod, fn in PIPELINE:

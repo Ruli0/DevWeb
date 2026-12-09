@@ -38,9 +38,15 @@ def _key(obj, name):
     return obj.shape_key_add(name=name, from_mix=False)
 
 
+_JAW_W = None
+
+
 def jaw_move(co, pivot, angle):
     """co monde au repos -> co monde machoire ouverte a 1.0. Fonction partagee Head/dents/langue/cavite."""
-    w = _smooth((Z_ZERO - co.z) / (Z_ZERO - Z_FULL)) * _smooth((-0.02 - co.y) / 0.03)
+    if _JAW_W is not None:
+        w = _JAW_W(co)
+    else:
+        w = _smooth((Z_ZERO - co.z) / (Z_ZERO - Z_FULL)) * _smooth((-0.02 - co.y) / 0.03)
     if w <= 0:
         return co.copy()
     a = angle * w
@@ -72,6 +78,8 @@ def _driver(obj, head_key_path):
 
 
 def apply(ctx):
+    global _JAW_W
+    _JAW_W = getattr(ctx, "jaw_weight", None)
     head = bpy.data.objects["Head"]
     pivot = _lm(ctx, "jaw_pivot")
     angle = _lm(ctx, "jaw_max_angle")
