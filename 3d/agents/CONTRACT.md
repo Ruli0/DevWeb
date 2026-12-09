@@ -43,6 +43,10 @@ Objectif final : **un rendu le plus proche possible de la perfection** (forme, m
 - Étiquettes matériau `obj['mat']` : skin, hair, eye, teeth, tongue (→ materials_skin.py) ; cloth, shoe, accent (→ materials_outfit.py).
   Les agents formes peuvent créer de nouvelles étiquettes ; ils les listent dans leur rapport, un agent rendu les gère.
 - Contrat facial : `Head` (dense), `Eye_L/Eye_R`, shape keys sur `Head` ; voir en-têtes de `shapes_head.py`, `face_*.py`.
+- **Style anime (itération 3)** : `studio/toon.py` (ombrage cel + contours, écrit et testé par le chef de projet) est possédé par
+  materials-stage (qui possède donc 3 fichiers : toon.py, materials_outfit.py, stage.py). Les autres modules l'importent en lecture
+  seule (`from . import toon`, en try/except avec log `[TOON-FALLBACK] <module>`). **Couleurs : sRGB pour tint/rim/outline/cel_material ; LINÉAIRE
+  pour color_socket (utiliser `toon.lin(hex_srgb)`)** : une couleur sRGB passée telle quelle en linéaire sort délavée (bug trouvé et corrigé).
 - Propriété des os animés : anim_locomotion = root,hips,spine,chest,thigh*,shin*,foot* ; anim_secondary = shoulder*,upperarm*,forearm*,hand*,neck,head.
 
 ## Qualité attendue
