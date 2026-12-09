@@ -92,11 +92,11 @@ def _w(rig, name, which="head"):
     return rig.matrix_world @ getattr(rig.pose.bones[name], which)
 
 
-def calibrate_hand(rig, side="R"):
+def calibrate_hand(rig, side="R", ctrl_name=None):
     """Mesure le repere de main : retourne (C, o) tels que, pour un controle de rotation R et de position p,
     f/t/n monde = R @ C[:, i] et poignet = p + R @ o. n = direction de fermeture des doigts (paume)."""
     P = rig.pose.bones
-    hc, ctrl = P["hand_close_" + side], P["hand_ik_ctrl_" + side]
+    hc, ctrl = P["hand_close_" + side], P[ctrl_name or "hand_fk_" + side]
     _upd()
     wr = _w(rig, "hand_def_" + side)
     tip0 = _w(rig, "fing_mid_4_" + side, "tail")
@@ -123,16 +123,43 @@ def calibrate_hand(rig, side="R"):
     return C, o
 
 
-def place_hand(rig, side, wrist, f_d, n_d, C, o):
-    """Pose `hand_ik_ctrl_<side>` en monde : poignet en `wrist`, doigts vers f_d, paume vers n_d."""
+def _aim_bone(rig, name, head, target):
+    """Oriente l'os `name` (axe Y vers son tail) de `head` vers `target`, rotation minimale depuis sa pose courante (monde)."""
+    m = rig.matrix_world @ rig.pose.bones[name].matrix
+    cur = m.to_3x3() @ Vector((0, 1, 0))
+    q = cur.normalized().rotation_difference((Vector(target) - Vector(head)).normalized())
+    r = q.to_matrix() @ m.to_3x3()
+    M = r.to_4x4()
+    M.translation = Vector(head)
+    pose.set_bone_world(rig, name, M)
+
+
+def place_hand(rig, side, wrist, f_d, n_d, C, o, pole=None, lens=None):
+    """Bras en FK (ik_arm = 1.0) : les doigts BlenRig sont parentes a `hand_fk_<side>`, qui ne suit PAS le controle IK (mesure :
+    doigts replies a l'envers des que la main quitte la pose de repos). On resout donc a la main un 2-os (epaule/coude/poignet) en
+    monde, puis on pose `hand_fk` (poignet en `wrist`, doigts vers f_d, paume vers n_d)."""
     f = Vector(f_d).normalized()
     n = (Vector(n_d) - Vector(n_d).dot(f) * f).normalized()
     t = f.cross(n).normalized()
-    B = Matrix((f, t, n)).transposed()
-    R = B @ C.inverted()
+    R = Matrix((f, t, n)).transposed() @ C.inverted()
     M = R.to_4x4()
     M.translation = Vector(wrist) - R @ o
-    pose.set_bone_world(rig, "hand_ik_ctrl_" + side, M)
+    pa = rig.pose.bones["properties_arm_" + side]
+    pa["ik_arm_" + side] = 1.0
+    S = _w(rig, "arm_fk_" + side)
+    L1, L2 = lens
+    W = Vector(wrist)
+    d = (W - S).length
+    dd = min(d, (L1 + L2) * 0.999)
+    u = (W - S).normalized()
+    a = (L1 * L1 - L2 * L2 + dd * dd) / (2 * dd)
+    h = math.sqrt(max(L1 * L1 - a * a, 0.0))
+    pv = Vector(pole) - Vector(pole).dot(u) * u
+    E = S + u * a + pv.normalized() * h
+    _aim_bone(rig, "arm_fk_" + side, S, E)
+    _aim_bone(rig, "forearm_fk_" + side, E, S + u * dd)
+    pose.set_bone_world(rig, "hand_fk_" + side, M)
+    # le poignet reel peut differer si la cible depasse la portee : on laisse la chaine FK ecrire sa position (mesure dans check_anim)
 
 
 # ---------------------------------------------------------------- construction
@@ -230,10 +257,15 @@ def build_cup_grasp(ns_mila, ns_phil, cup_obj, f0, saucer_obj=None, master_xy=MA
 
     # --- 6. Mila : calibration, trajectoire de la main droite
     pose.look_at(rig, (cup_dest.x, cup_dest.y, cup_dest.z + 0.05))
+    rig.pose.bones["properties_arm_R"]["ik_arm_R"] = 1.0
+    _upd()
     C, o = calibrate_hand(rig, "R")
+    S0 = _w(rig, "arm_fk_R")
+    lens = ((_w(rig, "forearm_fk_R") - S0).length, (_w(rig, "hand_fk_R") - _w(rig, "forearm_fk_R")).length)
     # direction de face de Mila (monde) et sa gauche : -Y tourne de yaw
     fwd_m = Vector((math.cos(math.radians(yaw_deg) - math.pi / 2), math.sin(math.radians(yaw_deg) - math.pi / 2), 0))   # -Y tourne de yaw
     left_m = Vector((-fwd_m.y, fwd_m.x, 0))
+    pole = Vector((0, 0, -1.0)) - left_m * 0.6          # coude vers le bas et vers l'exterieur (droite)
     fd = Vector((1.0, 0.0, 0.0))
     nd = Vector((0.0, 1.0, 0.0))                               # paume vers +Y : la tasse est a la gauche de Mila
     W_grasp, td = _hand_targets(dict(cg, x=cup_dest.x, y=cup_dest.y), g, fd, nd)
@@ -265,11 +297,12 @@ def build_cup_grasp(ns_mila, ns_phil, cup_obj, f0, saucer_obj=None, master_xy=MA
             W = W_grasp + Vector((0, 0, lz))
             f, n = fd, nd
             c = g["open_"] + (g["close"] - g["open_"]) * _smooth((r - T["m_touch"]) / float(T["m_closed"] - T["m_touch"]))
-        place_hand(rig, "R", W, f, n, C, o)
+        place_hand(rig, "R", W, f, n, C, o, pole=pole, lens=lens)
         rig.pose.bones["hand_close_R"].scale[1] = c
         _upd()
         close_series[r] = c
-        _key_xform(rig, "hand_ik_ctrl_R", f0 + r)
+        for b in ("arm_fk_R", "forearm_fk_R", "hand_fk_R"):
+            _key_xform(rig, b, f0 + r)
         _S.key(rig, "hand_close_R", "scale", f0 + r, 1)
         # regard : suit la tasse
         cpos = cup_xy(r) + Vector((0, 0, lift_z(r) + 0.05))
