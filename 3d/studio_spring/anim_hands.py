@@ -130,6 +130,24 @@ def contact_check(ns, target, side):
 
 
 # ------------------------------------------------------------------ placement de paume
+def rot_of(f_d, n_d, C):
+    """Rotation PROPRE (det +1) du controle pour que les doigts aillent vers f_d et la paume vers n_d.
+    MESURE it.8 : `anim_cup.rot_of` construit t = f x n sans tenir compte de la chiralite de C (la calibration retourne t si le pouce est
+    de l'autre cote) -> controle a echelle -1 (reflexion). Ici t est signe pour que det(B) = det(C)."""
+    f = Vector(f_d).normalized()
+    n = (Vector(n_d) - Vector(n_d).dot(f) * f).normalized()
+    t = f.cross(n).normalized()
+    if Matrix((f, t, n)).determinant() * C.determinant() < 0:
+        t = -t
+    return Matrix((f, t, n)).transposed() @ C.inverted()
+
+
+def place_rot(rig, side, wrist, R, o):
+    M = R.to_4x4()
+    M.translation = Vector(wrist) - R @ o
+    pose.set_bone_world(rig, "hand_ik_ctrl_" + side, M)
+
+
 def _calibrate(rig, side, passes=1):
     ctrl = "hand_ik_ctrl_" + side
     C, o = anim_cup.calibrate_hand(rig, side, ctrl)
@@ -166,12 +184,12 @@ def place_palm(ns, side, point_world, normal_world, f0, f1, finger_dir=None, gap
     wrist = pt - nrm * 0.0 + nd * 0.0 + fd * (-0.05)         # premier jet : poignet 5 cm sous le point, paume (surface) ~ au plan
     wrist = pt - fd * 0.06 + nrm * 0.02
     for _ in range(2):
-        anim_cup.place_hand(rig, side, wrist, fd, nd, C, o)
+        place_rot(rig, side, wrist, rot_of(fd, nd, C), o)
         C, o = _calibrate(rig, side)
-    R_end = anim_cup.rot_of(fd, nd, C)
+    R_end = rot_of(fd, nd, C)
     err = []
     for it in range(4):
-        anim_cup.place_rot(rig, side, wrist, R_end, o)
+        place_rot(rig, side, wrist, R_end, o)
         _upd()
         cc = contact_check(ns, (pt, nrm), side)
         d = cc["distance_mm"]
@@ -179,7 +197,7 @@ def place_palm(ns, side, point_world, normal_world, f0, f1, finger_dir=None, gap
         if d is None or abs(d - gap_mm) < 0.6:
             break
         wrist = wrist - nrm * ((d - gap_mm) / 1000.0)
-    anim_cup.place_rot(rig, side, wrist, R_end, o)
+    place_rot(rig, side, wrist, R_end, o)
     _upd()
     end_ctrl = Matrix(rig.matrix_world @ rig.pose.bones[side_ctrl].matrix)
     # --- animation : lerp position, slerp rotation ; doigts de close_start -> close_end

@@ -11,12 +11,14 @@ Toutes les cles sont sur frames PAIRES, interpolation CONSTANTE.  Les clignement
 (5-7 frames : 3 images uniques) ; si on utilise ce module avec blink=True, appeler anim_speak.build_speech(blinks=False).
 Ordre d'application dans build_night : walk(key_look=False) -> speak -> smile -> hands/scene -> gaze EN DERNIER.
 
-GAZE_BIAS : l'axe Y de eye_def_* (apres contraintes) est ecarte de +-5 deg par la contrainte « Transformation_NOREP » du rig
-(compensation voulue du maillage d'oeil).  GAZE_BIAS_DEG = decalage mesure (axe os - direction oeil->cible) ; `eye_error_deg`
-renvoie l'ecart residuel apres retrait de ce decalage structurel (cible < 3 deg).
+GAZE_BIAS (recalibre it.8) : le rig a un regard divergent (~ +-3,7 deg, contrainte Transformation_NOREP) et sur-tourne les yeux
+(~ +30 % du lacet relatif), mesure sur le maillage de la pupille (materiau 2 de GEO_spring_eye.*).  Au lieu d'un biais constant,
+build_gaze corrige en boucle fermee (calibrate=True : 2 iterations par oeil et par frame) ; l'ecart pupille->cible residuel est
+dans info['eye_err'] (cible < 3 deg) ; `eye_error_deg` le re-mesure sur la frame courante.
 """
 import math
 import random
+import numpy as np
 import bpy
 from mathutils import Vector, Matrix
 
@@ -25,11 +27,11 @@ try:
 except ImportError:
     from studio_spring import pose, face_speak
 
-GAZE_BIAS_DEG = 6.26          # mesure sur idle_stand (|yaw| de l'axe des yeux, L +, R -) ; voir rapport B2
 HEAD_YAW_MAX = 45.0
 HEAD_PITCH_MAX = 20.0
 EYE_SACC_MAX = 12.0           # amplitude max des saccades (deg)
 LOOK_BONES = ('look', 'look_L', 'look_R')
+EYE_OBJS = ('GEO_spring_eye.', 'GEO_spring_eye_cornea')
 
 
 # ---------------------------------------------------------------- geometrie
@@ -93,6 +95,33 @@ def _constant(rig, bones):
                         fc.update()
 
 
+def _eye_mesh(side):
+    ob = bpy.data.objects['GEO_spring_eye.' + side.lower()]
+    dg = bpy.context.evaluated_depsgraph_get()
+    eo = ob.evaluated_get(dg)
+    me = eo.to_mesh()
+    a = np.empty(len(me.vertices) * 3)
+    me.vertices.foreach_get('co', a)
+    a = a.reshape(-1, 3)
+    M = np.array(eo.matrix_world)
+    a = a @ M[:3, :3].T + M[:3, 3]
+    pm = np.array([p.material_index for p in me.polygons])
+    idx = np.unique(np.concatenate([list(me.polygons[i].vertices) for i in np.where(pm == 2)[0]]))   # materiau 2 = pupille
+    out = (Vector(a.mean(0)), Vector(a[idx].mean(0)))
+    eo.to_mesh_clear()
+    return out
+
+
+def _eye_center(side):
+    return _eye_mesh(side)[0]
+
+
+def _pupil_angles(side):
+    c, p = _eye_mesh(side)
+    v = p - c
+    return _yaw(v), _pitch(v)
+
+
 # ---------------------------------------------------------------- clignements
 def _blink_channels(rig):
     face_speak._load()
@@ -151,7 +180,7 @@ def _lowpass2(vals, alpha):
 
 
 def build_gaze(ns, f0, f1, targets, blink=True, saccades=True, head_follow=0.5, seed=0, scene=None,
-               head_tau_s=0.22, sacc_amp_deg=6.0):
+               head_tau_s=0.22, sacc_amp_deg=6.0, calibrate=True, calibrate_iter=2):
     rig = ns.rig if hasattr(ns, 'rig') else ns
     sc = scene or bpy.context.scene
     rng = random.Random(seed)
@@ -161,7 +190,9 @@ def build_gaze(ns, f0, f1, targets, blink=True, saccades=True, head_follow=0.5, 
     targets = sorted(((int(f), Vector(p)) for f, p in targets), key=lambda x: x[0])
     hidden = []
     for o in getattr(ns, 'geo_objs', []):
-        if not o.hide_viewport:
+        if o.name.startswith(EYE_OBJS):
+            o.hide_viewport = False
+        elif not o.hide_viewport:
             o.hide_viewport = True
             hidden.append(o)
     ad = rig.animation_data_create()
@@ -209,20 +240,33 @@ def build_gaze(ns, f0, f1, targets, blink=True, saccades=True, head_follow=0.5, 
     alpha = 1.0 - math.exp(-(1.0 / 12.0) / head_tau_s)
     h_yaw = _lowpass2(h_yaw, alpha)
     h_pit = _lowpass2(h_pit, alpha)
-    # ---- 4) cles
+    # ---- 4) cles (avec correction en boucle fermee : direction reelle de la pupille mesuree sur le maillage de l'oeil)
     eye_err = []
     for i, fr in enumerate(frames):
-        sc.frame_set(fr) if False else None
+        sc.frame_set(fr)
         T = tgt_at(fr)
         yb = _yaw(fwd[fr])
         Hp = mid[fr] + _dir(yb + h_yaw[i], h_pit[i]) * dists[i]
         v = T - mid[fr]
         so = sacc[fr]
-        E = mid[fr] + _dir(_yaw(v) + so[0], _pitch(v) + so[1]) * dists[i]
         _set_world_loc(rig, 'look', Hp)
         bpy.context.view_layer.update()
-        _set_world_loc(rig, 'look_L', E)
-        _set_world_loc(rig, 'look_R', E)
+        for s_ in 'LR':
+            c = _eye_center(s_)
+            want = (T - c)                                   # direction voulue (hors saccade)
+            w_yaw, w_pit = _yaw(want) + so[0], _pitch(want) + so[1]
+            a_yaw, a_pit = w_yaw, w_pit                       # direction de visee de l'os
+            for it in range(calibrate_iter + 1):
+                _set_world_loc(rig, 'look_' + s_, c + _dir(a_yaw, a_pit) * dists[i])
+                bpy.context.view_layer.update()
+                if it == calibrate_iter or not calibrate:
+                    break
+                py, pp = _pupil_angles(s_)
+                a_yaw -= _wrap(py - w_yaw)
+                a_pit -= (pp - w_pit)
+            if calibrate:
+                py, pp = _pupil_angles(s_)
+                eye_err.append((fr, s_, round(abs(_wrap(py - (_yaw(want)))), 2), round(abs(pp - _pitch(want)), 2)))
         for b in LOOK_BONES:
             _key_loc(rig, b, fr)
     _constant(rig, LOOK_BONES)
@@ -236,19 +280,14 @@ def build_gaze(ns, f0, f1, targets, blink=True, saccades=True, head_follow=0.5, 
     sc.frame_set(f0)
     return dict(f0=f0, f1=f1, frames=frames, blinks=blinks, head_yaw=h_yaw, head_pitch=h_pit,
                 saccades=sorted({fr for fr in frames[1:] if sacc[fr] != sacc[frames[frames.index(fr) - 1]]}),
-                sacc=sacc)
+                sacc=sacc, eye_err=eye_err)
 
 
 # ---------------------------------------------------------------- mesures
-def eye_error_deg(ns, target_world, bias_deg=GAZE_BIAS_DEG):
-    """Ecart (deg) entre l'axe de chaque oeil et la direction oeil->cible, apres retrait du decalage structurel du rig."""
-    rig = ns.rig if hasattr(ns, 'rig') else ns
+def eye_error_deg(ns, target_world):
+    """Ecart angulaire (deg) pupille -> cible, pour chaque oeil, mesure sur le maillage evalue de l'oeil (frame courante)."""
     out = {}
-    for s, sg in (('L', 1.0), ('R', -1.0)):
-        M = _rigw(rig) @ rig.pose.bones['eye_def_' + s].matrix
-        ax = (M.to_3x3() @ Vector((0, 1, 0))).normalized()
-        t = (Vector(target_world) - M.translation).normalized()
-        # decalage structurel : rotation de bias_deg autour de Z (L vers +lacet apparent, R vers -)
-        ax_c = Matrix.Rotation(math.radians(-sg * bias_deg) * -1.0, 3, 'Z') @ ax
-        out[s] = round(min(math.degrees(ax.angle(t)), math.degrees(ax_c.angle(t))), 2)
+    for s_ in 'LR':
+        c, p = _eye_mesh(s_)
+        out[s_] = round(math.degrees((p - c).angle(Vector(target_world) - c)), 2)
     return out
