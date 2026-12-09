@@ -18,6 +18,7 @@ HIPS_DROP = -0.04    # abaissement moyen du bassin (jambes jamais tendues)
 ANKLE_H = 0.09
 HEEL_STRIKE_PITCH = deg(-12)
 TOE_OFF_PITCH = deg(25)
+TOE_L = 0.16         # cheville -> bout d'orteil (pivot du déroulé)
 
 
 def _smooth(t):
@@ -39,10 +40,13 @@ def _foot_target(t):
             k = (s - 0.55) / 0.45
             pitch = TOE_OFF_PITCH * k * k
             z = 0.04 + 0.16 * math.sin(pitch) + 0.05 * math.cos(pitch)
+            # le pivot (bout de l'orteil) reste fixe au sol : la cheville est reculée du déroulé
+            a -= TOE_L * (math.cos(pitch) - 1) - 0.05 * math.sin(pitch)
         return a, z, pitch
     u = (t - DUTY) / (1 - DUTY)                    # transfert
     e = _smooth(u)
-    a = -STRIDE + 2 * STRIDE * e
+    off0 = -(TOE_L * (math.cos(TOE_OFF_PITCH) - 1) - 0.05 * math.sin(TOE_OFF_PITCH))   # continuité avec la fin d'appui
+    a = -STRIDE + 2 * STRIDE * e + off0 * (1 - e)
     z0 = 0.04 + 0.16 * math.sin(TOE_OFF_PITCH) + 0.05 * math.cos(TOE_OFF_PITCH)
     z1 = ANKLE_H + 0.010
     z = z0 + (z1 - z0) * e + 0.055 * math.sin(math.pi * u)
