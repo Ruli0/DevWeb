@@ -98,7 +98,7 @@ def look_at(ns, world_point, head_strength=0.6, max_head_deg=40.0):
 
 
 # ---------------------------------------------------------------- bras
-def _hand_matrix(rig, side, pos, fwd_dir, roll_deg=0.0, rest=None):
+def _hand_matrix(rig, side, pos, fwd_dir, roll_deg=0.0, rest=None, pitch_deg=0.0):
     """Matrice monde du controle de main : orientation de repos (T-pose : paume vers le bas, doigts le long de
     +/-X local) tournee autour de Z pour que les doigts pointent vers `fwd_dir` (plan horizontal), puis roulee
     de `roll_deg` autour de cette direction (paume vers le bas -> paume vers l'interieur)."""
@@ -109,22 +109,24 @@ def _hand_matrix(rig, side, pos, fwd_dir, roll_deg=0.0, rest=None):
     R = Matrix.Rotation(a, 3, 'Z')
     if roll_deg:
         R = Matrix.Rotation(math.radians(roll_deg), 3, d) @ R
+    if pitch_deg:      # doigts vers le bas (pitch > 0) autour de l'axe lateral horizontal
+        R = Matrix.Rotation(math.radians(pitch_deg), 3, Vector((0, 0, 1)).cross(d)) @ R
     m = (R @ r).to_4x4()
     m.translation = Vector(pos)
     return m
 
 
-def _place_arm(rig, side, wrist_pos, fwd_dir, roll_deg, rest, pole_back=0.5, pole_out=0.30):
+def _place_arm(rig, side, wrist_pos, fwd_dir, roll_deg, rest, pole_back=0.5, pole_out=0.30, pole_up=0.35, pitch_deg=0.0):
     fwd, left = _frame(rig)
     sh = rig.matrix_world @ rig.data.bones['FK-UpperArm.' + side].head_local
     sh_now = _wmat(rig, 'FK-UpperArm.' + side).translation
     mid = (Vector(wrist_pos) + sh_now) * 0.5
     sgn = 1 if side == 'L' else -1
-    pole = mid - fwd * pole_back + left * sgn * pole_out
+    pole = mid - fwd * pole_back + left * sgn * pole_out + Vector((0, 0, pole_up))
     pm = _wmat(rig, 'IK-POLE-Arm.' + side)
     pm.translation = pole
     _set_world(rig, 'IK-POLE-Arm.' + side, pm)
-    _set_world(rig, 'IK-MSTR-Wrist.' + side, _hand_matrix(rig, side, wrist_pos, fwd_dir, roll_deg, rest))
+    _set_world(rig, 'IK-MSTR-Wrist.' + side, _hand_matrix(rig, side, wrist_pos, fwd_dir, roll_deg, rest, pitch_deg))
 
 
 def _rests(rig):
@@ -147,7 +149,7 @@ def _common(rig, lean_deg, look):
 
 
 def barista_idle(ns, counter_top=None, counter_box=None, lean_deg=10.0, look=LOOK_DEFAULT, hand_dy=0.28,
-                 reach=0.20, **_):
+                 reach=0.12, pitch_deg=10.0, **_):
     """Phil debout derriere le comptoir, penche, les 2 mains a plat sur le plateau, regard vers Mila."""
     rig = _rig(ns)
     top, box = _defaults_layout()
@@ -162,7 +164,7 @@ def barista_idle(ns, counter_top=None, counter_box=None, lean_deg=10.0, look=LOO
         sgn = 1 if s == 'L' else -1
         pos = Vector((edge - reach, 0, top + WRIST_ABOVE_TOP))
         pos.y = base.y + (left.y * sgn) * hand_dy
-        _place_arm(rig, s, pos, fwd, 0.0, rests[s])
+        _place_arm(rig, s, pos, fwd, 0.0, rests[s], pitch_deg=pitch_deg)
     _upd()
 
 
@@ -178,13 +180,13 @@ def serve_cup(ns, cup=None, counter_top=None, counter_box=None, lean_deg=12.0, l
     fwd, left = _frame(rig)
     base = rig.matrix_world.translation
     # gauche : a plat sur le comptoir
-    pos = Vector((box[1] - 0.20, base.y + left.y * 0.30, top + WRIST_ABOVE_TOP))
-    _place_arm(rig, 'L', pos, fwd, 0.0, rests['L'])
+    pos = Vector((box[1] - 0.12, base.y + left.y * 0.30, top + WRIST_ABOVE_TOP))
+    _place_arm(rig, 'L', pos, fwd, 0.0, rests['L'], pitch_deg=10.0)
     # droite : cote exterieur de la tasse (cote +Y monde si Phil regarde -X), paume vers la tasse
     side_out = -left                                # droite de Phil
     palm = cup + side_out * 0.075 + Vector((0, 0, 0.04)) - fwd * 0.0
     wrist = palm - fwd * 0.09
-    _place_arm(rig, 'R', wrist, fwd, -90.0 * (side_out.y >= 0) + 90.0 * (side_out.y < 0), rests['R'], pole_out=0.35)
+    _place_arm(rig, 'R', wrist, fwd, 90.0 * (side_out.y >= 0) - 90.0 * (side_out.y < 0), rests['R'], pole_out=0.35)
     _upd()
 
 
