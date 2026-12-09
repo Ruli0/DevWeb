@@ -15,3 +15,10 @@
 ## Imparfait / Demandes
 - Visage < 5 % noirs et lum 0,10-0,30 non démontrés ; cadrage face/cup non validés. Ne pas déplacer `rig.location` : poser Mila via le mécanisme de `pose.apply`/build_cafe, et passer `bounds` mesurés après pose.
 - Layout : exposer anchors `window_center`, `bar_top_center`, `table_cup`, `camera_wide`, `camera_cup`, et nommer la suspension avec `hanging`/`lamp`. Un rendu de réglage (puissances) à faire dans build_cafe avec le vrai décor.
+
+## Passe de correction (rendus out/spring/iter_5b et iter_5c, 1280x720, 16 spp, vrai décor, 2 rendus wide+face)
+- Changé : exposition AgX -1,0 ; fenêtre `Window_night` re-câblée à l'exécution en dégradé (bas 0.004,0.008,0.03 -> haut 0.03,0.07,0.26) strength 0,9 (plus d'aplat vif) ; suspension 90 W, lampe comptoir 40 W, area baie 40 W ; cam face quasi frontale (offset x -0,10) ; `GAZE_BIAS` (+0,35 m en X) ajouté à `cam['look_target']`.
+- MESURÉ (iter_5c) : lum moyenne wide 0,234 / face 0,304 ; saturés 0 % ; noirs wide 0,84 % / face 0,45 % ; crop peau face : 0,76 % < 0,02, moyenne 0,49. Temps wide 44 s / face 61 s ; VmHWM 4,3 / 6,0 Go.
+- VU : wide plus sombre, fenêtre bleu nuit sombre dégradée, sol chaud ; MAIS murs toujours beiges (albédo plâtre trop clair + chaud ambiant) -> demander à cafe_materials un plâtre plus sombre (albédo ~0,15-0,2) et plafond sombre. Face : regard désormais quasi vers la caméra (iris centrés, léger résidu vers la gauche), peau lisible. Le pull est devenu crème dans iter_5c (autre module, pas la lumière). Rim bleu peu visible.
+- Cause du regard : `look_target` = position de la caméra, mais les yeux divergeaient vers -X ; compensation empirique +0,35 m (à remplacer par un vrai correctif dans pose.look_at si possible).
+- Demandes : build_cafe.py importe build_spring qui exécute `main()` à l'import (KeyError avec --views wide,face) : j'ai lancé via un wrapper qui stub `studio_spring.build_spring` ; à corriger (garde `if __name__ == "__main__"` dans build_spring.py).

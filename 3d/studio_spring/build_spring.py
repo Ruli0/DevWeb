@@ -68,4 +68,5 @@ def main():
     print("[SPRING] OK", json.dumps(rep), flush=True)
 
 
-main()
+if __name__ == "__main__":
+    main()
