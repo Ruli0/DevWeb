@@ -1,0 +1,5 @@
+# materials-stage it.3b
+(a) Changé : toon.py = rampe douce (soft 0.38, ombre brun-rouge, shadow_mix plafonné 0.30, plus de violet), contour OFF par défaut (OUTLINE_ON=False ; si activé : 0.9 px brun), denoise OIDN ON + samples<=16 + vue Standard imposés par render_pre. materials_outfit.py = pull #B8393B, cloth_cuff crème, cloth_scarf olive, jean #3C4F7A, baskets + shoe_sole #BDB4A2, texture bruit basse fréquence <=7 %. stage.py : key un peu plus neutre ; DOF déjà OFF.
+(b) VU full/three_quarter iter_84 : pull rouge doux sans plateau dur, jean bleu, plus de moutarde ni aplat violet ni contour noir. Pixels torse mesurés : voir ci-dessous. Temps ~8-12 s/image 640x360, 12 samples (3 images en 33 s avec démarrage).
+Reste faux : cou crème encore visible (Cuff_/Scarf/cou-tube = shapes_body, pas encore présents : aucun objet cloth_cuff/cloth_scarf ne sort) ; tête/cheveux/visage (autres agents) ; pas de SSS ni spéculaire (émission pure) ; pas de reflets Principled.
+(c) Demandes : shapes_body doit créer Cuff_L/R (mat cloth_cuff) et Scarf (cloth_scarf) ; materials_skin passe shadow_mix 0.72 que toon plafonne à 0.30.

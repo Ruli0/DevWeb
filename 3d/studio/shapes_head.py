@@ -35,13 +35,13 @@ JAW_MAX = 0.25
 KEYS = [
     (1.5505, 0.000, -0.055, -0.055),
     (1.5520, 0.016, -0.060, -0.050),
-    (1.5560, 0.029, -0.071, -0.040),
-    (1.5620, 0.040, -0.081, -0.020),
-    (1.5700, 0.052, -0.089, 0.005),
-    (1.5800, 0.065, -0.095, 0.035),
-    (1.5950, 0.082, -0.100, 0.066),
-    (1.6150, 0.101, -0.1025, 0.089),
-    (1.6400, 0.1120, -0.1030, 0.103),
+    (1.5560, 0.036, -0.071, -0.040),
+    (1.5620, 0.050, -0.081, -0.020),
+    (1.5700, 0.066, -0.089, 0.005),
+    (1.5800, 0.082, -0.095, 0.035),
+    (1.5950, 0.099, -0.100, 0.066),
+    (1.6150, 0.110, -0.1025, 0.089),
+    (1.6400, 0.1150, -0.1030, 0.103),
     (1.6700, 0.1160, -0.1030, 0.108),
     (1.7000, 0.1165, -0.1020, 0.108),
     (1.7300, 0.1050, -0.0925, 0.0975),
@@ -224,6 +224,31 @@ def _tube(name, pts, widths, thick, sides=10, outward=Vector((0, 0, 0)), center=
     return _to_obj(name, bm)
 
 
+def _torus(name, center, axis, R, r, outward, twist=0.0, nu=28, nv=10):
+    """Boucle (tore) d'axe `axis`, avec légère hélice (twist) pour lire comme une mèche enroulée."""
+    axis = axis.normalized()
+    u = outward.normalized()
+    u = (u - axis * u.dot(axis)).normalized()
+    w = axis.cross(u)
+    bm = bmesh.new()
+    rings = []
+    for i in range(nu):
+        th = 2 * math.pi * i / nu
+        cdir = u * math.cos(th) + w * math.sin(th)
+        cc = center + cdir * R + axis * (twist * r * math.sin(th))
+        ring = []
+        for k in range(nv):
+            ph = 2 * math.pi * k / nv + th * 2
+            ring.append(bm.verts.new(cc + cdir * (math.cos(ph) * r) + axis * (math.sin(ph) * r * 0.9)))
+        rings.append(ring)
+    for i in range(nu):
+        a, b = rings[i], rings[(i + 1) % nu]
+        for k in range(nv):
+            bm.faces.new((a[k], a[(k + 1) % nv], b[(k + 1) % nv], b[k]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return _to_obj(name, bm)
+
+
 def _lock(name, spec, mirror=1, width=0.017, thick=0.0042):
     """spec = [(psi_deg, z, off), ...] -> points sur le crâne (mirror = -1 inverse l'azimuth)."""
     ctrl = [_surf(math.radians(a * mirror), z, off) for a, z, off in spec]
@@ -239,7 +264,7 @@ def _lock(name, spec, mirror=1, width=0.017, thick=0.0042):
 
 
 # ligne d'implantation des cheveux : (azimut depuis l'avant en degrés, z)
-HAIRLINE = [(0, 1.752), (30, 1.746), (55, 1.730), (78, 1.718), (88, 1.706), (97, 1.690), (106, 1.600), (125, 1.565),
+HAIRLINE = [(0, 1.738), (30, 1.736), (55, 1.726), (78, 1.716), (88, 1.706), (97, 1.690), (106, 1.600), (125, 1.565),
             (180, 1.560)]
 
 
@@ -264,7 +289,8 @@ def _hair_cap(head_bm_src):
         zh = _hairline_z(psi)
         w = _sstep(zh - 0.004, zh + 0.012, p.z)
         back = _sstep(80, 140, abs(psi)) * _sstep(1.68, 1.58, p.z)       # volume du carré dans la nuque
-        top = 0.0075 + 0.006 * back + 0.002 * _sstep(1.70, 1.78, p.z)
+        side = _sstep(35, 85, abs(psi)) * _sstep(1.70, 1.74, p.z) * (1.0 - _sstep(1.775, 1.80, p.z))
+        top = 0.0095 + 0.006 * back + 0.003 * _sstep(1.70, 1.78, p.z) + 0.016 * side
         off = -0.006 + (top + 0.006) * w
         if p.y < -0.02 and p.z < 1.74 and abs(psi) < 30:
             off = min(off, -0.006)          # le visage reste dégagé sous la frange
@@ -477,18 +503,48 @@ def build(ctx):
     bind_rigid(ctx, cap, "head")
     finish(ctx, cap, "hair", subsurf=0)
 
-    # frange asymétrique : raie côté +X, balayée vers -X
-    locks = [
-        ("Hair_Lock_F1", [(32, 1.797, 0.004), (22, 1.785, 0.008), (2, 1.765, 0.0105), (-25, 1.746, 0.0115), (-52, 1.722, 0.0105)], 1, 0.020),
-        ("Hair_Lock_F2", [(36, 1.795, 0.004), (22, 1.778, 0.008), (0, 1.757, 0.0105), (-22, 1.746, 0.0115), (-40, 1.738, 0.011)], 1, 0.019),
-        ("Hair_Lock_F3", [(40, 1.790, 0.004), (34, 1.774, 0.008), (22, 1.760, 0.0115), (8, 1.752, 0.0115)], 1, 0.016),
-        ("Hair_Lock_SL", [(100, 1.742, 0.0032), (108, 1.690, 0.0032), (112, 1.630, 0.0032), (116, 1.575, 0.0032)], 1, 0.018),
-        ("Hair_Lock_SR", [(100, 1.742, 0.0032), (108, 1.690, 0.0032), (112, 1.630, 0.0032), (116, 1.575, 0.0032)], -1, 0.018),
-        ("Hair_Lock_BL", [(145, 1.765, 0.0032), (148, 1.700, 0.0032), (152, 1.630, 0.0032), (156, 1.570, 0.0032)], 1, 0.022),
-        ("Hair_Lock_BR", [(145, 1.765, 0.0032), (148, 1.700, 0.0032), (152, 1.630, 0.0032), (156, 1.570, 0.0032)], -1, 0.022),
-    ]
-    for name, spec, mir, w in locks:
-        o = _lock(name, spec, mir, width=w)
+    # --- chignon, boucles, mèches (tout rigide sur head) ---
+    bun = bmesh.new()
+    bmesh.ops.create_uvsphere(bun, u_segments=40, v_segments=24, radius=1.0)
+    for v in bun.verts:
+        v.co = Vector((v.co.x * 0.056, 0.052 + v.co.y * 0.056, 1.806 + v.co.z * 0.036))
+    bo = _to_obj("Hair_Bun", bun)
+    bind_rigid(ctx, bo, "head")
+    finish(ctx, bo, "hair_bun", subsurf=1)
+
+    curl_spec = [(38, 1.778, 1), (-38, 1.778, 1), (72, 1.762, 1), (-72, 1.762, 1),
+                 (104, 1.775, 1), (-104, 1.775, 1), (140, 1.790, 1), (-140, 1.790, 1)]
+    for n, (a, z, _) in enumerate(curl_spec):
+        c = _surf(math.radians(a), z, 0.034)
+        rx, cy, ry = _profile(z)
+        outward = (c - Vector((0, cy, z))).normalized()
+        outward.z = 0.25
+        outward.normalize()
+        tang = outward.cross(Vector((0, 0, 1))).normalized()
+        o = _torus(f"Hair_Curl_{n:02d}", c, tang, 0.021, 0.0145 if n < 6 else 0.014, outward, twist=(n % 2) * 0.5)
+        bind_rigid(ctx, o, "head")
+        finish(ctx, o, "hair_bun", subsurf=0)
+
+    # mèches libres en S devant les oreilles (deux par côté), finissent au-dessus du col
+    locks = [("Hair_Lock_L0", 1, 70.0, 0), ("Hair_Lock_L1", 1, 77.0, 1), ("Hair_Lock_R0", -1, 70.0, 0), ("Hair_Lock_R1", -1, 77.0, 1)]
+    for name, mir, a0, k in locks:
+        zs = [1.700, 1.672, 1.645, 1.618, 1.592]
+        ctrl = []
+        for i, z in enumerate(zs):
+            ps = a0 + (5.0 if i % 2 else -3.0) * (1 if k == 0 else -1) + i * 1.2
+            ctrl.append(_surf(math.radians(ps * mir), z, 0.012 + 0.003 * k))
+        pts = []
+        for i in range(len(ctrl) - 1):
+            p0, p1, p2, p3 = ctrl[max(i - 1, 0)], ctrl[i], ctrl[i + 1], ctrl[min(i + 2, len(ctrl) - 1)]
+            for q in range(5):
+                t = q / 5
+                pts.append(0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3))
+        pts.append(ctrl[-1])
+        o = _tube(name, pts, 0.0085 - 0.0008 * k, 0.0075 - 0.0008 * k)
         bind_rigid(ctx, o, "head")
         finish(ctx, o, "hair", subsurf=1)
+    ctx.landmarks["neck_top"] = Vector((0, 0.012, 1.556))
+    ctx.landmarks["head_top"] = Vector((0, 0.0, 1.80))
+    ctx.landmarks["cheek_L"] = Vector((0.082, -0.099, 1.612))
+    ctx.landmarks["cheek_R"] = Vector((-0.082, -0.099, 1.612))
     bm.free()

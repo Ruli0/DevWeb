@@ -16,7 +16,7 @@ def _tune_lights(sc):
             continue
         if o.name == "Key":
             o.data.energy *= 1.1
-            o.data.color = (1.0, 0.92, 0.82)
+            o.data.color = (1.0, 0.94, 0.86)
         elif o.name == "Fill":
             o.data.energy *= 0.8
             o.data.color = (0.80, 0.88, 1.0)

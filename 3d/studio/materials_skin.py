@@ -30,27 +30,28 @@ def _lin(h):
 
 
 # palette sRGB
-C_SKIN = "#F2C4A8"
-C_BLUSH = "#EE9A92"
-C_LIP = "#D2766E"
-C_HAIR = "#6B4228"
-C_HAIR_LOCK = "#4A2A1A"        # ombre de mèche (2e valeur des cheveux)
-C_BROW = "#4A2D1E"
+C_SKIN = "#E9B79C"
+C_BLUSH = "#E5A08E"
+C_LIP = "#C9707A"
+C_HAIR = "#1E1A20"
+C_HAIR_HI = "#3A3440"
+C_HAIR_LOCK = "#15121A"        # ombre de mèche (2e valeur des cheveux)
+C_BROW = "#1E1620"
 C_LASH = "#2A1A2E"
 C_SCLERA = "#F7F1EF"
 C_SCLERA_SH = "#E2CCD6"        # ombre portée de la paupière sur la sclère
-C_IRIS_TOP = "#6A3A1C"
-C_IRIS_BOT = "#C98A45"
-C_LIMB = "#3A2012"
+C_IRIS_TOP = "#2C6B45"
+C_IRIS_BOT = "#4F9B5E"
+C_LIMB = "#10281A"
 C_PUPIL = "#150A0E"
 C_TEETH = "#F8F4EE"
-C_TONGUE = "#D9707A"
+C_TONGUE = "#D07080"
 C_MOUTH = "#4A1820"
 
 # réglages cel (sRGB pour les teintes d'ombre)
-SKIN_SHADOW = dict(shadow_tint=(0.82, 0.55, 0.68), tint_amount=0.72, shadow_mul=0.88)
-HAIR_SHADOW = dict(shadow_tint=(0.36, 0.22, 0.48), tint_amount=0.45, shadow_mul=0.70)
-TEETH_SHADOW = dict(shadow_tint=(0.70, 0.60, 0.86), tint_amount=0.55, shadow_mul=0.85)
+SKIN_SHADOW = dict(shadow_tint="#D9906E", tint_amount=0.35, shadow_mul=0.93)
+HAIR_SHADOW = dict(shadow_tint="#0E0C12", tint_amount=0.3, shadow_mul=0.75, hi="#3A3440", hi_amt=0.9)
+TEETH_SHADOW = dict(shadow_tint="#D8B8A8", tint_amount=0.3, shadow_mul=0.92)
 FACE_THR = 0.10                # seuil bas : ombre = croissant sous menton/nez seulement
 
 HEAD_SKIN = ("Head", "Ear_", "Lid_", "Body_Neck")
@@ -112,23 +113,31 @@ def _math(nt, op, a, b=None):
     return m.outputs[0]
 
 
-def _cel(nt, color_socket, face=False, **kw):
-    """toon.cel avec filtrage des kwargs selon la signature réelle (toon.py est possédé par un autre agent)."""
-    if toon is None:
-        em = _n(nt, "ShaderNodeEmission")
-        _lnk(nt, color_socket, em.inputs["Color"])
-        return em.outputs[0]
-    kw.setdefault("rim", 0.0)                       # pas de rim en it.3
-    if face:
-        kw["light_dir"] = toon.FACE_LIGHT_DIR
-        kw.setdefault("thr", FACE_THR)
-    params = inspect.signature(toon.cel).parameters
-    if "shadow_tint" not in params and "shadow_color" in params and "shadow_tint" in kw:
-        kw["shadow_color"] = _lin(kw.pop("shadow_tint"))
-    if "tint_amount" not in params and "shadow_mix" in params and "tint_amount" in kw:
-        kw["shadow_mix"] = kw.pop("tint_amount")
-    kw = {k: v for k, v in kw.items() if k in params}
-    return toon.cel(nt, color_socket, **kw)
+def _cel(nt, color_socket, face=False, shadow_tint=None, tint_amount=0.3, shadow_mul=0.9, hi=None, hi_amt=0.0, **_kw):
+    """Ombrage DOUX (Spring) : wrap-lambert large en émission, ombre chaude (jamais mauve), reflet large optionnel.
+    n'utilise plus toon.cel (cel dur)."""
+    ld = (toon.FACE_LIGHT_DIR if (toon is not None and face) else Vector((-0.30, -0.65, 0.70))).normalized()
+    geo = _n(nt, "ShaderNodeNewGeometry")
+    dot = _n(nt, "ShaderNodeVectorMath", operation='DOT_PRODUCT')
+    dot.inputs[1].default_value = ld
+    _lnk(nt, geo.outputs["Normal"], dot.inputs[0])
+    k = _step(nt, dot.outputs["Value"], -0.55, 0.45)            # transition très large, pas de plateau
+    sh = tuple(_lin(shadow_tint)) if shadow_tint else (0.6, 0.3, 0.2)
+    dark = _n(nt, "ShaderNodeMix", data_type='RGBA', blend_type='MULTIPLY')
+    dark.inputs[0].default_value = 1.0
+    _lnk(nt, color_socket, dark.inputs[6])
+    dark.inputs[7].default_value = (shadow_mul, shadow_mul, shadow_mul, 1)
+    dk = _mix(nt, dark.outputs[2], sh, tint_amount)
+    col = _mix(nt, dk, color_socket, k)
+    if hi is not None and hi_amt > 0:
+        lw = _n(nt, "ShaderNodeLayerWeight")
+        lw.inputs["Blend"].default_value = 0.5
+        f = _step(nt, lw.outputs["Facing"], 0.55, 0.95)          # reflet large face à la caméra
+        f = _math(nt, "MULTIPLY", f, hi_amt)
+        col = _mix(nt, col, _lin(hi), f)
+    em = _n(nt, "ShaderNodeEmission")
+    _lnk(nt, col, em.inputs["Color"])
+    return em.outputs[0]
 
 
 def _flat(name, hexcol):
@@ -163,7 +172,7 @@ def _skin(name, blush=None, lips=None, face=False):
     sock = src.outputs[0]
     if blush:
         f = _blush_factor(nt, texco, blush)
-        f = _math(nt, "MULTIPLY", f, 0.55)
+        f = _math(nt, "MULTIPLY", f, 0.50)
         sock = _mix(nt, sock, _lin(C_BLUSH), f)
     if lips:
         mouth, bmin, bsz = lips
@@ -188,7 +197,7 @@ def _skin(name, blush=None, lips=None, face=False):
 
 
 # ----------------------------------------------------------------------------- cheveux
-def _hair(name, color=C_HAIR, locks=True, cut_face=False):
+def _hair(name, color=C_HAIR, locks=True, cut_face=False, hi_amt=None, soft_kw=None):
     """2 valeurs : base + mèche sombre (bandes dures étirées), + l'ombre cel violette. Pas de spéculaire."""
     m, nt, out = _new(name)
     base = _n(nt, "ShaderNodeRGB")
@@ -207,9 +216,14 @@ def _hair(name, color=C_HAIR, locks=True, cut_face=False):
         _lnk(nt, sc.outputs[0], nz.inputs["Vector"])
         w = _math(nt, "MULTIPLY", info.outputs["Random"], 20.0)         # mèches différentes d'un objet à l'autre
         _lnk(nt, w, nz.inputs["W"])
-        band = _step(nt, nz.outputs["Fac"], 0.55, 0.57)                 # bandes dures
+        band = _math(nt, "MULTIPLY", _step(nt, nz.outputs["Fac"], 0.40, 0.70), 0.6)   # mèches douces
         sock = _mix(nt, sock, _lin(C_HAIR_LOCK), band)
-    sh = _cel(nt, sock, face=True, **HAIR_SHADOW)
+    kw = dict(HAIR_SHADOW)
+    if hi_amt is not None:
+        kw["hi_amt"] = hi_amt
+    if soft_kw:
+        kw.update(soft_kw)
+    sh = _cel(nt, sock, face=True, **kw)
     if cut_face:
         # Contournement : Hair_Cap (shapes_head) affleure à travers les lèvres/le menton. On le rend transparent sur le
         # devant du bas du visage (coords objet : z < 1.635, y < -0.05, |x| < 0.075). A supprimer quand shapes_head corrige.
@@ -297,7 +311,8 @@ def apply(ctx):
         "skin_face": _skin("skin_neck", face=True),
         "hair": _hair("hair"),
         "hair_cap": _hair("hair_cap", cut_face=True),
-        "brow": _hair("brow", C_BROW, locks=False),
+        "brow": _hair("brow", C_BROW, locks=False, hi_amt=0.0),
+        "hair_bun": _hair("hair_bun", hi_amt=1.0, soft_kw=dict(hi="#4A4452")),
         "lash": _flat("lash", C_LASH),
         "teeth": _teeth("teeth"),
         "tongue": _flat("tongue", C_TONGUE),
@@ -307,7 +322,7 @@ def apply(ctx):
         if o.type != "MESH":
             continue
         k = o.get("mat")
-        if k not in ("skin", "eye", "hair", "teeth", "tongue", "mouth_in"):
+        if k not in ("skin", "eye", "hair", "hair_bun", "lash", "brow", "teeth", "tongue", "mouth_in"):
             continue
         name = o.name
         try:
@@ -320,6 +335,8 @@ def apply(ctx):
                     mat = shared["skin_face"]
                 else:
                     mat = shared["skin"]
+            elif k in ("hair_bun", "lash", "brow"):
+                mat = shared[k]
             elif k == "hair":
                 if name.startswith("LidRim_"):
                     mat = shared["lash"]

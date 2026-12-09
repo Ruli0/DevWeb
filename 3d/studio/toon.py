@@ -27,9 +27,11 @@ def lin(c):
 LIGHT_DIR = Vector((-0.45, -0.55, 0.70)).normalized()       # corps : lumière monde fixe
 FACE_LIGHT_DIR = Vector((-0.15, -0.80, 0.55)).normalized()  # visage : frontale, ne coupe pas le visage en deux
 FACE_THR = -0.15                                            # seuil bas : ombre seulement sous menton/nez
-SHADOW_VIOLET = (0.28, 0.14, 0.42)                           # LINÉAIRE
-OUTLINE_COLOR = (0.165, 0.10, 0.18)                          # #2A1A2E, en sRGB (converti par outline_material)
-OUTLINE_PX = 1.6                                             # épaisseur visée à l'écran, en pixels
+SHADOW_VIOLET = (0.30, 0.10, 0.12)                           # LINÉAIRE, brun-rouge chaud (plus de violet)
+MAX_SHADOW_MIX = 0.30                                        # plafond : pas de dérive mauve
+OUTLINE_ON = False                                           # contour OFF par défaut (look Spring)
+OUTLINE_COLOR = (0.30, 0.16, 0.16)                          # brun teinté sRGB (converti par outline_material)
+OUTLINE_PX = 0.9                                             # épaisseur visée à l'écran, en pixels
 NO_OUTLINE_LABELS = {"eye", "teeth", "tongue", "mouth_in"}
 NO_OUTLINE_PREFIX = ("Lid_", "LidRim_", "Mouth_Slit", "Eye_", "Mouth_Cavity", "Teeth_", "Tongue")
 THIN_PREFIX = ("Brow_",)
@@ -40,7 +42,7 @@ _STATE = {"objs": []}                                        # noms des objets c
 
 # ----------------------------------------------------------------------------- cel
 def cel(nt, color_socket, *, light_dir=None, thr=0.10, shadow_color=SHADOW_VIOLET, shadow_mix=0.35,
-        shadow_mul=0.70, soft=0.01, face=False, **_legacy):
+        shadow_mul=0.78, soft=0.38, face=False, **_legacy):
     """Ombrage cel à 2 niveaux dans `nt` ; renvoie le SOCKET shader à brancher sur Material Output > Surface.
 
     color_socket : couleur de base en LINÉAIRE (toon.lin(hex) pour une valeur hex).
@@ -48,6 +50,7 @@ def cel(nt, color_socket, *, light_dir=None, thr=0.10, shadow_color=SHADOW_VIOLE
     face=True    : FACE_LIGHT_DIR + seuil bas FACE_THR (croissant sous menton/nez seulement) ; thr explicite prime.
     Pas de rim en it.3 (3e niveau supprimé). Les anciens kwargs (rim, shadow_tint...) sont ignorés.
     """
+    shadow_mix = min(shadow_mix, MAX_SHADOW_MIX)
     if face:
         light_dir = light_dir if light_dir is not None else FACE_LIGHT_DIR
         thr = FACE_THR if thr == 0.10 else thr
@@ -130,8 +133,11 @@ def _excluded(o):
 def apply_outlines(ctx, px=OUTLINE_PX):
     """Ajoute la coque de contour (Solidify) aux meshes de ctx.meshes, hors yeux/bouche/paupières.
     À appeler APRÈS les matériaux (ils font materials.clear()) et après Armature/Subsurf (Solidify s'ajoute en dernier)."""
-    mat = outline_material()
     _STATE["objs"] = []
+    if not OUTLINE_ON:
+        install_handlers(ctx.scene, px)
+        return
+    mat = outline_material()
     for o in ctx.meshes:
         if o.type != "MESH" or _excluded(o) or not o.data.materials:
             continue
@@ -204,7 +210,9 @@ def configure_cycles_for_toon(scene, samples=12):
 
 def _force_toon_settings(scene):
     c = scene.cycles
-    c.use_denoising = False
+    c.use_denoising = not OUTLINE_ON
+    c.denoiser = "OPENIMAGEDENOISE"
+    c.samples = min(c.samples, 16)
     c.use_adaptive_sampling = False
     scene.view_settings.view_transform = "Standard"
     scene.view_settings.look = "None"
