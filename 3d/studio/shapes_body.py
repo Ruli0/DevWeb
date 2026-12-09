@@ -4,6 +4,7 @@ Noms : Body_*, Hand_*, Foot_*. Étiquettes : skin, cloth (blouson), cloth_shirt,
 import math
 import bmesh
 import bpy
+from mathutils import Vector, noise
 from .common import bind_rigid, bind_weights, finish
 
 SEG = 32
@@ -118,47 +119,82 @@ def skin(ctx, o, fn, fallback_bone):
         bind_rigid(ctx, o, fallback_bone)
 
 
+def displace(o, fn):
+    """fn(Vector co) -> Vector décalage (coordonnées monde = locales, objets à l'origine)."""
+    for v in o.data.vertices:
+        v.co = v.co + fn(v.co.copy())
+    o.data.update()
+
+
 def build(ctx):
-    # ---------- Tronc : blouson oversize (hem z 0.93 -> col 1.52), demi-largeur <= 0.19 ----------
-    J = [  # pull ample : ease torse +0.035 ; ourlet bouffant sur le jean
-        (0.880, 0, 0.002, 0.196, 0.140),
-        (0.930, 0, 0.002, 0.202, 0.146),
-        (1.00, 0, 0.003, 0.192, 0.142),
-        (1.12, 0, 0.002, 0.182, 0.136),
-        (1.25, 0, 0.000, 0.177, 0.132),
-        (1.33, 0, -0.002, 0.174, 0.126),
-        (1.375, 0, 0.000, 0.164, 0.114),
-        (1.41, 0, 0.001, 0.136, 0.094),
-        (1.445, 0, 0.002, 0.100, 0.080),
-        (1.475, 0, 0.003, 0.078, 0.072),
-        (1.505, 0, 0.003, 0.074, 0.068),
+    # ---------- Tronc : gros pull ample (ourlet bouffant irrégulier) ----------
+    J = [
+        (0.860, 0, 0.002, 0.236, 0.172),
+        (0.900, 0, 0.002, 0.250, 0.180),
+        (0.960, 0, 0.002, 0.240, 0.174),
+        (1.05, 0, 0.003, 0.222, 0.164),
+        (1.16, 0, 0.002, 0.212, 0.158),
+        (1.26, 0, 0.000, 0.218, 0.158),
+        (1.33, 0, -0.002, 0.234, 0.154),
+        (1.37, 0, 0.000, 0.226, 0.140),
+        (1.405, 0, 0.001, 0.190, 0.120),
+        (1.435, 0, 0.002, 0.135, 0.100),
+        (1.465, 0, 0.003, 0.098, 0.086),
+        (1.505, 0, 0.003, 0.086, 0.078),
     ]
-    o = tube("Sweater", J)
-    skin(ctx, o, hat_weights([(0.99, "hips"), (1.15, "spine"), (1.32, "chest"), (1.47, "neck")]), "chest")
+    o = tube("Sweater", J, seg=48)
+
+    def hem_fn(co):
+        if co.z > 0.9:
+            return Vector((0, 0, 0))
+        a = math.atan2(co.y, co.x)
+        n = noise.noise(Vector((co.x * 9 + 3, co.y * 9, 1.0)))
+        k = 0.5 + 0.5 * math.sin(7 * a + 1.3 * n)
+        dz = (0.9 - co.z) / 0.04  # 0 -> 1 vers le bas
+        return Vector((co.x * 0.04 * n, co.y * 0.04 * n, -0.06 * (k - 0.35) * dz + 0.035 * n * dz))
+    displace(o, hem_fn)
+    skin(ctx, o, hat_weights([(0.95, "hips"), (1.12, "spine"), (1.30, "chest"), (1.47, "neck")]), "chest")
     finish(ctx, o, "cloth", subsurf=0)
 
-    # col olive épais (loft 3 anneaux) : cache la base du cou
-    SC = [(1.452, 0, 0.003, 0.074, 0.070), (1.50, 0, 0.003, 0.088, 0.082), (1.548, 0, 0.0, 0.074, 0.070)]
-    o = tube("Scarf", capped(SC, 3))
-    skin(ctx, o, hat_weights([(1.45, "chest"), (1.52, "neck")]), "neck")
+    # ---------- Cowl olive épais : tore froissé (bruit basse fréquence + plis) ----------
+    zc, hh, r0, rr = 1.485, 0.085, 0.108, 0.066
+    rings = []
+    n = 16
+    for i in range(n + 1):
+        ph = math.radians(-90 + (285 * i / n))
+        rr_ = r0 + rr * math.cos(ph)
+        rings.append((zc + hh * math.sin(ph), 0, 0.006, rr_, rr_ * 0.92))
+    o = tube("Scarf", rings, seg=56)
+
+    def cowl_fn(co):
+        a = math.atan2(co.y, co.x)
+        rad = math.hypot(co.x, co.y)
+        n1 = noise.noise(Vector((co.x * 11 + 5, co.y * 11, co.z * 11)))
+        n2 = noise.noise(Vector((co.x * 24, co.y * 24 + 9, co.z * 24)))
+        fold = math.sin(6 * a + 4 * co.z * 10 + 2 * n1)
+        d = 0.030 * n1 + 0.010 * n2 + 0.014 * fold
+        if rad < 1e-5:
+            return Vector((0, 0, 0))
+        return Vector((co.x / rad * d, co.y / rad * d, 0.012 * n1 * (1 if co.z > zc else 0.3)))
+    displace(o, cowl_fn)
+    skin(ctx, o, hat_weights([(1.40, "chest"), (1.47, "neck"), (1.55, "neck")]), "neck")
     finish(ctx, o, "cloth_scarf", subsurf=0)
 
-    # bassin (sous le blouson) : pantalon
-    P = [(0.80, 0, 0, 0.140, 0.094), (0.86, 0, 0, 0.150, 0.102), (0.95, 0, 0, 0.146, 0.104), (1.02, 0, 0, 0.140, 0.098), (1.06, 0, 0, 0.12, 0.08)]
+    # bassin (sous le pull) : pantalon
+    P = [(0.80, 0, 0, 0.165, 0.112), (0.86, 0, 0, 0.176, 0.120), (0.95, 0, 0, 0.172, 0.122), (1.02, 0, 0, 0.160, 0.112), (1.06, 0, 0, 0.13, 0.09)]
     o = tube("Jeans_Pelvis", capped(P, 3))
     bind_rigid(ctx, o, "hips")
     finish(ctx, o, "cloth_pants", subsurf=0)
 
-    # cou : z 1.43 -> 1.58 (rentre de >= 0.02 dans le crâne)
+    # cou : z 1.43 -> 1.58 (inchangé, repère publié)
     N = [(1.43, 0, 0.002, 0.047, 0.044), (1.50, 0, 0.0, 0.043, 0.041), (1.58, 0, -0.004, 0.042, 0.040)]
     o = tube("Body_Neck", capped(N, 3))
     bind_weights(ctx, o, hat_weights([(1.45, "chest"), (1.50, "neck"), (1.56, "head")]))
     finish(ctx, o, "skin", subsurf=0)
 
     for s, sg in (("L", 1), ("R", -1)):
-        # ---------- Bras : UNE manche continue (deltoïde arrondi -> poignet), sans pastille d'épaule ----------
-        # axe (x, z) : épaule (0.19,1.40) -> coude (0.225,1.15) -> poignet (0.232,0.915)
-        AX = [(0.915, 0.248), (1.15, 0.262), (1.22, 0.262), (1.30, 0.238), (1.36, 0.214), (1.385, 0.205), (1.40, 0.20)]
+        # ---------- Bras : manche ample continue, poignet évasé ----------
+        AX = [(0.915, 0.250), (1.15, 0.262), (1.22, 0.262), (1.30, 0.240), (1.36, 0.214), (1.385, 0.205), (1.40, 0.20)]
 
         def cx(z):
             z = max(0.915, min(1.40, z))
@@ -166,66 +202,87 @@ def build(ctx):
                 if z <= z1:
                     return sg * lerp(x0, x1, _smooth01((z - z0) / (z1 - z0)))
             return sg * AX[-1][1]
-        RD = [(0.915, 0.0420), (0.96, 0.0435), (1.02, 0.0455), (1.10, 0.0475), (1.15, 0.049), (1.20, 0.050),
-              (1.26, 0.050), (1.32, 0.050), (1.36, 0.050), (1.385, 0.047)]
-        zs = [0.915, 0.96, 1.02, 1.07, 1.11, 1.15, 1.19, 1.23, 1.27, 1.31, 1.35, 1.385]
-        rings = [(z, cx(z), 0.0, profile(RD, z, 1), profile(RD, z, 1) * 0.97) for z in zs]
-        o = tube(f"Body_Sleeve_{s}", capped(rings, 5))
-        # os : forearm sous le coude (1.07), upperarm entre 1.24 et coude, épaule/upperarm 50 % au sommet
+        RD = [(0.915, 0.075), (0.96, 0.084), (1.02, 0.074), (1.10, 0.066), (1.15, 0.064), (1.20, 0.066),
+              (1.26, 0.070), (1.32, 0.068), (1.36, 0.062), (1.385, 0.052)]
+        zs = [0.985, 0.995, 1.01, 1.00, 1.04, 1.08, 1.12, 1.16, 1.20, 1.24, 1.28, 1.32, 1.36, 1.385]
+        rings = []
+        for z in zs:
+            r = profile(RD, z, 1)
+            rings.append((z, cx(z), 0.0, r, r * 0.96))
+        # lèvre rentrée sous l'ourlet (rien ne ferme sur le poignet)
+        rings = [(0.935, cx(0.915), 0.0, 0.056, 0.054), (0.965, cx(0.915), 0.0, 0.062, 0.060)] + rings
+        zt, ct, _, rt1, rt2 = rings[-1]
+        for k in range(1, 6):  # calotte d'épaule fermée
+            t = k / 5 * math.pi / 2
+            rings.append((zt + rt1 * math.sin(t), ct, 0.0, rt1 * math.cos(t), rt2 * math.cos(t)))
+        rings[-1] = (rings[-1][0], ct, 0.0, 0.0, 0.0)
+        o = tube(f"Body_Sleeve_{s}", rings, seg=40)
+
+        def hemj(co, sg=sg):
+            if 0.965 < co.z < 1.02:  # ourlet de manche irrégulier
+                a = math.atan2(co.y, co.x - sg * 0.25)
+                n1 = noise.noise(Vector((co.x * 20 + 7, co.y * 20, 2.0)))
+                return Vector((0, 0, 0.020 * math.sin(4 * a + 2 * n1) - 0.010 * n1))
+            if 1.05 < co.z < 1.35:  # plis du tissu
+                n1 = noise.noise(Vector((co.x * 13, co.y * 13 + 3, co.z * 13)))
+                return Vector((sg * 0.0, 0, 0)) + Vector((co.x - sg * cx(co.z) * 0, 0, 0)) * 0 + Vector((0.004 * n1, 0.004 * n1, 0))
+            return Vector((0, 0, 0))
+        displace(o, hemj)
+
         def sleeve_w(co, s=s):
             z = co.z
-            if z <= 1.07:
+            if z <= 1.00:
                 return {f"forearm.{s}": 1.0}
-            if z <= 1.23:
-                t = _smooth01((z - 1.07) / 0.16)
+            if z <= 1.28:
+                t = _smooth01((z - 1.00) / 0.28)
+                t = _smooth01(t)
                 return {f"forearm.{s}": 1 - t, f"upperarm.{s}": t}
-            if z <= 1.27:
+            if z <= 1.30:
                 return {f"upperarm.{s}": 1.0}
-            t = _smooth01((z - 1.27) / 0.16) * 0.7
+            t = _smooth01((z - 1.30) / 0.14) * 0.65
             return {f"upperarm.{s}": 1 - t, f"shoulder.{s}": t}
         skin(ctx, o, sleeve_w, f"upperarm.{s}")
         finish(ctx, o, "cloth", subsurf=0)
 
-        # poignet crème (anneau +0.006 m, h 0.04)
-        cz = [(0.885, 0.0), (0.925, 0.0)]
-        r0 = profile(RD, 0.915, 1) + 0.006
-        cuff = [(z, cx(0.915), 0.0, r0, r0 * 0.97) for z, _ in cz]
-        o = tube(f"Cuff_{s}", cuff)
+        # poignet crème côtelé, dépasse de l'ourlet
+        r0 = 0.058
+        cuff = [(z, cx(0.915), 0.0, r0 + (0.002 if k % 2 else 0), (r0 + (0.002 if k % 2 else 0)) * 0.97)
+                for k, z in enumerate([0.835, 0.85, 0.865, 0.88, 0.895, 0.91, 0.925, 0.94, 0.955, 0.97])]
+        o = tube(f"Cuff_{s}", cuff, seg=36)
         bind_rigid(ctx, o, f"forearm.{s}")
         finish(ctx, o, "cloth_cuff", subsurf=0)
 
-        # ---------- Main : poignet + paume (+ pouce), pas de flottement ----------
-        hx = sg * 0.248
-        H = [(0.815, 0.0, 0.0, 0.014, 0.022), (0.84, 0.0, 0.0, 0.021, 0.034), (0.875, 0.0, 0.0, 0.024, 0.040),
-             (0.905, 0.0, 0.0, 0.024, 0.034), (0.935, 0.0, 0.0, 0.022, 0.028)]
+        # ---------- Main plus grande : paume + pouce lisibles ----------
+        hx = sg * 0.250
+        H = [(0.765, 0.0, 0.004, 0.020, 0.031), (0.795, 0.0, 0.004, 0.030, 0.046), (0.835, 0.0, 0.0, 0.036, 0.053),
+             (0.880, 0.0, 0.0, 0.035, 0.048), (0.915, 0.0, 0.0, 0.031, 0.040), (0.945, 0.0, 0.0, 0.028, 0.034)]
         H = [(z, hx, c2, r1, r2) for (z, c1, c2, r1, r2) in H]
         o = tube(f"Hand_{s}", capped(H, 4))
         bind_rigid(ctx, o, f"hand.{s}")
         finish(ctx, o, "skin", subsurf=0)
-        T = [(0.835, hx - sg * 0.020, -0.034, 0.011, 0.011), (0.865, hx - sg * 0.022, -0.034, 0.0135, 0.0135), (0.895, hx - sg * 0.021, -0.028, 0.012, 0.012)]
+        T = [(0.800, hx - sg * 0.034, -0.044, 0.014, 0.014), (0.835, hx - sg * 0.040, -0.046, 0.0175, 0.0175), (0.875, hx - sg * 0.036, -0.036, 0.015, 0.015)]
         o = tube(f"Hand_Thumb_{s}", capped(T, 4))
         bind_rigid(ctx, o, f"hand.{s}")
         finish(ctx, o, "skin", subsurf=0)
 
-        # ---------- Jambe : pantalon cargo slim continu hanche -> cheville ----------
-        lx = 0.09 * sg
+        # ---------- Jambe ----------
+        lx = 0.092 * sg
 
         def lr(z):
-            return profile([(0.09, 0.056, 0), (0.30, 0.058, 0), (0.46, 0.059, 0), (0.52, 0.061, 0), (0.62, 0.066, 0), (0.80, 0.072, 0), (0.93, 0.066, 0), (0.99, 0.056, 0)], z, 1)
+            return profile([(0.09, 0.062, 0), (0.30, 0.066, 0), (0.46, 0.068, 0), (0.52, 0.070, 0), (0.62, 0.078, 0), (0.80, 0.088, 0), (0.93, 0.084, 0), (0.99, 0.070, 0)], z, 1)
         zs = [0.09, 0.10, 0.16, 0.24, 0.32, 0.40, 0.46, 0.52, 0.58, 0.66, 0.76, 0.86, 0.93, 0.99]
-        rings = [(z, lx, 0.0 if z < 0.9 else 0.0, lr(z), lr(z) * 1.02) for z in zs]
-        o = tube(f"Jeans_{s}", rings + [(1.02, lx, 0.0, 0.050, 0.050), (1.04, lx, 0.0, 0.0, 0.0)])
-        skin(ctx, o, hat_weights([(0.10, f"shin.{s}"), (0.44, f"shin.{s}"), (0.58, f"thigh.{s}"), (0.86, f"thigh.{s}"), (0.99, "hips")]), f"thigh.{s}")
+        rings = [(z, lx, 0.0, lr(z), lr(z) * 1.02) for z in zs]
+        o = tube(f"Jeans_{s}", rings + [(1.02, lx, 0.0, 0.060, 0.060), (1.04, lx, 0.0, 0.0, 0.0)])
+        skin(ctx, o, hat_weights([(0.10, f"shin.{s}"), (0.40, f"shin.{s}"), (0.60, f"thigh.{s}"), (0.82, f"thigh.{s}"), (1.00, "hips")]), f"thigh.{s}")
         finish(ctx, o, "cloth_pants", subsurf=0)
 
-        # cheville peau (entre dans la chaussure, r 0.04)
         o = tube(f"Body_Ankle_{s}", capped([(0.05, lx, 0.0, 0.040, 0.040), (0.095, lx, 0.0, 0.040, 0.040)], 3))
         bind_weights(ctx, o, hat_weights([(0.07, f"foot.{s}"), (0.10, f"shin.{s}")]))
         finish(ctx, o, "skin", subsurf=0)
 
-        # ---------- Chaussure : baskets (1 volume) + semelle + liseré corail ; axe y ----------
+        # ---------- Chaussure ----------
         def sec(y, cz, rz, rx):
-            return (y * 0.95, lx, cz, rx * 1.1, rz * 1.05)
+            return (y * 0.95, lx, cz, rx * 1.22, rz * 1.12)
         shoe = [sec(0.050, 0.060, 0.036, 0.036), sec(0.030, 0.066, 0.047, 0.046), sec(-0.010, 0.068, 0.049, 0.050),
                 sec(-0.070, 0.062, 0.044, 0.054), sec(-0.130, 0.052, 0.036, 0.056), sec(-0.190, 0.044, 0.029, 0.052),
                 sec(-0.230, 0.038, 0.024, 0.042)]
@@ -238,8 +295,6 @@ def build(ctx):
         o = tube(f"Foot_Sole_{s}", capped(sole, 5), axis="y")
         bind_rigid(ctx, o, f"foot.{s}")
         finish(ctx, o, "shoe_sole", subsurf=0)
-    # repères du cou pour la tête élargie (setdefault : ne remplace pas ceux de shapes_head)
-    from mathutils import Vector
     lm = getattr(ctx, "landmarks", None)
     if isinstance(lm, dict):
         lm.setdefault("neck_base", Vector((0, 0.002, 1.43)))
