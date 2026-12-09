@@ -306,10 +306,10 @@ def _hair(name, shade):
     _lnk(nt, mix, 2, dark, 6)
     _lnk(nt, st, "Color", dark, 7)
     _lnk(nt, dark, 2, b, "Base Color")
-    _set(b, "Roughness", 0.42)
-    _set(b, ("Specular IOR Level", "Specular"), 0.55)
+    _set(b, "Roughness", 0.5)
+    _set(b, ("Specular IOR Level", "Specular"), 0.3)
     _set(b, ("Coat Weight", "Clearcoat"), 0.0)
-    _set(b, ("Sheen Weight", "Sheen"), 0.15)
+    _set(b, ("Sheen Weight", "Sheen"), 0.0)
     return m
 
 
