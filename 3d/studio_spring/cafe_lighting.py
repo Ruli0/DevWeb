@@ -16,6 +16,7 @@ WARM_KEY = (1.0, 0.66, 0.36)     # ~3000 K
 BLUE = (0.30, 0.45, 1.0)         # bleu nuit froid
 HDRI = "pond_bridge_night"
 HDRI_TINT = (0.6, 0.8, 1.0)
+GAZE_BIAS = Vector((0.35, 0.0, 0.0))   # compense le regard qui part vers -X (mesuré)
 HAIR_LOD = {"wide": "half", "face": "full", "cup": "half"}
 
 
@@ -73,6 +74,29 @@ def _world(scene):
     nt.links.new(mix.outputs["Shader"], out.inputs["Surface"])
 
 
+def _dim_window(strength=0.9):
+    """Fenêtre : dégradé nuit (bas sombre, haut un peu plus bleu) au lieu d'un aplat émissif."""
+    for o in bpy.data.objects:
+        if o.name.startswith("Window_night") and o.type == "MESH" and o.data.materials:
+            m = o.data.materials[0]
+            nt = m.node_tree
+            em = next((n for n in nt.nodes if n.type == "EMISSION"), None)
+            if em is None:
+                continue
+            tc = nt.nodes.new("ShaderNodeTexCoord")
+            sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+            ramp = nt.nodes.new("ShaderNodeValToRGB")
+            nz = nt.nodes.new("ShaderNodeTexNoise")
+            nz.inputs["Scale"].default_value = 3.0
+            e = ramp.color_ramp.elements
+            e[0].position, e[0].color = 0.0, (0.004, 0.008, 0.03, 1)
+            e[1].position, e[1].color = 1.0, (0.03, 0.07, 0.26, 1)
+            nt.links.new(tc.outputs["Generated"], sep.inputs["Vector"])
+            nt.links.new(sep.outputs["Y"], ramp.inputs["Fac"])
+            nt.links.new(ramp.outputs["Color"], em.inputs["Color"])
+            em.inputs["Strength"].default_value = strength
+
+
 def _aim(o, target):
     t = bpy.data.objects.new(o.name + "_target", None)
     bpy.context.scene.collection.objects.link(t)
@@ -115,7 +139,7 @@ def _camera(scene, name, loc, target, lens, fstop):
     cd.dof.use_dof = True
     cd.dof.focus_object = t
     cd.dof.aperture_fstop = fstop
-    cam["look_target"] = tuple(loc)
+    cam["look_target"] = tuple(Vector(loc) + GAZE_BIAS)
     return cam
 
 
@@ -126,7 +150,8 @@ def setup(scene, cafe, mila_bounds):
     aspect = scene.render.resolution_x / scene.render.resolution_y
     _world(scene)
     vs = scene.view_settings
-    vs.view_transform, vs.look, vs.exposure = "AgX", "None", 0.0
+    vs.view_transform, vs.look, vs.exposure = "AgX", "None", -1.0
+    _dim_window()
 
     head = Vector((c.x, c.y, mn.z + h * 0.865))
     win = _anchor(cafe, "window_center", (1.0, 4.0, 1.65))
@@ -136,13 +161,13 @@ def setup(scene, cafe, mila_bounds):
     lamps = [o for o in getattr(cafe, "objs", []) or [] if any(k in o.name.lower() for k in ("hanging", "suspension", "lamp"))]
     pos = [o.matrix_world.translation.copy() - Vector((0, 0, 0.45)) for o in lamps[:1]] or [Vector((bar.x - 0.7, bar.y - 0.6, 2.0))]
     for i, p in enumerate(pos):
-        _point(scene, f"Susp_{i}", p, 110, WARM, 0.08)
+        _point(scene, f"Susp_{i}", p, 90, WARM, 0.08)
     # key latérale côté bar (+X), 3/4 face, sur Mila
     _area(scene, "KeyBar", head + Vector((1.6, -1.2, 0.5)), head, 150, 0.9, WARM_KEY)
     # lampe du comptoir (petit spot chaud bas sur le bar, ambiance)
     _point(scene, "LampeComptoir", bar + Vector((-0.2, -0.3, 0.45)), 35, WARM, 0.05)
     # --- froid : baie (area derrière) + rim bleu sur Mila
-    _area(scene, "Baie", win + Vector((0, -0.15, 0)), win + Vector((0, -4.0, -0.4)), 150, 3.0, BLUE, size_y=1.5)
+    _area(scene, "Baie", win + Vector((0, -0.15, 0)), win + Vector((0, -4.0, -0.4)), 40, 3.0, BLUE, size_y=1.5)
     _area(scene, "RimBleu", head + Vector((-0.9, 1.6, 0.6)), head, 110, 0.7, BLUE)
     # --- fill faible côté caméra (froid-neutre)
     _area(scene, "Fill", head + Vector((-1.3, -2.2, 0.2)), head, 14, 1.8, (0.75, 0.8, 1.0))
@@ -152,7 +177,7 @@ def setup(scene, cafe, mila_bounds):
     wide_loc = _anchor(cafe, "camera_wide", (c.x + 0.6, c.y - 4.1, 1.25))
     wide = _camera(scene, "Cam_wide", wide_loc, Vector((c.x + 0.6, c.y + 0.6, 1.0)), 28, 5.6)
     d = (0.40 / 2) / math.tan(vfov(85) / 2)
-    off = Vector((-0.32, -1.0, 0.03)).normalized() * d
+    off = Vector((-0.10, -1.0, 0.03)).normalized() * d
     face = _camera(scene, "Cam_face", head + off, head, 85, 2.8)
     tc = _anchor(cafe, "table_cup", (-1.9, 1.2, 0.78))
     cup_loc = _anchor(cafe, "camera_cup", tuple(tc + Vector((0.35, -0.85, 0.16))))

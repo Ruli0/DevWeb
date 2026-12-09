@@ -37,20 +37,24 @@ def _load_src(path):
     return _cache[path]
 
 
-def _mean_color(img):
-    """Couleur moyenne (linéaire, RGB) d'une image d'origine, via une copie réduite."""
+def _stats(img):
+    """(moyenne, écart-type) par canal (RGB, tampon d'affichage) d'une image d'origine, via une copie 128x128."""
     c = img.copy()
     try:
-        c.scale(16, 16)
-        a = np.empty(16 * 16 * c.channels, dtype=np.float32)
+        c.scale(128, 128)
+        a = np.empty(128 * 128 * c.channels, dtype=np.float32)
         c.pixels.foreach_get(a)
-        a = a.reshape(256, c.channels)[:, :3]
-        m = a.mean(axis=0)
+        a = a.reshape(-1, c.channels)
         if c.channels < 3:
-            m = np.repeat(m[:1], 3)
-        return m
+            a = np.repeat(a[:, :1], 3, axis=1)
+        a = a[:, :3]
+        return a.mean(axis=0), a.std(axis=0)
     finally:
         bpy.data.images.remove(c)
+
+
+def _mean_color(img):
+    return _stats(img)[0]
 
 
 def _make(name, w, h, rgb, noncolor=False):
@@ -79,10 +83,13 @@ def _replacement(img, kind):
     if base.startswith("grunge") or "bump" in base or "disp" in base:
         g = np.clip(lum * 0.5, 0, 1)                   # masque neutre gris moyen
         return _make(name, w, h, np.repeat(g[..., None], 3, axis=2), noncolor=False)
-    mc = _mean_color(img)
+    mc, sd = _stats(img)
     gray = float(mc @ np.array([0.2126, 0.7152, 0.0722]))
     mc = mc * (1 - DESAT) + gray * DESAT
-    rgb = np.clip(lum[..., None] * mc[None, None, :], 0, 1)
+    # même moyenne ET même contraste que l'original (les rampes du shader sont réglées dessus),
+    # structure = laine/cuir PH standardisée
+    z = (lum - 1.0) / max(float(lum.std()), 1e-4)
+    rgb = np.clip(mc[None, None, :] + z[..., None] * sd[None, None, :], 0, 1)
     return _make(name, w, h, rgb.astype(np.float32))
 
 
@@ -104,6 +111,51 @@ def _walk_trees(mat):
         for n in nt.nodes:
             if n.type == 'GROUP' and n.node_tree:
                 stack.append(n.node_tree)
+
+
+# couleurs d'albédo cibles (sRGB hex) : (cible, part de la cible mélangée au résultat texturé)
+TINTS = {
+    "MAT_spring.scarf": ("#6B4A33", 0.85), "MAT_spring.scarf_ends": ("#6B4A33", 0.85),
+    # NB : GEO-spring_jacket = le corps rouge du pull ; GEO-spring_pullover = les poignets crème
+    "MAT_spring.jacket": ("#D4503C", 0.45), "MAT_spring.jacket_hair_ends": ("#D4503C", 0.45),
+    "MAT_spring.jacket_hair_fluff": ("#D4503C", 0.45),
+    "MAT_spring.pants": ("#5A5048", 0.8),
+    "MAT_spring.pullover": ("#E8D8B8", 0.85), "MAT_spring.pullover_hair": ("#E8D8B8", 0.85),
+}
+
+
+def _srgb_to_lin(h):
+    h = h.lstrip("#")
+    out = []
+    for i in (0, 2, 4):
+        c = int(h[i:i + 2], 16) / 255.0
+        out.append(c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4)
+    return tuple(out) + (1.0,)
+
+
+def _tint_material(m, hexcol, fac):
+    """Mélange la couleur d'albédo finale (avant BSDF) avec la cible : garde le relief/structure, fixe la teinte."""
+    nt, col = m.node_tree, _srgb_to_lin(hexcol)
+    for n in list(nt.nodes):
+        if n.type == 'BSDF_PRINCIPLED':
+            sock = n.inputs["Base Color"]
+        elif n.type in ('BSDF_DIFFUSE', 'BSDF_GLOSSY', 'BSDF_TRANSLUCENT'):
+            sock = n.inputs["Color"]
+        else:
+            continue
+        if sock.is_linked and sock.links[0].from_node.name.startswith("_tint"):
+            continue
+        mx = nt.nodes.new("ShaderNodeMix")
+        mx.name = "_tint_" + n.name
+        mx.data_type = 'RGBA'
+        mx.blend_type = 'MIX'
+        mx.inputs[0].default_value = fac
+        mx.inputs[7].default_value = col
+        if sock.is_linked:
+            nt.links.new(sock.links[0].from_socket, mx.inputs[6])
+        else:
+            mx.inputs[6].default_value = sock.default_value
+        nt.links.new(mx.outputs[2], sock)
 
 
 def replace_spring_fabrics(ns):
@@ -130,6 +182,8 @@ def replace_spring_fabrics(ns):
                 n.image = cache[key]
                 replaced += 1
                 wool_mat = wool_mat or kind == "wool"
+        if m.name in TINTS:
+            _tint_material(m, *TINTS[m.name])
         if wool_mat:
             for nt in [m.node_tree]:
                 for n in nt.nodes:
