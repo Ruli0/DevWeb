@@ -1,0 +1,72 @@
+# CONTEXT – Projet « Mila au café » (source de vérité pour tous les agents)
+
+Décisions prises avec l'utilisateur (séance de « grilling », itération 2 terminée). Les agents lisent ce fichier
+EN PLUS de leur FINAL.md. En cas de contradiction, ce fichier gagne ; l'architecte peut le faire évoluer avec accord de l'utilisateur.
+
+## Livrable
+- **Vidéo ~15 s, 1080p**, 3 plans (large / gros plan visage / plan serré main-tasse) + **`.glb`** du personnage animé.
+- Rendu final : à la fin, en arrière-plan, plusieurs heures. Pendant les itérations : brouillons 640×360.
+
+## Histoire
+Mila entre dans un café en marchant, va jusqu'au bar, dit **« Un café, s'il vous plaît. »** au serveur
+(en le regardant). Le serveur, qui s'active derrière le bar, pose la tasse ; Mila l'attrape.
+- Plan 1 (large) : entrée et marche. Plan 2 (gros plan visage) : la phrase, bouche synchronisée sur le son.
+- Plan 3 (serré) : la main de Mila attrape la tasse (5 doigts qui se referment).
+
+## Personnages
+- **Mila** : fille, ~24 ans, blouson jaune moutarde, jean, baskets. À rendre **plus expressive** : tête plus ronde,
+  **grands yeux** (style anime), visage « beau et cool ». Attitude : **calme, cool, séductrice**, mouvements **lents et
+  assurés**, regard posé un peu mi-clos, léger sourire, légère inclinaison de tête. (« Aura farming » = attitude seulement :
+  PAS de halo, PAS de particules.)
+- **Serveur** (hypothèse : barista homme décontracté, à confirmer si besoin) : même squelette, autre habillage/tête,
+  animation simple (préparer des cafés, poser la tasse). Aucun autre personnage dans le café.
+- Exigence forte : **pas d'épaule ni de bras étranges**, déformations propres dans toutes les poses.
+- **Mains à 5 doigts** (squelette à compléter par le chef de projet : os de doigts).
+
+## Style visuel
+- Anime / « film d'animation 3D » : **ombrage cel à 2 niveaux** (lumière/ombre), **ombre teintée** (violet doux, pas grise),
+  **fin contour sombre** sur les personnages, lumière de contour douce. Décor plus doux/peint.
+- Lecture avant tout : plans clairs, silhouettes nettes.
+
+## Décor
+- Café intime et chaleureux, **en soirée** : bois, lumière orangée intérieure, extérieur bleu nuit derrière une grande fenêtre
+  (contre-jour). Comptoir/bar, machine à espresso, étagères, 2-3 tables, tasse et soucoupe. **Pas d'autres clients.**
+
+## Son
+- Phrase en **français**, fichier audio **fourni par l'utilisateur** (3-6 s, wav/mp3). Aucun TTS disponible ici (vérifié).
+  Synchronisation de la bouche à partir du son (enveloppe pour la mâchoire + visèmes). Son de test en attendant.
+
+## Contraintes techniques (vérifiées)
+- CPU 4 cœurs, pas de GPU. Mesuré : **~70 s/image en 1080p** (24 échantillons, scène simple) ; le café coûtera plus.
+- **Animation « sur deux »** : 12 images différentes/s, chacune montrée 2 fois (24 fps de sortie) = ~180 images pour 15 s.
+- Ne pas lancer plus de 2-3 rendus en parallèle (8 agents en même temps saturaient le CPU en itération 2).
+- Blender 5.3.1 (`bpy`), skills Blender dans `.claude/skills/blender-*`.
+
+## Critères « terminé » (vérifiés à l'image avant chaque pause)
+1. Aucune déformation visible aux épaules, coudes, genoux, dans toutes les poses.
+2. Chaque main : 5 doigts lisibles ; elle referme les doigts autour de la tasse.
+3. Bouche ouverte/fermée en rythme avec le son, sans décalage visible.
+4. Expression lisible à chaque plan (sourire, regard posé).
+5. Pas de glissement de pieds.
+6. Café cohérent : échelle, lumière, ombres, contours.
+
+## Plan : 8 itérations, pause après chacune (l'utilisateur juge)
+| It. | Contenu |
+|---|---|
+| 1-2 | FAIT : socle, visage cadré, yeux/iris, lèvres, sol propre, marche contralatérale |
+| 3 | **Mila anime** : tête ronde, grands yeux, ombrage cel + contour, épaules/bras propres, bouche réelle (fente, dents) |
+| 4 | **Doigts et mains** (os de doigts, 5 doigts, poses de saisie) |
+| 5 | **Café et accessoires** (décor, tasse, soucoupe) |
+| 6 | **Serveur** |
+| 7 | **Animation** : marche lente, parole sur le son, saisie de la tasse, serveur actif |
+| 8 | **Plans, lumière, finitions**, puis rendu final 1080p en arrière-plan |
+
+## Équipe (12 agents + architecte + critique)
+formes ×2 (corps, tête) · animation ×2 (locomotion, secondaire) · rendu ×2 (peau, vêtements+scène) · visage ×2 (expressions, yeux)
+**+ 2 nouveaux** : décor café · accessoires & serveur. Méthode : architecte → critique → architecte (FINAL) → agents → build → pause.
+Règle : chaque agent REGARDE ses images (`--stills`) avant de rapporter ; un module qui passe `--check` mais est moche n'est pas fini.
+
+## Défauts connus à la fin de l'itération 2
+Visage figé (expression quasi invariante), bouche en deux lèvres floues et rigide, visage long/yeux écartés,
+chaussures minuscules + semelle corail, bas de pantalon évasé, manches épaisses (écart bras/torse faible),
+locomotion non vérifiée à l'image sur plusieurs poses.
