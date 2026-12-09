@@ -233,7 +233,9 @@ SHOTS = {
     "bar": dict(focus=(1.6, 0.35, 1.0), key=((0.2, -2.0, 1.7), 100, 1.4), rim=((1.2, 2.2, 1.2), 45, 1.0),
                 fill=((0.0, -2.5, 0.6), 9, 2.0), volume=False, window=55, pendant=110, garland=1.0, door=0),
 }
-SHOTS["rack"]["key"] = ((-0.9, -0.9, 1.3), 110, 1.2)
+SHOTS["rack"]["key"] = ((-0.9, -0.9, 1.3), 190, 1.4)
+SHOTS["rack"]["fill"] = ((0.4, -1.5, 0.6), 16, 1.6)
+SHOTS["rack"]["garland"] = 1.5
 ALIAS = {"S4": "hero", "S2": "door", "S3a": "rack", "S3b": "rack", "S5": "bar", "S1": "door",
          "cam_hero": "hero", "cam_door_in": "door", "cam_rack": "rack", "cam_bar": "bar", "face": "hero"}
 
@@ -286,7 +288,7 @@ def make_shot_cameras(scene, res=RES_V, rack_hook=None):
     door = make_camera(scene, "cam_door_in", (0.1, -2.6, 1.30), (-0.9, 3.1, 1.15), 24, res)
     rx = Vector((rk.x + 1.9, rk.y - 1.7, 1.30))
     rack = make_camera(scene, "cam_rack", rx, (rk.x + 0.5, rk.y, 1.05), 32, res, dof=((rk.x + 0.55, rk.y, 1.05), 5.6))
-    bar = make_camera(scene, "cam_bar", (1.55, -2.55, 1.22), (1.6, 0.35, 1.0), 34, res)
+    bar = make_camera(scene, "cam_bar", (1.6, -2.55, 1.22), (1.6, 0.35, 1.0), 30, res)
     return {"hero": hero, "door": door, "rack": rack, "bar": bar}
 
 
