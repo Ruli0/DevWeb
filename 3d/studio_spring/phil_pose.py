@@ -14,7 +14,8 @@ from mathutils import Matrix, Vector
 
 LOOK_DEFAULT = (0.0, 0.0, 1.15)     # tete de Mila (origine, Spring 1,37 m)
 HAND_THICK = 0.0                    # decalage poignet/paume (calibre par mesure, voir rapport)
-WRIST_ABOVE_TOP = 0.034             # z poignet = comptoir + ceci (main a plat)
+CUP_PALM_Z = 0.075                  # hauteur du centre de paume au-dessus du plateau (tasse)
+WRIST_ABOVE_TOP = 0.045             # z poignet = comptoir + ceci (main a plat)
 
 
 def _rig(ns):
@@ -145,11 +146,18 @@ def _common(rig, lean_deg, look):
     hips = rig.matrix_world @ rig.data.bones['MSTR-Spine_Hips'].head_local
     axis = Vector((0, 0, 1)).cross(fwd).normalized()
     _rotate_about(rig, 'MSTR-Spine_Chest', Vector((hips.x, hips.y, hips.z)), axis, math.radians(lean_deg))
+    # compense la baisse d'epaule due au penche (z epaule de repos conserve : epaule >= comptoir + 0,10)
+    z_rest = (rig.matrix_world @ rig.data.bones['FK-UpperArm.L'].head_local).z
+    dz = z_rest - _wmat(rig, 'FK-UpperArm.L').translation.z
+    if 0 < dz < 0.03:
+        m = _wmat(rig, 'MSTR-Spine_Chest')
+        m.translation.z += dz
+        _set_world(rig, 'MSTR-Spine_Chest', m)
     look_at(rig, look)
 
 
 def barista_idle(ns, counter_top=None, counter_box=None, lean_deg=10.0, look=LOOK_DEFAULT, hand_dy=0.28,
-                 reach=0.12, pitch_deg=10.0, **_):
+                 reach=0.12, pitch_deg=5.0, **_):
     """Phil debout derriere le comptoir, penche, les 2 mains a plat sur le plateau, regard vers Mila."""
     rig = _rig(ns)
     top, box = _defaults_layout()
@@ -181,10 +189,10 @@ def serve_cup(ns, cup=None, counter_top=None, counter_box=None, lean_deg=12.0, l
     base = rig.matrix_world.translation
     # gauche : a plat sur le comptoir
     pos = Vector((box[1] - 0.12, base.y + left.y * 0.30, top + WRIST_ABOVE_TOP))
-    _place_arm(rig, 'L', pos, fwd, 0.0, rests['L'], pitch_deg=10.0)
+    _place_arm(rig, 'L', pos, fwd, 0.0, rests['L'], pitch_deg=5.0)
     # droite : cote exterieur de la tasse (cote +Y monde si Phil regarde -X), paume vers la tasse
     side_out = -left                                # droite de Phil
-    palm = cup + side_out * 0.075 + Vector((0, 0, 0.04)) - fwd * 0.0
+    palm = cup + side_out * 0.075 + Vector((0, 0, CUP_PALM_Z)) - fwd * 0.0
     wrist = palm - fwd * 0.09
     _place_arm(rig, 'R', wrist, fwd, 90.0 * (side_out.y >= 0) - 90.0 * (side_out.y < 0), rests['R'], pole_out=0.35)
     _upd()
