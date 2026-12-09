@@ -1,0 +1,231 @@
+{
+ "fetched": "2026-12-09",
+ "license_proof": "https://polyhaven.com/license : 'Our assets are all licensed as CC0 ... You do not need to give credit'",
+ "assets": [
+  {
+   "id": "pond_bridge_night",
+   "kind": "hdris",
+   "name": "Pond Bridge Night",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Greg Zaal": "All"
+   },
+   "res": "1k",
+   "bytes": 1631624,
+   "page": "https://polyhaven.com/a/pond_bridge_night",
+   "files": {
+    "pond_bridge_night_1k.hdr": "ac23d37c0de6836f0f543f49a41e111f"
+   }
+  },
+  {
+   "id": "bar_chair_round_01",
+   "kind": "models",
+   "name": "Bar Chair Round 01",
+   "license": "CC0",
+   "polycount": 14373,
+   "authors": {
+    "Dairon Sanchez": "All"
+   },
+   "res": "1k",
+   "bytes": 3009684,
+   "page": "https://polyhaven.com/a/bar_chair_round_01",
+   "files": {
+    "bar_chair_round_01_1k.blend": "36535fef774af39ca1dc96a1ee5d36b5",
+    "textures/bar_chair_round_01_rough_1k.exr": "980329462e9db9104c8ab9cf49f9bcf1",
+    "textures/bar_chair_round_01_metal_1k.exr": "d47b5711cd21c4feaebf39babd088844",
+    "textures/bar_chair_round_01_diff_1k.jpg": "f2f927c0536c4570fddb3825da824f36",
+    "textures/bar_chair_round_01_nor_gl_1k.exr": "c4b0520139e378f47c504220d3358e40"
+   }
+  },
+  {
+   "id": "hanging_industrial_lamp",
+   "kind": "models",
+   "name": "Hanging Industrial Lamp",
+   "license": "CC0",
+   "polycount": 9530,
+   "authors": {
+    "Kuutti Siitonen": "All"
+   },
+   "res": "1k",
+   "bytes": 8981547,
+   "page": "https://polyhaven.com/a/hanging_industrial_lamp",
+   "files": {
+    "hanging_industrial_lamp_1k.blend": "3875d96fcf73384145e29aaff9c9079a",
+    "textures/hanging_industrial_lamp_metal_1k.exr": "2600fb4f963d014755ceda2b09aad28e",
+    "textures/hanging_industrial_lamp_nor_gl_1k.exr": "242218d74b0f59cc94ccebc8f784ae7b",
+    "textures/hanging_industrial_lamp_emissive_1k.png": "09e263e913e5f86d363e5b2eacf970d1",
+    "textures/hanging_industrial_lamp_rough_1k.exr": "3150d27e1933dfa3846c88028336f6c8",
+    "textures/hanging_industrial_lamp_glass_nor_gl_1k.png": "3e5af718c8690a2682fd70700f1df0c7",
+    "textures/hanging_industrial_lamp_diff_1k.jpg": "9931801f2ff2533c891105c7a41af39d"
+   }
+  },
+  {
+   "id": "potted_plant_04",
+   "kind": "models",
+   "name": "Potted Plant 04",
+   "license": "CC0",
+   "polycount": 6097,
+   "authors": {
+    "James Ray Cock": "All"
+   },
+   "res": "1k",
+   "bytes": 3023956,
+   "page": "https://polyhaven.com/a/potted_plant_04",
+   "files": {
+    "potted_plant_04_1k.blend": "23de3ca5b6d56422ed28d9d1f99d7308",
+    "textures/potted_plant_04_nor_gl_1k.exr": "f494d3a6b8aa92d00a96dfb90b619fcf",
+    "textures/potted_plant_04_rough_1k.exr": "e553ef2133a289e74abb05a06c92f8c2",
+    "textures/potted_plant_04_diff_1k.jpg": "4a72fb3667fd3686ca4014f6676f59c4"
+   }
+  },
+  {
+   "id": "round_wooden_table_02",
+   "kind": "models",
+   "name": "Round Wooden Table 02",
+   "license": "CC0",
+   "polycount": 4254,
+   "authors": {
+    "Ulan Cabanilla": "All"
+   },
+   "res": "1k",
+   "bytes": 2751486,
+   "page": "https://polyhaven.com/a/round_wooden_table_02",
+   "files": {
+    "round_wooden_table_02_1k.blend": "3bb7be07ac50cf70fc1b06c1d80baffd",
+    "textures/round_wooden_table_02_metal_1k.exr": "2863cdd8bb3c2141cecd960220afe3c7",
+    "textures/round_wooden_table_02_diff_1k.jpg": "2f16277bfd0ff661de3245c11d0b556e",
+    "textures/round_wooden_table_02_nor_gl_1k.exr": "9a1166fb439fc93af891fbb36cd7de6b",
+    "textures/round_wooden_table_02_rough_1k.exr": "e421034c6abbc1f50a70e7f54fa59b13"
+   }
+  },
+  {
+   "id": "tea_set_01",
+   "kind": "models",
+   "name": "Tea Set 01",
+   "license": "CC0",
+   "polycount": 40296,
+   "authors": {
+    "James Ray Cock": "texturing",
+    "Rico Cilliers": "modeling",
+    "Jurita Burger": "graphic design"
+   },
+   "res": "1k",
+   "bytes": 3627906,
+   "page": "https://polyhaven.com/a/tea_set_01",
+   "files": {
+    "tea_set_01_1k.blend": "a48bee92cba3abe48f1a91698ff24054",
+    "textures/tea_set_01_metal_1k.exr": "115a39dd5c8f0e2be4508cacd1d04874",
+    "textures/tea_set_01_nor_gl_1k.exr": "ed08f55a889d6fd5dbf0a09547b76777",
+    "textures/tea_set_01_diff_1k.jpg": "e6a77ef283da8541a67cddc2ff698830",
+    "textures/tea_set_01_rough_1k.exr": "c49476d67edbc77ee15d469f0e8404ed"
+   }
+  },
+  {
+   "id": "wine_bottles_01",
+   "kind": "models",
+   "name": "Wine Bottles 01",
+   "license": "CC0",
+   "polycount": 28848,
+   "authors": {
+    "Rico Cilliers": "modeling",
+    "Jurita Burger": "graphic design"
+   },
+   "res": "1k",
+   "bytes": 10267614,
+   "page": "https://polyhaven.com/a/wine_bottles_01",
+   "files": {
+    "wine_bottles_01_1k.blend": "a7b1e108fc432c209488e623c701ac7a",
+    "textures/wine_bottles_01_alpha_1k.png": "b338d8b0c09fa83d594f1abb6560eaae",
+    "textures/wine_bottles_01_label_clearwater_crystals_01_rough_1k.png": "4c41c0f3bf124ca7c5f972c6e1de9918",
+    "textures/wine_bottles_01_label_clearwater_crystals_01_alpha_1k.png": "e9993133d4ddebb2200dc96560eaa3d0",
+    "textures/wine_bottles_01_label_intertwine_01_metal_1k.png": "48264c44e9bf1f7f2b9df6c0713820af",
+    "textures/wine_bottles_01_label_ftero_vinea_02_diff_1k.png": "ef096bfa13b693b021d854914a6bdb76",
+    "textures/wine_bottles_01_label_ftero_vinea_01_diff_1k.png": "b6e5bb2e73dfb5a6e4af32d738f7b6e6",
+    "textures/wine_bottles_01_paper_nor_gl_1k.png": "6e91741677fe51b11569325dea59edda",
+    "textures/wine_bottles_01_metal_1k.exr": "44050e7d487b4bc68c9c3295527f1291",
+    "textures/wine_bottles_01_label_intertwine_01_rough_1k.png": "dc4a4a3d011d81496794288165776138",
+    "textures/wine_bottles_01_rough_1k.exr": "5d8a3aa44a1b5f556bed1a4724d238ac",
+    "textures/wine_bottles_01_label_clearwater_crystals_01_diff_1k.png": "3a7228d6cda4d754c40fe197ee86c8ea",
+    "textures/wine_bottles_01_label_ftero_vinea_02_alpha_1k.png": "24e3b2b811907cf0753c601b3e23cec8",
+    "textures/wine_bottles_01_label_intertwine_01_alpha_1k.png": "6a827a213b39d5f795047cb98ff9000c",
+    "textures/wine_bottles_01_label_ftero_vinea_01_metal_1k.png": "863c092bed2d5c4201714fa6128dd0c7",
+    "textures/wine_bottles_01_label_ftero_vinea_02_metal_1k.png": "40736c0a1ca12d0c8c85c7230b74a13c",
+    "textures/wine_bottles_01_label_intertwine_01_diff_1k.png": "9dff1f7e6e643854ac36036e8cb129a0",
+    "textures/wine_bottles_01_label_ftero_vinea_02_rough_1k.png": "7c94b8e2f80c61c9723710ed4c26b91e",
+    "textures/wine_bottles_01_label_clearwater_crystals_01_metal_1k.png": "db2e3cb717516cf764936c24fb3f470b",
+    "textures/wine_bottles_01_nor_gl_1k.exr": "2ba312b86d31e8561a11711a5ca0c9a5",
+    "textures/wine_bottles_01_diff_1k.jpg": "e84ada778c6479c2abdd8087fb8eee19",
+    "textures/wine_bottles_01_label_ftero_vinea_01_rough_1k.png": "ce20b5c66951cd172a8be1d998df1403",
+    "textures/wine_bottles_01_label_ftero_vinea_01_alpha_1k.png": "bd43402032a5d92cf0ae34c73eddbc58"
+   }
+  },
+  {
+   "id": "wooden_display_shelves_01",
+   "kind": "models",
+   "name": "Wooden Display Shelves 01",
+   "license": "CC0",
+   "polycount": 3174,
+   "authors": {
+    "James Ray Cock": "All"
+   },
+   "res": "1k",
+   "bytes": 1160682,
+   "page": "https://polyhaven.com/a/wooden_display_shelves_01",
+   "files": {
+    "wooden_display_shelves_01_1k.blend": "d302aa246ca18181943153a0ec39163e",
+    "textures/wooden_display_shelves_01_nor_gl_1k.exr": "b4340b193da215b3c967e989e99f91a2",
+    "textures/wooden_display_shelves_01_rough_1k.jpg": "bc99a6f244c3a2a1b9e669c1be1cc722",
+    "textures/wooden_display_shelves_01_diff_1k.jpg": "b3f7519052957a3f0199e5fcd742a0b6",
+    "textures/wooden_display_shelves_01_metal_1k.exr": "51854459630498e7e1025d260af42bd6"
+   }
+  },
+  {
+   "id": "dark_wood",
+   "kind": "textures",
+   "name": "Dark Wood",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Dario Barresi": "Baking",
+    "Dimitrios Savva": "Photography",
+    "Rico Cilliers": "Tiling"
+   },
+   "res": "1k",
+   "bytes": 4186070,
+   "page": "https://polyhaven.com/a/dark_wood",
+   "files": {
+    "dark_wood_1k.blend": "23456634daba021a7d896f618ed54a16",
+    "textures/dark_wood_diff_1k.jpg": "47fa883f1bb33acc5711245f64b75975",
+    "textures/dark_wood_nor_gl_1k.exr": "90d8bf8a1670b8a0dde3814f5ee8b437",
+    "textures/dark_wood_disp_1k.png": "7339f25a4dc59fc806dfd632edcd5667",
+    "textures/dark_wood_rough_1k.exr": "d5ee54e8fe9b50bb3897f36ba703c6a7"
+   }
+  },
+  {
+   "id": "wool_boucle",
+   "kind": "textures",
+   "name": "Wool Boucle",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "colormass": "Photography",
+    "Rico Cilliers": "Processing"
+   },
+   "res": "1k",
+   "bytes": 16555846,
+   "page": "https://polyhaven.com/a/wool_boucle",
+   "files": {
+    "wool_boucle_1k.blend": "2570878d4f6922c86542fdbfa2464521",
+    "textures/wool_boucle_rough_1k.exr": "b78553b76c99e1dad462cc895db252d6",
+    "textures/wool_boucle_metal_1k.exr": "2fe10ef0e4968365894b52279f12a734",
+    "textures/wool_boucle_disp_1k.png": "660e2f160f17cdc20a3c49a8bed672ba",
+    "textures/wool_boucle_nor_gl_1k.exr": "ff18cb780fba76e37130f7bf337f246c",
+    "textures/wool_boucle_spec_ior_1k.png": "73790d6836f4b526956abf1f0217184e",
+    "textures/wool_boucle_anisotropy_strength_1k.png": "1997c9e73495f572187c3ef97551dda5",
+    "textures/wool_boucle_anisotropy_rotation_1k.png": "60a5371ff98bb2a87386417220c314b0",
+    "textures/wool_boucle_diff_1k.jpg": "e3d4b30b5f36d4763f9bd2f2e8d92f8e"
+   }
+  }
+ ]
+}
