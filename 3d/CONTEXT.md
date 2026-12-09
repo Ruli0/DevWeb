@@ -83,3 +83,16 @@ Règle : chaque agent REGARDE ses images (`--stills`) avant de rapporter ; un mo
 Visage figé (expression quasi invariante), bouche en deux lèvres floues et rigide, visage long/yeux écartés,
 chaussures minuscules + semelle corail, bas de pantalon évasé, manches épaisses (écart bras/torse faible),
 locomotion non vérifiée à l'image sur plusieurs poses.
+
+
+## PIVOT MAJEUR (it.4) : on utilise le VRAI rig Spring (CC-BY) au lieu de fabriquer Mila en code
+- Constat : 3 itérations de fabrication procédurale n'atteignent pas la qualité demandée (l'utilisateur : « des gens arrivent à faire beaucoup mieux »).
+- Découverte : le rig de production **Spring** (Blender Foundation, licence **CC-BY**) est téléchargeable sans compte sur
+  https://studio.blender.org/characters/spring/ ; fichier extrait dans `3d/assets/spring_dl/spring/spring/spring.blend` (gitignoré, 426 Mo).
+  Vérifié : s'ouvre dans Blender 5.3 headless, rendu Cycles CPU d'un gros plan ≈ 25 s à 16 samples, visage/yeux/cheveux/pull corrects.
+  Contenu : armature `RIG-Spring` (2259 os, BlenRig), 510 meshes, cheveux en particules, actions de visage (zrig_*), faces/mains/doigts.
+- **Mila = Spring** (la fille de la capture). Mention obligatoire dans le générique : « Spring Rig (CC-BY) Blender Foundation | studio.blender.org ».
+- Serveur : chercher un autre rig CC-BY du Blender Studio (personnage masculin : Einar, Phil, Vincent…).
+- Les modules procéduraux `studio/*.py` (it.1-3c) deviennent obsolètes pour le personnage (on garde pipeline de rendu, caméras, clips).
+- Pas d'activation automatique des scripts du .blend (scripts disabled) ; si des drivers Python en ont besoin, on les remplace.
+- Hôtes réseau autorisés dans l'environnement `devweb-blender-web` : studio.blender.org, extensions.blender.org, docs.blender.org, github.com, huggingface.co…
