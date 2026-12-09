@@ -1,0 +1,366 @@
+"""build_night (it.8, agent C2) : integration des 6 plans verticaux du film « Mila au cafe, nuit ».
+
+Usage (un process Blender par plan ; RAM : jamais deux a la fois) :
+  flock /tmp/test.lock nice -n 10 .venv/bin/python studio_spring/build_night.py --shot S4 [--no-draft]
+  .venv/bin/python studio_spring/build_night.py --all            # un sous-process par plan (sequentiel)
+  .venv/bin/python studio_spring/build_night.py --sheet [--only S1,S2]   # (coordinateur) planches 360x640 via render_queue, sous lock
+  .venv/bin/python studio_spring/build_night.py --status
+
+API : SHOTS (dict), build_shot(name, save_to=None, draft=True) -> path ; resultat/ etat des plans dans
+out/spring/iter_8/build_night_status.json (status = ok | stub (repli C1 absent) | failed, + notes).
+Ordre applique dans chaque plan : walk(key_look=False) -> speak(blinks=False) -> smile -> scene (anim_scene, C1) -> gaze (dernier).
+Imports tolerants : un module absent => stub documente (le plan est marque `blocked` dans le status, jamais un geste douteux).
+"""
+import argparse, importlib, inspect, json, math, os, subprocess, sys, time
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+OUT = os.path.join(ROOT, "out", "spring", "iter_8")
+SHOT_DIR = os.path.join(OUT, "shots")
+STATUS = os.path.join(OUT, "build_night_status.json")
+RACK_HOOK = (-3.2, 0.7, 1.55)          # COORD_NOTES : crochet au-dessus de la tete de Mila (1,37 m)
+OPEN_DEG = 80.0                         # COORD_NOTES : couloir 0,54 m
+HOLD_CUP = (0.40, -0.04, 1.0)           # COORD_NOTES : un seul essai sur la vraie tasse
+PHIL_HEAD = (2.24, 0.35, 1.15)          # regard vers Phil (anim_walk.LOOK_COUNTER)
+
+# frames = plage RENDU (inclusive, 2 images par image unique) ; anim_end = derniere frame cle (paire)
+SHOTS = {
+    "S1":  dict(cam="cam_street", light="S1", frames=(0, 35), res=(720, 1280), spp=14, hair="half", jacket="worn", phil=False, rack=False,
+                desc="rue de nuit : Mila marche ~1 m (already_walking) et s'arrete devant la porte"),
+    "S2":  dict(cam="cam_door_in", light="S2", frames=(0, 35), res=(720, 1280), spp=16, hair="half", jacket="worn", phil=False, rack=False,
+                desc="porte : paume a plat pousse le battant (open 80 deg), Mila entre"),
+    "S3a": dict(cam="cam_rack", light="S3a", frames=(0, 23), res=(720, 1280), spp=16, hair="half", jacket="worn", phil=False, rack=True,
+                desc="portemanteau (dos 3/4) : les deux mains montent au col ; COUPE"),
+    "S3b": dict(cam="cam_rack", light="S3b", frames=(0, 23), res=(720, 1280), spp=16, hair="half", jacket="off", phil=False, rack=True,
+                desc="pull rouge, veste-prop pendue, main s'ecarte du col, Mila part vers le bar"),
+    "S4":  dict(cam="cam_hero", light="S4", frames=(0, 35), res=(1080, 1920), spp=24, hair="full", jacket="off", phil=False, rack=False,
+                desc="hero : visage 3/4, micro-sourire, 1 clignement, saccade, DOF f/2"),
+    "S5":  dict(cam="cam_bar", light="S5", frames=(0, 35), res=(720, 1280), spp=16, hair="half", jacket="off", phil=True, rack=False,
+                desc="bar : « Un cafe », regard vers Phil, tasse (optionnel)"),
+}
+ORDER = ["S4", "S2", "S1", "S3a", "S3b", "S5"]     # priorite de rendu FINAL.md (colonne P)
+
+
+# ------------------------------------------------------------------ imports tolerants
+def _opt(name):
+    try:
+        return importlib.import_module("studio_spring." + name), None
+    except Exception as e:                       # module absent ou casse
+        return None, "%s: %s" % (type(e).__name__, e)
+
+
+def _has(mod, fn):
+    return mod is not None and callable(getattr(mod, fn, None))
+
+
+def _call(fn, *args, **opt):
+    """Appelle fn(*args) en ne passant dans `opt` que les kwargs que la signature accepte."""
+    sig = inspect.signature(fn)
+    kw = {k: v for k, v in opt.items() if k in sig.parameters or any(p.kind == p.VAR_KEYWORD for p in sig.parameters.values())}
+    return fn(*args, **kw)
+
+
+def vmhwm_gb():
+    for l in open("/proc/self/status"):
+        if l.startswith("VmHWM"):
+            return round(int(l.split()[1]) / 1048576, 2)
+
+
+def _write_status(name, rec):
+    os.makedirs(OUT, exist_ok=True)
+    try:
+        st = json.load(open(STATUS))
+    except Exception:
+        st = {}
+    st[name] = rec
+    json.dump(st, open(STATUS, "w"), indent=1, default=str)
+
+
+# ------------------------------------------------------------------ scene commune
+def _base_scene(P, notes):
+    import bpy
+    from mathutils import Vector
+    from studio_spring import (import_spring, pose, face_speak, cafe_assets, cafe_materials, cafe_layout, cafe_lighting, cafe_decor,
+                               door_street, import_phil, phil_outfit, phil_pose)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    sc = bpy.context.scene
+    ns = import_spring.append_spring(sc)
+    cafe_materials.replace_spring_fabrics(ns)
+    pose.apply(ns.rig, "idle_stand")
+    face_speak.rest(ns.rig)
+    phil = None
+    if P["phil"]:
+        phil = import_phil.append_phil(sc)
+        phil_outfit.dress(phil)
+    cafe = cafe_layout.build_cafe(sc, cafe_assets)
+    if phil is not None:
+        ps = cafe.anchors["phil_spot"]
+        import_phil.place(phil, (ps.x, ps.y, 0.0), -90)
+    cafe_materials.apply_cafe_materials(cafe)
+    decor = cafe_decor.add_decor(cafe, sc)                      # A2 : APRES apply_cafe_materials
+    ext = door_street.build_exterior(sc)                        # A3 : APRES build_cafe
+    door = door_street.build_door(sc)
+    door.open_deg = OPEN_DEG
+    cams = cafe_lighting.make_shot_cameras(sc, rack_hook=RACK_HOOK)
+    cam_street = door_street.cam_street(sc)
+    cafe_lighting.light_rig(sc, P["light"], decor, cafe)
+    hero = P["res"][0] >= 1080
+    cafe_lighting.configure_vertical(sc, P["light"], spp=P["spp"], res=P["res"], hero=hero)
+    cam = {"cam_street": cam_street, "cam_door_in": cams["door"], "cam_rack": cams["rack"], "cam_hero": cams["hero"],
+           "cam_bar": cams["bar"]}[P["cam"]]
+    sc.camera = cam
+    sc.render.resolution_x, sc.render.resolution_y = P["res"]
+    sc.cycles.samples = P["spp"]
+    bpy.context.view_layer.update()
+    return dict(sc=sc, ns=ns, phil=phil, cafe=cafe, decor=decor, ext=ext, door=door, cam=cam, cams=cams)
+
+
+def _master_static(ns, x, y, yaw_deg):
+    """Mila immobile a (x, y) regardant yaw_deg (+90 = +X) : os master seul (le rig objet reste a l'origine)."""
+    import bpy
+    from mathutils import Matrix
+    from studio_spring import pose
+    rig = ns.rig
+    rest = rig.matrix_world @ rig.pose.bones["master"].matrix.copy()
+    B = Matrix.Translation((x, y, 0.0)) @ Matrix.Rotation(math.radians(yaw_deg), 4, "Z")
+    pose.set_bone_world(rig, "master", B @ rest)
+    bpy.context.view_layer.update()
+
+
+# ------------------------------------------------------------------ chorégraphie par plan
+def _walk(ns, aw, start, end, f0, f1, notes, **kw):
+    from studio_spring import anim_walk
+    info = _call(anim_walk.build_walk, ns, start, end, f0, f1, key_look=False, **kw)
+    notes.append("walk %s->%s: %s pas, cadence %s, v %s, ok=%s" % (start, end, info.get("N"), info.get("cadence_spm"),
+                                                                    info.get("speed_mps"), info.get("ok")))
+    return info
+
+
+def _scene_fn(name, notes):
+    mod, err = _opt("anim_scene")
+    if _has(mod, name):
+        return getattr(mod, name)
+    notes.append("STUB: anim_scene.%s indisponible (%s)" % (name, err or "fonction absente"))
+    return None
+
+
+def _reset_pose(ns):
+    """Apres un echec d'une fonction C1 : retire l'action partielle et remet la pose de repos (avant repli stub)."""
+    from studio_spring import pose, face_speak
+    pose.apply(ns.rig, "idle_stand")
+    face_speak.rest(ns.rig)
+
+
+def _try(fn, ns, notes, *a, **kw):
+    """Appelle une fonction de anim_scene ; renvoie (ok, resultat). Echec => note + repli stub par l'appelant."""
+    try:
+        return True, _call(fn, *a, **kw)
+    except Exception as e:
+        notes.append("STUB: anim_scene.%s a echoue (%s: %s) -> repli §4 documente" % (fn.__name__, type(e).__name__, str(e)[:120]))
+        _reset_pose(ns)
+        return False, None
+
+
+def _choreo(name, P, B, f1, notes):
+    """Applique walk -> speak -> smile -> scene ; renvoie (status, gaze_targets)."""
+    import bpy
+    from mathutils import Vector
+    from studio_spring import anim_walk, anim_speak, anim_smile, door_street
+    ns, door = B["ns"], B["door"]
+    status = "ok"
+    f0 = 0
+    if name == "S1":
+        end = Vector((-1.75, 3.95))
+        d = Vector((-0.25, -1.0)).normalized()
+        # 36 frames (18 images) a <= 0,65 m/s : N=3 pas, settle=0 -> ~0,6 m, cadence ~127 (<= 140 accepte, COORD_NOTES)
+        maxd, L = 0.6, 0.6
+        start = end - d * L
+        yaw = math.degrees(math.atan2(d.x, -d.y))
+        info = _walk(ns, anim_walk, tuple(start), tuple(end), f0, f1, notes, already_walking=True, face_yaw_deg=yaw, settle=0)
+        notes.append("S1 distance %.2f m (max %.2f)" % (L, maxd))
+        if not info.get("ok"):
+            notes.append("WARN walk S1 ok=False (cadence/vitesse hors cible)")
+        return status, [(f0, (-1.7, 3.2, 1.0))]
+    if name == "S2":
+        fn = _scene_fn("build_push_door", notes)
+        tg = door_street.door_targets(door)
+        ok, r = _try(fn, ns, notes, ns, door, f0, f1, key_look=False) if fn is not None else (False, None)
+        if ok:
+            if not (door.leaf.animation_data and door.leaf.animation_data.action):
+                door_street.animate_door(door, f0 + 4, f1 - 6, open_deg=OPEN_DEG)
+                notes.append("porte animee par build_night (build_push_door ne l'a pas fait)")
+            notes.append("build_push_door -> %s" % (str(r)[:200],))
+        else:
+            status = "stub"
+            door.leaf.animation_data_clear()
+            door_street.animate_door  # (porte reanimee ci-dessous)
+            _walk(ns, anim_walk, (-1.75, 3.55), (-1.72, 2.95), f0, f1, notes, already_walking=True, face_yaw_deg=0.0, settle=0)
+            door_street.animate_door(door, f0 + 2, f0 + 20, open_deg=OPEN_DEG)
+        return status, [(f0, tg["push_world"]), (f1 - 12, (-1.2, 1.0, 1.1))]
+    if name in ("S3a", "S3b"):
+        rack = B["rack"]
+        fn = _scene_fn("build_rack_approach" if name == "S3a" else "build_after_rack", notes)
+        ok, r = _try(fn, ns, notes, ns, rack, f0, f1, key_look=False) if fn is not None else (False, None)
+        if ok:
+            notes.append("%s -> %s" % (fn.__name__, str(r)[:200]))
+        else:
+            status = "stub"
+            # 24 frames : marche impossible (cadence) -> Mila immobile devant le portemanteau
+            _master_static(ns, -2.55, 0.7, -90.0)
+        if name == "S3a":
+            return status, [(f0, rack.hook_world)]
+        return status, [(f0, rack.hook_world), (f1 - 10, PHIL_HEAD)]
+    if name == "S4":
+        anim_smile_mod = anim_smile
+        info = anim_smile_mod.build_smile(ns, 4, f1, 20, intensity=0.35)
+        notes.append("smile 4..%d pic 20 (coins -> neutre %s)" % (f1, info["end_neutral"]))
+        cam = B["cam"].location
+        return status, [(f0, tuple(cam))]
+    if name == "S5":
+        from studio_spring import anim_cup
+        _master_static(ns, anim_cup.MASTER_XY[0], anim_cup.MASTER_XY[1], anim_cup.MASTER_YAW_DEG)
+        anim_speak.build_speech(ns, 4, duration_s=1.0, blinks=False, animate_look=False)
+        fn = _scene_fn("hold_cup", notes)
+        cup = bpy.data.objects.get("tea_set_01_cup_small_01")
+        if fn is not None and cup is not None:
+            try:
+                r = _call(fn, ns, cup, f0, f1, hold=HOLD_CUP)
+                notes.append("hold_cup -> %s" % (str(r)[:200],))
+            except Exception as e:
+                status = "stub"
+                notes.append("STUB: hold_cup a echoue (%s: %s) -> tasse hors champ (repli §4)" % (type(e).__name__, e))
+        else:
+            status = "stub"
+            notes.append("S5 sans tasse tenue (repli §4 : tasse hors champ)")
+        return status, [(f0, PHIL_HEAD)]
+    raise KeyError(name)
+
+
+# ------------------------------------------------------------------ build
+def build_shot(name, save_to=None, draft=True):
+    """Construit le .blend du plan `name` (process Blender frais requis) ; sauve out/spring/iter_8/shots/<name>.blend
+    (+ <name>_draft.blend : cheveux coupes, pour les planches 360x640). Retourne le chemin."""
+    import bpy
+    from mathutils import Vector
+    from studio_spring import import_spring, import_phil, anim_gaze, anim_speak, jacket_prop, cafe_lighting, phil_pose, cafe_layout
+    P = SHOTS[name]
+    t0 = time.time()
+    notes = []
+    path = save_to or os.path.join(SHOT_DIR, name + ".blend")
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    rec = dict(status="failed", desc=P["desc"], frames=P["frames"], notes=notes, blend=path)
+    try:
+        B = _base_scene(P, notes)
+        ns, sc = B["ns"], B["sc"]
+        f1 = P["frames"][1] - (P["frames"][1] & 1)       # derniere cle (paire)
+        sc.frame_start, sc.frame_end = P["frames"]
+        # veste-prop : AVANT les poses du plan, sur la pose idle_stand
+        prop = None
+        B["rack"] = None
+        if P["rack"]:
+            B["rack"] = jacket_prop.build_coat_rack(sc, loc=RACK_HOOK)
+        if P["jacket"] == "off" and P["rack"]:
+            prop = jacket_prop.make_prop(ns, frame=0)
+            jacket_prop.hang(prop, B["rack"])
+            rep = jacket_prop.hang_report(prop, B["rack"])
+            notes.append("prop: %s" % (str(rep)[:160],))
+        if P["phil"]:
+            phil_pose.apply(B["phil"], "barista_idle", counter_top=cafe_layout.COUNTER_TOP)
+        status, targets = _choreo(name, P, B, f1, notes)
+        # veste : etat par plan (le basculement worn->off n'a lieu qu'entre deux plans, sur la coupe)
+        jacket_prop.set_jacket_state(ns, prop, P["jacket"])
+        # gaze en dernier (unique proprietaire de `look`)
+        g = anim_gaze.build_gaze(ns, f0=0, f1=f1, targets=targets, blink=True, saccades=True, head_follow=0.5, seed=sum(map(ord, name)) % 97)
+        errs = [e[2] for e in g["eye_err"]]
+        notes.append("gaze: %d blinks, %d saccades, eye_err max %.1f deg" % (len(g["blinks"]), len(g["saccades"]), max(errs) if errs else -1))
+        # lumiere + LOD
+        cafe_lighting.set_shot_lighting(P["light"])
+        sc.camera = B["cam"]
+        sc.frame_set(0)
+        rig_loc = tuple(round(v, 6) for v in ns.rig.location)
+        assert rig_loc == (0.0, 0.0, 0.0), "rig deplace: %s" % (rig_loc,)
+        rec["rig_location"] = rig_loc
+        if draft:                                       # copie brouillon : particules coupees
+            import_spring.set_particle_lod(ns, "off")
+            if B["phil"] is not None:
+                import_phil.set_hair_lod(B["phil"], "off")
+            dpath = path.replace(".blend", "_draft.blend")
+            bpy.ops.wm.save_as_mainfile(filepath=dpath, copy=True, compress=False)
+            rec["draft"] = dpath
+        import_spring.set_particle_lod(ns, P["hair"])
+        if B["phil"] is not None:
+            import_phil.set_hair_lod(B["phil"], "half")
+        if prop is not None and not P["rack"]:
+            prop.hide_render = True
+        bpy.ops.wm.save_as_mainfile(filepath=path, copy=True, compress=False)
+        rec["status"] = status
+    except Exception as e:
+        import traceback
+        notes.append("ECHEC: %s: %s" % (type(e).__name__, e))
+        notes.append(traceback.format_exc()[-1200:])
+        rec["status"] = "failed"
+    rec["blocked"] = rec["status"] != "ok"
+    rec["sec"] = round(time.time() - t0, 1)
+    rec["vmhwm_gb"] = vmhwm_gb()
+    _write_status(name, rec)
+    print("[BUILD_NIGHT]", name, rec["status"], rec["sec"], "s VmHWM", rec["vmhwm_gb"], flush=True)
+    for n in notes:
+        print("   -", n)
+    return path
+
+
+# ------------------------------------------------------------------ planches (coordinateur)
+def sheet(only=None):
+    """Planche 360x640, 6 spp, cheveux coupes : 4 frames par plan, via render_queue (flock par bloc). A lancer par le coordinateur."""
+    from PIL import Image
+    from studio_spring import render_queue
+    sd = os.path.join(OUT, "sheets")
+    os.makedirs(sd, exist_ok=True)
+    for name in (only or ORDER):
+        P = SHOTS[name]
+        bl = os.path.join(SHOT_DIR, name + "_draft.blend")
+        if not os.path.exists(bl):
+            print("[SHEET] %s : %s absent, plan saute" % (name, bl))
+            continue
+        a, b = P["frames"]
+        uniq = list(range(a, b - (b & 1) + 1, 2))
+        pick = sorted({uniq[int(round(i * (len(uniq) - 1) / 3.0))] for i in range(4)})
+        out = os.path.join(sd, name)
+        os.makedirs(out, exist_ok=True)
+        ok = render_queue._run_block(bl, pick, (360, 640), 6, out, 3, None, None, name)
+        ims = [Image.open(os.path.join(out, "%04d.png" % f)).convert("RGB") for f in pick if os.path.exists(os.path.join(out, "%04d.png" % f))]
+        if ims:
+            w, h = ims[0].size
+            sh = Image.new("RGB", (w * len(ims), h))
+            for i, im in enumerate(ims):
+                sh.paste(im, (i * w, 0))
+            sh.save(os.path.join(sd, "%s_sheet.png" % name))
+        print("[SHEET]", name, "frames", pick, "ok" if ok else "INCOMPLET")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--shot")
+    ap.add_argument("--all", action="store_true")
+    ap.add_argument("--sheet", action="store_true")
+    ap.add_argument("--only", default="")
+    ap.add_argument("--save", default=None)
+    ap.add_argument("--no-draft", action="store_true")
+    ap.add_argument("--status", action="store_true")
+    a = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])
+    only = [s for s in a.only.split(",") if s] or None
+    if a.status:
+        print(open(STATUS).read() if os.path.exists(STATUS) else "{}")
+    elif a.sheet:
+        sheet(only)
+    elif a.all:
+        for n in (only or ORDER):
+            subprocess.run([sys.executable, os.path.abspath(__file__), "--shot", n] + (["--no-draft"] if a.no_draft else []), cwd=ROOT)
+    elif a.shot:
+        build_shot(a.shot, a.save, draft=not a.no_draft)
+    else:
+        ap.print_help()
+
+
+if __name__ == "__main__":
+    main()
