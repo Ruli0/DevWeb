@@ -81,23 +81,29 @@ def _bvh_world(obj):
     return BVHTree.FromPolygons(verts, polys)
 
 
-def penetration(ns_mila, cup, wrist_bone="hand_def_R"):
-    """(penetration max m, distance min hand->tasse m, n sommets < 5 mm). Sommets de la main evalues vs surface de la tasse (BVH monde)."""
+def penetration(ns_mila, cup, wrist_bone="hand_def_R", others=(), floor_z=None):
+    """(penetration max m, distance min hand->tasse m, n sommets < 5 mm). Sommets de la main evalues vs surface de la tasse (BVH monde).
+    `others` : objets supplementaires (soucoupe) comptes dans la penetration ; `floor_z` : plan du comptoir (sommets en dessous = penetration)."""
     rig = ns_mila.rig
     wr = rig.matrix_world @ rig.pose.bones[wrist_bone].head
     bvh = _bvh_world(cup)
+    extra = [_bvh_world(o) for o in others]
     vs = _hand_verts(ns_mila, wr, 0.14)
     pen, dmin, touch = 0.0, 9.9, 0
     for v in vs:
         loc, nrm, idx, dist = bvh.find_nearest(v)
-        if loc is None:
-            continue
-        inside = (v - loc).dot(nrm) < 0
-        if inside:
-            pen = max(pen, dist)
-        dmin = min(dmin, dist)
-        if dist < 0.005:
-            touch += 1
+        if loc is not None:
+            if (v - loc).dot(nrm) < 0:
+                pen = max(pen, dist)
+            dmin = min(dmin, dist)
+            if dist < 0.005:
+                touch += 1
+        for eb in extra:
+            l2, n2, _, d2 = eb.find_nearest(v)
+            if l2 is not None and (v - l2).dot(n2) < 0:
+                pen = max(pen, d2)
+        if floor_z is not None and v.z < floor_z:
+            pen = max(pen, floor_z - v.z)
     return pen, dmin, touch
 
 
@@ -117,7 +123,7 @@ def cup_metrics(ns_mila, ns_phil, cup, info, sample=None):
         palm = wR + 0.5 * ((rig.matrix_world @ rig.pose.bones["fing_mid_1_R"].head) - wR)
         axis = Vector((cg_c.x, cg_c.y, palm.z))
         pw = prig.matrix_world @ prig.pose.bones["IK-Wrist.R"].head
-        pen, dmin, touch = penetration(ns_mila, cup)
+        pen, dmin, touch = penetration(ns_mila, cup, others=[bpy.data.objects["tea_set_01_saucer_circular_04"]] if (fr - info["f0"]) < info["timeline"]["lift0"] - info["f0"] + 2 else [], floor_z=0.92)
         tips = [rig.matrix_world @ rig.pose.bones["fing_%s_4_R" % k].tail for k in ("ind", "mid", "ring", "lit")]
         rows.append(dict(frame=fr, rel=fr - info["f0"], palm_to_cup_axis_mm=round((palm - axis).length * 1000, 1),
                          hand_to_cup_min_mm=round(dmin * 1000, 1), penetration_mm=round(pen * 1000, 2), verts_touch_5mm=touch,
