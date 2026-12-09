@@ -51,7 +51,7 @@ C_MOUTH = "#4A1820"
 SKIN_SHADOW = dict(shadow_tint=(0.82, 0.55, 0.68), tint_amount=0.72, shadow_mul=0.88)
 HAIR_SHADOW = dict(shadow_tint=(0.36, 0.22, 0.48), tint_amount=0.45, shadow_mul=0.70)
 TEETH_SHADOW = dict(shadow_tint=(0.70, 0.60, 0.86), tint_amount=0.55, shadow_mul=0.85)
-FACE_THR = -0.05                # seuil bas : ombre = croissant sous menton/nez seulement
+FACE_THR = 0.10                # seuil bas : ombre = croissant sous menton/nez seulement
 
 HEAD_SKIN = ("Head", "Ear_", "Lid_", "Body_Neck")
 
@@ -198,16 +198,16 @@ def _hair(name, color=C_HAIR, locks=True, cut_face=False):
         texco = _n(nt, "ShaderNodeTexCoord")
         info = _n(nt, "ShaderNodeObjectInfo")
         sc = _n(nt, "ShaderNodeVectorMath", operation='MULTIPLY')       # bruit étiré en Z : mèches verticales
-        sc.inputs[1].default_value = (1.0, 1.0, 0.22)
+        sc.inputs[1].default_value = (1.0, 1.0, 0.10)
         _lnk(nt, texco.outputs["Object"], sc.inputs[0])
         nz = _n(nt, "ShaderNodeTexNoise", noise_dimensions='4D')
-        nz.inputs["Scale"].default_value = 70.0
+        nz.inputs["Scale"].default_value = 45.0
         nz.inputs["Detail"].default_value = 1.0
         nz.inputs["Roughness"].default_value = 0.4
         _lnk(nt, sc.outputs[0], nz.inputs["Vector"])
         w = _math(nt, "MULTIPLY", info.outputs["Random"], 20.0)         # mèches différentes d'un objet à l'autre
         _lnk(nt, w, nz.inputs["W"])
-        band = _step(nt, nz.outputs["Fac"], 0.52, 0.55)                 # bandes dures
+        band = _step(nt, nz.outputs["Fac"], 0.55, 0.57)                 # bandes dures
         sock = _mix(nt, sock, _lin(C_HAIR_LOCK), band)
     sh = _cel(nt, sock, face=True, **HAIR_SHADOW)
     if cut_face:

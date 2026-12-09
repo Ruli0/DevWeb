@@ -140,7 +140,7 @@ def build(ctx):
     for s, sg in (("L", 1), ("R", -1)):
         # ---------- Bras : UNE manche continue (deltoïde arrondi -> poignet), sans pastille d'épaule ----------
         # axe (x, z) : épaule (0.19,1.40) -> coude (0.225,1.15) -> poignet (0.232,0.915)
-        AX = [(0.915, 0.232), (1.15, 0.226), (1.22, 0.222), (1.30, 0.210), (1.36, 0.196), (1.40, 0.188)]
+        AX = [(0.915, 0.232), (1.15, 0.226), (1.22, 0.222), (1.30, 0.210), (1.36, 0.196), (1.385, 0.192), (1.40, 0.19)]
 
         def cx(z):
             z = max(0.915, min(1.40, z))
@@ -149,10 +149,10 @@ def build(ctx):
                     return sg * lerp(x0, x1, _smooth01((z - z0) / (z1 - z0)))
             return sg * AX[-1][1]
         RD = [(0.915, 0.0405), (0.96, 0.0415), (1.02, 0.043), (1.10, 0.0445), (1.15, 0.0455), (1.20, 0.047),
-              (1.26, 0.051), (1.32, 0.0555), (1.37, 0.0575), (1.40, 0.0575)]
-        zs = [0.915, 0.96, 1.02, 1.07, 1.11, 1.15, 1.19, 1.23, 1.27, 1.31, 1.35, 1.385, 1.40]
+              (1.26, 0.050), (1.32, 0.0525), (1.36, 0.052), (1.385, 0.048)]
+        zs = [0.915, 0.96, 1.02, 1.07, 1.11, 1.15, 1.19, 1.23, 1.27, 1.31, 1.35, 1.385]
         rings = [(z, cx(z), 0.0, profile(RD, z, 1), profile(RD, z, 1) * 0.97) for z in zs]
-        o = tube(f"Body_Sleeve_{s}", capped(rings, 6))
+        o = tube(f"Body_Sleeve_{s}", capped(rings, 5))
         # os : forearm sous le coude (1.07), upperarm entre 1.24 et coude, épaule/upperarm 50 % au sommet
         def sleeve_w(co, s=s):
             z = co.z
