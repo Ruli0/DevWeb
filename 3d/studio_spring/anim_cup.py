@@ -354,7 +354,7 @@ def build_cup_full(ns_mila, cup_obj, f0, f1, side="R", hold=None, grasp_grid=Non
     # --- recherche de prise (grille) : doigts horizontaux vers l'avant (f), paume vers l'axe (n = -side_dir), pouce en haut
     nd = -side_dir
     best = None
-    grid = grasp_grid or dict(d=(0.058, 0.066, 0.074, 0.082, 0.092), s=(0.0, 0.03, 0.06), h=(-0.02, 0.01), c=(0.65, 0.8), pitch=(0.0,))
+    grid = grasp_grid or dict(d=(0.050, 0.058, 0.066, 0.074, 0.084), s=(0.0, 0.03, 0.06), h=(-0.02, 0.01), c=(0.80, 0.90, 1.00), pitch=(0.0,))
     H.grip_pose(ns_mila, side, "open", 0.0)
     C, o = H._calibrate(rig, side)
     trace = []
