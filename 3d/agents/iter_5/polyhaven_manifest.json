@@ -226,6 +226,46 @@
     "textures/wool_boucle_anisotropy_rotation_1k.png": "60a5371ff98bb2a87386417220c314b0",
     "textures/wool_boucle_diff_1k.jpg": "e3d4b30b5f36d4763f9bd2f2e8d92f8e"
    }
+  },
+  {
+   "id": "brown_leather",
+   "kind": "textures",
+   "name": "Brown Leather",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Rob Tuytel": "All"
+   },
+   "res": "1k",
+   "bytes": 5494011,
+   "page": "https://polyhaven.com/a/brown_leather",
+   "files": {
+    "brown_leather_1k.blend": "966d745dc4ad5a6395b1238b33903908",
+    "textures/brown_leather_rough_1k.jpg": "0f3a0148c8d2d25fbeca67e64e79bca0",
+    "textures/brown_leather_nor_gl_1k.exr": "619691d0ae6c98e0281be2ba6f7a38d1",
+    "textures/brown_leather_disp_1k.png": "925c21ab29253ceb1a3df99bb4aa1528",
+    "textures/brown_leather_albedo_1k.jpg": "080b3bf1372766ff2c7ff121ed07b5e8"
+   }
+  },
+  {
+   "id": "plank_flooring_04",
+   "kind": "textures",
+   "name": "Plank Flooring 04",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Dimitrios Savva": "All"
+   },
+   "res": "1k",
+   "bytes": 2957496,
+   "page": "https://polyhaven.com/a/plank_flooring_04",
+   "files": {
+    "plank_flooring_04_1k.blend": "a6e5f4506b2b1cb61475435f2fa74c1f",
+    "textures/plank_flooring_04_diff_1k.jpg": "c8f0ec8572e70561bbeb55e42d1b7fb5",
+    "textures/plank_flooring_04_disp_1k.png": "38611d7b7ba7817202aa5cdb8883944b",
+    "textures/plank_flooring_04_nor_gl_1k.exr": "bc22941cde2b363123bbb7c886b9449b",
+    "textures/plank_flooring_04_rough_1k.exr": "186c5966a99d34d80671d5734ee548f7"
+   }
   }
  ]
 }

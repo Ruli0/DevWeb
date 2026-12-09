@@ -1,0 +1,173 @@
+"""Matériaux it.5 : remplace les textures Spring interdites (fabrics/*, grunge/*) par du CC0 Poly Haven
+(wool_boucle pour les tissus, brown_leather pour les bottes) en gardant la teinte d'origine ; matériaux du décor.
+
+Principe : chaque Image Texture au chemin interdit reçoit une image générée (sans fichier) =
+structure (luminance normalisée) de la texture Poly Haven x couleur moyenne de l'image d'origine.
+Les liens de nœuds sont inchangés ; les cartes de normales deviennent des normales plates.
+"""
+import os
+import numpy as np
+import bpy
+
+PH = "/home/user/DevWeb/3d/assets/polyhaven/textures"
+WOOL = PH + "/wool_boucle/textures/wool_boucle_diff_1k.jpg"
+LEATHER = PH + "/brown_leather/textures/brown_leather_albedo_1k.jpg"
+FORBIDDEN = ("fabrics", "grunge", "rocky_ridge", "hdri")
+DESAT = 0.15          # désaturation légère de la teinte d'origine
+MIN_ROUGH_WOOL = 0.6
+_cache = {}
+
+
+def _is_forbidden(img):
+    p = (img.filepath or "").replace("\\", "/").lower() if img else ""
+    return any(k in p for k in FORBIDDEN)
+
+
+def _load_src(path):
+    if path in _cache:
+        return _cache[path]
+    img = bpy.data.images.load(path, check_existing=True)
+    n = img.size[0] * img.size[1] * img.channels
+    a = np.empty(n, dtype=np.float32)
+    img.pixels.foreach_get(a)
+    a = a.reshape(img.size[1], img.size[0], img.channels)[..., :3]
+    lum = a @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
+    lum = lum / max(float(lum.mean()), 1e-4)       # moyenne 1 : la teinte d'origine est conservée
+    _cache[path] = (lum, img.size[0], img.size[1])
+    return _cache[path]
+
+
+def _mean_color(img):
+    """Couleur moyenne (linéaire, RGB) d'une image d'origine, via une copie réduite."""
+    c = img.copy()
+    try:
+        c.scale(16, 16)
+        a = np.empty(16 * 16 * c.channels, dtype=np.float32)
+        c.pixels.foreach_get(a)
+        a = a.reshape(256, c.channels)[:, :3]
+        m = a.mean(axis=0)
+        if c.channels < 3:
+            m = np.repeat(m[:1], 3)
+        return m
+    finally:
+        bpy.data.images.remove(c)
+
+
+def _make(name, w, h, rgb, noncolor=False):
+    im = bpy.data.images.get(name)
+    if im is None:
+        im = bpy.data.images.new(name, w, h, alpha=False, float_buffer=False)
+    if tuple(im.size) != (w, h):
+        im.scale(w, h)
+    im.pixels.foreach_set(np.dstack([rgb, np.ones(rgb.shape[:2], np.float32)]).ravel())
+    im.colorspace_settings.name = "Non-Color" if noncolor else "sRGB"
+    im.pack()
+    return im
+
+
+def _replacement(img, kind):
+    """kind : 'wool' | 'leather'. Retourne une image générée sans chemin interdit."""
+    base = os.path.basename(img.filepath).lower()
+    name = "ph_" + kind + "_" + os.path.splitext(base)[0]
+    if bpy.data.images.get(name) is not None and bpy.data.images[name].filepath == "":
+        return bpy.data.images[name]
+    lum, w, h = _load_src(LEATHER if kind == "leather" else WOOL)
+    if "normal" in base:
+        rgb = np.empty((h, w, 3), np.float32)
+        rgb[...] = (0.5, 0.5, 1.0)
+        return _make(name, w, h, rgb, noncolor=True)
+    if base.startswith("grunge") or "bump" in base or "disp" in base:
+        g = np.clip(lum * 0.5, 0, 1)                   # masque neutre gris moyen
+        return _make(name, w, h, np.repeat(g[..., None], 3, axis=2), noncolor=False)
+    mc = _mean_color(img)
+    gray = float(mc @ np.array([0.2126, 0.7152, 0.0722]))
+    mc = mc * (1 - DESAT) + gray * DESAT
+    rgb = np.clip(lum[..., None] * mc[None, None, :], 0, 1)
+    return _make(name, w, h, rgb.astype(np.float32))
+
+
+def _kind_for(mat_name, img_path):
+    p = img_path.lower()
+    if "leather" in p or "boots" in mat_name:
+        return "leather"
+    return "wool"
+
+
+def _walk_trees(mat):
+    stack, seen = [mat.node_tree], set()
+    while stack:
+        nt = stack.pop()
+        if nt is None or nt.name in seen:
+            continue
+        seen.add(nt.name)
+        yield nt
+        for n in nt.nodes:
+            if n.type == 'GROUP' and n.node_tree:
+                stack.append(n.node_tree)
+
+
+def replace_spring_fabrics(ns):
+    """Remplace toutes les images fabrics/grunge des matériaux des objets de ns.geo_objs.
+    -> {'replaced': int, 'remaining_forbidden': list[str]}"""
+    replaced = 0
+    mats = {}
+    for o in ns.geo_objs:
+        for s in o.material_slots:
+            if s.material and s.material.node_tree:
+                mats[s.material.name] = s.material
+    cache = {}
+    for m in mats.values():
+        wool_mat = False
+        for nt in _walk_trees(m):
+            for n in nt.nodes:
+                img = getattr(n, "image", None)
+                if img is None or not _is_forbidden(img):
+                    continue
+                kind = _kind_for(m.name, img.filepath)
+                key = (img.name, kind)
+                if key not in cache:
+                    cache[key] = _replacement(img, kind)
+                n.image = cache[key]
+                replaced += 1
+                wool_mat = wool_mat or kind == "wool"
+        if wool_mat:
+            for nt in [m.node_tree]:
+                for n in nt.nodes:
+                    if n.type == 'BSDF_PRINCIPLED':
+                        r = n.inputs["Roughness"]
+                        if not r.is_linked and r.default_value < MIN_ROUGH_WOOL:
+                            r.default_value = MIN_ROUGH_WOOL
+    remaining = []
+    for m in mats.values():
+        for nt in _walk_trees(m):
+            for n in nt.nodes:
+                img = getattr(n, "image", None)
+                if img is not None and _is_forbidden(img):
+                    remaining.append("%s | %s" % (m.name, img.filepath))
+    return {"replaced": replaced, "remaining_forbidden": sorted(set(remaining))}
+
+
+def apply_cafe_materials(cafe):
+    """Décor : roughness >= 0,6 (>= 0,45 pour métaux/ampoules), albédo légèrement désaturé."""
+    seen, min_r = set(), 1.0
+    for o in cafe.objs:
+        for s in getattr(o, "material_slots", []):
+            m = s.material
+            if not m or m.name in seen or not m.node_tree:
+                continue
+            seen.add(m.name)
+            for n in m.node_tree.nodes:
+                if n.type != 'BSDF_PRINCIPLED':
+                    continue
+                metal = n.inputs["Metallic"].default_value > 0.5
+                floor = 0.45 if metal else 0.6
+                r = n.inputs["Roughness"]
+                if not r.is_linked:
+                    r.default_value = max(r.default_value, floor)
+                    min_r = min(min_r, r.default_value)
+                c = n.inputs["Base Color"]
+                if not c.is_linked:
+                    v = list(c.default_value)
+                    g = 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]
+                    c.default_value = tuple(x * 0.7 + g * 0.3 for x in v[:3]) + (v[3],)
+    return {"materials": len(seen), "min_roughness": min_r if seen else 1.0}
