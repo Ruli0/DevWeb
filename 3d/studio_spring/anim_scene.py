@@ -152,6 +152,36 @@ def _yaw_override(yaw_start_deg, f0, turn_frames):
         anim_walk.plan_walk = orig
 
 
+def _walk_budget(n_frames, settle, already):
+    """Distance max (m) d'une marche de n_frames images (pas <= 0,30, v <= 0,65 m/s, cadence 100-140 pas/min) ; 0 si N >= 3 pas ne tient pas."""
+    best = 0.0
+    for N in range(3, 40):
+        T = (n_frames - settle) / float(N)
+        if not (1440.0 / 140 <= T <= 1440.0 / 100):
+            continue
+        S = sum(anim_walk._increments(N, already)) + (0.5 if already else 0.0)
+        best = max(best, min(0.30, 0.65 * T / 24.0) * S)
+    return best
+
+
+def _stand(ns, xy, yaw_deg, f0, f1):
+    """Mila immobile a `xy` (lacet `yaw_deg`) sur f0..f1 : cles de maintien (repli quand la duree ne permet pas 3 pas)."""
+    rig = _rig(ns)
+    sc = bpy.context.scene
+    pose.apply(rig, 'idle_stand')
+    rest = Matrix(_M(rig, 'master'))
+    B = Matrix.Translation((xy[0], xy[1], 0.0)) @ Matrix.Rotation(math.radians(yaw_deg), 4, 'Z')
+    pose.set_bone_world(rig, 'master', B @ rest)
+    _upd()
+    for fr in range(f0, f1 + 1, 2):
+        for b in anim_walk.KEYED:
+            if b != 'look':
+                anim_cup._key_xform(rig, b, fr)
+    sc.frame_start, sc.frame_end = f0, f1
+    _constant(rig, [b for b in anim_walk.KEYED if b != 'look'])
+    sc.frame_set(f0)
+
+
 def _torso_bvh(ns, lat=0.10, zr=(0.55, 1.30)):
     """BVH de la bande centrale du torse (|lateral| < lat dans le repere de master, jacket/pull/echarpe visibles) : le corps sans les bras."""
     rig = _rig(ns)
@@ -296,7 +326,7 @@ def _hermite(a, va, b, vb, n, u):
 
 
 # ================================================================== S2 : porte
-def build_push_door(ns, door_ns, f0, f1, start=None, end=None, side="L", open_deg=80.0, release_deg=24.0, reach=0.36,
+def build_push_door(ns, door_ns, f0, f1, start=None, end=None, side="L", open_deg=105.0, release_deg=24.0, reach=0.36,
                     walk=True, settle=6, measure=True, gap_mm=3.0):
     """Mila (repos a `start`, devant la porte) avance, pose la paume `side` (defaut main gauche) a plat sur le battant ferme a la hauteur de
     `push_world`, POUSSE (le battant est anime ici : son angle est calcule pour que le point de poussee reste a `reach` m devant l'epaule),
@@ -315,7 +345,8 @@ def build_push_door(ns, door_ns, f0, f1, start=None, end=None, side="L", open_de
     y_face = pt0.y
     dmax = anim_walk.max_distance(f0, f1, settle, False)      # distance faisable (v <= 0,65 m/s, depart a l'arret)
     if start is None:
-        start = (-1.74, y_face + 0.40)                      # epaule a ~0,40 m du battant : la main peut se poser des le debut
+        cx = 0.5 * (tg["clear_corridor"][0] + tg["clear_corridor"][1])      # axe du couloir libre (battant ouvert a open_deg)
+        start = (cx, y_face + 0.40)                      # epaule a ~0,40 m du battant : la main peut se poser des le debut
     if end is None:
         end = (start[0], start[1] - 0.92 * dmax)           # arret d'entree : dans l'epaisseur du mur / encadrement si la duree le permet
     info = dict(f0=f0, f1=f1, side=side, open_deg=open_deg, start=tuple(start), end=tuple(end))
@@ -474,8 +505,9 @@ def build_rack_approach(ns, rack_ns, f0, f1, stand=None, start=None, wall_dist=0
     n = Vector(rack_ns.normal)
     st = Vector(stand) if stand is not None else _stand_point(rack_ns, wall_dist)
     st = Vector((st.x, st.y, 0.0))
+    dmax = _walk_budget(f1 - f0, 4, True)
+    do_walk = walk and dmax > 0.12
     if start is None:
-        dmax = anim_walk.max_distance(f0, f1, 8, True)
         L = min(0.9 * dmax, 0.70)
         start = (st.x, st.y + L)                     # arrive du cote +Y (porte) en longeant le mur
     face_yaw = math.degrees(math.atan2(-(-n.x), (-n.y)))     # lacet pour regarder -normale (vers le mur) : yaw = atan2(d.x, -d.y), d = -n
@@ -484,9 +516,12 @@ def build_rack_approach(ns, rack_ns, f0, f1, stand=None, start=None, wall_dist=0
     with _authoring(ns):
         sc.frame_set(f0)
         pose.apply(rig, 'idle_stand')
-        if walk:
-            P = anim_walk.build_walk(ns, start, (st.x, st.y), f0, f1, face_yaw_deg=face_yaw, settle=8, already_walking=True, key_look=False)
+        if do_walk:
+            P = anim_walk.build_walk(ns, start, (st.x, st.y), f0, f1, face_yaw_deg=face_yaw, settle=4, already_walking=True, key_look=False)
             info["walk"] = {k: P[k] for k in ("N", "h", "cadence_spm", "speed_mps", "ok", "L")}
+        elif walk:
+            _stand(ns, (st.x, st.y), face_yaw, f0, f1)
+            info["walk"] = "static (duree trop courte pour 3 pas : %d frames, budget %.2f m)" % (f1 - f0, dmax)
         S = _sample(ns, frames, ["master"] + list(CTRL.values()))
         fg0 = max(f0, f1 - win)
         # --- geste final : mains devant le col/les epaules, paumes vers le corps, doigts en haut/vers l'interieur
