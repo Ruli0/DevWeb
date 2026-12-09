@@ -4,8 +4,10 @@ Fermeture des doigts = ECHELLE Y de `hand_close_<side>` (mesure it.8, pointes en
   1.2 -> 159/165/156/143/116   1.0 -> 155/160/152/139/114   0.8 -> 98/102/101/96/104   0.6 -> 63/50/54/65/82   0.5 -> 75/62/63/72/61
 (sous ~0.5 les doigts se recroisent : ne jamais descendre sous 0.5). Les 5 doigts (ind, mid, ring, lit, pouce=fing_thumb_3) sont comptes
 par `finger_report`.
-Retournement de `hand_def_*` : mesure it.8 (open/1.0, poignet fixe, inclinaison 0-180 deg, roulis 0-315 deg) : longueur poignet->bout du majeur
-162 +- 1 mm partout, aucun retournement ; le critere est donc teste par MESURE (longueur des doigts / pas de poing parasite), pas suppose.
+Retournement de `hand_def_*` : mesure it.8 (main ouverte, poignet fixe, inclinaison 0-180 deg, roulis 0-315 deg) : longueur poignet->bout du
+majeur 162 +- 1 mm partout, aucun retournement de ce type. CAUSE REELLE du « poing parasite » vu en it.7 : `anim_cup.rot_of/place_hand` donnent une
+rotation IMPROPRE (det -1) quand la calibration a retourne t (cas de la main R) -> `hand_ik_ctrl_R` passe a echelle -1 ; ici `rot_of` signe t
+pour que det(B)=det(C) (rotation propre, echelle +1 verifiee). Anatomie verifiee a l'image (paume vers le plan, pouce cote corps).
 
 API
   grip_pose(ns, side, kind, amount=1.0, key_frame=None) -> dict      kind in {'push_flat','cup_full','cloth','open'}
@@ -94,6 +96,25 @@ def _hand_verts(ns, side, rad=0.14):
     return out, wr, f
 
 
+def _overlap_faces(ns, side, obj_bvh, rad=0.14):
+    rig = _rig(ns)
+    wr = _w(rig, "hand_def_" + side)
+    obj = bpy.data.objects.get(ARM_MESH)
+    if obj is None:
+        return 0
+    dg = bpy.context.evaluated_depsgraph_get()
+    eo = obj.evaluated_get(dg)
+    me = eo.to_mesh()
+    mw = eo.matrix_world
+    vs = [mw @ v.co for v in me.vertices]
+    polys = [tuple(p.vertices) for p in me.polygons if all((vs[i] - wr).length < rad for i in p.vertices)]
+    eo.to_mesh_clear()
+    if not polys:
+        return 0
+    hb = BVHTree.FromPolygons(vs, polys)
+    return len(obj_bvh.overlap(hb))
+
+
 def _bvh(obj):
     dg = bpy.context.evaluated_depsgraph_get()
     eo = obj.evaluated_get(dg)
@@ -117,6 +138,8 @@ def contact_check(ns, target, side):
         method = "plane"
     else:
         bvh = _bvh(target)
+        # croisement de surface (coque mince : le signe de la normale ne suffit pas) : faces de la main qui coupent celles de l'objet
+        overlap = _overlap_faces(ns, side, bvh)
         ds = []
         for v in verts:
             loc, nrm, idx, dist = bvh.find_nearest(v, 0.5)
@@ -126,7 +149,12 @@ def contact_check(ns, target, side):
         method = "bvh"
     if not ds:
         return dict(distance_mm=None, penetration_mm_est=0.0, method=method)
-    return dict(distance_mm=round(min(ds) * 1000, 2), penetration_mm_est=round(max(0.0, -min(ds)) * 1000, 2), method=method)
+    out = dict(distance_mm=round(min(ds) * 1000, 2), penetration_mm_est=round(max(0.0, -min(ds)) * 1000, 2), method=method)
+    if method == "bvh":
+        out["overlap_faces"] = overlap
+        if overlap:
+            out["penetration_mm_est"] = max(out["penetration_mm_est"], 3.5)     # une surface traversee compte comme > 3 mm
+    return out
 
 
 # ------------------------------------------------------------------ placement de paume
