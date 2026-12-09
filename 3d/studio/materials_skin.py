@@ -133,11 +133,12 @@ def _skin(name, blush=None):
 
 
 def _eye(name):
+    """Oeil procédural : d = distance à l'axe de regard (-Y) en coordonnées objet (origine au centre du globe).
+    Rampe normalisée [0,1] -> pupille / iris / limbe / sclère. Pôle arrière -> sclère."""
     m, nt, b = _new(name)
     texco = _n(nt, "ShaderNodeTexCoord", -1600, 0)
     sep = _n(nt, "ShaderNodeSeparateXYZ", -1400, 0)
     _lnk(nt, texco, "Object", sep, "Vector")
-    # d = distance à l'axe de regard (-Y) ; pôle avant seulement (y<0)
     sx = _n(nt, "ShaderNodeMath", -1200, 100, operation='MULTIPLY')
     _lnk(nt, sep, "X", sx, 0); _lnk(nt, sep, "X", sx, 1)
     sz = _n(nt, "ShaderNodeMath", -1200, -100, operation='MULTIPLY')
@@ -146,70 +147,111 @@ def _eye(name):
     _lnk(nt, sx, 0, s2, 0); _lnk(nt, sz, 0, s2, 1)
     d0 = _n(nt, "ShaderNodeMath", -850, 0, operation='SQRT')
     _lnk(nt, s2, 0, d0, 0)
-    # côté avant : y<0 -> d inchangé ; arrière -> d grand (sclère)
-    front = _n(nt, "ShaderNodeMath", -850, -150, operation='LESS_THAN')
-    _lnk(nt, sep, "Y", front, 0)
-    front.inputs[1].default_value = 0.0
-    back = _n(nt, "ShaderNodeMath", -700, -150, operation='MULTIPLY_ADD')
-    _lnk(nt, front, 0, back, 0)
-    back.inputs[1].default_value = -1.0
-    back.inputs[2].default_value = 1.0   # 1-front
-    big = _n(nt, "ShaderNodeMath", -550, -150, operation='MULTIPLY')
-    _lnk(nt, back, 0, big, 0)
-    big.inputs[1].default_value = 1.0
-    d = _n(nt, "ShaderNodeMath", -550, 0, operation='ADD')
-    _lnk(nt, d0, 0, d, 0); _lnk(nt, big, 0, d, 1)
-    # angle autour de l'axe pour fibres radiales
-    ang = _n(nt, "ShaderNodeMath", -1000, -300, operation='ARCTAN2')
-    _lnk(nt, sep, "Z", ang, 0); _lnk(nt, sep, "X", ang, 1)
-    vec = _n(nt, "ShaderNodeCombineXYZ", -850, -300)
-    _lnk(nt, ang, 0, vec, "X")
-    dn = _n(nt, "ShaderNodeMath", -1000, -450, operation='MULTIPLY')
-    _lnk(nt, d, 0, dn, 0); dn.inputs[1].default_value = 80.0
-    _lnk(nt, dn, 0, vec, "Y")
-    fib = _n(nt, "ShaderNodeTexNoise", -700, -300)
-    fib.inputs["Scale"].default_value = 9.0
-    fib.inputs["Detail"].default_value = 3.0
-    _lnk(nt, vec, 0, fib, "Vector")
-    # rampe de couleur iris selon d (0.0035 pupille, 0.0085 limbe)
-    cr = _n(nt, "ShaderNodeValToRGB", -400, 100)
-    cr.color_ramp.interpolation = 'LINEAR'
-    el = cr.color_ramp.elements
-    el[0].position = 0.0
-    el[0].color = (0.003, 0.002, 0.002, 1)          # pupille
-    el[1].position = 0.0042
-    el[1].color = (0.003, 0.002, 0.002, 1)
-    e = el.new(0.0050); e.color = (0.13, 0.045, 0.012, 1)   # bord de pupille, anneau ambré sombre
-    e = el.new(0.0068); e.color = IRIS + (1,)
-    e = el.new(0.0082); e.color = (0.17, 0.065, 0.016, 1)   # externe plus foncé
-    e = el.new(0.0089); e.color = (0.012, 0.007, 0.005, 1)  # limbe sombre
-    e = el.new(0.0099); e.color = (0.80, 0.77, 0.72, 1)     # sclère
-    # division : valeur normalisée d / 0.0099*... on alimente directement d (en mètres) via MapRange vers [0,1]
-    mr = _n(nt, "ShaderNodeMapRange", -550, 100, clamp=True)
+    # arrière (y > 0) : +1 m -> sclère
+    back = _n(nt, "ShaderNodeMath", -850, -150, operation='GREATER_THAN')
+    _lnk(nt, sep, "Y", back, 0)
+    back.inputs[1].default_value = 0.0
+    d = _n(nt, "ShaderNodeMath", -650, 0, operation='ADD')
+    _lnk(nt, d0, 0, d, 0); _lnk(nt, back, 0, d, 1)
+    RMAX = 0.0120
+    mr = _n(nt, "ShaderNodeMapRange", -500, 100, clamp=True)
     mr.inputs["From Min"].default_value = 0.0
-    mr.inputs["From Max"].default_value = 0.0105
+    mr.inputs["From Max"].default_value = RMAX
     _lnk(nt, d, 0, mr, "Value")
-    # replace positions par normalisées
-    for el_ in cr.color_ramp.elements:
-        el_.position = el_.position / 0.0105
+    cr = _n(nt, "ShaderNodeValToRGB", -300, 100)
+    cr.color_ramp.interpolation = 'LINEAR'
+    # (rayon en m, couleur linéaire) ; iris r 0.0085, pupille r 0.0036, limbe sombre fin
+    stops = [(0.0000, (0.002, 0.002, 0.002)), (0.0034, (0.002, 0.002, 0.002)),
+             (0.0042, (0.075, 0.028, 0.008)), (0.0060, (0.25, 0.10, 0.025)),
+             (0.0076, (0.20, 0.08, 0.02)), (0.0084, (0.035, 0.014, 0.006)),
+             (0.0092, (0.05, 0.03, 0.025)), (0.0102, (0.78, 0.74, 0.66)),
+             (0.0120, (0.78, 0.74, 0.66))]
+    el = cr.color_ramp.elements
+    el[0].position = stops[0][0] / RMAX
+    el[0].color = stops[0][1] + (1,)
+    el[1].position = stops[-1][0] / RMAX
+    el[1].color = stops[-1][1] + (1,)
+    for r, c in stops[1:-1]:
+        e = el.new(r / RMAX)
+        e.color = c + (1,)
     _lnk(nt, mr, "Result", cr, "Fac")
-    # modulation des fibres sur la zone iris
-    fm = _n(nt, "ShaderNodeMix", -200, 100, data_type='RGBA')
-    fm.inputs[0].default_value = 0.0
-    fm.inputs[6].default_value = (1, 1, 1, 1)
-    _lnk(nt, cr, "Color", fm, 6)
-    _lnk(nt, cr, "Color", fm, 7)
-    mul = _n(nt, "ShaderNodeMix", -200, -100, data_type='RGBA', blend_type='MULTIPLY')
-    mul.inputs[0].default_value = 0.35
-    _lnk(nt, cr, "Color", mul, 6)
-    _lnk(nt, fib, "Color", mul, 7)
-    # teinte veinée uniquement dans la zone iris
-    _lnk(nt, mul, 2, b, "Base Color")
-    _set(b, "Roughness", 0.25)
-    _set(b, ("Specular IOR Level", "Specular"), 0.5)
-    _set(b, ("Coat Weight", "Clearcoat"), 1.0)
-    _set(b, ("Coat Roughness", "Clearcoat Roughness"), 0.0)
+    _lnk(nt, cr, "Color", b, "Base Color")
+    _set(b, "Roughness", 0.18)       # grosses softbox du studio : une cornée trop miroir lave tout l'oeil en blanc
+    _set(b, ("Specular IOR Level", "Specular"), 0.22)
+    _set(b, ("Coat Weight", "Clearcoat"), 0.0)
     _set(b, ("Subsurface Weight", "Subsurface"), 0.0)
+    return m
+
+
+def _lid(name, zedge):
+    """Paupière : peau, liseré foncé sur l'arête (z objet bas de la calotte = arête)."""
+    m = _skin(name)
+    nt = m.node_tree
+    b = nt.nodes.get("Principled BSDF")
+    texco = _n(nt, "ShaderNodeTexCoord", -1400, 500)
+    sep = _n(nt, "ShaderNodeSeparateXYZ", -1200, 500)
+    _lnk(nt, texco, "Object", sep, "Vector")
+    mr = _n(nt, "ShaderNodeMapRange", -1000, 500, clamp=True)
+    mr.inputs["From Min"].default_value = zedge
+    mr.inputs["From Max"].default_value = zedge + 0.0016
+    mr.inputs["To Min"].default_value = 1.0     # sur l'arête : 1
+    mr.inputs["To Max"].default_value = 0.0
+    _lnk(nt, sep, "Z", mr, "Value")
+    rim = _n(nt, "ShaderNodeMix", -300, 400, data_type='RGBA')
+    link = b.inputs["Base Color"].links[0]
+    nt.links.new(link.from_socket, rim.inputs[6])
+    rim.inputs[7].default_value = (0.045, 0.016, 0.010, 1)
+    _lnk(nt, mr, "Result", rim, "Factor")
+    nt.links.new(rim.outputs[2], b.inputs["Base Color"])
+    return m
+
+
+def _lips(name, base_blush, mouth, bbox_min, bbox_size):
+    """Peau de la tête + lèvres #B4574A : attribut `lipmask` (si présent) OU ellipse en coordonnées Generated (repos)."""
+    m = _skin(name, base_blush)
+    nt = m.node_tree
+    b = nt.nodes.get("Principled BSDF")
+    link = b.inputs["Base Color"].links[0]
+    src = link.from_socket
+    # masque géométrique (Generated) : ellipse x,z autour de la bouche + face avant seulement
+    g = _n(nt, "ShaderNodeTexCoord", -1700, 900)
+    sep = _n(nt, "ShaderNodeSeparateXYZ", -1500, 900)
+    _lnk(nt, g, "Generated", sep, "Vector")
+    c = [(mouth[i] - bbox_min[i]) / bbox_size[i] for i in range(3)]
+    hw, hh = 0.028 / bbox_size[0], 0.0075 / bbox_size[2]
+    dx = _n(nt, "ShaderNodeMath", -1300, 900, operation='SUBTRACT'); dx.inputs[1].default_value = c[0]
+    _lnk(nt, sep, "X", dx, 0)
+    dz = _n(nt, "ShaderNodeMath", -1300, 750, operation='SUBTRACT'); dz.inputs[1].default_value = c[2]
+    _lnk(nt, sep, "Z", dz, 0)
+    nx = _n(nt, "ShaderNodeMath", -1150, 900, operation='DIVIDE'); nx.inputs[1].default_value = hw
+    _lnk(nt, dx, 0, nx, 0)
+    nz = _n(nt, "ShaderNodeMath", -1150, 750, operation='DIVIDE'); nz.inputs[1].default_value = hh
+    _lnk(nt, dz, 0, nz, 0)
+    qx = _n(nt, "ShaderNodeMath", -1000, 900, operation='MULTIPLY'); _lnk(nt, nx, 0, qx, 0); _lnk(nt, nx, 0, qx, 1)
+    qz = _n(nt, "ShaderNodeMath", -1000, 750, operation='MULTIPLY'); _lnk(nt, nz, 0, qz, 0); _lnk(nt, nz, 0, qz, 1)
+    q = _n(nt, "ShaderNodeMath", -850, 800, operation='ADD'); _lnk(nt, qx, 0, q, 0); _lnk(nt, qz, 0, q, 1)
+    em = _n(nt, "ShaderNodeMapRange", -700, 800, clamp=True)
+    em.inputs["From Min"].default_value = 0.55; em.inputs["From Max"].default_value = 1.15
+    em.inputs["To Min"].default_value = 1.0; em.inputs["To Max"].default_value = 0.0
+    _lnk(nt, q, 0, em, "Value")
+    fr = _n(nt, "ShaderNodeMapRange", -1150, 600, clamp=True)   # avant du visage : y generated petit
+    yf = (mouth[1] - bbox_min[1]) / bbox_size[1]
+    fr.inputs["From Min"].default_value = yf + 0.10
+    fr.inputs["From Max"].default_value = yf + 0.03
+    fr.inputs["To Min"].default_value = 0.0; fr.inputs["To Max"].default_value = 1.0
+    _lnk(nt, sep, "Y", fr, "Value")
+    geo = _n(nt, "ShaderNodeMath", -550, 800, operation='MULTIPLY')
+    _lnk(nt, em, "Result", geo, 0); _lnk(nt, fr, "Result", geo, 1)
+    at = _n(nt, "ShaderNodeAttribute", -700, 1000)
+    at.attribute_type = 'GEOMETRY'; at.attribute_name = "lipmask"
+    mx = _n(nt, "ShaderNodeMath", -400, 900, operation='MAXIMUM')
+    _lnk(nt, geo, 0, mx, 0); _lnk(nt, at, "Fac", mx, 1)
+    lip = _n(nt, "ShaderNodeMix", -250, 300, data_type='RGBA')
+    nt.links.new(src, lip.inputs[6])
+    lip.inputs[7].default_value = (0.456, 0.095, 0.070, 1)    # #B4574A linéaire
+    lip.inputs[0].default_value = 0.0
+    nt.links.new(mx.outputs[0], lip.inputs[0])
+    nt.links.new(lip.outputs[2], b.inputs["Base Color"])
     return m
 
 
@@ -276,7 +318,21 @@ def apply(ctx):
                 for e in (earL, earR):
                     sp.append((inv @ e, 0.030, 0.45))
                 mat = _skin("skin_head", sp)
+                try:
+                    vs = [v.co for v in o.data.vertices]
+                    bmin = [min(c[i] for c in vs) for i in range(3)]
+                    bsz = [max(max(c[i] for c in vs) - bmin[i], 1e-6) for i in range(3)]
+                    mc = inv @ P("mouth_center", (0, -0.098, 1.585))
+                    mat = _lips("skin_head", sp, mc, bmin, bsz)
+                except Exception as ex:
+                    print("[materials_skin] lips fallback", ex)
             except Exception:
                 mat = mats["skin"]
+        if k == "skin" and o.name.startswith("Lid_"):
+            try:
+                zmin = min(v.co.z for v in o.data.vertices)
+                mat = _lid("skin_lid", zmin)
+            except Exception as ex:
+                print("[materials_skin] lid fallback", ex)
         o.data.materials.clear()
         o.data.materials.append(mat)

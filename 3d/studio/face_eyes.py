@@ -9,8 +9,8 @@ from mathutils import Vector
 from .common import bind_rigid, finish, deg, _to_obj
 
 LID_R = 0.0195
-LID_EDGE = 55.0       # bord de la paupière ouverte : angle polaire depuis le haut du globe (deg)
-LID_REST = 7.0        # paupière légèrement tombante au repos (deg)
+LID_EDGE = 62.0       # bord de la paupière ouverte : angle polaire depuis le haut du globe (deg)
+LID_REST = 5.0        # paupière légèrement tombante au repos (deg)
 LID_CLOSED = 100.0    # fermeture complète (deg)
 
 
@@ -40,6 +40,24 @@ def _lid_mesh(name, center):
     return ob
 
 
+def _rim_mesh(name, center):
+    """Liseré foncé fin sur l'arête de la paupière (anneau de 2 rangées), animé comme Lid_*."""
+    bm = bmesh.new()
+    n = 24
+    r = LID_R + 0.0004
+    rows = []
+    for ang in (LID_EDGE - 1.2, LID_EDGE + 1.0):
+        a = deg(ang)
+        rows.append([bm.verts.new((r * math.sin(a) * math.cos(2 * math.pi * i / n),
+                                   r * math.sin(a) * math.sin(2 * math.pi * i / n), r * math.cos(a))) for i in range(n)])
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new((rows[0][i], rows[0][j], rows[1][j], rows[1][i]))
+    ob = _to_obj(name, bm)
+    ob.location = center
+    return ob
+
+
 def _key(obj, data_path, frame, value):
     setattr(obj, data_path, value)
     obj.keyframe_insert(data_path, frame=frame)
@@ -52,9 +70,9 @@ def apply(ctx):
 
     # --- regard : tenu, un changement doux vers la gauche-bas, tenu, retour (boucle) ---
     # (t, yaw deg, pitch deg)
-    gaze = [(0.00, 0.0, 0.0), (0.22, 0.0, 0.0), (0.36, 9.0, 3.0), (0.78, 9.0, 3.0), (0.92, 0.0, 0.0), (1.00, 0.0, 0.0)]
+    gaze = [(0.00, 0.0, 0.0), (0.45, 0.0, 0.0), (0.55, 3.5, 1.5), (0.68, 3.5, 1.5), (0.78, 0.0, 0.0), (1.00, 0.0, 0.0)]
 
-    eyes, lids = {}, {}
+    eyes, lids, rims = {}, {}, {}
     for s, sx in (("L", 1), ("R", -1)):
         ctr = _lm(ctx, f"eye_{s}", (0.0375 * sx, -0.086, 1.69))
         e = bpy.data.objects.get(f"Eye_{s}")
@@ -68,6 +86,11 @@ def apply(ctx):
         finish(ctx, lid, "skin", subsurf=0)
         lid.rotation_mode = "XYZ"
         lids[s] = lid
+        rim = _rim_mesh(f"LidRim_{s}", c)
+        bind_rigid(ctx, rim, "head")
+        finish(ctx, rim, "hair", subsurf=0)
+        rim.rotation_mode = "XYZ"
+        rims[s] = rim
 
     # clignement : 6 frames (f20 -> f25), asymétrie minime (R d'une demi-frame plus tard)
     blink_t = {"L": (20, 22, 23, 25), "R": (20.5, 22.5, 23.5, 25)}
@@ -95,6 +118,13 @@ def apply(ctx):
                     pit = p0 + (p1 - p0) * u
             _key(lid, "rotation_euler", ff, (deg(val + 0.35 * pit * (val == LID_REST)), 0.0, deg(0.4 * yaw)))
 
+    # le liseré copie la rotation de la paupière à chaque frame
+    for s in lids:
+        for f in range(f0, f1 + 1):
+            ctx.scene.frame_set(f)
+            rims[s].rotation_euler = lids[s].rotation_euler.copy()
+            rims[s].keyframe_insert("rotation_euler", frame=f)
+
     # --- sourcils : légèrement expressifs, liés au changement de regard (relevé léger) ---
     for s, sx in (("L", 1), ("R", -1)):
         b = bpy.data.objects.get(f"Brow_{s}")
@@ -105,8 +135,8 @@ def apply(ctx):
         if c.length < 1e-4:   # ancien maillage non centré : on n'y touche pas (pas d'anim risquée)
             continue
         # (t, dz, rot y deg) ; rotation y positive = bord externe monte pour L ; signe miroir pour R
-        keys = [(0.00, 0.000, 0.0), (0.28, 0.000, 0.0), (0.40, 0.004, 5.0), (0.60, 0.003, 4.0),
-                (0.78, 0.001, 1.0), (0.92, 0.0, 0.0), (1.00, 0.000, 0.0)]
+        keys = [(0.00, 0.000, 0.0), (0.42, 0.000, 0.0), (0.55, 0.003, 4.0), (0.70, 0.002, 3.0),
+                (0.82, 0.0, 0.0), (1.00, 0.000, 0.0)]
         for t, dz, ry in keys:
             f = F(t)
             b.location = (c.x, c.y, c.z + dz)

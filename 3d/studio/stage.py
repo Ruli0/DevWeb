@@ -8,46 +8,6 @@ import render as R  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
 
-def _floor_glow(sc, mn, mx):
-    """Disque lumineux doux sous le personnage : sol un peu plus clair qui détache les jambes."""
-    cx, cy = (mn.x + mx.x) / 2, (mn.y + mx.y) / 2
-    bpy.ops.mesh.primitive_plane_add(size=5.0, location=(cx, cy, mn.z + 0.002))
-    g = bpy.context.active_object
-    g.name = "FloorGlow"
-    g.visible_shadow = False
-    m = bpy.data.materials.new("FloorGlow")
-    m.use_nodes = True
-    nt = m.node_tree
-    nt.nodes.clear()
-    out = nt.nodes.new("ShaderNodeOutputMaterial")
-    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
-    em = nt.nodes.new("ShaderNodeEmission")
-    em.inputs["Color"].default_value = (0.30, 0.34, 0.42, 1)
-    em.inputs["Strength"].default_value = 0.55
-    mix = nt.nodes.new("ShaderNodeMixShader")
-    tc = nt.nodes.new("ShaderNodeTexCoord")
-    gr = nt.nodes.new("ShaderNodeTexGradient")
-    gr.gradient_type = "SPHERICAL"
-    mp = nt.nodes.new("ShaderNodeMapping")
-    mp.inputs["Location"].default_value = (0.5, 0.5, 0)
-    mp.inputs["Scale"].default_value = (1.0, 1.0, 1.0)
-    ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.0
-    ramp.color_ramp.elements[0].color = (1, 1, 1, 1)
-    ramp.color_ramp.elements[1].position = 0.5
-    ramp.color_ramp.elements[1].color = (0, 0, 0, 1)
-    nt.links.new(tc.outputs["UV"], mp.inputs["Vector"])
-    nt.links.new(mp.outputs["Vector"], gr.inputs["Vector"])
-    nt.links.new(gr.outputs["Fac"], ramp.inputs["Fac"])
-    nt.links.new(ramp.outputs["Color"], mix.inputs["Fac"])
-    nt.links.new(tr.outputs["BSDF"], mix.inputs[1])
-    nt.links.new(em.outputs["Emission"], mix.inputs[2])
-    nt.links.new(mix.outputs["Shader"], out.inputs["Surface"])
-    g.data.materials.append(m)
-    g.visible_glossy = g.visible_diffuse = g.visible_transmission = False
-    return g
-
-
 def _tune_lights(sc):
     """Key chaude douce, fill froide faible, rim froid net (détache le pantalon marine)."""
     for o in sc.objects:
@@ -65,21 +25,30 @@ def _tune_lights(sc):
             o.data.size *= 0.6
 
 
-def _face_camera(sc):
+def _face_camera(sc, rig):
+    """85 mm carré, cadre ~0.34 m ; attaché au bone head (Copy Location x,z avec offset) -> cadrage stable malgré le rebond."""
     cd = bpy.data.cameras.new("FaceCam")
     cd.lens = 85
     cd.sensor_width = 36
     cd.sensor_fit = "AUTO"
     cam = bpy.data.objects.new("face", cd)
     sc.collection.objects.link(cam)
-    cam.location = (0, -0.78, 1.68)
-    cam.rotation_euler = (math.pi / 2, 0, 0)   # regarde +Y, horizontal
+    hz = 1.55                                   # queue/tête du bone head au repos
+    cam.location = (0, -0.78, 1.685 - hz)       # offset relatif au bone
+    cam.rotation_euler = (math.pi / 2, 0, 0)
     tgt = bpy.data.objects.new("Face_focus", None)
     sc.collection.objects.link(tgt)
-    tgt.location = (0, -0.086, 1.69)            # yeux
+    tgt.location = (0, -0.086, 1.69 - hz)
+    for o, axes in ((cam, (True, False, True)), (tgt, (True, True, True))):
+        if rig is not None and "head" in rig.pose.bones:
+            c = o.constraints.new("COPY_LOCATION")
+            c.target, c.subtarget = rig, "head"
+            c.use_x, c.use_y, c.use_z = axes
+            c.use_offset = True
+            c.target_space = c.owner_space = "WORLD"
     cd.dof.use_dof = True
     cd.dof.focus_object = tgt
-    cd.dof.aperture_fstop = 4.5                 # légère profondeur de champ (oreilles/cheveux arrière doux)
+    cd.dof.aperture_fstop = 4.5
     return cam
 
 
@@ -89,13 +58,15 @@ def setup(ctx):
     R.build_stage(sc, mn, mx)
     R.add_lighting(sc, mn, mx, None)
     _tune_lights(sc)
-    _floor_glow(sc, mn, mx)
     ctx.cameras = {}
     for name, az in (("full", 0), ("three_quarter", 35)):
         c = R.add_camera(sc, mn, mx, 50, az, 6)
         c.name = name
+        # cadrage serré : personnage >= 300 px en 640x360
+        ctr = (mn + mx) / 2
+        c.location = ctr + (c.location - ctr) * 0.90
         ctx.cameras[name] = c
-    ctx.cameras["face"] = _face_camera(sc)
+    ctx.cameras["face"] = _face_camera(sc, ctx.rig)
     sc.camera = ctx.cameras["full"]
     # color management
     sc.view_settings.view_transform = "AgX"

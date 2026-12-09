@@ -18,18 +18,18 @@ N_SUPER = 2.4                  # exposant de superellipse (face plus plate)
 
 # (z, demi-largeur, y avant, y arrière)
 KEYS = [
-    (1.530, 0.000, -0.075, -0.075),
-    (1.535, 0.026, -0.077, -0.040),
-    (1.545, 0.045, -0.081, -0.012),
-    (1.560, 0.063, -0.088, 0.010),
-    (1.580, 0.076, -0.094, 0.030),
-    (1.610, 0.086, -0.097, 0.062),
-    (1.650, 0.091, -0.098, 0.093),
-    (1.690, 0.095, -0.100, 0.103),
-    (1.730, 0.094, -0.101, 0.102),
-    (1.765, 0.082, -0.088, 0.088),
-    (1.785, 0.058, -0.060, 0.060),
-    (1.797, 0.028, -0.025, 0.025),
+    (1.530, 0.022, -0.074, -0.060),
+    (1.535, 0.038, -0.076, -0.048),
+    (1.545, 0.053, -0.080, -0.022),
+    (1.560, 0.068, -0.087, 0.004),
+    (1.580, 0.082, -0.094, 0.028),
+    (1.610, 0.093, -0.097, 0.062),
+    (1.650, 0.099, -0.098, 0.093),
+    (1.690, 0.102, -0.100, 0.103),
+    (1.730, 0.101, -0.101, 0.102),
+    (1.765, 0.088, -0.088, 0.088),
+    (1.785, 0.062, -0.060, 0.060),
+    (1.797, 0.030, -0.025, 0.025),
     (1.800, 0.000, 0.000, 0.000),
 ]
 
@@ -93,23 +93,23 @@ def _sculpt(x, y, z):
     dy -= 0.0095 * _g(ax - 0.058, z - 1.630, 0.028, 0.024)
     # nez : arête, corps, pointe, ailes
     dy -= 0.0060 * _g(ax, z - 1.672, 0.006, 0.020)
-    dy -= 0.0140 * _g(ax, z - 1.648, 0.012, 0.016)
-    dy -= 0.0140 * _g(ax, z - 1.637, 0.0095, 0.0095)
-    dy -= 0.0090 * _g(ax - 0.0140, z - 1.629, 0.0085, 0.0080)
+    dy -= 0.0080 * _g(ax, z - 1.648, 0.012, 0.016)
+    dy -= 0.0085 * _g(ax, z - 1.637, 0.0095, 0.0095)
+    dy -= 0.0050 * _g(ax - 0.0140, z - 1.629, 0.0085, 0.0080)
     dy += 0.0055 * _g(ax - 0.0075, z - 1.6205, 0.0045, 0.0035)        # narines
     # bouche : philtrum creux léger, lèvres, fente, commissures, creux sous la lèvre
     dy += 0.0020 * _g(ax, z - 1.606, 0.007, 0.007)
-    dy -= 0.0060 * _g(ax, z - 1.5935, 0.022, 0.0058)
-    dy -= 0.0072 * _g(ax, z - 1.5770, 0.019, 0.0066)
-    dy += 0.0048 * _g(ax, z - 1.5850, 0.029, 0.0026, 3.0)
-    dy += 0.0045 * _g(ax - 0.027, z - 1.585, 0.0050, 0.006)
+    dy -= 0.0085 * _g(ax, z - 1.5945, 0.026, 0.0062)
+    dy -= 0.0095 * _g(ax, z - 1.5765, 0.024, 0.0068)
+    dy += 0.0100 * _g(ax, z - 1.5855, 0.030, 0.0013, 3.0)
+    dy += 0.0050 * _g(ax - 0.029, z - 1.585, 0.0050, 0.006)
     dy += 0.0030 * _g(ax, z - 1.5625, 0.016, 0.0055)
     # menton
     dy -= 0.0050 * _g(ax, z - 1.5450, 0.013, 0.011)
     y += dy * front
     # orbites : on ramène la peau à un plan y = -0.0885 autour du globe (flat-top), le globe reste visible
     wo = _g(ax - 0.0375, z - 1.690, 0.025, 0.022, 4.0)
-    tgt = -0.0885
+    tgt = -0.0985
     if y < tgt:
         y += (tgt - y) * wo * front
     # arcade : légère rainure sous le sourcil
@@ -118,7 +118,7 @@ def _sculpt(x, y, z):
 
 def _head_mesh():
     bm = bmesh.new()
-    bmesh.ops.create_uvsphere(bm, u_segments=128, v_segments=96, radius=1.0)
+    bmesh.ops.create_uvsphere(bm, u_segments=144, v_segments=160, radius=1.0)
     polar = {}
     for v in bm.verts:
         th = math.atan2(v.co.y, v.co.x)
@@ -237,7 +237,7 @@ def build(ctx):
         "mouth_corner_L": sy(0.027, 1.585), "mouth_corner_R": sy(-0.027, 1.585),
         "lip_upper": sy(0, 1.5925), "lip_lower": sy(0, 1.5785),
         "eye_L": Vector((0.0375, -0.086, 1.69)), "eye_R": Vector((-0.0375, -0.086, 1.69)),
-        "ear_L": Vector((0.093, 0.0, 1.665)), "ear_R": Vector((-0.093, 0.0, 1.665)),
+        "ear_L": Vector((0.101, 0.0, 1.665)), "ear_R": Vector((-0.101, 0.0, 1.665)),
         "jaw_pivot": Vector((0, -0.010, 1.60)),
         "crown": Vector((0, 0.0, max(v.co.z for v in bm.verts))),
     }
@@ -246,6 +246,21 @@ def build(ctx):
         b = sy(0.038 * x, 1.728)
         lm[f"brow_{s}"] = Vector((0.038 * x, b.y + 0.0012, 1.728))
     ctx.landmarks = lm
+    # --- groupes de lèvres + lipmask (écrits au repos) ---
+    hm = head.data
+    gu, gl = head.vertex_groups.new(name="lip_upper"), head.vertex_groups.new(name="lip_lower")
+    att = hm.attributes.new("lipmask", 'FLOAT', 'POINT')
+    for v in hm.vertices:
+        c = v.co
+        if c.y > -0.04:
+            continue
+        ax = abs(c.x)
+        wx = 1.0 - _sstep(0.026, 0.035, ax)
+        wz = _sstep(1.5655, 1.5775, c.z) * (1.0 - _sstep(1.5995, 1.6075, c.z))
+        m = wx * wz
+        att.data[v.index].value = m
+        if m > 0.01:
+            (gu if c.z >= 1.5855 else gl).add([v.index], m, 'REPLACE')
     print('[LANDMARKS]', {k: tuple(round(c, 4) for c in v) for k, v in lm.items()})
 
     # --- yeux : globe r 0.018, pôle -Y vers l'avant, origine au centre ---
@@ -264,14 +279,14 @@ def build(ctx):
         N = 9
         for i in range(N):
             t = i / (N - 1) * 2 - 1                   # -1 (interne) .. 1 (externe) après miroir
-            px = x * (0.020 * t)
+            px = x * (0.0225 * t)
             pz = 0.0035 * (1 - t * t) + 0.0028 * t - 0.0006
             pts.append(Vector((px, 0.0, pz)))
         bmb = bmesh.new()
         rings = []
         for i, p in enumerate(pts):
             t = i / (N - 1) * 2 - 1
-            wid = 0.0042 * (1 - 0.55 * abs(t) ** 2.2) + 0.0008     # un peu plus épais côté interne
+            wid = 0.0052 * (1 - 0.5 * abs(t) ** 2.2) + 0.0006     # un peu plus épais côté interne
             ring = [bmb.verts.new(p + Vector((0, -math.sin(a) * 0.0030, math.cos(a) * wid)))
                     for a in [2 * math.pi * k / 8 for k in range(8)]]
             rings.append(ring)
@@ -291,7 +306,7 @@ def build(ctx):
         bmesh.ops.create_uvsphere(e, u_segments=20, v_segments=14, radius=1.0)
         for v in e.verts:
             lobe = 1.0 - 0.25 * max(0.0, -v.co.z)          # plus étroit vers le lobe
-            v.co = Vector((x * (0.093 + 0.005 + v.co.x * 0.0075), 0.004 + v.co.y * 0.0145 * lobe, 1.667 + v.co.z * 0.0255))
+            v.co = Vector((x * (0.101 + 0.005 + v.co.x * 0.0075), 0.004 + v.co.y * 0.0145 * lobe, 1.667 + v.co.z * 0.0255))
         obj = _to_obj(f"Ear_{s}", e)
         bind_rigid(ctx, obj, "head")
         finish(ctx, obj, "skin", subsurf=0)
@@ -306,10 +321,10 @@ def build(ctx):
         ("Hair_Lock_F1", [(32, 1.797, 0.004), (22, 1.785, 0.008), (2, 1.765, 0.0105), (-25, 1.746, 0.0115), (-52, 1.722, 0.0105)], 1, 0.020),
         ("Hair_Lock_F2", [(36, 1.795, 0.004), (22, 1.778, 0.008), (0, 1.757, 0.0105), (-22, 1.746, 0.0115), (-40, 1.738, 0.011)], 1, 0.019),
         ("Hair_Lock_F3", [(40, 1.790, 0.004), (34, 1.774, 0.008), (22, 1.760, 0.0115), (8, 1.752, 0.0115)], 1, 0.016),
-        ("Hair_Lock_SL", [(100, 1.742, 0.009), (108, 1.690, 0.0115), (112, 1.630, 0.012), (116, 1.575, 0.011)], 1, 0.018),
-        ("Hair_Lock_SR", [(100, 1.742, 0.009), (108, 1.690, 0.0115), (112, 1.630, 0.012), (116, 1.575, 0.011)], -1, 0.018),
-        ("Hair_Lock_BL", [(145, 1.765, 0.009), (148, 1.700, 0.0135), (152, 1.630, 0.0145), (156, 1.570, 0.013)], 1, 0.022),
-        ("Hair_Lock_BR", [(145, 1.765, 0.009), (148, 1.700, 0.0135), (152, 1.630, 0.0145), (156, 1.570, 0.013)], -1, 0.022),
+        ("Hair_Lock_SL", [(100, 1.742, 0.0032), (108, 1.690, 0.0032), (112, 1.630, 0.0032), (116, 1.575, 0.0032)], 1, 0.018),
+        ("Hair_Lock_SR", [(100, 1.742, 0.0032), (108, 1.690, 0.0032), (112, 1.630, 0.0032), (116, 1.575, 0.0032)], -1, 0.018),
+        ("Hair_Lock_BL", [(145, 1.765, 0.0032), (148, 1.700, 0.0032), (152, 1.630, 0.0032), (156, 1.570, 0.0032)], 1, 0.022),
+        ("Hair_Lock_BR", [(145, 1.765, 0.0032), (148, 1.700, 0.0032), (152, 1.630, 0.0032), (156, 1.570, 0.0032)], -1, 0.022),
     ]
     for name, spec, mir, w in locks:
         o = _lock(name, spec, mir, width=w)
