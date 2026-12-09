@@ -2,6 +2,7 @@
 
 Repere : +Y = fond de salle, +X = droite du plan large, Mila regarde -Y.
 build_cafe(scene, assets_loader=cafe_assets) -> SimpleNamespace(root, objs, anchors, metrics)
+ATTENTION : le decor est translate de -mila_spot ; `mila_spot` = (0,0,0) (Mila reste a l'origine).
 poly_count(cafe) -> int
 """
 from __future__ import annotations
@@ -285,6 +286,13 @@ def build_cafe(scene, assets_loader=None):
         "camera_wide": Vector((0.6, -3.2, 1.25)),
         "camera_cup": Vector((1.3, 0.55, 1.28)),
     }
+    # Spring ne se deplace pas (poses IK en monde, meshes non parentes) : le decor est
+    # translate pour que mila_spot soit l'ORIGINE (Mila reste a (0,0,0)).
+    shift = -MILA_SPOT
+    for o in objs:
+        o.location = o.location + shift
+    for k in anchors:
+        anchors[k] = anchors[k] + shift
     cafe = SimpleNamespace(root=root, objs=objs, anchors=anchors, metrics=metrics)
     metrics["build_s"] = round(time.time() - t0, 2)
     metrics["polys"] = poly_count(cafe)
