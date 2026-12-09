@@ -1,5 +1,10 @@
 # Contrat commun (lu par TOUS les agents)
 
+**LIS AUSSI `3d/CONTEXT.md`** : décisions validées par l'utilisateur (projet « Mila au café » : style anime, ombrage cel,
+décor café, 5 doigts, bouche synchronisée sur un son, 8 itérations). Il prime sur les directions précédentes.
+**Rendus** : une file d'attente limite à 2 rendus simultanés (`[QUEUE]` s'affiche si tu attends). Reste en 640×360 pour tes
+tests ; ne contourne pas la file ; ne lance jamais de rendu en boucle (>3 images) : choisis tes frames clés.
+
 Projet : un personnage 3D stylisé, humanoïde, animé et rendu avec Blender (bpy 5.3, Cycles). Code dans `3d/studio/`.
 Objectif final : **un rendu le plus proche possible de la perfection** (forme, mouvement, matière, visage).
 

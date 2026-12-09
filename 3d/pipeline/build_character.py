@@ -92,7 +92,27 @@ def main():
     sys.exit(0 if report["ok"] else 1)
 
 
+def acquire_render_slot(max_slots=2):
+    """File d'attente de rendu : au plus `max_slots` rendus Cycles simultanés (le CPU n'a que 4 cœurs).
+    Verrou fichier (flock) : libéré automatiquement à la fin du processus."""
+    import fcntl
+    paths = [Path(f"/tmp/mila_render_slot_{i}.lock") for i in range(max_slots)]
+    t0 = time.time()
+    while True:
+        for p in paths:
+            fh = open(p, "w")
+            try:
+                fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                if time.time() - t0 > 1:
+                    print(f"[QUEUE] attendu {time.time() - t0:.0f} s pour un créneau de rendu")
+                return fh                     # garder la référence : le verrou tient tant que fh vit
+            except OSError:
+                fh.close()
+        time.sleep(3)
+
+
 def render_all(ctx, a, out, report):
+    _slot = acquire_render_slot()
     sc = ctx.scene
     w, h = (int(x) for x in a.res.split("x"))
     R.configure_render(sc, dict(R.PRESETS["draft"], samples=a.samples), (w, h), ctx.fps)
