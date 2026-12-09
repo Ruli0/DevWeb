@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Viewer 3D – personnages animés</title>
+<style>
+  html,body{margin:0;height:100%;background:#15161a;color:#ddd;font:14px system-ui}
+  #ui{position:fixed;top:12px;left:12px;display:flex;gap:8px;flex-wrap:wrap;z-index:2}
+  select,button,input{background:#262830;color:#ddd;border:1px solid #444;border-radius:6px;padding:6px 8px}
+  canvas{display:block}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js",
+            "three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="ui">
+  <select id="char"></select>
+  <select id="clip"></select>
+  <button id="play">⏯</button>
+  <input id="speed" type="range" min="0.1" max="2" step="0.1" value="1" title="vitesse">
+  <label><input type="checkbox" id="skel"> squelette</label>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+// Liste des personnages : ajoute tes .glb dans assets/characters/ puis ici
+const CHARACTERS = ['CesiumMan.glb', 'Fox.glb'].map(n => `../assets/characters/${n}`);
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(devicePixelRatio);
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x1b1c21);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+const cam = new THREE.PerspectiveCamera(35, innerWidth/innerHeight, 0.05, 200);
+const controls = new OrbitControls(cam, renderer.domElement);
+controls.enableDamping = true;
+
+const key = new THREE.DirectionalLight(0xfff0e0, 2.2);
+key.position.set(-2, 4, 3); key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
+scene.add(key);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(30, 64), new THREE.ShadowMaterial({opacity:.35}));
+floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
+
+let mixer, current, actions = {}, active, helper;
+const clock = new THREE.Clock();
+const $ = id => document.getElementById(id);
+CHARACTERS.forEach(c => $('char').add(new Option(c.split('/').pop(), c)));
+
+function load(url){
+  new GLTFLoader().load(url, gltf => {
+    if (current) scene.remove(current);
+    if (helper) scene.remove(helper);
+    current = gltf.scene;
+    current.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    scene.add(current);
+    const box = new THREE.Box3().setFromObject(current), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+    floor.position.y = box.min.y;
+    controls.target.copy(c);
+    cam.position.copy(c).add(new THREE.Vector3(1, .3, 2.2).multiplyScalar(Math.max(size.y, size.x) * 1.4));
+    helper = new THREE.SkeletonHelper(current); helper.visible = $('skel').checked; scene.add(helper);
+    mixer = new THREE.AnimationMixer(current); actions = {};
+    $('clip').innerHTML = '';
+    gltf.animations.forEach(a => { actions[a.name] = mixer.clipAction(a); $('clip').add(new Option(a.name, a.name)); });
+    play(gltf.animations[0]?.name);
+  });
+}
+function play(name){
+  if (active) active.fadeOut(.25);
+  active = actions[name]; if (active) active.reset().fadeIn(.25).play();
+}
+$('char').onchange = e => load(e.target.value);
+$('clip').onchange = e => play(e.target.value);
+$('play').onclick = () => { if (active) active.paused = !active.paused; };
+$('speed').oninput = e => { if (mixer) mixer.timeScale = +e.target.value; };
+$('skel').onchange = e => { if (helper) helper.visible = e.target.checked; };
+addEventListener('resize', () => { cam.aspect = innerWidth/innerHeight; cam.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+load(CHARACTERS[0]);
+renderer.setAnimationLoop(() => { mixer?.update(clock.getDelta()); controls.update(); renderer.render(scene, cam); });
+</script>
+</body>
+</html>
