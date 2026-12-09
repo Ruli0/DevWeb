@@ -29,7 +29,7 @@ FACE_LIGHT_DIR = Vector((-0.15, -0.80, 0.55)).normalized()  # visage : frontale,
 FACE_THR = -0.15                                            # seuil bas : ombre seulement sous menton/nez
 SHADOW_VIOLET = (0.28, 0.14, 0.42)                           # LINÉAIRE
 OUTLINE_COLOR = (0.165, 0.10, 0.18)                          # #2A1A2E, en sRGB (converti par outline_material)
-OUTLINE_PX = 2.2                                             # épaisseur visée à l'écran, en pixels
+OUTLINE_PX = 1.6                                             # épaisseur visée à l'écran, en pixels
 NO_OUTLINE_LABELS = {"eye", "teeth", "tongue", "mouth_in"}
 NO_OUTLINE_PREFIX = ("Lid_", "LidRim_", "Mouth_Slit", "Eye_", "Mouth_Cavity", "Teeth_", "Tongue")
 THIN_PREFIX = ("Brow_",)
@@ -166,7 +166,9 @@ def update_thickness(scene, px=None):
         m = o.modifiers.get("Outline")
         if m is None:
             continue
-        dist = (cam.matrix_world.translation - o.matrix_world.translation).length
+        bb = o.bound_box                                      # origine des meshes skinnés = 0 : on prend le centre de la boîte
+        ctr = o.matrix_world @ (sum((Vector(c) for c in bb), Vector()) / 8.0)
+        dist = (cam.matrix_world.translation - ctr).length
         t = px * max(dist, 0.05) / focal_px
         if o.name.startswith(THIN_PREFIX):
             t *= THIN_FACTOR

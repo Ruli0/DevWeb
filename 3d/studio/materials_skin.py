@@ -316,6 +316,9 @@ def apply(ctx):
         except Exception as ex:
             print("[materials_skin] fallback", name, ex)
             mat = shared.get("skin")
+        import os
+        if os.environ.get('MS_DEBUG'):
+            mat = _flat('dbg', {'Hair_Cap': '#FF00FF', 'Mouth_Slit': '#00FF00'}.get(name, '#888888') if name in ('Hair_Cap','Mouth_Slit') else C_SKIN)
         o.data.materials.clear()
         o.data.materials.append(mat)
 
