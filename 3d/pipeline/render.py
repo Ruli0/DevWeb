@@ -60,6 +60,14 @@ def import_file(path: Path):
     return keep
 
 
+def fcurves_of(action):
+    """F-curves d'une action (Blender 5 : actions à slots -> layers/strips/channelbags)."""
+    if hasattr(action, "fcurves"):
+        return list(action.fcurves)
+    return [fc for layer in action.layers for strip in layer.strips
+            for cb in strip.channelbags for fc in cb.fcurves]
+
+
 def find_armature(objs):
     return next((o for o in objs if o.type == "ARMATURE"), None)
 
@@ -79,7 +87,7 @@ def apply_external_animation(character_objs, anim_path: Path):
         sys.exit(f"Pas d'animation trouvée dans {anim_path}")
     action = src_arm.animation_data.action
     char_bones = {b.name for b in arm.data.bones}
-    anim_bones = {fc.data_path.split('"')[1] for fc in action.fcurves
+    anim_bones = {fc.data_path.split('"')[1] for fc in fcurves_of(action)
                   if fc.data_path.startswith("pose.bones[")}
     missing = anim_bones - char_bones
     if missing:
@@ -343,7 +351,7 @@ def main():
         cam.parent.keyframe_insert("rotation_euler", frame=scene.frame_start)
         cam.parent.rotation_euler = (0, 0, math.tau)
         cam.parent.keyframe_insert("rotation_euler", frame=scene.frame_end + 1)
-        for fc in cam.parent.animation_data.action.fcurves:
+        for fc in fcurves_of(cam.parent.animation_data.action):
             for kp in fc.keyframe_points:
                 kp.interpolation = "LINEAR"
 
