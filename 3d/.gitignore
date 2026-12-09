@@ -1,4 +1,4 @@
 out/
-.venv/
+.venv
 __pycache__/
 *.blend1
