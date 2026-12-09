@@ -101,7 +101,7 @@ def _sculpt(x, y, z):
     dy += 0.0020 * _g(ax, z - 1.606, 0.007, 0.007)
     dy -= 0.0085 * _g(ax, z - 1.5945, 0.026, 0.0062)
     dy -= 0.0095 * _g(ax, z - 1.5765, 0.024, 0.0068)
-    dy += 0.0100 * _g(ax, z - 1.5855, 0.030, 0.0013, 3.0)
+    dy += 0.0160 * _g(ax, z - 1.5855, 0.031, 0.0017, 3.0)
     dy += 0.0050 * _g(ax - 0.029, z - 1.585, 0.0050, 0.006)
     dy += 0.0030 * _g(ax, z - 1.5625, 0.016, 0.0055)
     # menton
@@ -262,6 +262,17 @@ def build(ctx):
         if m > 0.01:
             (gu if c.z >= 1.5855 else gl).add([v.index], m, 'REPLACE')
     print('[LANDMARKS]', {k: tuple(round(c, 4) for c in v) for k, v in lm.items()})
+
+    # --- fente de bouche : lentille sombre au fond du sillon (label tongue) ---
+    mc = sy(0, 1.5855)
+    mb = bmesh.new()
+    bmesh.ops.create_uvsphere(mb, u_segments=24, v_segments=8, radius=1.0)
+    for v in mb.verts:
+        v.co = Vector((v.co.x * 0.029, v.co.y * 0.004, v.co.z * 0.0016 * (1 - 0.6 * abs(v.co.x))))
+    mo = _to_obj("Mouth_Slit", mb)
+    mo.location = Vector((0, mc.y + 0.0045, 1.5855))
+    bind_rigid(ctx, mo, "head")
+    finish(ctx, mo, "tongue", subsurf=0)
 
     # --- yeux : globe r 0.018, pôle -Y vers l'avant, origine au centre ---
     for s, x in (("L", 1), ("R", -1)):
