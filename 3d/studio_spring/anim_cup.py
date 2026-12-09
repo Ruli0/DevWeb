@@ -29,7 +29,7 @@ MASTER_XY = (1.22, 0.42)       # position monde de l'os master de Mila pour ce p
 MASTER_YAW_DEG = 90.0          # +90 : Mila regarde +X (le comptoir) au lieu de -Y
 LIFT = 0.045
 CUP_START_DX = 0.24            # la tasse part a +0,24 m (cote Phil) de l'ancre `table_cup`, y arrive
-GRASP = dict(d=0.065, s=0.0, h=0.09, close=0.80, open_=1.2, handle_deg=100.0, tilt=10.0)   # affine par le script de recherche
+GRASP = dict(d=0.055, s=0.0, h=0.09, close=0.70, open_=1.2, handle_deg=100.0, tilt=12.0)   # choisi par recherche en grille (pen <= 2,5 mm, 4 bouts de doigts a < 10 mm)
 PHIL_KEY_BONES = ("IK-MSTR-Wrist.L", "IK-MSTR-Wrist.R", "IK-POLE-Arm.L", "IK-POLE-Arm.R", "MSTR-Spine_Chest", "FK-Head", "MSTR-TGT-Eyes")
 
 
@@ -136,6 +136,19 @@ def place_hand(rig, side, wrist, f_d, n_d, C, o, **_):
     pose.set_bone_world(rig, "hand_ik_ctrl_" + side, M)
 
 
+def rot_of(f_d, n_d, C):
+    f = Vector(f_d).normalized()
+    n = (Vector(n_d) - Vector(n_d).dot(f) * f).normalized()
+    t = f.cross(n).normalized()
+    return Matrix((f, t, n)).transposed() @ C.inverted()
+
+
+def place_rot(rig, side, wrist, R, o):
+    M = R.to_4x4()
+    M.translation = Vector(wrist) - R @ o
+    pose.set_bone_world(rig, "hand_ik_ctrl_" + side, M)
+
+
 # ---------------------------------------------------------------- construction
 def _hand_targets(cg, g, fd, nd):
     """Poignet au contact : axe de la tasse A ; poignet = A + z_mid - n*d - f*s + t*h."""
@@ -231,7 +244,7 @@ def build_cup_grasp(ns_mila, ns_phil, cup_obj, f0, saucer_obj=None, master_xy=MA
 
     # --- 6. Mila : calibration, trajectoire de la main droite
     pose.look_at(rig, (cup_dest.x, cup_dest.y, cup_dest.z + 0.05))
-    C, o = calibrate_hand(rig, "R", "hand_ik_ctrl_R")
+    C, o = calibrate_hand(rig, "R", "hand_ik_ctrl_R")          # repere au repos (main le long du corps)
     # direction de face de Mila (monde) et sa gauche : -Y tourne de yaw
     fwd_m = Vector((math.cos(math.radians(yaw_deg) - math.pi / 2), math.sin(math.radians(yaw_deg) - math.pi / 2), 0))   # -Y tourne de yaw
     left_m = Vector((-fwd_m.y, fwd_m.x, 0))
@@ -247,27 +260,35 @@ def build_cup_grasp(ns_mila, ns_phil, cup_obj, f0, saucer_obj=None, master_xy=MA
     def bez(p0, p1, p2, u):
         return p0 * (1 - u) ** 2 + p1 * 2 * u * (1 - u) + p2 * u * u
     cp = (W_start + W_pre) * 0.5 + Vector((0.0, 0.0, 0.10))        # point de controle : arc releve
+    # le repere de main (BlenRig : hand_def se retourne selon l'orientation) est REMESURE a la pose de saisie (2 passes), puis
+    # les rotations sont interpolees (slerp) entre repos et saisie
+    R_s = rot_of(f_start, n_start, C)
+    Cg, og = C, o
+    for _ in range(2):
+        place_hand(rig, "R", W_grasp, fd, nd, Cg, og)
+        Cg, og = calibrate_hand(rig, "R", "hand_ik_ctrl_R")
+    R_g = rot_of(fd, nd, Cg)
+    q_s, q_g = R_s.to_quaternion(), R_g.to_quaternion()
+    place_rot(rig, "R", W_start, R_s, o)
     close_series = {}
     for r in frames:
         if r <= T["m_move0"]:
-            W, f, n, c = W_start, f_start, n_start, 1.0
+            W, R, oo, c = W_start, R_s.copy(), o, 1.0
         elif r <= T["m_pre"]:
             u = _smooth((r - T["m_move0"]) / float(T["m_pre"] - T["m_move0"]))
             W = bez(W_start, cp, W_pre, u)
-            f = f_start.lerp(f_pre, u).normalized()
-            n = n_start.lerp(n_pre, u).normalized()
+            R, oo = q_s.slerp(q_g, u).to_matrix(), o.lerp(og, u)
             c = 1.0 + (g["open_"] - 1.0) * u
         elif r <= T["m_touch"]:
             u = _smooth((r - T["m_pre"]) / float(T["m_touch"] - T["m_pre"]))
             W = W_pre.lerp(W_grasp, u)
-            f = f_pre.lerp(fd, u).normalized()
-            n, c = nd, g["open_"]
+            R, oo, c = R_g, og, g["open_"]
         else:
             lz = lift_z(r)
             W = W_grasp + Vector((0, 0, lz))
-            f, n = fd, nd
+            R, oo = R_g, og
             c = g["open_"] + (g["close"] - g["open_"]) * _smooth((r - T["m_touch"]) / float(T["m_closed"] - T["m_touch"]))
-        place_hand(rig, "R", W, f, n, C, o)
+        place_rot(rig, "R", W, R, oo)
         rig.pose.bones["hand_close_R"].scale[1] = c
         _upd()
         close_series[r] = c

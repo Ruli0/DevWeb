@@ -61,9 +61,14 @@ def metrics(ns, P):
     sole = {s: np.where(rest['GEO_spring_boots.' + s.lower()][0][:, 2] < 0.012)[0] for s in 'LR'}
     dims0 = {s: np.ptp(rest['GEO_spring_boots.' + s.lower()][0], axis=0) for s in 'LR'}
     prev = {}
+    pl, off = P['plan'], {'L': (0.085, 0.052), 'R': (-0.085, 0.032)}
+    def planted(s, f):
+        f = f - (f - f0) % 2          # etat tenu (interpolation constante) = derniere cle
+        return anim_walk._foot_state(pl, s, float(f), off)[5]
     maxv = {'L': 0.0, 'R': 0.0}
     zmin, stretch, dimdev = 1e9, {}, 0.0
     nst = 0
+    bad = []
     for fr in range(f0, f1 + 1):
         sc.frame_set(fr)
         cur = {}
@@ -79,12 +84,13 @@ def metrics(ns, P):
                 dimdev = max(dimdev, float(np.abs(np.ptp(v, axis=0) - dims0[s]).max()) if False else 0.0)
                 cur[s] = (v[sole[s]].mean(axis=0), float(v[:, 2].min()))
         for s in 'LR':
-            if s in prev and cur[s][1] < 0.012 and prev[s][1] < 0.012:
+            if s in prev and planted(s, fr) and planted(s, fr - 1) and (fr - 1) >= f0:
                 dv = np.linalg.norm(cur[s][0] - prev[s][0]) * 1000.0
                 maxv[s] = max(maxv[s], dv)
+                if dv > 5: bad.append((fr, s, round(dv, 1), round(cur[s][0][2] * 1000, 1), round(cur[s][1] * 1000, 1)))
                 nst += 1
         prev = cur
-    rep = {"stance_samples": nst, "max_stance_speed_mm_per_frame": {k: round(v, 2) for k, v in maxv.items()},
+    rep = {"stance_over_5mm": bad[:12], "stance_samples": nst, "max_stance_speed_mm_per_frame": {k: round(v, 2) for k, v in maxv.items()},
            "min_boot_z_mm": round(zmin * 1000, 2),
            "edge_stretch_max_and_p99.9": {k: [round(a, 2), round(b, 2)] for k, (a, b) in stretch.items()}}
     return rep

@@ -21,8 +21,8 @@ except ImportError:  # execution via sys.path
 KEYED = ['master', 'master_torso', 'pelvis_ctrl', 'torso_fk_ctrl', 'sole_ctrl_L', 'sole_ctrl_R',
          'hand_ik_ctrl_L', 'hand_ik_ctrl_R', 'look']
 ANKLE_H = 0.085          # hauteur ctrl pied / semelle
-FOOT_FRONT = 0.12        # longueur cheville->orteil (marge)
-FOOT_BACK = 0.07
+FOOT_FRONT = 0.16        # longueur cheville->orteil (marge)
+FOOT_BACK = 0.10
 
 # defauts monde (cafe_layout : phil_spot - mila_spot, camera_wide - mila_spot)
 LOOK_COUNTER = (2.24, 0.35, 1.15)
@@ -208,7 +208,7 @@ def build_walk(ns, start, end, f0, f1, step=2, h_target=0.26, face_yaw_deg=18.0,
                 zc = foot_z + zx
                 if not planted:
                     zc = max(zc, ANKLE_H * math.cos(pitch) + max(FOOT_FRONT * math.sin(max(pitch, 0)),
-                                                                  FOOT_BACK * math.sin(max(-pitch, 0))) + 0.004)
+                                                                  FOOT_BACK * math.sin(max(-pitch, 0))) + 0.008)
                 R3 = _rz(yw) @ Matrix.Rotation(pitch, 4, 'X') @ rest['foot_ik_ctrl_' + s].to_3x3().to_4x4()
                 # NB : orientation de repos exprimee a yaw 0
                 M = Matrix.Translation((x, y, zc)) @ R3
@@ -255,3 +255,11 @@ def _bake(rig, rec, frames):
                     pb.keyframe_insert('rotation_euler', frame=fr, group=n)
     finally:
         prefs.keyframe_new_interpolation_type = old
+    act = ad.action
+    for layer in act.layers:                   # 'on twos' : poses tenues (le reglage de prefs ne suffit pas en 5.x)
+        for strip in layer.strips:
+            for cb in strip.channelbags:
+                for fc in cb.fcurves:
+                    for kp in fc.keyframe_points:
+                        kp.interpolation = 'CONSTANT'
+                    fc.update()
