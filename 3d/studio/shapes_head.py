@@ -526,13 +526,13 @@ def build(ctx):
         finish(ctx, o, "hair_bun", subsurf=0)
 
     # mèches libres en S devant les oreilles (deux par côté), finissent au-dessus du col
-    locks = [("Hair_Lock_L0", 1, 70.0, 0), ("Hair_Lock_L1", 1, 77.0, 1), ("Hair_Lock_R0", -1, 70.0, 0), ("Hair_Lock_R1", -1, 77.0, 1)]
+    locks = [("Hair_Lock_L0", 1, 66.0, 0), ("Hair_Lock_L1", 1, 73.0, 1), ("Hair_Lock_R0", -1, 66.0, 0), ("Hair_Lock_R1", -1, 73.0, 1)]
     for name, mir, a0, k in locks:
         zs = [1.700, 1.672, 1.645, 1.618, 1.592]
         ctrl = []
         for i, z in enumerate(zs):
             ps = a0 + (5.0 if i % 2 else -3.0) * (1 if k == 0 else -1) + i * 1.2
-            ctrl.append(_surf(math.radians(ps * mir), z, 0.012 + 0.003 * k))
+            ctrl.append(_surf(math.radians(ps * mir), z, 0.007 + 0.003 * k))
         pts = []
         for i in range(len(ctrl) - 1):
             p0, p1, p2, p3 = ctrl[max(i - 1, 0)], ctrl[i], ctrl[i + 1], ctrl[min(i + 2, len(ctrl) - 1)]

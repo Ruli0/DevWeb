@@ -172,7 +172,7 @@ def _skin(name, blush=None, lips=None, face=False):
     sock = src.outputs[0]
     if blush:
         f = _blush_factor(nt, texco, blush)
-        f = _math(nt, "MULTIPLY", f, 0.50)
+        f = _math(nt, "MULTIPLY", f, 0.80)
         sock = _mix(nt, sock, _lin(C_BLUSH), f)
     if lips:
         mouth, bmin, bsz = lips

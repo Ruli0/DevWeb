@@ -96,7 +96,9 @@ def hat_weights(keys):
         for (z0, b0), (z1, b1) in zip(keys[:-1], keys[1:]):
             if z <= z1:
                 t = _smooth01((z - z0) / (z1 - z0))
-                return {b0: 1 - t, b1: t}
+                d = {b0: 1 - t}
+                d[b1] = d.get(b1, 0.0) + t  # b0 == b1 possible : cumuler, ne pas écraser
+                return d
     return fn
 
 
