@@ -16,13 +16,13 @@ import bpy
 from mathutils import Vector
 
 # ---- dimensions (m) ----
-X0, X1, Y0, Y1, H = -3.2, 3.2, -3.5, 4.0, 2.9          # salle
+X0, X1, Y0, Y1, H = -3.2, 3.6, -3.5, 4.0, 2.9          # salle
 WALL = 0.2
 COUNTER_X0, COUNTER_X1, COUNTER_Y0, COUNTER_Y1 = 1.9, 2.55, 0.6, 3.2
-COUNTER_TOP = 1.02
+COUNTER_TOP = 0.92
 WIN_X0, WIN_X1, WIN_Z0, WIN_Z1 = -0.5, 2.5, 0.85, 2.45
 DOOR_X0, DOOR_X1, DOOR_H = -1.9, -1.0, 2.1
-MILA_SPOT = Vector((-0.3, 0.9, 0.0))
+MILA_SPOT = Vector((0.4, 0.9, 0.0))
 
 
 # ------------------------------------------------------------------ helpers
@@ -235,7 +235,7 @@ def build_cafe(scene, assets_loader=None):
     saucer = _by_name(ts, "tea_set_01_saucer_circular_04")
     pot = [o for o in ts if o.name.startswith("tea_set_01_teapot_01")]
     _drop([o for o in ts if o not in [cup, saucer] + pot])
-    cup_x, cup_y = 2.2, 1.25
+    cup_x, cup_y = 2.05, 1.25
     slo, shi = _place([saucer], cup_x, cup_y, COUNTER_TOP)
     _place([cup], cup_x, cup_y, shi.z - 0.002, rot_z=math.radians(-50))
     _place(pot, -1.6, 1.9, 0.746 + 0.0)
@@ -283,7 +283,8 @@ def build_cafe(scene, assets_loader=None):
         "window_center": Vector(((WIN_X0 + WIN_X1) / 2, Y1, (WIN_Z0 + WIN_Z1) / 2)),
         "bar_top_center": Vector(((COUNTER_X0 + COUNTER_X1) / 2, (COUNTER_Y0 + COUNTER_Y1) / 2, COUNTER_TOP)),
         "door_center": Vector(((DOOR_X0 + DOOR_X1) / 2, Y1, DOOR_H / 2)),
-        "camera_wide": Vector((0.6, -3.2, 1.25)),
+        "phil_spot": Vector((2.64, 1.25, 0.0)),
+        "camera_wide": Vector((1.3, -3.2, 1.25)),
         "camera_cup": Vector((1.3, 0.55, 1.28)),
     }
     # Spring ne se deplace pas (poses IK en monde, meshes non parentes) : le decor est

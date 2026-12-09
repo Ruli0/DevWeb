@@ -6,7 +6,7 @@ import argparse, os, sys, time, json
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import bpy
 from mathutils import Vector
-from studio_spring import import_spring, pose, face_speak, cafe_assets, cafe_materials, cafe_layout, cafe_lighting
+from studio_spring import import_spring, pose, face_speak, cafe_assets, cafe_materials, cafe_layout, cafe_lighting, import_phil, phil_outfit, phil_pose
 from studio_spring.build_spring import world_bounds, CREDIT
 
 
@@ -23,6 +23,8 @@ def main():
     ap.add_argument("--spp", type=int, default=16)
     ap.add_argument("--res", default="1280x720")
     ap.add_argument("--views", default="wide,face,cup")
+    ap.add_argument("--no-phil", action="store_true")
+    ap.add_argument("--phil-pose", default="barista_idle")
     ap.add_argument("--face-pose", default=None)
     a = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])
     os.makedirs(a.out, exist_ok=True)
@@ -37,7 +39,12 @@ def main():
         face_speak.apply_pose(ns.rig, a.face_pose)
     else:
         face_speak.rest(ns.rig)
+    phil = import_phil.append_phil(sc)
+    phil_outfit.dress(phil)
     cafe = cafe_layout.build_cafe(sc, cafe_assets)
+    ps = cafe.anchors["phil_spot"]
+    import_phil.place(phil, (ps.x, ps.y, 0.0), -90)
+    import_phil.set_visible(phil, not a.no_phil)
     cafe_materials.apply_cafe_materials(cafe)
     bpy.context.view_layer.update()
     bounds = world_bounds(ns)
@@ -49,6 +56,12 @@ def main():
         cam = cams[name]
         sc.camera = cam
         import_spring.set_particle_lod(ns, cafe_lighting.set_hair_lod_for(name))
+        import_phil.set_hair_lod(phil, "full" if name == "cup" else "half")
+        if not a.no_phil:
+            kw = dict(counter_top=cafe_layout.COUNTER_TOP)
+            if name == "cup":
+                kw["cup"] = cafe.anchors["table_cup"]
+            phil_pose.apply(phil, a.phil_pose if name != "cup" else "serve_cup", **kw)
         pose.look_at(ns.rig, Vector(cam["look_target"]))
         bpy.context.view_layer.update()
         sc.render.filepath = os.path.abspath(os.path.join(a.out, name + ".png"))
@@ -58,7 +71,7 @@ def main():
         ram[name] = vmhwm_gb()
         print("[CAFE] rendu", name, times[name], "s  VmHWM", ram[name], "Go", flush=True)
     open(os.path.join(a.out, "credits.txt"), "w").write(
-        CREDIT + "\nDécor : Poly Haven (CC0). Personnage modifié ; animation originale.\n")
+        CREDIT + "\n" + import_phil.credit_line() + "\nDécor : Poly Haven (CC0). Personnage modifié ; animation originale.\n")
     rep = {"forbidden_assets": len(forb), "polys_cafe": cafe_layout.poly_count(cafe),
            "times_s": times, "vmhwm_gb": ram, "spp": a.spp, "res": a.res, "total_s": round(time.time() - t0, 1)}
     json.dump(rep, open(os.path.join(a.out, "report.json"), "w"), indent=1)
