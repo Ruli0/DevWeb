@@ -266,6 +266,95 @@
     "textures/plank_flooring_04_nor_gl_1k.exr": "bc22941cde2b363123bbb7c886b9449b",
     "textures/plank_flooring_04_rough_1k.exr": "186c5966a99d34d80671d5734ee548f7"
    }
+  },
+  {
+   "id": "potted_plant_02",
+   "kind": "models",
+   "name": "Potted Plant 02",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Rico Cilliers": "All"
+   },
+   "res": "1k",
+   "bytes": 28065652,
+   "page": "https://polyhaven.com/a/potted_plant_02",
+   "files": {
+    "potted_plant_02_1k.blend": "163df1645574fbc0f35e72ee6d212552",
+    "textures/potted_plant_02_pot_rough_1k.png": "2713c7b90a4f901d887482a708167858",
+    "textures/potted_plant_02_pot_diff_1k.png": "550416d1c00b0ce2c8eba7de8aa5975d",
+    "textures/potted_plant_02_leaves_rough_1k.png": "e88115c549f8d1ed38448311c5564d6f",
+    "textures/potted_plant_02_leaves_nor_gl_1k.png": "5cb84d09b303078b74e161db2fa4009b",
+    "textures/potted_plant_02_leaves_alpha_1k.png": "257cbcf74e428dc583a1d66511f2b3c0",
+    "textures/potted_plant_02_pot_nor_gl_1k.png": "8dfc5af0b07401346b2a02c705c14558",
+    "textures/potted_plant_02_leaves_diff_1k.png": "e40343a5d93db54caba5469b59cff76a"
+   }
+  },
+  {
+   "id": "calathea_orbifolia_01",
+   "kind": "models",
+   "name": "Calathea Orbifolia 01",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Rob Tuytel": "scanning",
+    "Rico Cilliers": "modeling"
+   },
+   "res": "1k",
+   "bytes": 4402591,
+   "page": "https://polyhaven.com/a/calathea_orbifolia_01",
+   "files": {
+    "calathea_orbifolia_01_1k.blend": "1699e6ddbb2e92aac261a385ea81809c",
+    "textures/calathea_orbifolia_01_alpha_1k.png": "42012873854ca2c4d5908e8d359d10c7",
+    "textures/calathea_orbifolia_01_rough_1k.exr": "74ad262acede827cfdc3ad33b5a069ba",
+    "textures/calathea_orbifolia_01_diff_1k.jpg": "a84ed342fdc66b44ddebdb1fd9bee1d5",
+    "textures/calathea_orbifolia_01_disp_1k.png": "f5a1e8837e3f5b4e6038da4f6f6cd7b0",
+    "textures/calathea_orbifolia_01_nor_gl_1k.exr": "2f1518ceabca766432f65d3a57573dad"
+   }
+  },
+  {
+   "id": "hanging_picture_frame_02",
+   "kind": "models",
+   "name": "Hanging Picture Frame 02",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "James Ray Cock": "All"
+   },
+   "res": "1k",
+   "bytes": 7622599,
+   "page": "https://polyhaven.com/a/hanging_picture_frame_02",
+   "files": {
+    "hanging_picture_frame_02_1k.blend": "9c1ab7c43012575345a839d2f9329683",
+    "textures/hanging_picture_frame_02_metallic_1k.exr": "0143f03a29102b0c39b64ab8d00ea162",
+    "textures/hanging_picture_frame_02_roughness_1k.jpg": "cf814e9c1f9389020b2f5ec205da8f65",
+    "textures/hanging_picture_frame_02_diff_1k.jpg": "906c164baad3f02b67244998b7558a9c",
+    "textures/hanging_picture_frame_02_artwork_roughness_1k.png": "446903f6bbaf8eb99e21fc23048658ab",
+    "textures/hanging_picture_frame_02_artwork_nor_gl_1k.png": "b3fc4eb5f9b546b55fe0ba49ad056a8e",
+    "textures/hanging_picture_frame_02_nor_gl_1k.exr": "fb85fdcae8aea46a9da4ca2cbd14840e",
+    "textures/hanging_picture_frame_02_artwork_diff_1k.png": "c65f2361bbf2149d65a6ae63b483e835"
+   }
+  },
+  {
+   "id": "industrial_wall_sconce",
+   "kind": "models",
+   "name": "Industrial Wall Sconce",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Ulan Cabanilla": "All"
+   },
+   "res": "1k",
+   "bytes": 2868640,
+   "page": "https://polyhaven.com/a/industrial_wall_sconce",
+   "files": {
+    "industrial_wall_sconce_1k.blend": "fedd939d6c99c2c0519fd0b858805dc3",
+    "textures/industrial_wall_sconce_bulb_diff_1k.png": "8efc1a6181fa9b99ee41864949a1e584",
+    "textures/industrial_wall_sconce_diff_1k.jpg": "00a9741f896c002be1fb4307a16c834d",
+    "textures/industrial_wall_sconce_metal_1k.exr": "ab96f65d5473e9ba21960e56d5cef4a4",
+    "textures/industrial_wall_sconce_nor_gl_1k.exr": "20d0fac0fa7dbb7934ec433177c54dd3",
+    "textures/industrial_wall_sconce_rough_1k.exr": "92fd8bb4fc6374b106defb70f7bd317b"
+   }
   }
  ]
 }

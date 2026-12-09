@@ -204,7 +204,7 @@ def configure_cycles(scene, spp: int = 16, res: tuple = (1280, 720)) -> None:
         pass
     cy.max_bounces = 5
     cy.diffuse_bounces, cy.glossy_bounces, cy.transmission_bounces = 4, 4, 4
-    cy.sample_clamp_indirect = 3.0
+    cy.sample_clamp_indirect = 4.0
     cy.sample_clamp_direct = 0.0
     cy.caustics_reflective = cy.caustics_refractive = False
     cy.use_light_tree = True
@@ -212,3 +212,152 @@ def configure_cycles(scene, spp: int = 16, res: tuple = (1280, 720)) -> None:
     scene.render.resolution_percentage = 100
     scene.render.fps = 24
     scene.view_settings.view_transform = "AgX"
+
+
+# =====================================================================  it.8 (agent A2) : plans verticaux 9:16
+# Reperes en monde final (Mila a l'origine, +Y fond). Constantes lues par les autres agents.
+RES_V = (720, 1280)
+RES_HERO = (1080, 1920)
+HEAD_Z = 1.185                          # hauteur d'oeil/visage de Mila (1,37 m x 0,865)
+RACK_HOOK = Vector((-3.35, 0.7, 1.55))  # position par defaut du crochet (mur gauche) ; C2 peut la surcharger
+STREET_CAM_DEFAULT = dict(loc=(-1.85, 8.6, 1.35), target=(-1.85, 3.2, 1.1), lens=35)   # fournie par A3 (valeurs indicatives)
+
+# par plan : foyer, decalages (key, rim, fill), puissances, volume, hdri
+SHOTS = {
+    "hero": dict(focus=(0.0, 0.0, HEAD_Z), key=((-1.1, -1.3, 0.55), 80, 0.9), rim=((1.0, 1.5, 0.6), 70, 0.7),
+                 fill=((1.2, -2.0, 0.1), 7, 1.6), volume=True, window=45, pendant=60, garland=1.0, door=0),
+    "door": dict(focus=(-1.2, 1.5, 1.0), key=((0.8, -2.0, 1.6), 120, 1.4), rim=((-1.0, 3.0, 1.2), 40, 1.0),
+                 fill=((0.5, -2.5, 0.8), 10, 2.0), volume=True, window=60, pendant=70, garland=1.2, door=0),
+    "rack": dict(focus=(-3.0, 0.8, 1.1), key=((-1.4, -0.9, 1.6), 110, 1.2), rim=((-1.0, 2.0, 1.4), 40, 0.8),
+                 fill=((0.4, -1.5, 0.6), 9, 1.6), volume=False, window=35, pendant=50, garland=0.8, door=0),
+    "bar": dict(focus=(1.6, 0.35, 1.0), key=((0.2, -2.0, 1.7), 100, 1.4), rim=((1.2, 2.2, 1.2), 45, 1.0),
+                fill=((0.0, -2.5, 0.6), 9, 2.0), volume=False, window=55, pendant=110, garland=1.0, door=0),
+}
+SHOTS["rack"]["key"] = ((-0.9, -0.9, 1.3), 110, 1.2)
+ALIAS = {"S4": "hero", "S2": "door", "S3a": "rack", "S3b": "rack", "S5": "bar", "S1": "door",
+         "cam_hero": "hero", "cam_door_in": "door", "cam_rack": "rack", "cam_bar": "bar", "face": "hero"}
+
+
+def _shot(name):
+    k = ALIAS.get(name, name)
+    if k not in SHOTS:
+        raise KeyError("plan inconnu %r (attendu %s)" % (name, sorted(SHOTS) + sorted(ALIAS)))
+    return k
+
+
+def make_camera(scene, name, loc, target, lens, res=RES_V, dof=None):
+    """Camera verticale (capteur 24x36 en portrait). dof=(point_monde_de_mise_au_point, fstop) ou None.
+    Retourne l'objet camera (cible 'name_target' + contrainte TRACK_TO). Ne change pas scene.camera."""
+    old = bpy.data.objects.get(name)
+    if old is not None:
+        bpy.data.objects.remove(old)
+    cd = bpy.data.cameras.new(name)
+    cd.lens = lens
+    if res[1] >= res[0]:
+        cd.sensor_fit, cd.sensor_height, cd.sensor_width = "VERTICAL", 36.0, 24.0
+    else:
+        cd.sensor_fit, cd.sensor_width = "HORIZONTAL", 36.0
+    cam = bpy.data.objects.new(name, cd)
+    scene.collection.objects.link(cam)
+    cam.location = Vector(loc)
+    t = _aim(cam, Vector(target))
+    cam["res"] = tuple(res)
+    if dof is not None:
+        fpt, fstop = dof
+        ft = bpy.data.objects.new(name + "_focus", None)
+        scene.collection.objects.link(ft)
+        ft.location = Vector(fpt)
+        cd.dof.use_dof = True
+        cd.dof.focus_object = ft
+        cd.dof.aperture_fstop = fstop
+    else:
+        cd.dof.use_dof = False
+    cam["look_target"] = tuple(Vector(loc))
+    return cam
+
+
+def make_shot_cameras(scene, res=RES_V, rack_hook=None):
+    """cam_door_in, cam_rack, cam_hero, cam_bar (verticales). cam_street = A3 (STREET_CAM_DEFAULT)."""
+    rk = Vector(rack_hook) if rack_hook is not None else RACK_HOOK
+    eye = Vector((0.0, 0.0, HEAD_Z - 0.01))
+    # hero : 3/4 depuis la droite de Mila (-X), 85 mm f/2, mise au point sur l'oeil proche
+    d3 = Vector((-0.50, -0.86, 0.04)).normalized()
+    hero = make_camera(scene, "cam_hero", eye + d3 * 1.75, eye + Vector((-0.02, 0, -0.07)), 85, RES_HERO, dof=(eye + Vector((-0.03, -0.07, 0)), 2.0))
+    door = make_camera(scene, "cam_door_in", (0.1, -2.6, 1.30), (-0.9, 3.1, 1.15), 24, res)
+    rx = Vector((rk.x + 1.9, rk.y - 1.7, 1.30))
+    rack = make_camera(scene, "cam_rack", rx, (rk.x + 0.5, rk.y, 1.05), 32, res, dof=((rk.x + 0.55, rk.y, 1.05), 5.6))
+    bar = make_camera(scene, "cam_bar", (1.55, -2.55, 1.22), (1.6, 0.35, 1.0), 34, res)
+    return {"hero": hero, "door": door, "rack": rack, "bar": bar}
+
+
+_RIG = ("LR_key", "LR_rim", "LR_fill", "LR_window", "LR_pendant", "LR_garland_a", "LR_garland_b", "LR_sconce_a", "LR_sconce_b", "LR_door")
+
+
+def light_rig(scene, shot, decor=None, cafe=None):
+    """Cree (une fois) toutes les lumieres du decor sombre/cosy puis les regle pour `shot`.
+    decor = ns de cafe_decor.add_decor (positions de la guirlande et des appliques) ; cafe = ns layout."""
+    if "LR_key" not in bpy.data.objects:
+        _world(scene)
+        _dim_window()
+        anc = decor.anchors if decor is not None else {}
+        bulbs = anc.get("bulbs") or [Vector((-0.4, 2.9, 2.5)), Vector((1.6, 2.9, 2.5))]
+        sconces = anc.get("sconces") or [Vector((-1.15, 3.0, 1.8)), Vector((-3.4, 2.1, 1.5))]
+        win = Vector(cafe.anchors["window_center"]) if cafe is not None else Vector((0.6, 3.1, 1.65))
+        lamp = next((o for o in (getattr(cafe, "objs", []) or []) if "hanging" in o.name.lower()), None)
+        pend = (lamp.matrix_world.translation.copy() - Vector((0, 0, 0.45))) if lamp else Vector((1.8, 0.7, 2.4))
+        _area(scene, "LR_key", (0, -1, 2), (0, 0, 1.2), 100, 1.0, WARM_KEY)
+        _area(scene, "LR_rim", (0, 2, 2), (0, 0, 1.2), 60, 0.7, BLUE)
+        _area(scene, "LR_fill", (0, -2, 1), (0, 0, 1.2), 8, 1.6, (0.75, 0.8, 1.0))
+        _area(scene, "LR_window", win + Vector((0, -0.2, 0)), win + Vector((0, -4.0, -0.4)), 45, 3.0, BLUE, size_y=1.5)
+        _point(scene, "LR_pendant", pend, 60, WARM, 0.08)
+        ga = bulbs[len(bulbs) // 4]
+        gb = bulbs[(3 * len(bulbs)) // 4]
+        _point(scene, "LR_garland_a", ga, 14, WARM, 0.03)
+        _point(scene, "LR_garland_b", gb, 14, WARM, 0.03)
+        _point(scene, "LR_sconce_a", sconces[0] + Vector((0, -0.12, 0.05)), 10, WARM, 0.04)
+        _point(scene, "LR_sconce_b", sconces[-1] + Vector((0.12, 0, 0.05)), 10, WARM, 0.04)
+        _area(scene, "LR_door", Vector((-1.85, 3.9, 1.2)), Vector((-1.85, 1.0, 0.6)), 0, 1.0, (0.35, 0.5, 1.0), size_y=2.0)
+        vs = scene.view_settings
+        vs.view_transform, vs.look, vs.exposure = "AgX", "None", -0.6
+    set_shot_lighting(shot)
+
+
+def set_shot_lighting(shot):
+    """Regle puissances/positions des lumieres pour `shot` (hero, door, rack, bar ou S1..S5). Gel du decor apres lot 1."""
+    k = _shot(shot)
+    P = SHOTS[k]
+    F = Vector(P["focus"])
+    ob = bpy.data.objects
+    for nm, key in (("LR_key", "key"), ("LR_rim", "rim"), ("LR_fill", "fill")):
+        o = ob[nm]
+        off, w, size = P[key]
+        o.location = F + Vector(off)
+        o.data.energy, o.data.size = w, size
+        for c in o.constraints:
+            if c.type == "TRACK_TO" and c.target is not None:
+                c.target.location = F
+    ob["LR_window"].data.energy = P["window"]
+    ob["LR_pendant"].data.energy = P["pendant"]
+    g = P["garland"]
+    for nm in ("LR_garland_a", "LR_garland_b"):
+        ob[nm].data.energy = 14 * g
+    for nm in ("LR_sconce_a", "LR_sconce_b"):
+        ob[nm].data.energy = 10 * g
+    ob["LR_door"].data.energy = P["door"]
+    haze = ob.get("decor_haze")
+    if haze is not None:
+        haze.hide_render = not P["volume"]
+    return k
+
+
+def configure_vertical(scene, shot="door", spp=16, res=None, hero=False):
+    """Cycles pour plan vertical : res 720x1280 (1080x1920 hero), clamp indirect 4, caustiques off."""
+    k = _shot(shot)
+    if res is None:
+        res = RES_HERO if (hero or k == "hero") else RES_V
+    configure_cycles(scene, spp=spp, res=res)
+    scene.cycles.sample_clamp_indirect = 4.0
+    scene.cycles.caustics_reflective = scene.cycles.caustics_refractive = False
+    scene.cycles.volume_bounces = 1
+    scene.cycles.volume_step_rate = 2.0
+    return res
