@@ -14,7 +14,8 @@ Mila entre dans un café en marchant, va jusqu'au bar, dit **« Un café, s'il v
 - Plan 3 (serré) : la main de Mila attrape la tasse (5 doigts qui se referment).
 
 ## Personnages
-- **Mila** : fille, ~24 ans, blouson jaune moutarde, jean, baskets. À rendre **plus expressive** : tête plus ronde,
+- **Mila** (REDESSINÉE sur demande de l'utilisateur : « refais la fille de la capture » = `3d/refs/mila_reference.png`, héroïne de Spring, film Blender Studio sous licence CC-BY ; on s'en inspire fortement, on ne copie pas sa géométrie) : jeune fille, ~16-24 ans, **visage rond et doux, joues pleines, petit nez, grands yeux verts** aux paupières marquées, **sourcils sombres expressifs**, **cheveux noirs bouclés/tressés relevés en chignon avec mèches libres devant les oreilles**, **gros pull rouge usé aux poignets crème, écharpe/col olive** autour du cou (finit le « cou-tube »), jean, baskets. Remplace le blouson moutarde.
+- Ancien descriptif (obsolète) : blouson jaune moutarde, jean, baskets. À rendre **plus expressive** : tête plus ronde,
   **grands yeux** (style anime), visage « beau et cool ». Attitude : **calme, cool, séductrice**, mouvements **lents et
   assurés**, regard posé un peu mi-clos, léger sourire, légère inclinaison de tête. (« Aura farming » = attitude seulement :
   PAS de halo, PAS de particules.)
