@@ -188,7 +188,7 @@ def _skin(name, blush=None, lips=None, face=False):
 
 
 # ----------------------------------------------------------------------------- cheveux
-def _hair(name, color=C_HAIR, locks=True):
+def _hair(name, color=C_HAIR, locks=True, cut_face=False):
     """2 valeurs : base + mèche sombre (bandes dures étirées), + l'ombre cel violette. Pas de spéculaire."""
     m, nt, out = _new(name)
     base = _n(nt, "ShaderNodeRGB")
@@ -210,6 +210,23 @@ def _hair(name, color=C_HAIR, locks=True):
         band = _step(nt, nz.outputs["Fac"], 0.52, 0.55)                 # bandes dures
         sock = _mix(nt, sock, _lin(C_HAIR_LOCK), band)
     sh = _cel(nt, sock, face=True, **HAIR_SHADOW)
+    if cut_face:
+        # Contournement : Hair_Cap (shapes_head) affleure à travers les lèvres/le menton. On le rend transparent sur le
+        # devant du bas du visage (coords objet : z < 1.635, y < -0.05, |x| < 0.075). A supprimer quand shapes_head corrige.
+        tc = _n(nt, "ShaderNodeTexCoord")
+        sp = _n(nt, "ShaderNodeSeparateXYZ")
+        _lnk(nt, tc.outputs["Object"], sp.inputs[0])
+        mz = _step(nt, sp.outputs["Z"], 1.640, 1.630)
+        my = _step(nt, sp.outputs["Y"], -0.045, -0.055)
+        ax = _math(nt, "ABSOLUTE", sp.outputs["X"])
+        mx = _step(nt, ax, 0.080, 0.070)
+        cut = _math(nt, "MULTIPLY", _math(nt, "MULTIPLY", mz, my), mx)
+        tr = _n(nt, "ShaderNodeBsdfTransparent")
+        ms = _n(nt, "ShaderNodeMixShader")
+        _lnk(nt, cut, ms.inputs[0])
+        _lnk(nt, sh, ms.inputs[1])
+        _lnk(nt, tr.outputs[0], ms.inputs[2])
+        sh = ms.outputs[0]
     _lnk(nt, sh, out.inputs["Surface"])
     return m
 
@@ -279,6 +296,7 @@ def apply(ctx):
         "skin": _skin("skin", face=False),
         "skin_face": _skin("skin_neck", face=True),
         "hair": _hair("hair"),
+        "hair_cap": _hair("hair_cap", cut_face=True),
         "brow": _hair("brow", C_BROW, locks=False),
         "lash": _flat("lash", C_LASH),
         "teeth": _teeth("teeth"),
@@ -307,6 +325,8 @@ def apply(ctx):
                     mat = shared["lash"]
                 elif name.startswith("Brow_"):
                     mat = shared["brow"]
+                elif name == "Hair_Cap":
+                    mat = shared["hair_cap"]
                 else:
                     mat = shared["hair"]
             elif k == "tongue" and name.startswith("Mouth_Slit"):
@@ -316,9 +336,6 @@ def apply(ctx):
         except Exception as ex:
             print("[materials_skin] fallback", name, ex)
             mat = shared.get("skin")
-        import os
-        if os.environ.get('MS_DEBUG'):
-            mat = _flat('dbg', {'Hair_Cap': '#FF00FF', 'Mouth_Slit': '#00FF00'}.get(name, '#888888') if name in ('Hair_Cap','Mouth_Slit') else C_SKIN)
         o.data.materials.clear()
         o.data.materials.append(mat)
 
