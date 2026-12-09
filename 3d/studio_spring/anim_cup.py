@@ -29,7 +29,7 @@ MASTER_XY = (1.22, 0.42)       # position monde de l'os master de Mila pour ce p
 MASTER_YAW_DEG = 90.0          # +90 : Mila regarde +X (le comptoir) au lieu de -Y
 LIFT = 0.045
 CUP_START_DX = 0.24            # la tasse part a +0,24 m (cote Phil) de l'ancre `table_cup`, y arrive
-GRASP = dict(d=0.055, s=0.0, h=0.09, close=0.70, open_=1.2, handle_deg=100.0, tilt=12.0)   # choisi par recherche en grille (pen <= 2,5 mm, 4 bouts de doigts a < 10 mm)
+GRASP = dict(d=0.055, s=-0.02, h=0.10, close=0.50, open_=1.2, handle_deg=100.0, tilt=12.0)   # recherche en grille : pen <= 2,5 mm (tasse+soucoupe+comptoir), 4 bouts de doigts a < 6 mm de la tasse
 PHIL_KEY_BONES = ("IK-MSTR-Wrist.L", "IK-MSTR-Wrist.R", "IK-POLE-Arm.L", "IK-POLE-Arm.R", "MSTR-Spine_Chest", "FK-Head", "MSTR-TGT-Eyes")
 
 

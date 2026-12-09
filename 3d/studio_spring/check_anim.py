@@ -123,7 +123,9 @@ def cup_metrics(ns_mila, ns_phil, cup, info, sample=None):
         palm = wR + 0.5 * ((rig.matrix_world @ rig.pose.bones["fing_mid_1_R"].head) - wR)
         axis = Vector((cg_c.x, cg_c.y, palm.z))
         pw = prig.matrix_world @ prig.pose.bones["IK-Wrist.R"].head
-        pen, dmin, touch = penetration(ns_mila, cup, others=[bpy.data.objects["tea_set_01_saucer_circular_04"]] if (fr - info["f0"]) < info["timeline"]["lift0"] - info["f0"] + 2 else [], floor_z=0.92)
+        near = (palm - axis).length < 0.2      # saucer/comptoir comptes seulement quand la main est pres de la tasse
+        pen, dmin, touch = penetration(ns_mila, cup, others=[bpy.data.objects["tea_set_01_saucer_circular_04"]] if near and (fr - info["f0"]) < info["timeline"]["lift0"] - info["f0"] + 2 else [],
+                                       floor_z=0.92 if near else None)
         tips = [rig.matrix_world @ rig.pose.bones["fing_%s_4_R" % k].tail for k in ("ind", "mid", "ring", "lit")]
         rows.append(dict(frame=fr, rel=fr - info["f0"], palm_to_cup_axis_mm=round((palm - axis).length * 1000, 1),
                          hand_to_cup_min_mm=round(dmin * 1000, 1), penetration_mm=round(pen * 1000, 2), verts_touch_5mm=touch,
