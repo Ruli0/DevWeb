@@ -4,7 +4,7 @@ build_walk(ns, start, end, f0, f1, step=2, **kw) -> dict (plan : N pas, longueur
 
 Regles : le rig reste a l'origine (objet jamais touche) ; seuls les controles sont animes, en coordonnees MONDE
 (pb.matrix), sans jamais ecrire rotation_mode.  Controles animes : master (translation + lacet du corps),
-master_torso (balancement/rebond), pelvis_ctrl + torso_fk_ctrl (rotations de hanches/epaules), foot_ik_ctrl_L/R
+master_torso (balancement/rebond), pelvis_ctrl + torso_fk_ctrl (rotations de hanches/epaules), sole_ctrl_L/R
 (pas alternes ; pied VERROUILLE au sol pendant l'appui), hand_ik_ctrl_L/R (balancement des bras), look (regard).
 Le pose de depart/arrivee = idle_stand (Mila debout a l'origine, rotation finale `face_yaw_deg` vers +X = vers Phil).
 Hypothese : ground z=0 ; ctrl de pied a 0,085 m au-dessus de la semelle (mesure sur idle_stand).
@@ -18,7 +18,7 @@ try:
 except ImportError:  # execution via sys.path
     from studio_spring import pose
 
-KEYED = ['master', 'master_torso', 'pelvis_ctrl', 'torso_fk_ctrl', 'foot_ik_ctrl_L', 'foot_ik_ctrl_R',
+KEYED = ['master', 'master_torso', 'pelvis_ctrl', 'torso_fk_ctrl', 'sole_ctrl_L', 'sole_ctrl_R',
          'hand_ik_ctrl_L', 'hand_ik_ctrl_R', 'look']
 ANKLE_H = 0.085          # hauteur ctrl pied / semelle
 FOOT_FRONT = 0.12        # longueur cheville->orteil (marge)
@@ -142,21 +142,21 @@ def _record(rig, names):
     return out
 
 
-def build_walk(ns, start, end, f0, f1, step=2, h_target=0.30, face_yaw_deg=18.0, settle=10, first='R',
-               look_counter=LOOK_COUNTER, look_camera=LOOK_CAMERA, hip_sway=0.022, bob=0.025, arm_swing=0.07, crouch=0.03,
+def build_walk(ns, start, end, f0, f1, step=2, h_target=0.26, face_yaw_deg=18.0, settle=10, first='R',
+               look_counter=LOOK_COUNTER, look_camera=LOOK_CAMERA, hip_sway=0.018, bob=0.012, arm_swing=0.07, crouch=0.04,
                scene=None, only_frames=None):
     rig = ns.rig if hasattr(ns, 'rig') else ns
     sc = scene or bpy.context.scene
     pose.apply(rig, 'idle_stand')                   # retire l'action, pose de repos = Mila immobile a l'origine
-    rest = {n: rig.matrix_world @ rig.pose.bones[n].matrix.copy() for n in KEYED}
+    rest = {n: rig.matrix_world @ rig.pose.bones[n].matrix.copy() for n in KEYED + ['foot_ik_ctrl_L', 'foot_ik_ctrl_R']}
     rig_world = rig.matrix_world.copy()
     off = {s: (rest['foot_ik_ctrl_' + s].translation.x, rest['foot_ik_ctrl_' + s].translation.y) for s in 'LR'}
     foot_z = rest['foot_ik_ctrl_L'].translation.z
     P = plan_walk(start, end, f0, f1, settle, h_target, first, face_yaw_deg)
     N, T, t = P['N'], P['T'], P['t']
     hidden = []
-    for o in getattr(ns, 'geo_objs', []):           # evaluation du seul squelette pendant l'authoring (rapide)
-        if not o.hide_viewport:
+    for o in getattr(ns, 'geo_objs', []):           # evaluation du squelette + bottes pendant l'authoring (rapide)
+        if not o.hide_viewport and True:
             o.hide_viewport = True
             hidden.append(o)
     frames = list(range(f0, f1 + 1, step))
@@ -212,7 +212,8 @@ def build_walk(ns, start, end, f0, f1, step=2, h_target=0.30, face_yaw_deg=18.0,
                 R3 = _rz(yw) @ Matrix.Rotation(pitch, 4, 'X') @ rest['foot_ik_ctrl_' + s].to_3x3().to_4x4()
                 # NB : orientation de repos exprimee a yaw 0
                 M = Matrix.Translation((x, y, zc)) @ R3
-                pose.set_bone_world(rig, 'foot_ik_ctrl_' + s, M)
+                # on anime la racine de semelle (sole_ctrl) : tout le dispositif de roulis (pivot, ctrl) la suit rigidement
+                pose.set_bone_world(rig, 'sole_ctrl_' + s, M @ rest['foot_ik_ctrl_' + s].inverted() @ rest['sole_ctrl_' + s])
             # regard : comptoir pendant la marche, camera a l'arrivee
             u = _smooth((tt - t_look) / 8.0)
             tgt = Vector(look_counter).lerp(Vector(look_camera), u)
@@ -221,14 +222,16 @@ def build_walk(ns, start, end, f0, f1, step=2, h_target=0.30, face_yaw_deg=18.0,
             pose.set_bone_world(rig, 'look', lk)
             rec[fr] = _record(rig, KEYED)
     finally:
-        for o in hidden:
-            o.hide_viewport = False
+        pass
     _bake(rig, rec, frames)
+    resid = None
+    for o in hidden:
+        o.hide_viewport = False
     sc.frame_start, sc.frame_end = f0, f1
     sc.frame_set(f0)
     P2 = dict(N=N, h=round(P['h'], 3), T_frames=round(T, 2), L=round(P['L'], 3), frames=frames,
               yaw_walk_deg=round(math.degrees(P['yaw_w']), 1), speed_mps=round(P['h'] / (T / 24.0), 2),
-              t_land=[round(x, 1) for x in t], first=first, plan=P)
+              t_land=[round(x, 1) for x in t], foot_resid_mm=resid, first=first, plan=P)
     return P2
 
 
