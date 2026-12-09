@@ -9,7 +9,8 @@ Les sourcils reprennent les os `brow_*` de la pose « Surprised 1 » (poids faib
 (face_speak). Regard/tête : os `look` déplacé en MONDE (la tête suit), jamais de rotation_mode écrit.
 
 API
-  build_speech(ns, f0, envelope=None, phrases=None, phrase='un_cafe', duration_s=2.2, blinks=True, brows=True, head=True) -> dict
+  build_speech(ns, f0, envelope=None, phrases=None, phrase='un_cafe', duration_s=2.2, blinks=True, brows=True, head=True,
+               animate_look=False) -> dict   (animate_look=False : ne touche PAS `look`, propriete d'anim_gaze ; True = ancien hochement it.7)
       envelope : None (syllabique synthétique) | liste/ndarray 0..1 à 24 fps indexé depuis f0 | f(t_s)->0..1 | chemin .wav
   envelope_from_wav(path, fps=24) -> ndarray 0..1 (une valeur par frame, stdlib `wave` + numpy)
   synthetic_envelope(timeline, fps=24, n=None) ; PHRASES ; VISEMES ; PHONES
@@ -203,7 +204,7 @@ def _smooth(a):
 
 
 def build_speech(ns, f0, envelope=None, phrases=None, phrase="un_cafe", duration_s=2.2, blinks=True, brows=True, head=True,
-                 jaw_scale=1.0, fps=FPS):
+                 jaw_scale=1.0, fps=FPS, animate_look=False):
     """Anime la phrase sur le rig de Mila a partir de la frame f0 (arrondie au pair). Retourne un dict de metadonnees."""
     from studio_spring import face_speak
     rig = _rig(ns)
@@ -296,7 +297,7 @@ def build_speech(ns, f0, envelope=None, phrases=None, phrase="un_cafe", duration
         _blend_pose_bones(rig, "Blink", 0.0)
 
     # --- micro-mouvements de tete via la cible de regard `look` (monde) : hochement sur les accents + derive lente
-    if head and "look" in P:
+    if animate_look and head and "look" in P:
         from studio_spring import pose as _pose
         lk0 = (rig.matrix_world @ P["look"].matrix)
         hd = (rig.matrix_world @ P["head_fk"].matrix).translation if "head_fk" in P else lk0.translation

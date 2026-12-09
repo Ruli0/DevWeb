@@ -1,0 +1,254 @@
+"""Regard de Mila (it.8) : unique proprietaire de l'os `look` (et de look_L / look_R, cibles des deux yeux).
+
+build_gaze(ns, f0, f1, targets=[(frame, world_pt), ...], blink=True, saccades=True, head_follow=0.5, seed=0) -> dict
+
+Principe (1 seul controle `look` pilote la tete ET les yeux dans le rig) :
+  * `look`   = point de visee de la TETE : direction du corps tournee de `head_follow` x l'angle vers la cible (lacet <= 45 deg),
+               filtree (2 filtres du 1er ordre en cascade => pas de pic d'acceleration).
+  * `look_L`/`look_R` (enfants de `look`, repris en monde) = point de visee des YEUX : la cible exacte (+ micro-saccade),
+               les deux yeux convergent sur le meme point ; sauts instantanes = saccades.
+Toutes les cles sont sur frames PAIRES, interpolation CONSTANTE.  Les clignements utilisent la pose « Blink » de face_speak
+(5-7 frames : 3 images uniques) ; si on utilise ce module avec blink=True, appeler anim_speak.build_speech(blinks=False).
+Ordre d'application dans build_night : walk(key_look=False) -> speak -> smile -> hands/scene -> gaze EN DERNIER.
+
+GAZE_BIAS : l'axe Y de eye_def_* (apres contraintes) est ecarte de +-5 deg par la contrainte « Transformation_NOREP » du rig
+(compensation voulue du maillage d'oeil).  GAZE_BIAS_DEG = decalage mesure (axe os - direction oeil->cible) ; `eye_error_deg`
+renvoie l'ecart residuel apres retrait de ce decalage structurel (cible < 3 deg).
+"""
+import math
+import random
+import bpy
+from mathutils import Vector, Matrix
+
+try:
+    from . import pose, face_speak
+except ImportError:
+    from studio_spring import pose, face_speak
+
+GAZE_BIAS_DEG = 6.26          # mesure sur idle_stand (|yaw| de l'axe des yeux, L +, R -) ; voir rapport B2
+HEAD_YAW_MAX = 45.0
+HEAD_PITCH_MAX = 20.0
+EYE_SACC_MAX = 12.0           # amplitude max des saccades (deg)
+LOOK_BONES = ('look', 'look_L', 'look_R')
+
+
+# ---------------------------------------------------------------- geometrie
+def _rigw(rig):
+    return rig.matrix_world
+
+
+def _eye_mid(rig):
+    pts = [(_rigw(rig) @ rig.pose.bones['eye_def_' + s].matrix).translation for s in 'LR']
+    return (pts[0] + pts[1]) * 0.5
+
+
+def _body_forward(rig):
+    """Direction avant du corps (monde, horizontale) d'apres l'os `master` (repos : -Y)."""
+    b = rig.pose.bones['master']
+    rest = rig.data.bones['master'].matrix_local
+    M = _rigw(rig) @ b.matrix @ rest.inverted()
+    v = M.to_3x3() @ Vector((0.0, -1.0, 0.0))
+    v.z = 0.0
+    return v.normalized() if v.length > 1e-6 else Vector((0.0, -1.0, 0.0))
+
+
+def _yaw(v):
+    return math.degrees(math.atan2(v.x, -v.y))
+
+
+def _pitch(v):
+    return math.degrees(math.asin(max(-1.0, min(1.0, v.normalized().z))))
+
+
+def _dir(yaw_deg, pitch_deg):
+    y, p = math.radians(yaw_deg), math.radians(pitch_deg)
+    return Vector((math.sin(y) * math.cos(p), -math.cos(y) * math.cos(p), math.sin(p)))
+
+
+def _wrap(a):
+    return (a + 180.0) % 360.0 - 180.0
+
+
+def _set_world_loc(rig, bone, p):
+    m = (_rigw(rig) @ rig.pose.bones[bone].matrix).copy()
+    m.translation = p
+    pose.set_bone_world(rig, bone, m)
+
+
+def _key_loc(rig, bone, frame):
+    rig.keyframe_insert(data_path='pose.bones["%s"].location' % bone, frame=frame, group=bone)
+
+
+def _constant(rig, bones):
+    ad = rig.animation_data
+    if not ad or not ad.action:
+        return
+    for layer in ad.action.layers:
+        for strip in layer.strips:
+            for cb in strip.channelbags:
+                for fc in cb.fcurves:
+                    if any(('"%s"' % b) in fc.data_path for b in bones):
+                        for kp in fc.keyframe_points:
+                            kp.interpolation = 'CONSTANT'
+                        fc.update()
+
+
+# ---------------------------------------------------------------- clignements
+def _blink_channels(rig):
+    face_speak._load()
+    out = []
+    for dp, i, v in face_speak._CACHE['Blink']:
+        r = face_speak._REST[(dp, i)]
+        b = dp.split('"')[1]
+        if abs(v - r) > 1e-6 and b in rig.pose.bones:
+            out.append((dp, i, r, v, b, dp.rsplit('.', 1)[1]))
+    return out
+
+
+def blink_schedule(f0, f1, rng, mean_gap_s=3.2, first_s=None, force_first=True):
+    """Frames paires de debut de clignement (1 par ~3 s ; >= 1 si le plan dure >= 1,2 s)."""
+    n = f1 - f0
+    out = []
+    t = first_s if first_s is not None else rng.uniform(0.5, 1.0)
+    while f0 + int(round(t * 12)) * 2 + 6 <= f1 - 2:
+        out.append(f0 + int(round(t * 12)) * 2)
+        t += rng.uniform(0.8, 1.3) * mean_gap_s
+    if not out and force_first and n >= 10:
+        out.append(f0 + max(2, ((n // 2 - 3) // 2) * 2))
+    return out
+
+
+BLINK_W = (0.7, 1.0, 0.4)      # 3 images uniques (6 frames) : fermeture, ferme, reouverture
+
+
+def _key_blinks(rig, starts, f0, f1):
+    ch = _blink_channels(rig)
+    face_speak._load()
+    sched = {f0: 0.0}
+    for s in starts:
+        for k, w in enumerate(BLINK_W):
+            sched[s + 2 * k] = w
+        sched[s + 6] = 0.0
+    for fr in sorted(sched):
+        w = sched[fr]
+        for dp, i, r, v, b, prop in ch:
+            face_speak._set(rig, dp, i, r + (v - r) * w)
+        for b, prop in sorted({(c[4], c[5]) for c in ch}):
+            rig.keyframe_insert(data_path='pose.bones["%s"].%s' % (b, prop), frame=fr, group=b)
+    for dp, i, r, v, b, prop in ch:                    # remet au repos
+        face_speak._set(rig, dp, i, r)
+    return sorted({c[4] for c in ch})
+
+
+# ---------------------------------------------------------------- principal
+def _lowpass2(vals, alpha):
+    out, a, b = [], vals[0], vals[0]
+    for v in vals:
+        a += (v - a) * alpha
+        b += (a - b) * alpha
+        out.append(b)
+    return out
+
+
+def build_gaze(ns, f0, f1, targets, blink=True, saccades=True, head_follow=0.5, seed=0, scene=None,
+               head_tau_s=0.22, sacc_amp_deg=6.0):
+    rig = ns.rig if hasattr(ns, 'rig') else ns
+    sc = scene or bpy.context.scene
+    rng = random.Random(seed)
+    f0 += f0 & 1
+    f1 -= f1 & 1
+    frames = list(range(f0, f1 + 1, 2))
+    targets = sorted(((int(f), Vector(p)) for f, p in targets), key=lambda x: x[0])
+    hidden = []
+    for o in getattr(ns, 'geo_objs', []):
+        if not o.hide_viewport:
+            o.hide_viewport = True
+            hidden.append(o)
+    ad = rig.animation_data_create()
+    if ad.action is None:                               # creer une action par une cle neutre sur look
+        pass
+    # ---- 1) etat du corps a chaque frame (frame_set : poses de marche deja cles)
+    mid, fwd = {}, {}
+    for fr in frames:
+        sc.frame_set(fr)
+        mid[fr] = _eye_mid(rig)
+        fwd[fr] = _body_forward(rig)
+
+    def tgt_at(fr):
+        cur = targets[0][1]
+        for f, p in targets:
+            if f <= fr:
+                cur = p
+        return cur
+
+    # ---- 2) saccades des yeux (offsets angulaires tenus), sauts instantanes aux changements de cible
+    sacc = {}
+    if saccades:
+        t = rng.uniform(0.4, 1.0)
+        yaw_o, pit_o = 0.0, 0.0
+        nxt = f0 + int(round(t * 12)) * 2
+        for fr in frames:
+            if fr >= nxt:
+                a = min(sacc_amp_deg, EYE_SACC_MAX)
+                yaw_o = rng.uniform(-a, a)
+                pit_o = rng.uniform(-0.5 * a, 0.5 * a)
+                nxt = fr + int(round(rng.uniform(0.6, 2.0) * 12)) * 2
+            sacc[fr] = (yaw_o, pit_o)
+    else:
+        sacc = {fr: (0.0, 0.0) for fr in frames}
+    # ---- 3) cible tete (angles relatifs au corps), filtree
+    h_yaw, h_pit, dists = [], [], []
+    for fr in frames:
+        T = tgt_at(fr)
+        v = T - mid[fr]
+        dists.append(max(v.length, 0.25))
+        dyaw = _wrap(_yaw(v) - _yaw(fwd[fr]))
+        dpit = _pitch(v) - 0.0
+        h_yaw.append(max(-HEAD_YAW_MAX, min(HEAD_YAW_MAX, head_follow * dyaw)))
+        h_pit.append(max(-HEAD_PITCH_MAX, min(HEAD_PITCH_MAX, head_follow * dpit)))
+    alpha = 1.0 - math.exp(-(1.0 / 12.0) / head_tau_s)
+    h_yaw = _lowpass2(h_yaw, alpha)
+    h_pit = _lowpass2(h_pit, alpha)
+    # ---- 4) cles
+    eye_err = []
+    for i, fr in enumerate(frames):
+        sc.frame_set(fr) if False else None
+        T = tgt_at(fr)
+        yb = _yaw(fwd[fr])
+        Hp = mid[fr] + _dir(yb + h_yaw[i], h_pit[i]) * dists[i]
+        v = T - mid[fr]
+        so = sacc[fr]
+        E = mid[fr] + _dir(_yaw(v) + so[0], _pitch(v) + so[1]) * dists[i]
+        _set_world_loc(rig, 'look', Hp)
+        bpy.context.view_layer.update()
+        _set_world_loc(rig, 'look_L', E)
+        _set_world_loc(rig, 'look_R', E)
+        for b in LOOK_BONES:
+            _key_loc(rig, b, fr)
+    _constant(rig, LOOK_BONES)
+    blinks = []
+    if blink:
+        blinks = blink_schedule(f0, f1, rng)
+        touched = _key_blinks(rig, blinks, f0, f1)
+        _constant(rig, touched)
+    for o in hidden:
+        o.hide_viewport = False
+    sc.frame_set(f0)
+    return dict(f0=f0, f1=f1, frames=frames, blinks=blinks, head_yaw=h_yaw, head_pitch=h_pit,
+                saccades=sorted({fr for fr in frames[1:] if sacc[fr] != sacc[frames[frames.index(fr) - 1]]}),
+                sacc=sacc)
+
+
+# ---------------------------------------------------------------- mesures
+def eye_error_deg(ns, target_world, bias_deg=GAZE_BIAS_DEG):
+    """Ecart (deg) entre l'axe de chaque oeil et la direction oeil->cible, apres retrait du decalage structurel du rig."""
+    rig = ns.rig if hasattr(ns, 'rig') else ns
+    out = {}
+    for s, sg in (('L', 1.0), ('R', -1.0)):
+        M = _rigw(rig) @ rig.pose.bones['eye_def_' + s].matrix
+        ax = (M.to_3x3() @ Vector((0, 1, 0))).normalized()
+        t = (Vector(target_world) - M.translation).normalized()
+        # decalage structurel : rotation de bias_deg autour de Z (L vers +lacet apparent, R vers -)
+        ax_c = Matrix.Rotation(math.radians(-sg * bias_deg) * -1.0, 3, 'Z') @ ax
+        out[s] = round(min(math.degrees(ax.angle(t)), math.degrees(ax_c.angle(t))), 2)
+    return out

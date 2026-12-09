@@ -65,7 +65,43 @@ def _lerp_angle(a, b, u):
     return a + d * u
 
 
-def plan_walk(start, end, f0, f1, settle=10, h_target=0.30, first='R', face_yaw_deg=18.0):
+def _pick_N(L, f0, f1, settle, h_target, already_walking, cadence):
+    """Choisit le nombre de pas N : pas h dans [0.26,0.30], cadence 100-125 pas/min, vitesse <= 0.65 m/s."""
+    best, bscore = None, 1e9
+    walk_extra = 0.5 if already_walking else 0.0
+    for N in range(3, 60):
+        S = _increments(N, already_walking)
+        h = L / (sum(S) + walk_extra)
+        T = (f1 - f0 - settle) / N
+        cad = 24.0 * 60.0 / T
+        spd = h * 24.0 / T
+        pen = 0.0
+        pen += max(0.0, 0.26 - h) * 100 + max(0.0, h - 0.30) * 100
+        pen += max(0.0, 100 - cad) / 10 + max(0.0, cad - 125) / 10
+        pen += max(0.0, spd - 0.65) * 20
+        pen += abs(h - h_target) * 3 + abs(cad - cadence) / 400
+        if pen < bscore:
+            best, bscore = N, pen
+    return best
+
+
+def _increments(N, already_walking):
+    """Increments de position entre appuis successifs (en pas h) : acceleration puis deceleration sur 2 pas."""
+    inc = [0.0] + [1.0] * N                      # inc[k], k=1..N
+    if not already_walking:
+        inc[1] = 0.5
+        if N >= 3:
+            inc[2] = 0.85
+    if N >= 4:
+        inc[N - 2] = 0.85
+    if N >= 3:
+        inc[N - 1] = 0.6
+    inc[N] = 0.0                                 # dernier pied rejoint l'autre
+    return inc[1:]
+
+
+def plan_walk(start, end, f0, f1, settle=10, h_target=0.28, first='R', face_yaw_deg=18.0,
+              already_walking=False, cadence=112.0):
     """Planification pure (sans bpy) : renvoie un dict + fonctions de temps (frames, flottant)."""
     sx, sy = start
     ex, ey = end
@@ -73,15 +109,19 @@ def plan_walk(start, end, f0, f1, settle=10, h_target=0.30, first='R', face_yaw_
     d = Vector(((ex - sx) / L, (ey - sy) / L, 0.0)) if L > 1e-6 else Vector((0, -1, 0))
     yaw_w = math.atan2(d.x, -d.y)                  # lacet qui amene -Y vers d
     yaw_f = math.radians(face_yaw_deg)
-    N = max(3, int(round(L / h_target + 1.5)))
-    h = L / (N - 1.5)
+    N = _pick_N(L, f0, f1, settle, h_target, already_walking, cadence)
+    inc = _increments(N, already_walking)
+    h = L / (sum(inc) + (0.5 if already_walking else 0.0))
     T = (f1 - f0 - settle) / N                      # frames par pas
     t = [f0 + k * T for k in range(N + 1)]
-    a = {-1: 0.0, 0: 0.0}
-    for k in range(1, N):
-        a[k] = L * (k - 0.5) / (N - 1.5)
-    a[N] = L
+    a = {}
+    a[0] = 0.5 * h if already_walking else 0.0
+    a[-1] = a[0] - h if already_walking else 0.0
+    for k in range(1, N + 1):
+        a[k] = a[k - 1] + inc[k - 1] * h
+    a[N] = L if abs(a[N] - L) < 1e-6 else a[N]
     c_nodes = [(t[k], 0.5 * (a[k] + a[k - 1])) for k in range(0, N + 1)]
+    c_nodes.append((t[N] + T, float(a[N])))          # arret doux : vitesse nulle au dernier node
     cf = _pchip([p[0] for p in c_nodes], [p[1] for p in c_nodes])
     tb0, tb1 = t[max(N - 4, 0)], t[N - 1]
     # lacet : cap de marche, puis rotation vers `face_yaw` en fin de parcours
@@ -90,15 +130,16 @@ def plan_walk(start, end, f0, f1, settle=10, h_target=0.30, first='R', face_yaw_
 
     def env(tt):
         sp = abs(cf(tt + 0.5) - cf(tt - 0.5)) / vmax
-        return _smooth(sp)
+        return 1.0 if (already_walking and tt <= t[0] + 1e-6) else _smooth(sp)
 
     other = 'L' if first == 'R' else 'R'
     side_of = lambda k: first if k % 2 else other
     return dict(L=L, d=d, yaw_w=yaw_w, yaw_f=yaw_f, N=N, h=h, T=T, t=t, a=a, cf=cf, yaw=yaw_fn, env=env,
-                side_of=side_of, start=Vector((sx, sy, 0.0)), f0=f0, f1=f1, settle=settle)
+                side_of=side_of, start=Vector((sx, sy, 0.0)), f0=f0, f1=f1, settle=settle,
+                already_walking=already_walking)
 
 
-def _foot_state(P, side, tt, off, lift=0.065):
+def _foot_state(P, side, tt, off, lift=0.065, roll_deg=8.0):
     """Retourne (x, y, z_extra, yaw, pitch, planted) du controle de pied `side` au temps tt (frames)."""
     N, T, t = P['N'], P['T'], P['t']
     ks = [k for k in range(-1, N + 1) if P['side_of'](k) == side]       # k=-1,0 = appuis initiaux
@@ -112,7 +153,7 @@ def _foot_state(P, side, tt, off, lift=0.065):
     s0 = {}
     for k in ks:
         if k >= 1:
-            s0[k] = P['f0'] if k == 1 else t[k - 1] + 0.12 * T
+            s0[k] = P['f0'] if (k == 1 and not P.get('already_walking')) else t[k - 1] + 0.12 * T
     for k in ks:
         if k >= 1 and s0[k] <= tt < t[k]:
             kp = ks[ks.index(k) - 1]
@@ -123,9 +164,9 @@ def _foot_state(P, side, tt, off, lift=0.065):
             yw = _lerp_angle(pos[kp][2], pos[k][2], uh)
             z = lift * math.sin(math.pi * u) ** 0.8
             if u < 0.3:
-                pitch = math.radians(18) * math.sin(math.pi * u / 0.3)     # + = pointe vers le bas (push-off)
+                pitch = math.radians(roll_deg) * math.sin(math.pi * u / 0.3)     # + = pointe vers le bas (push-off)
             elif u > 0.5:
-                pitch = -math.radians(14) * math.sin(math.pi * (u - 0.5) / 0.5)   # pointe relevee (attaque talon)
+                pitch = -math.radians(roll_deg * 0.8) * math.sin(math.pi * (u - 0.5) / 0.5)   # pointe relevee (attaque talon)
             else:
                 pitch = 0.0
             return x, y, z, yw, pitch, False
@@ -142,9 +183,12 @@ def _record(rig, names):
     return out
 
 
-def build_walk(ns, start, end, f0, f1, step=2, h_target=0.26, face_yaw_deg=18.0, settle=10, first='R',
-               look_counter=LOOK_COUNTER, look_camera=LOOK_CAMERA, hip_sway=0.018, bob=0.012, arm_swing=0.07, crouch=0.04,
-               scene=None, only_frames=None):
+def build_walk(ns, start, end, f0, f1, step=2, h_target=0.28, face_yaw_deg=18.0, settle=10, first='R',
+               look_counter=LOOK_COUNTER, look_camera=LOOK_CAMERA, hip_sway=0.018, bob=0.012, arm_swing=0.07, crouch=0.05,
+               scene=None, only_frames=None, already_walking=False, roll_deg=8.0, cadence=112.0, key_look=True):
+    """v2 (it.8) : pas 0,26-0,30 m, cadence 100-125 pas/min (choix de N automatique), vitesse <= 0,65 m/s, depart/arret doux
+    sur 2 pas ; already_walking=True : le plan commence en marche (pas de demarrage) ; roll_deg : roulis de semelle max pendant
+    le balancement seulement (pied plat en appui) ; key_look=False : ne cle pas `look` (anim_gaze en est l'unique proprietaire)."""
     rig = ns.rig if hasattr(ns, 'rig') else ns
     sc = scene or bpy.context.scene
     pose.apply(rig, 'idle_stand')                   # retire l'action, pose de repos = Mila immobile a l'origine
@@ -152,7 +196,7 @@ def build_walk(ns, start, end, f0, f1, step=2, h_target=0.26, face_yaw_deg=18.0,
     rig_world = rig.matrix_world.copy()
     off = {s: (rest['foot_ik_ctrl_' + s].translation.x, rest['foot_ik_ctrl_' + s].translation.y) for s in 'LR'}
     foot_z = rest['foot_ik_ctrl_L'].translation.z
-    P = plan_walk(start, end, f0, f1, settle, h_target, first, face_yaw_deg)
+    P = plan_walk(start, end, f0, f1, settle, h_target, first, face_yaw_deg, already_walking, cadence)
     N, T, t = P['N'], P['T'], P['t']
     hidden = []
     for o in getattr(ns, 'geo_objs', []):           # evaluation du squelette + bottes pendant l'authoring (rapide)
@@ -204,7 +248,7 @@ def build_walk(ns, start, end, f0, f1, step=2, h_target=0.26, face_yaw_deg=18.0,
                 place(nm, loc=(0.0, -fw, 0.02 * fw / max(arm_swing, 1e-6)))
             # pieds : mondiaux, verrouilles pendant l'appui
             for s in 'LR':
-                x, y, zx, yw, pitch, planted = _foot_state(P, s, tt, off)
+                x, y, zx, yw, pitch, planted = _foot_state(P, s, tt, off, roll_deg=roll_deg)
                 zc = foot_z + zx
                 if not planted:
                     zc = max(zc, ANKLE_H * math.cos(pitch) + max(FOOT_FRONT * math.sin(max(pitch, 0)),
@@ -217,10 +261,11 @@ def build_walk(ns, start, end, f0, f1, step=2, h_target=0.26, face_yaw_deg=18.0,
             # regard : comptoir pendant la marche, camera a l'arrivee
             u = _smooth((tt - t_look) / 8.0)
             tgt = Vector(look_counter).lerp(Vector(look_camera), u)
-            lk = rest['look'].copy()
-            lk.translation = tgt
-            pose.set_bone_world(rig, 'look', lk)
-            rec[fr] = _record(rig, KEYED)
+            if key_look:
+                lk = rest['look'].copy()
+                lk.translation = tgt
+                pose.set_bone_world(rig, 'look', lk)
+            rec[fr] = _record(rig, [n for n in KEYED if key_look or n != 'look'])
     finally:
         pass
     _bake(rig, rec, frames)
@@ -229,7 +274,7 @@ def build_walk(ns, start, end, f0, f1, step=2, h_target=0.26, face_yaw_deg=18.0,
         o.hide_viewport = False
     sc.frame_start, sc.frame_end = f0, f1
     sc.frame_set(f0)
-    P2 = dict(N=N, h=round(P['h'], 3), T_frames=round(T, 2), L=round(P['L'], 3), frames=frames,
+    P2 = dict(N=N, h=round(P['h'], 3), T_frames=round(T, 2), cadence_spm=round(1440.0 / T, 1), L=round(P['L'], 3), frames=frames,
               yaw_walk_deg=round(math.degrees(P['yaw_w']), 1), speed_mps=round(P['h'] / (T / 24.0), 2),
               t_land=[round(x, 1) for x in t], foot_resid_mm=resid, first=first, plan=P)
     return P2
@@ -263,3 +308,14 @@ def _bake(rig, rec, frames):
                     for kp in fc.keyframe_points:
                         kp.interpolation = 'CONSTANT'
                     fc.update()
+
+
+def bake_to_file(path):
+    """Sauve le .blend anime du plan (copie ; objets de geo remis visibles) pour render_queue : ne jamais rejouer build_walk."""
+    import os
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    for o in bpy.data.objects:
+        if o.get('_walk_tmp_hidden'):
+            o.hide_viewport = False
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(path), copy=True, compress=False)
+    return path
