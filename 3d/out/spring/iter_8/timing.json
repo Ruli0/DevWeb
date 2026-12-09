@@ -1,0 +1,52 @@
+{
+ "scene": "cafe it.7 + cafe_lighting actuel, Mila anim_walk statique f=10, camera verticale improvisee, threads=3, 4 coeurs, sans contention",
+ "C_min_per_img_720x1280_16spp_half": 0.98,
+ "Ch_min_per_img_hero_1080x1920_24spp_full": 4.74,
+ "measures": [
+  {
+   "res": "360x640",
+   "spp": 6,
+   "hair": "off",
+   "volume": false,
+   "sec": 11.8,
+   "vmhwm_gb": 3.75,
+   "note": "via render_queue, 2 images dans 1 process, 23.7 s total incl. chargement blend; moyenne (pas de chauffe separee)"
+  },
+  {
+   "res": "720x1280",
+   "spp": 16,
+   "hair": "half",
+   "volume": false,
+   "sec": 58.6,
+   "vmhwm_gb": 5.56,
+   "note": "denoise OIDN, 2e image apres chauffe (1re 55.1 s)"
+  },
+  {
+   "res": "720x1280",
+   "spp": 16,
+   "hair": "half",
+   "volume": true,
+   "sec": 62.4,
+   "vmhwm_gb": 5.59,
+   "note": "cube volume_scatter densite 0.35 + lampe ponctuelle ; +6,5 %"
+  },
+  {
+   "res": "720x1280",
+   "spp": 16,
+   "hair": "full",
+   "volume": false,
+   "sec": 67.3,
+   "vmhwm_gb": 7.01,
+   "note": "1 image (changement LOD inclus)"
+  },
+  {
+   "res": "1080x1920",
+   "spp": 24,
+   "hair": "full",
+   "volume": false,
+   "sec": 284.2,
+   "vmhwm_gb": 7.99,
+   "note": "2e image apres chauffe (1re 293.3 s) ; camera 85 mm f/2"
+  }
+ ]
+}
