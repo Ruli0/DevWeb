@@ -171,8 +171,8 @@ def build_cafe(scene, assets_loader=None):
 
     wood = assets_loader.load_material("dark_wood")
     floor_m = assets_loader.load_material("plank_flooring_04")
-    plaster = _mat("CAFE_plaster", (0.50, 0.40, 0.32), 0.9)
-    plaster_d = _mat("CAFE_ceiling", (0.22, 0.17, 0.13), 0.95)
+    plaster = _mat("CAFE_plaster", (0.20, 0.14, 0.11), 0.9)
+    plaster_d = _mat("CAFE_ceiling", (0.09, 0.07, 0.06), 0.95)
     door_black = _mat("CAFE_door_dark", (0.02, 0.012, 0.007), 1.0)
     metal = _mat("CAFE_espresso", (0.55, 0.55, 0.55), 0.45, metal=1.0)
     win_em = _mat("CAFE_window_night", (0, 0, 0), emission=(0.04, 0.10, 0.40), strength=2.0)

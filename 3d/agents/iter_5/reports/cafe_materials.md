@@ -12,3 +12,10 @@
 ## Demandes
 - build_cafe.py : appeler `cafe_materials.replace_spring_fabrics(ns)` juste après `append_spring`, puis recompter `forbidden_assets = import_spring._forbidden_assets(ns.geo_objs)` (ns.forbidden_assets est figé à l'append).
 - Si poignets crème voulus : itération suivante, éclaircir le matériau jacket (poignets).
+
+# Correction it.5c (couleurs) - MESURÉ + VU
+- Cause : les images étaient des masques de rampes ; moyenne x structure laine changeait leur contraste. Fix : image générée = même moyenne ET même écart-type par canal que l'original (structure laine/cuir standardisée), désaturation 15 %. Puis `TINTS` : nœud Mix inséré avant la couleur des BSDF (relief conservé) : écharpe #6B4A33 (85 %), pull (matériau `jacket*`, NB : GEO-spring_jacket = corps rouge) #D4503C (45 %), poignets (matériau `pullover*`) #E8D8B8 (85 %), pantalon #5A5048 (80 %).
+- Rendus : `out/spring/iter_5c/{wide,face}.png` (2 lancements, 40 s / 63 s, VmHWM 4,3 / 5,9 Go), `forbidden_assets` = 0.
+- Mesuré sur wide.png (moyennes zones, avec éclairage actuel) : pull #913014 (rouge-corail), écharpe #663719 (marron chaud), pantalon #39261A (gris-brun, sombre à cause de la lumière), poignet droit #9C7A57 (crème dans l'ombre ; la zone poignet gauche est en ombre/mal cadrée : #433229 non fiable).
+- VU : pull corail lisible, écharpe marron, poignets crème, bottes cuir. Pantalon encore sombre (éclairage). Face : écharpe marron chaud OK.
+- Note : `build_spring.py` exécute main() à l'import (pas de garde `__main__`) : `build_cafe.py` plante en CLI ; j'ai lancé via un wrapper (scratchpad) qui stub ce module. Demande à l'architecte : ajouter `if __name__ == "__main__":`.
