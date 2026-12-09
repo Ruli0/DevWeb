@@ -25,30 +25,32 @@ def lin(c):
 
 
 LIGHT_DIR = Vector((-0.45, -0.55, 0.70)).normalized()       # corps : lumière monde fixe
-FACE_LIGHT_DIR = Vector((-0.20, -0.85, 0.40)).normalized()  # visage : plus frontale, ne coupe pas le visage en deux
+FACE_LIGHT_DIR = Vector((-0.15, -0.80, 0.55)).normalized()  # visage : frontale, ne coupe pas le visage en deux
+FACE_THR = -0.15                                            # seuil bas : ombre seulement sous menton/nez
+SHADOW_VIOLET = (0.28, 0.14, 0.42)                           # LINÉAIRE
 OUTLINE_COLOR = (0.165, 0.10, 0.18)                          # #2A1A2E, en sRGB (converti par outline_material)
-OUTLINE_PX = 1.5                                             # épaisseur visée à l'écran, en pixels
+OUTLINE_PX = 1.6                                             # épaisseur visée à l'écran, en pixels
 NO_OUTLINE_LABELS = {"eye", "teeth", "tongue", "mouth_in"}
 NO_OUTLINE_PREFIX = ("Lid_", "LidRim_", "Mouth_Slit", "Eye_", "Mouth_Cavity", "Teeth_", "Tongue")
-THIN_PREFIX = ("Head", "Hair", "Brow_", "Ear_", "Nose")     # contour plus fin sur la tête
+THIN_PREFIX = ("Brow_",)
 THIN_FACTOR = 0.6
 
 _STATE = {"objs": []}                                        # noms des objets contourés, pour le handler
 
 
 # ----------------------------------------------------------------------------- cel
-def cel(nt, color_socket, *, thr=0.10, soft=0.01, shadow_tint=(0.62, 0.52, 0.82), tint_amount=0.45,
-        shadow_mul=0.80, rim=0.22, rim_color=(0.80, 0.88, 1.0), light_dir=None):
-    """Construit dans `nt` (node_tree d'un matériau) un ombrage cel à 2 niveaux et renvoie le SOCKET de shader
-    à brancher sur Material Output > Surface.
+def cel(nt, color_socket, *, light_dir=None, thr=0.10, shadow_color=SHADOW_VIOLET, shadow_mix=0.35,
+        shadow_mul=0.70, soft=0.01, face=False, **_legacy):
+    """Ombrage cel à 2 niveaux dans `nt` ; renvoie le SOCKET shader à brancher sur Material Output > Surface.
 
-    color_socket : socket couleur de base, en LINÉAIRE (l'appelant construit son graphe : peau, tissu, ... ; pour une
-                   valeur hex utiliser toon.lin()). shadow_tint, rim_color et les couleurs de cel_material/outline_material
-                   sont, eux, donnés en sRGB et convertis ici.
-    thr          : seuil lumière/ombre sur N·L (0.10 = ombre sur les faces tournées à ~84° de la lumière).
-    shadow_tint  : couleur violette vers laquelle l'ombre est MÉLANGÉE (tint_amount) après assombrissement (shadow_mul).
-    rim          : intensité de la lumière de contour (0 = aucune). light_dir : direction monde (défaut LIGHT_DIR).
+    color_socket : couleur de base en LINÉAIRE (toon.lin(hex) pour une valeur hex).
+    Ombre = mix(base * shadow_mul, shadow_color, shadow_mix) ; shadow_color est LINÉAIRE (défaut SHADOW_VIOLET).
+    face=True    : FACE_LIGHT_DIR + seuil bas FACE_THR (croissant sous menton/nez seulement) ; thr explicite prime.
+    Pas de rim en it.3 (3e niveau supprimé). Les anciens kwargs (rim, shadow_tint...) sont ignorés.
     """
+    if face:
+        light_dir = light_dir if light_dir is not None else FACE_LIGHT_DIR
+        thr = FACE_THR if thr == 0.10 else thr
     ld = Vector(light_dir).normalized() if light_dir is not None else LIGHT_DIR
     N = nt.nodes
     geo = N.new("ShaderNodeNewGeometry")
@@ -63,16 +65,16 @@ def cel(nt, color_socket, *, thr=0.10, soft=0.01, shadow_tint=(0.62, 0.52, 0.82)
     step.inputs[2].default_value = thr + soft
     nt.links.new(dot.outputs["Value"], step.inputs[0])
 
-    dark = N.new("ShaderNodeMix")                            # ombre = couleur * mul, puis MIX vers le violet
+    dark = N.new("ShaderNodeMix")                            # base * mul
     dark.data_type = "RGBA"
     dark.blend_type = "MULTIPLY"
     dark.inputs[0].default_value = 1.0
     dark.inputs[7].default_value = (shadow_mul, shadow_mul, shadow_mul, 1)
     nt.links.new(color_socket, dark.inputs[6])
-    tint = N.new("ShaderNodeMix")
+    tint = N.new("ShaderNodeMix")                            # puis mix vers la constante violette (linéaire)
     tint.data_type = "RGBA"
-    tint.inputs[0].default_value = tint_amount
-    tint.inputs[7].default_value = (*lin(shadow_tint), 1)   # shadow_tint est donné en sRGB
+    tint.inputs[0].default_value = shadow_mix
+    tint.inputs[7].default_value = (*shadow_color[:3], 1)
     nt.links.new(dark.outputs[2], tint.inputs[6])
 
     lit = N.new("ShaderNodeMix")                             # 0 = ombre, 1 = lumière
@@ -80,29 +82,9 @@ def cel(nt, color_socket, *, thr=0.10, soft=0.01, shadow_tint=(0.62, 0.52, 0.82)
     nt.links.new(step.outputs[0], lit.inputs[0])
     nt.links.new(tint.outputs[2], lit.inputs[6])
     nt.links.new(color_socket, lit.inputs[7])
-    final = lit.outputs[2]
-
-    if rim > 0:                                              # lumière de contour : Fresnel seuillé, ajouté en mélange
-        fres = N.new("ShaderNodeLayerWeight")
-        fres.inputs["Blend"].default_value = 0.5
-        rm = N.new("ShaderNodeMapRange")
-        rm.interpolation_type = "SMOOTHSTEP"
-        rm.inputs[1].default_value = 0.60
-        rm.inputs[2].default_value = 0.66
-        nt.links.new(fres.outputs["Fresnel"], rm.inputs[0])
-        k = N.new("ShaderNodeMath")
-        k.operation = "MULTIPLY"
-        k.inputs[1].default_value = rim
-        nt.links.new(rm.outputs[0], k.inputs[0])
-        rmix = N.new("ShaderNodeMix")
-        rmix.data_type = "RGBA"
-        rmix.inputs[7].default_value = (*lin(rim_color), 1)
-        nt.links.new(k.outputs[0], rmix.inputs[0])
-        nt.links.new(final, rmix.inputs[6])
-        final = rmix.outputs[2]
 
     em = N.new("ShaderNodeEmission")
-    nt.links.new(final, em.inputs["Color"])
+    nt.links.new(lit.outputs[2], em.inputs["Color"])
     return em.outputs["Emission"]
 
 
@@ -175,6 +157,8 @@ def update_thickness(scene, px=None):
     px = px if px is not None else _STATE.get("px", OUTLINE_PX)
     res_x = scene.render.resolution_x * scene.render.resolution_percentage / 100.0
     focal_px = cam.data.lens / cam.data.sensor_width * res_x
+    px *= scene.render.resolution_y * scene.render.resolution_percentage / 100.0 / 360.0   # px donné pour 360 de haut
+    px = max(px, 1.0)
     for name in _STATE["objs"]:
         o = scene.objects.get(name) or bpy.data.objects.get(name)
         if o is None:
@@ -190,6 +174,7 @@ def update_thickness(scene, px=None):
 
 
 def _on_render(scene, *args):
+    _force_toon_settings(scene)
     update_thickness(scene)
 
 
@@ -209,5 +194,15 @@ def configure_cycles_for_toon(scene, samples=12):
     c.samples = samples
     c.use_adaptive_sampling = False
     c.use_denoising = False
+    scene.view_settings.view_transform = "Standard"
+    scene.view_settings.look = "None"
+    install_handlers(scene)                                  # render.configure_render est appelé APRÈS stage.setup et
+                                                             # réactive denoise+AgX : le handler les ré-impose au rendu
+
+
+def _force_toon_settings(scene):
+    c = scene.cycles
+    c.use_denoising = False
+    c.use_adaptive_sampling = False
     scene.view_settings.view_transform = "Standard"
     scene.view_settings.look = "None"

@@ -8,10 +8,13 @@ import bpy
 from mathutils import Vector
 from .common import bind_rigid, finish, deg, _to_obj
 
-LID_R = 0.0195
-LID_EDGE = 62.0       # bord de la paupière ouverte : angle polaire depuis le haut du globe (deg)
-LID_REST = 5.0        # paupière légèrement tombante au repos (deg)
+EYE_R_DEFAULT = 0.028  # globe (contrat it.3) ; la valeur réelle est lue sur Eye_* si présent
+LID_R = EYE_R_DEFAULT * 1.055   # recalculé dans apply()
+LID_EDGE = 62.0       # bord de la paupière sup. (angle polaire depuis le haut du globe, deg)
+LID_REST = 10.0       # regard mi-clos : bord à ~72 deg -> couvre ~25-30 % de l'iris (iris 53..127 deg)
 LID_CLOSED = 100.0    # fermeture complète (deg)
+LOW_EDGE = 123.0      # bord de la paupière inf. relevée (angle polaire depuis le haut)
+RIM_W = 2.2           # demi-largeur angulaire du trait de cils (deg)
 
 
 def _lm(ctx, key, default):
@@ -40,13 +43,25 @@ def _lid_mesh(name, center):
     return ob
 
 
+def _low_lid_mesh(name, center, r):
+    """Calotte du bas du globe (paupière inférieure relevée), statique, légèrement plus petite que Lid_*."""
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=16, radius=r)
+    zc = r * math.cos(deg(LOW_EDGE))
+    kill = [v for v in bm.verts if v.co.z > zc + 1e-6]
+    bmesh.ops.delete(bm, geom=kill, context="VERTS")
+    ob = _to_obj(name, bm)
+    ob.location = center
+    return ob
+
+
 def _rim_mesh(name, center):
     """Liseré foncé fin sur l'arête de la paupière (anneau de 2 rangées), animé comme Lid_*."""
     bm = bmesh.new()
     n = 24
-    r = LID_R + 0.0004
+    r = LID_R + 0.0005
     rows = []
-    for ang in (LID_EDGE - 1.2, LID_EDGE + 1.0):
+    for ang in (LID_EDGE - RIM_W, LID_EDGE + RIM_W * 0.4):
         a = deg(ang)
         rows.append([bm.verts.new((r * math.sin(a) * math.cos(2 * math.pi * i / n),
                                    r * math.sin(a) * math.sin(2 * math.pi * i / n), r * math.cos(a))) for i in range(n)])
@@ -70,8 +85,9 @@ def apply(ctx):
 
     # --- regard : tenu, un changement doux vers la gauche-bas, tenu, retour (boucle) ---
     # (t, yaw deg, pitch deg)
-    gaze = [(0.00, 0.0, 0.0), (0.45, 0.0, 0.0), (0.55, 3.5, 1.5), (0.68, 3.5, 1.5), (0.78, 0.0, 0.0), (1.00, 0.0, 0.0)]
+    gaze = [(0.00, 0.0, 0.0), (0.45, 0.0, 0.0), (0.55, 1.8, 1.0), (0.68, 1.8, 1.0), (0.78, 0.0, 0.0), (1.00, 0.0, 0.0)]
 
+    global LID_R
     eyes, lids, rims = {}, {}, {}
     for s, sx in (("L", 1), ("R", -1)):
         ctr = _lm(ctx, f"eye_{s}", (0.0375 * sx, -0.086, 1.69))
@@ -79,6 +95,11 @@ def apply(ctx):
         if e is None:
             continue
         c = _recentre(e, ctr)
+        try:
+            er = max(v.co.length for v in e.data.vertices)
+            LID_R = er * 1.055 if 0.01 < er < 0.06 else EYE_R_DEFAULT * 1.055
+        except Exception:
+            LID_R = EYE_R_DEFAULT * 1.055
         e.rotation_mode = "XYZ"
         eyes[s] = e
         lid = _lid_mesh(f"Lid_{s}", c)
@@ -86,6 +107,9 @@ def apply(ctx):
         finish(ctx, lid, "skin", subsurf=0)
         lid.rotation_mode = "XYZ"
         lids[s] = lid
+        low = _low_lid_mesh(f"Lid_Lo_{s}", c, LID_R * 0.997)
+        bind_rigid(ctx, low, "head")
+        finish(ctx, low, "skin", subsurf=0)
         rim = _rim_mesh(f"LidRim_{s}", c)
         bind_rigid(ctx, rim, "head")
         finish(ctx, rim, "hair", subsurf=0)
@@ -135,10 +159,14 @@ def apply(ctx):
         if c.length < 1e-4:   # ancien maillage non centré : on n'y touche pas (pas d'anim risquée)
             continue
         # (t, dz, rot y deg) ; rotation y positive = bord externe monte pour L ; signe miroir pour R
-        keys = [(0.00, 0.000, 0.0), (0.42, 0.000, 0.0), (0.55, 0.003, 4.0), (0.70, 0.002, 3.0),
+        # sourcils bas et relâchés, asymétriques (R plus bas/plat) : décalage de repos
+        rz, rr = (-0.0040, 3.0) if s == "L" else (-0.0058, 1.0)
+        keys = [(0.00, 0.000, 0.0), (0.42, 0.000, 0.0), (0.55, 0.002, 2.5), (0.70, 0.0015, 2.0),
                 (0.82, 0.0, 0.0), (1.00, 0.000, 0.0)]
         for t, dz, ry in keys:
             f = F(t)
+            ry += rr
+            dz += rz
             b.location = (c.x, c.y, c.z + dz)
             b.keyframe_insert("location", frame=f)
             b.rotation_euler = (0.0, deg(ry) * (-sx), 0.0)

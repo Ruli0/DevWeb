@@ -21,11 +21,11 @@ def animate(ctx):
             sign = 1 if s == "L" else -1
             swing = math.sin(q)                              # + = bras vers l'arrière
             fwd = max(0.0, -math.sin(q - 0.35))              # bras vers l'avant (retard) -> coude plus plié
-            key_rot(ctx, f"shoulder.{s}", f, x=deg(3) * math.sin(q + 0.6), z=sign * deg(0.8) * math.sin(2 * p))
-            key_rot(ctx, f"upperarm.{s}", f, x=deg(25) * swing, z=-sign * deg(8))
-            key_rot(ctx, f"forearm.{s}", f, x=-(deg(15) + deg(25) * fwd))
-            key_rot(ctx, f"hand.{s}", f, x=deg(8) * -math.sin(q - LAG - 0.5), z=sign * deg(2) * math.sin(q - LAG))
+            key_rot(ctx, f"shoulder.{s}", f, x=deg(2) * math.sin(q + 0.6), z=sign * deg(0.8) * math.sin(2 * p))
+            key_rot(ctx, f"upperarm.{s}", f, x=deg(22.5) * swing, z=-sign * deg(8))
+            key_rot(ctx, f"forearm.{s}", f, x=-(deg(18) + deg(22) * fwd))
+            key_rot(ctx, f"hand.{s}", f, x=deg(10) * -math.sin(q - LAG - 0.5) - deg(4), z=sign * deg(2) * math.sin(q - LAG))
         breath = math.sin(p * 2 + 0.8)  # respiration ~2 par cycle
-        key_rot(ctx, "neck", f, x=deg(0.8) * breath, y=-deg(4.5) * math.sin(p), z=deg(0.5) * math.sin(p - 0.5))
-        key_rot(ctx, "head", f, x=deg(1.5) * math.cos(2 * p) + deg(0.8) * math.sin(p + 0.9),
-                y=-deg(3.5) * math.sin(p), z=deg(0.8) * math.sin(p + 0.7))
+        key_rot(ctx, "neck", f, x=deg(0.8) * breath, y=-deg(4.5) * math.sin(p), z=deg(0.5) * math.sin(p - 0.5))  # inclinaison portée par head
+        key_rot(ctx, "head", f, x=-deg(2) + deg(1.2) * math.cos(2 * p) + deg(0.8) * math.sin(p + 0.9),
+                y=-deg(3.5) * math.sin(p), z=deg(4) + deg(0.6) * math.sin(p + 0.7))

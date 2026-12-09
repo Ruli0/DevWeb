@@ -5,6 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "pipeline"))
 import bpy  # noqa: E402
 import render as R  # noqa: E402
+from . import toon  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
 
@@ -46,9 +47,9 @@ def _face_camera(sc, rig):
             c.use_x, c.use_y, c.use_z = axes
             c.use_offset = True
             c.target_space = c.owner_space = "WORLD"
-    cd.dof.use_dof = True
+    cd.dof.use_dof = False                      # cel : pas de flou (toon.py)
     cd.dof.focus_object = tgt
-    cd.dof.aperture_fstop = 4.5
+    cd.dof.aperture_fstop = 16
     return cam
 
 
@@ -68,9 +69,6 @@ def setup(ctx):
         ctx.cameras[name] = c
     ctx.cameras["face"] = _face_camera(sc, ctx.rig)
     sc.camera = ctx.cameras["full"]
-    # color management
-    sc.view_settings.view_transform = "AgX"
-    try:
-        sc.view_settings.look = "AgX - Medium High Contrast"
-    except Exception:
-        pass
+    # cel : vue Standard, pas de denoise, contours ; APRÈS les matériaux (déjà faits avant stage dans le pipeline)
+    toon.configure_cycles_for_toon(sc)
+    toon.apply_outlines(ctx)
