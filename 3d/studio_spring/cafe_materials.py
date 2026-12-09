@@ -119,7 +119,7 @@ TINTS = {
     # NB : GEO-spring_jacket = le corps rouge du pull ; GEO-spring_pullover = les poignets crème
     "MAT_spring.jacket": ("#D4503C", 0.45), "MAT_spring.jacket_hair_ends": ("#D4503C", 0.45),
     "MAT_spring.jacket_hair_fluff": ("#D4503C", 0.45),
-    "MAT_spring.pants": ("#5A5048", 0.8),
+    "MAT_spring.pants": ("#8C7762", 0.8),
     "MAT_spring.pullover": ("#E8D8B8", 0.85), "MAT_spring.pullover_hair": ("#E8D8B8", 0.85),
 }
 

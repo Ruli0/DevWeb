@@ -16,7 +16,8 @@ WARM_KEY = (1.0, 0.66, 0.36)     # ~3000 K
 BLUE = (0.30, 0.45, 1.0)         # bleu nuit froid
 HDRI = "pond_bridge_night"
 HDRI_TINT = (0.6, 0.8, 1.0)
-GAZE_BIAS = Vector((0.35, 0.0, 0.0))   # compense le regard qui part vers -X (mesuré)
+import os
+GAZE_BIAS = Vector((float(os.environ.get("GAZE_X", "0.0")), 0.0, 0.0))   # compense le regard qui part vers -X (mesuré)
 HAIR_LOD = {"wide": "half", "face": "full", "cup": "half"}
 
 
@@ -180,8 +181,8 @@ def setup(scene, cafe, mila_bounds):
     off = Vector((-0.10, -1.0, 0.03)).normalized() * d
     face = _camera(scene, "Cam_face", head + off, head, 85, 2.8)
     tc = _anchor(cafe, "table_cup", (-1.9, 1.2, 0.78))
-    cup_loc = _anchor(cafe, "camera_cup", tuple(tc + Vector((0.35, -0.85, 0.16))))
-    cup = _camera(scene, "Cam_cup", cup_loc, tc, 85, 4.0)
+    cup_loc = _anchor(cafe, "camera_cup", tuple(tc + Vector((0.55, -1.15, 0.30))))
+    cup = _camera(scene, "Cam_cup", cup_loc, tc + Vector((0.0, 0.0, 0.07)), 85, 4.0)
     scene.camera = wide
     return {"wide": wide, "face": face, "cup": cup}
 

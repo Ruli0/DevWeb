@@ -174,7 +174,8 @@ def build_cafe(scene, assets_loader=None):
     plaster = _mat("CAFE_plaster", (0.20, 0.14, 0.11), 0.9)
     plaster_d = _mat("CAFE_ceiling", (0.09, 0.07, 0.06), 0.95)
     door_black = _mat("CAFE_door_dark", (0.02, 0.012, 0.007), 1.0)
-    metal = _mat("CAFE_espresso", (0.55, 0.55, 0.55), 0.45, metal=1.0)
+    metal = _mat("CAFE_espresso", (0.07, 0.06, 0.055), 0.32, metal=0.55)
+    copper = _mat("CAFE_copper", (0.55, 0.28, 0.12), 0.3, metal=1.0)
     win_em = _mat("CAFE_window_night", (0, 0, 0), emission=(0.04, 0.10, 0.40), strength=2.0)
 
     # --- salle : sol, plafond, murs (mur avant absent)
@@ -213,6 +214,8 @@ def build_cafe(scene, assets_loader=None):
     # espresso : boite + 2 cylindres (groupes)
     ex, ey = 2.25, 2.7
     add(_box("Espresso_body", (ex - 0.225, ey - 0.275, COUNTER_TOP), (ex + 0.225, ey + 0.275, COUNTER_TOP + 0.45), metal, root))
+    add(_cyl("Espresso_boiler", (ex, ey, COUNTER_TOP + 0.45), 0.14, 0.10, copper, root, axis='Z', seg=24))
+    add(_box("Espresso_tray", (ex - 0.26, ey - 0.25, COUNTER_TOP), (ex - 0.14, ey + 0.25, COUNTER_TOP + 0.03), copper, root))
     for i, dy in enumerate((-0.12, 0.12), 1):
         add(_cyl("Espresso_group_%d" % i, (ex - 0.225 - 0.04, ey + dy, COUNTER_TOP + 0.20), 0.035, 0.08, metal, root, axis='X', seg=16))
 
