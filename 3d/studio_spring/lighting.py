@@ -75,9 +75,9 @@ def setup(scene, bounds):
     # Lumières (distances relatives à la hauteur ; Spring h=1,37)
     head = Vector((c.x, c.y, mn.z + h * 0.86))
     s = h
-    _area(scene, "Key", c + Vector((-1.1, -1.3, 0.55)) * s, head, 260 * s * s, 0.9 * s, KEY_COLOR)
-    _area(scene, "Fill", c + Vector((1.5, -1.6, 0.1)) * s, c, 22 * s * s, 1.6 * s, FILL_COLOR)
-    _area(scene, "Rim", c + Vector((0.9, 1.4, 0.9)) * s, head, 220 * s * s, 0.6 * s, RIM_COLOR)
+    _area(scene, "Key", c + Vector((-1.5, -1.0, 0.5)) * s, head, 120 * s * s, 0.9 * s, KEY_COLOR)
+    _area(scene, "Fill", c + Vector((1.5, -1.6, 0.1)) * s, c, 5 * s * s, 1.6 * s, FILL_COLOR)
+    _area(scene, "Rim", c + Vector((0.9, 1.4, 0.9)) * s, head, 170 * s * s, 0.6 * s, RIM_COLOR)
 
     # Caméras
     fov_v = lambda lens: 2 * math.atan(36 / aspect / 2 / lens)
