@@ -78,7 +78,7 @@ def _pick_N(L, f0, f1, settle, h_target, already_walking, cadence):
         pen = 0.0
         pen += max(0.0, 0.26 - h) * 100 + max(0.0, h - 0.30) * 100
         pen += max(0.0, 100 - cad) / 10 + max(0.0, cad - 125) / 10
-        pen += max(0.0, spd - 0.65) * 20
+        pen += max(0.0, spd - 0.65) * 60
         pen += abs(h - h_target) * 3 + abs(cad - cadence) / 400
         if pen < bscore:
             best, bscore = N, pen
@@ -274,7 +274,8 @@ def build_walk(ns, start, end, f0, f1, step=2, h_target=0.28, face_yaw_deg=18.0,
         o.hide_viewport = False
     sc.frame_start, sc.frame_end = f0, f1
     sc.frame_set(f0)
-    P2 = dict(N=N, h=round(P['h'], 3), T_frames=round(T, 2), cadence_spm=round(1440.0 / T, 1), L=round(P['L'], 3), frames=frames,
+    P2 = dict(N=N, h=round(P['h'], 3), T_frames=round(T, 2), cadence_spm=round(1440.0 / T, 1),
+              ok=bool(0.26 - 1e-3 <= P['h'] <= 0.30 + 1e-3 and 100 <= 1440.0 / T <= 125 and P['h'] / (T / 24.0) <= 0.65 + 1e-3), L=round(P['L'], 3), frames=frames,
               yaw_walk_deg=round(math.degrees(P['yaw_w']), 1), speed_mps=round(P['h'] / (T / 24.0), 2),
               t_land=[round(x, 1) for x in t], foot_resid_mm=resid, first=first, plan=P)
     return P2
@@ -308,6 +309,19 @@ def _bake(rig, rec, frames):
                     for kp in fc.keyframe_points:
                         kp.interpolation = 'CONSTANT'
                     fc.update()
+
+
+def max_distance(f0, f1, settle=10, already_walking=False):
+    """Distance max (m) parcourable dans f0..f1 en respectant vitesse <= 0,65 m/s, pas <= 0,30 et cadence >= 100 pas/min (indicatif)."""
+    t = (f1 - f0 - settle)
+    best = 0.0
+    for N in range(3, 60):
+        T = t / N
+        if not (1440.0 / 125 <= T <= 1440.0 / 100):
+            continue
+        S = sum(_increments(N, already_walking)) + (0.5 if already_walking else 0.0)
+        best = max(best, min(0.30, 0.65 * T / 24.0) * S)
+    return round(best, 2)
 
 
 def bake_to_file(path):

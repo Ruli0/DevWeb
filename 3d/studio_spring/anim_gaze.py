@@ -170,6 +170,11 @@ def _key_blinks(rig, starts, f0, f1):
 
 
 # ---------------------------------------------------------------- principal
+def _box(vals, r):
+    n = len(vals)
+    return [sum(vals[min(max(i + k, 0), n - 1)] for k in range(-r, r + 1)) / (2 * r + 1) for i in range(n)]
+
+
 def _lowpass2(vals, alpha):
     out, a, b = [], vals[0], vals[0]
     for v in vals:
@@ -238,8 +243,8 @@ def build_gaze(ns, f0, f1, targets, blink=True, saccades=True, head_follow=0.5, 
         h_yaw.append(max(-HEAD_YAW_MAX, min(HEAD_YAW_MAX, head_follow * dyaw)))
         h_pit.append(max(-HEAD_PITCH_MAX, min(HEAD_PITCH_MAX, head_follow * dpit)))
     alpha = 1.0 - math.exp(-(1.0 / 12.0) / head_tau_s)
-    h_yaw = _lowpass2(h_yaw, alpha)
-    h_pit = _lowpass2(h_pit, alpha)
+    h_yaw = _lowpass2(_box(_box(h_yaw, 3), 3), alpha)
+    h_pit = _lowpass2(_box(_box(h_pit, 3), 3), alpha)
     # ---- 4) cles (avec correction en boucle fermee : direction reelle de la pupille mesuree sur le maillage de l'oeil)
     eye_err = []
     for i, fr in enumerate(frames):
@@ -266,7 +271,9 @@ def build_gaze(ns, f0, f1, targets, blink=True, saccades=True, head_follow=0.5, 
                 a_pit -= (pp - w_pit)
             if calibrate:
                 py, pp = _pupil_angles(s_)
-                eye_err.append((fr, s_, round(abs(_wrap(py - (_yaw(want)))), 2), round(abs(pp - _pitch(want)), 2)))
+                # (frame, oeil, ecart pupille->visee voulue (saccade incluse), ecart pupille->cible nominale) en deg
+                eye_err.append((fr, s_, round(math.hypot(_wrap(py - w_yaw), pp - w_pit), 2),
+                                round(math.hypot(_wrap(py - _yaw(want)), pp - _pitch(want)), 2)))
         for b in LOOK_BONES:
             _key_loc(rig, b, fr)
     _constant(rig, LOOK_BONES)
