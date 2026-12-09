@@ -161,9 +161,9 @@ def build(ctx):
             if z <= 1.23:
                 t = _smooth01((z - 1.07) / 0.16)
                 return {f"forearm.{s}": 1 - t, f"upperarm.{s}": t}
-            if z <= 1.34:
+            if z <= 1.27:
                 return {f"upperarm.{s}": 1.0}
-            t = _smooth01((z - 1.34) / 0.12) * 0.5
+            t = _smooth01((z - 1.27) / 0.16) * 0.7
             return {f"upperarm.{s}": 1 - t, f"shoulder.{s}": t}
         bind_weights(ctx, o, sleeve_w)
         finish(ctx, o, "cloth", subsurf=0)
