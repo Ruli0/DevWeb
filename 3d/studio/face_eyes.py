@@ -14,7 +14,8 @@ LID_EDGE = 62.0       # bord de la paupière sup. (angle polaire depuis le haut 
 LID_REST = 10.0       # regard mi-clos : bord à ~72 deg -> couvre ~25-30 % de l'iris (iris 53..127 deg)
 LID_CLOSED = 100.0    # fermeture complète (deg)
 LOW_EDGE = 123.0      # bord de la paupière inf. relevée (angle polaire depuis le haut)
-RIM_W = 4.0           # demi-largeur angulaire du trait de cils (deg)
+EYE_SCALE = 1.22
+RIM_W = 6.0           # demi-largeur angulaire du trait de cils (deg)
 
 
 def _lm(ctx, key, default):
@@ -95,6 +96,12 @@ def apply(ctx):
         if e is None:
             continue
         c = _recentre(e, ctr)
+        if not e.get("_big"):   # grands yeux : globe x1.22 (une seule fois), un peu avancé
+            for v in e.data.vertices:
+                v.co *= EYE_SCALE
+            e["_big"] = 1
+            c = c + Vector((0, -0.0025, 0.0004))
+            e.location = c
         try:
             er = max(v.co.length for v in e.data.vertices)
             LID_R = er * 1.055 if 0.01 < er < 0.06 else EYE_R_DEFAULT * 1.055
@@ -160,7 +167,7 @@ def apply(ctx):
             continue
         # (t, dz, rot y deg) ; rotation y positive = bord externe monte pour L ; signe miroir pour R
         # sourcils bas et relâchés, asymétriques (R plus bas/plat) : décalage de repos
-        rz, rr = (-0.0040, 3.0) if s == "L" else (-0.0058, 1.0)
+        rz, rr = (0.0008, 5.0) if s == "L" else (-0.0004, 2.0)
         keys = [(0.00, 0.000, 0.0), (0.42, 0.000, 0.0), (0.55, 0.002, 2.5), (0.70, 0.0015, 2.0),
                 (0.82, 0.0, 0.0), (1.00, 0.000, 0.0)]
         for t, dz, ry in keys:

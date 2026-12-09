@@ -82,7 +82,7 @@ def apply(ctx):
     _JAW_W = getattr(ctx, "jaw_weight", None)
     head = bpy.data.objects["Head"]
     pivot = _lm(ctx, "jaw_pivot")
-    angle = _lm(ctx, "jaw_max_angle")
+    angle = _lm(ctx, "jaw_max_angle") * 1.15  # it.3b : mesure 9.5 mm levre inf. -> ~11 mm
     cL, cR = _lm(ctx, "mouth_corner_L"), _lm(ctx, "mouth_corner_R")
     half = max(abs(cL.x), 0.02)
 

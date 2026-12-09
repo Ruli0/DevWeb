@@ -138,7 +138,7 @@ def build(ctx):
     finish(ctx, o, "cloth", subsurf=0)
 
     # col olive épais (loft 3 anneaux) : cache la base du cou
-    SC = [(1.452, 0, 0.003, 0.074, 0.070), (1.50, 0, 0.003, 0.082, 0.078), (1.548, 0, 0.0, 0.070, 0.066)]
+    SC = [(1.452, 0, 0.003, 0.074, 0.070), (1.50, 0, 0.003, 0.088, 0.082), (1.548, 0, 0.0, 0.074, 0.070)]
     o = tube("Scarf", capped(SC, 3))
     skin(ctx, o, hat_weights([(1.45, "chest"), (1.52, "neck")]), "neck")
     finish(ctx, o, "cloth_scarf", subsurf=0)
