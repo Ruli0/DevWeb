@@ -39,6 +39,8 @@ def main():
     ap.add_argument("--samples", type=int, default=24)
     ap.add_argument("--res", default="640x360")
     ap.add_argument("--step", type=int, default=4, help="1 image de clip toutes les N frames")
+    ap.add_argument("--stills", action="store_true", help="rendu rapide : 3 images fixes seulement (~30 s), pas de clips")
+    ap.add_argument("--frame", type=int, default=12, help="frame des images fixes")
     ap.add_argument("--save-blend", action="store_true")
     a = ap.parse_args()
 
@@ -96,14 +98,14 @@ def render_all(ctx, a, out, report):
     R.configure_render(sc, dict(R.PRESETS["draft"], samples=a.samples), (w, h), ctx.fps)
     sc.cycles.use_adaptive_sampling = False
     t0 = time.time()
-    mid = 12
+    mid = a.frame
     for name, cam in ctx.cameras.items():
         sc.camera = cam
         sc.frame_set(mid)
         sc.render.resolution_x, sc.render.resolution_y = (h, h) if name == "face" else (w, h)
         sc.render.filepath = str(out / f"{name}.png")
         bpy.ops.render.render(write_still=True)
-    for name in ("full", "face"):
+    for name in (() if a.stills else ("full", "face")):
         d = out / f"clip_{name}"
         d.mkdir(exist_ok=True)
         sc.camera = ctx.cameras[name]
@@ -114,7 +116,8 @@ def render_all(ctx, a, out, report):
             bpy.ops.render.render(write_still=True)
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "8", "-i", str(d / "f_%03d.png"),
                         "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", str(out / f"clip_{name}.mp4")], check=True)
-    make_sheet(out)
+    if not a.stills:
+        make_sheet(out)
     report["render_seconds"] = round(time.time() - t0)
 
 
