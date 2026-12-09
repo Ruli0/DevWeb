@@ -7,7 +7,7 @@ import math
 import bpy
 from mathutils import Vector
 
-SKIN = (0.584, 0.258, 0.133)     # #C98B66 en linéaire approx
+SKIN = (0.52, 0.225, 0.115)     # #C98B66 en linéaire approx
 HAIR = (0.069, 0.023, 0.013)     # #4A2A1E
 IRIS = (0.254, 0.102, 0.024)     # #8A5A2B
 COLORS = {"skin": SKIN + (1,), "eye": (0.9, 0.9, 0.9, 1), "hair": HAIR + (1,),
@@ -138,7 +138,15 @@ def _eye(name):
     m, nt, b = _new(name)
     texco = _n(nt, "ShaderNodeTexCoord", -1600, 0)
     sep = _n(nt, "ShaderNodeSeparateXYZ", -1400, 0)
-    _lnk(nt, texco, "Object", sep, "Vector")
+    # coordonnées Generated (bbox du globe -> [0,1]) : indépendantes de l'échelle/parent (Object coords étaient
+    # faux dans la scène complète : d > 12 mm partout -> oeil tout blanc). Recentré puis * diamètre = mètres locaux.
+    gc = _n(nt, "ShaderNodeVectorMath", -1550, 0, operation='SUBTRACT')
+    gc.inputs[1].default_value = (0.5, 0.5, 0.5)
+    _lnk(nt, texco, "Generated", gc, 0)
+    gs = _n(nt, "ShaderNodeVectorMath", -1480, 0, operation='SCALE')
+    gs.inputs["Scale"].default_value = 0.036
+    _lnk(nt, gc, 0, gs, 0)
+    _lnk(nt, gs, 0, sep, "Vector")
     sx = _n(nt, "ShaderNodeMath", -1200, 100, operation='MULTIPLY')
     _lnk(nt, sep, "X", sx, 0); _lnk(nt, sep, "X", sx, 1)
     sz = _n(nt, "ShaderNodeMath", -1200, -100, operation='MULTIPLY')
@@ -162,8 +170,8 @@ def _eye(name):
     cr.color_ramp.interpolation = 'LINEAR'
     # (rayon en m, couleur linéaire) ; iris r 0.0085, pupille r 0.0036, limbe sombre fin
     stops = [(0.0000, (0.002, 0.002, 0.002)), (0.0034, (0.002, 0.002, 0.002)),
-             (0.0042, (0.075, 0.028, 0.008)), (0.0060, (0.25, 0.10, 0.025)),
-             (0.0076, (0.20, 0.08, 0.02)), (0.0084, (0.035, 0.014, 0.006)),
+             (0.0042, (0.075, 0.028, 0.008)), (0.0060, (0.20, 0.08, 0.02)),
+             (0.0076, (0.16, 0.062, 0.016)), (0.0084, (0.035, 0.014, 0.006)),
              (0.0092, (0.05, 0.03, 0.025)), (0.0102, (0.78, 0.74, 0.66)),
              (0.0120, (0.78, 0.74, 0.66))]
     el = cr.color_ramp.elements
@@ -176,24 +184,44 @@ def _eye(name):
         e.color = c + (1,)
     _lnk(nt, mr, "Result", cr, "Fac")
     _lnk(nt, cr, "Color", b, "Base Color")
-    _set(b, "Roughness", 0.18)       # grosses softbox du studio : une cornée trop miroir lave tout l'oeil en blanc
-    _set(b, ("Specular IOR Level", "Specular"), 0.22)
+    # Les grosses softbox du studio saturent toute la calotte si la cornée est miroir (oeil = disque blanc) :
+    # cornée mate-satinée + reflet peint (catchlight) piloté plus bas.
+    _set(b, "Roughness", 0.45)
+    _set(b, ("Specular IOR Level", "Specular"), 0.0)
     _set(b, ("Coat Weight", "Clearcoat"), 0.0)
     _set(b, ("Subsurface Weight", "Subsurface"), 0.0)
+    # catchlight peint : petit disque (haut-gauche de l'iris, vu de face = x<0 ... z>0), émission douce
+    cx = _n(nt, "ShaderNodeMath", -500, -250, operation='SUBTRACT'); cx.inputs[1].default_value = 0.0045
+    _lnk(nt, sep, "X", cx, 0)
+    cz = _n(nt, "ShaderNodeMath", -500, -400, operation='SUBTRACT'); cz.inputs[1].default_value = 0.0050
+    _lnk(nt, sep, "Z", cz, 0)
+    cx2 = _n(nt, "ShaderNodeMath", -350, -250, operation='MULTIPLY'); _lnk(nt, cx, 0, cx2, 0); _lnk(nt, cx, 0, cx2, 1)
+    cz2 = _n(nt, "ShaderNodeMath", -350, -400, operation='MULTIPLY'); _lnk(nt, cz, 0, cz2, 0); _lnk(nt, cz, 0, cz2, 1)
+    cs = _n(nt, "ShaderNodeMath", -200, -300, operation='ADD'); _lnk(nt, cx2, 0, cs, 0); _lnk(nt, cz2, 0, cs, 1)
+    cm = _n(nt, "ShaderNodeMapRange", -50, -300, clamp=True)
+    cm.inputs["From Min"].default_value = 0.0000012     # r ~ 1.1 mm plein
+    cm.inputs["From Max"].default_value = 0.0000030     # r ~ 1.7 mm fondu
+    cm.inputs["To Min"].default_value = 1.0; cm.inputs["To Max"].default_value = 0.0
+    _lnk(nt, cs, 0, cm, "Value")
+    fr = _n(nt, "ShaderNodeMath", -50, -450, operation='LESS_THAN')    # face avant seulement
+    _lnk(nt, sep, "Y", fr, 0); fr.inputs[1].default_value = 0.0
+    ch = _n(nt, "ShaderNodeMath", 100, -350, operation='MULTIPLY'); _lnk(nt, cm, 0, ch, 0); _lnk(nt, fr, 0, ch, 1)
+    _lnk(nt, ch, 0, b, "Emission Strength")
+    b.inputs["Emission Color"].default_value = (1, 1, 1, 1)
     return m
 
 
-def _lid(name, zedge):
+def _lid(name, zheight):
     """Paupière : peau, liseré foncé sur l'arête (z objet bas de la calotte = arête)."""
     m = _skin(name)
     nt = m.node_tree
     b = nt.nodes.get("Principled BSDF")
     texco = _n(nt, "ShaderNodeTexCoord", -1400, 500)
     sep = _n(nt, "ShaderNodeSeparateXYZ", -1200, 500)
-    _lnk(nt, texco, "Object", sep, "Vector")
+    _lnk(nt, texco, "Generated", sep, "Vector")   # Generated : robuste à l'échelle/parent
     mr = _n(nt, "ShaderNodeMapRange", -1000, 500, clamp=True)
-    mr.inputs["From Min"].default_value = zedge
-    mr.inputs["From Max"].default_value = zedge + 0.0016
+    mr.inputs["From Min"].default_value = 0.0
+    mr.inputs["From Max"].default_value = 0.0016 / max(zheight, 1e-5)
     mr.inputs["To Min"].default_value = 1.0     # sur l'arête : 1
     mr.inputs["To Max"].default_value = 0.0
     _lnk(nt, sep, "Z", mr, "Value")
@@ -248,7 +276,7 @@ def _lips(name, base_blush, mouth, bbox_min, bbox_size):
     _lnk(nt, geo, 0, mx, 0); _lnk(nt, at, "Fac", mx, 1)
     lip = _n(nt, "ShaderNodeMix", -250, 300, data_type='RGBA')
     nt.links.new(src, lip.inputs[6])
-    lip.inputs[7].default_value = (0.456, 0.095, 0.070, 1)    # #B4574A linéaire
+    lip.inputs[7].default_value = (0.40, 0.055, 0.040, 1)    # #B4574A linéaire
     lip.inputs[0].default_value = 0.0
     nt.links.new(mx.outputs[0], lip.inputs[0])
     nt.links.new(lip.outputs[2], b.inputs["Base Color"])
@@ -330,8 +358,8 @@ def apply(ctx):
                 mat = mats["skin"]
         if k == "skin" and o.name.startswith("Lid_"):
             try:
-                zmin = min(v.co.z for v in o.data.vertices)
-                mat = _lid("skin_lid", zmin)
+                zs = [v.co.z for v in o.data.vertices]
+                mat = _lid("skin_lid", max(zs) - min(zs))
             except Exception as ex:
                 print("[materials_skin] lid fallback", ex)
         o.data.materials.clear()

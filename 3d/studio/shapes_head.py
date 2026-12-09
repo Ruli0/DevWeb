@@ -101,7 +101,7 @@ def _sculpt(x, y, z):
     dy += 0.0020 * _g(ax, z - 1.606, 0.007, 0.007)
     dy -= 0.0085 * _g(ax, z - 1.5945, 0.026, 0.0062)
     dy -= 0.0095 * _g(ax, z - 1.5765, 0.024, 0.0068)
-    dy += 0.0160 * _g(ax, z - 1.5855, 0.031, 0.0017, 3.0)
+    dy += 0.0105 * _g(ax, z - 1.5855, 0.031, 0.0017, 3.0)
     dy += 0.0050 * _g(ax - 0.029, z - 1.585, 0.0050, 0.006)
     dy += 0.0030 * _g(ax, z - 1.5625, 0.016, 0.0055)
     # menton
@@ -268,9 +268,9 @@ def build(ctx):
     mb = bmesh.new()
     bmesh.ops.create_uvsphere(mb, u_segments=24, v_segments=8, radius=1.0)
     for v in mb.verts:
-        v.co = Vector((v.co.x * 0.029, v.co.y * 0.004, v.co.z * 0.0016 * (1 - 0.6 * abs(v.co.x))))
+        v.co = Vector((v.co.x * 0.029, v.co.y * 0.004, v.co.z * 0.0020 * (1 - 0.6 * abs(v.co.x))))
     mo = _to_obj("Mouth_Slit", mb)
-    mo.location = Vector((0, mc.y + 0.0045, 1.5855))
+    mo.location = Vector((0, -0.1015, 1.5855))
     bind_rigid(ctx, mo, "head")
     finish(ctx, mo, "tongue", subsurf=0)
 

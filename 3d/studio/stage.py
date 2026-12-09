@@ -34,7 +34,7 @@ def _face_camera(sc, rig):
     cam = bpy.data.objects.new("face", cd)
     sc.collection.objects.link(cam)
     hz = 1.55                                   # queue/tête du bone head au repos
-    cam.location = (0, -0.78, 1.685 - hz)       # offset relatif au bone
+    cam.location = (0, -0.85, 1.675 - hz)       # offset relatif au bone
     cam.rotation_euler = (math.pi / 2, 0, 0)
     tgt = bpy.data.objects.new("Face_focus", None)
     sc.collection.objects.link(tgt)
