@@ -1,366 +1,345 @@
-"""RENDU 1 : matériaux peau / oeil / cheveux / dents / langue. Propriétaire unique de ce fichier.
-apply(ctx) assigne un matériau à chaque objet de ctx.meshes dont obj['mat'] ∈ {skin, eye, hair, teeth, tongue}.
-Peau : Principled + SSS (Burley si dispo), teinte variable, rougeur joues/nez/oreilles (Head), micro-bump doux, huile T-zone.
-Oeil : coordonnées d'objet centrées, pôle avant = -Y, iris radial, pupille, limbe, cornée (coat) brillante.
-Cheveux : Principled doux (pas d'anisotropie) avec variation par mèche (Object Info random)."""
-import math
+"""RENDU 1 (itération 3, « Mila anime ») : peau / cheveux / yeux / dents / langue / intérieur de bouche, en CEL.
+Propriétaire unique de ce fichier. apply(ctx) assigne un matériau à chaque objet de ctx.meshes dont obj['mat'] ∈
+{skin, eye, hair, teeth, tongue, mouth_in}.
+
+  * Tout est Emission (aucun spéculaire). Peau/cheveux/dents passent par `toon.cel` (2 niveaux, ombre rose-violet) ;
+    la tête et le cou utilisent `toon.FACE_LIGHT_DIR` (lumière frontale : pas de terminateur au milieu du visage).
+  * Yeux plats anime : sclère, iris 2 tons + anneau limbique, pupille, 2 catchlights. Les rayons sont des FRACTIONS du
+    globe (coordonnées Generated normalisées) : iris 0.017/0.028, pupille 0.0075/0.028 quel que soit le rayon réel.
+  * Langue = aplat rose, mouth_in = aplat bordeaux. `Mouth_Slit` (ancienne fente) est lu comme mouth_in.
+  * Fallback visible si toon.py est indisponible : `[TOON-FALLBACK] materials_skin` (émission plate, sans ombre).
+Couleurs : tout est donné en hex sRGB et converti en LINÉAIRE par _lin() avant d'entrer dans un socket."""
+import inspect
 import bpy
 from mathutils import Vector
 
-SKIN = (0.52, 0.225, 0.115)     # #C98B66 en linéaire approx
-HAIR = (0.069, 0.023, 0.013)     # #4A2A1E
-IRIS = (0.254, 0.102, 0.024)     # #8A5A2B
-COLORS = {"skin": SKIN + (1,), "eye": (0.9, 0.9, 0.9, 1), "hair": HAIR + (1,),
-          "teeth": (0.85, 0.80, 0.70, 1), "tongue": (0.55, 0.18, 0.18, 1)}
+try:
+    from . import toon
+except Exception as _ex:  # pragma: no cover
+    toon = None
+    print("[TOON-FALLBACK] materials_skin", _ex)
 
 
-def _set(node, names, value):
-    """Affecte la première entrée existante parmi `names` (noms variables selon versions)."""
-    if isinstance(names, str):
-        names = (names,)
-    for n in names:
-        if n in node.inputs:
-            try:
-                node.inputs[n].default_value = value
-            except Exception:
-                pass
-            return True
-    return False
+def _lin(h):
+    """'#RRGGBB' ou tuple sRGB 0-1 -> tuple linéaire."""
+    if isinstance(h, str):
+        h = h.lstrip("#")
+        h = tuple(int(h[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
+    f = lambda v: v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
+    return tuple(f(v) for v in h[:3])
+
+
+# palette sRGB
+C_SKIN = "#F2C4A8"
+C_BLUSH = "#EE9A92"
+C_LIP = "#D2766E"
+C_HAIR = "#6B4228"
+C_HAIR_LOCK = "#4A2A1A"        # ombre de mèche (2e valeur des cheveux)
+C_BROW = "#4A2D1E"
+C_LASH = "#2A1A2E"
+C_SCLERA = "#F7F1EF"
+C_SCLERA_SH = "#E2CCD6"        # ombre portée de la paupière sur la sclère
+C_IRIS_TOP = "#6A3A1C"
+C_IRIS_BOT = "#C98A45"
+C_LIMB = "#3A2012"
+C_PUPIL = "#150A0E"
+C_TEETH = "#F8F4EE"
+C_TONGUE = "#D9707A"
+C_MOUTH = "#4A1820"
+
+# réglages cel (sRGB pour les teintes d'ombre)
+SKIN_SHADOW = dict(shadow_tint=(0.82, 0.55, 0.68), tint_amount=0.72, shadow_mul=0.88)
+HAIR_SHADOW = dict(shadow_tint=(0.36, 0.22, 0.48), tint_amount=0.45, shadow_mul=0.70)
+TEETH_SHADOW = dict(shadow_tint=(0.70, 0.60, 0.86), tint_amount=0.55, shadow_mul=0.85)
+FACE_THR = -0.05                # seuil bas : ombre = croissant sous menton/nez seulement
+
+HEAD_SKIN = ("Head", "Ear_", "Lid_", "Body_Neck")
+
+
+def _n(nt, typ, **kw):
+    n = nt.nodes.new(typ)
+    for k, v in kw.items():
+        setattr(n, k, v)
+    return n
+
+
+def _lnk(nt, a, b):
+    nt.links.new(a, b)
 
 
 def _new(name):
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
-    for n in list(nt.nodes):
-        if n.type != 'BSDF_PRINCIPLED' and n.type != 'OUTPUT_MATERIAL':
-            nt.nodes.remove(n)
-    b = nt.nodes.get("Principled BSDF") or nt.nodes.new("ShaderNodeBsdfPrincipled")
-    return m, nt, b
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    return m, nt, out
 
 
-def _n(nt, typ, x=0, y=0, **kw):
-    n = nt.nodes.new(typ)
-    n.location = (x, y)
-    for k, v in kw.items():
-        setattr(n, k, v)
-    return n
+def _mix(nt, a, b, fac):
+    """Mix RGBA : a (fac=0) -> b (fac=1). a, b : socket ou tuple linéaire ; fac : socket ou float."""
+    m = _n(nt, "ShaderNodeMix", data_type='RGBA')
+    for idx, v in ((6, a), (7, b)):
+        if isinstance(v, tuple):
+            m.inputs[idx].default_value = (*v, 1.0)
+        else:
+            _lnk(nt, v, m.inputs[idx])
+    if isinstance(fac, (int, float)):
+        m.inputs[0].default_value = fac
+    else:
+        _lnk(nt, fac, m.inputs[0])
+    return m.outputs[2]
 
 
-def _lnk(nt, a, ia, b, ib):
-    try:
-        nt.links.new(a.outputs[ia], b.inputs[ib])
-    except Exception:
-        pass
+def _step(nt, val, lo, hi):
+    """smoothstep(lo, hi, val) -> socket 0..1 (lo > hi donne l'inverse)."""
+    r = _n(nt, "ShaderNodeMapRange", interpolation_type='SMOOTHSTEP', clamp=True)
+    r.inputs[1].default_value = lo
+    r.inputs[2].default_value = hi
+    _lnk(nt, val, r.inputs[0])
+    return r.outputs[0]
 
 
-def _simple(name, color, rough, sss=0.0):
-    m, nt, b = _new(name)
-    _set(b, "Base Color", color)
-    _set(b, "Roughness", rough)
-    if sss:
-        _set(b, ("Subsurface Weight", "Subsurface"), sss)
-        _set(b, "Subsurface Radius", (0.3, 0.1, 0.05))
+def _math(nt, op, a, b=None):
+    m = _n(nt, "ShaderNodeMath", operation=op)
+    for i, v in ((0, a), (1, b)):
+        if v is None:
+            continue
+        if isinstance(v, (int, float)):
+            m.inputs[i].default_value = v
+        else:
+            _lnk(nt, v, m.inputs[i])
+    return m.outputs[0]
+
+
+def _cel(nt, color_socket, face=False, **kw):
+    """toon.cel avec filtrage des kwargs selon la signature réelle (toon.py est possédé par un autre agent)."""
+    if toon is None:
+        em = _n(nt, "ShaderNodeEmission")
+        _lnk(nt, color_socket, em.inputs["Color"])
+        return em.outputs[0]
+    kw.setdefault("rim", 0.0)                       # pas de rim en it.3
+    if face:
+        kw["light_dir"] = toon.FACE_LIGHT_DIR
+        kw.setdefault("thr", FACE_THR)
+    params = inspect.signature(toon.cel).parameters
+    if "shadow_tint" not in params and "shadow_color" in params and "shadow_tint" in kw:
+        kw["shadow_color"] = _lin(kw.pop("shadow_tint"))
+    if "tint_amount" not in params and "shadow_mix" in params and "tint_amount" in kw:
+        kw["shadow_mix"] = kw.pop("tint_amount")
+    kw = {k: v for k, v in kw.items() if k in params}
+    return toon.cel(nt, color_socket, **kw)
+
+
+def _flat(name, hexcol):
+    m, nt, out = _new(name)
+    em = _n(nt, "ShaderNodeEmission")
+    em.inputs["Color"].default_value = (*_lin(hexcol), 1)
+    _lnk(nt, em.outputs[0], out.inputs["Surface"])
     return m
 
 
-def _skin(name, blush=None):
-    """blush : liste de (Vector coord objet, rayon, force) ou None."""
-    m, nt, b = _new(name)
-    texco = _n(nt, "ShaderNodeTexCoord", -1400, 0)
-    # variation de teinte lente
-    noise = _n(nt, "ShaderNodeTexNoise", -1200, 200)
-    noise.inputs["Scale"].default_value = 18.0
-    noise.inputs["Detail"].default_value = 2.0
-    _lnk(nt, texco, "Object", noise, "Vector")
-    tint = _n(nt, "ShaderNodeMix", -1000, 200, data_type='RGBA')
-    tint.inputs[6].default_value = SKIN + (1,)
-    tint.inputs[7].default_value = (0.50, 0.21, 0.11, 1)
-    _lnk(nt, noise, "Fac", tint, 0)
-    tint.inputs[0].default_value = 0.0
-    _lnk(nt, noise, "Fac", tint, "Factor")
-    # facteur de rougeur
-    base_out = tint
-    base_sock = 2
+# ----------------------------------------------------------------------------- peau
+def _blush_factor(nt, texco, blush):
+    acc = None
+    for c, r, s in blush:
+        d = _n(nt, "ShaderNodeVectorMath", operation='DISTANCE')
+        d.inputs[1].default_value = c
+        _lnk(nt, texco.outputs["Object"], d.inputs[0])
+        k = _step(nt, d.outputs["Value"], 0.0, r)               # 1 au centre -> 0 au bord (smoothstep inversé plus bas)
+        k = _math(nt, "SUBTRACT", 1.0, k)
+        k = _math(nt, "MULTIPLY", k, s)
+        acc = k if acc is None else _math(nt, "MAXIMUM", acc, k)
+    return acc
+
+
+def _skin(name, blush=None, lips=None, face=False):
+    """blush : [(Vector coord objet, rayon, force)] ; lips : (centre generated, bbox_min, bbox_size, mouth) ou None."""
+    m, nt, out = _new(name)
+    texco = _n(nt, "ShaderNodeTexCoord")
+    col = (*_lin(C_SKIN),)
+    src = _n(nt, "ShaderNodeRGB")
+    src.outputs[0].default_value = (*col, 1)
+    sock = src.outputs[0]
     if blush:
-        acc = None
-        for i, (c, r, s) in enumerate(blush):
-            d = _n(nt, "ShaderNodeVectorMath", -1300, -200 - 150 * i, operation='DISTANCE')
-            d.inputs[1].default_value = c
-            _lnk(nt, texco, "Object", d, 0)
-            ramp = _n(nt, "ShaderNodeMapRange", -1100, -200 - 150 * i, clamp=True)
-            ramp.inputs["From Min"].default_value = 0.0
-            ramp.inputs["From Max"].default_value = r
-            ramp.inputs["To Min"].default_value = s
-            ramp.inputs["To Max"].default_value = 0.0
-            _lnk(nt, d, "Value", ramp, "Value")
-            if acc is None:
-                acc = ramp
-                acc_sock = "Result"
-            else:
-                mx = _n(nt, "ShaderNodeMath", -900, -200 - 150 * i, operation='MAXIMUM')
-                _lnk(nt, acc, acc_sock, mx, 0)
-                _lnk(nt, ramp, "Result", mx, 1)
-                acc, acc_sock = mx, "Value"
-        flush = _n(nt, "ShaderNodeMix", -700, 100, data_type='RGBA')
-        _lnk(nt, tint, 2, flush, 6)
-        flush.inputs[7].default_value = (0.72, 0.20, 0.15, 1)
-        _lnk(nt, acc, acc_sock, flush, "Factor")
-        base_out = flush
-    _lnk(nt, base_out, 2, b, "Base Color")
-    _set(b, ("Subsurface Weight", "Subsurface"), 0.35)
-    _set(b, "Subsurface Radius", (0.55, 0.18, 0.09))
-    _set(b, "Subsurface Scale", 0.012)
-    try:
-        b.subsurface_method = 'BURLEY'
-    except Exception:
-        pass
-    _set(b, "Roughness", 0.5)
-    _set(b, ("Specular IOR Level", "Specular"), 0.45)
-    _set(b, ("Coat Weight", "Clearcoat"), 0.08)
-    _set(b, ("Coat Roughness", "Clearcoat Roughness"), 0.35)
-    # micro-bump doux (échelle moyenne, pas de haute fréquence)
-    bn = _n(nt, "ShaderNodeTexNoise", -900, -600)
-    bn.inputs["Scale"].default_value = 250.0
-    bn.inputs["Detail"].default_value = 1.0
-    _lnk(nt, texco, "Object", bn, "Vector")
-    bump = _n(nt, "ShaderNodeBump", -600, -600)
-    bump.inputs["Strength"].default_value = 0.05
-    bump.inputs["Distance"].default_value = 0.0005
-    _lnk(nt, bn, "Fac", bump, "Height")
-    _lnk(nt, bump, "Normal", b, "Normal")
+        f = _blush_factor(nt, texco, blush)
+        f = _math(nt, "MULTIPLY", f, 0.55)
+        sock = _mix(nt, sock, _lin(C_BLUSH), f)
+    if lips:
+        mouth, bmin, bsz = lips
+        sep = _n(nt, "ShaderNodeSeparateXYZ")
+        _lnk(nt, texco.outputs["Generated"], sep.inputs[0])
+        c = [(mouth[i] - bmin[i]) / bsz[i] for i in range(3)]
+        hw, hh = 0.028 / bsz[0], 0.0075 / bsz[2]
+        dx = _math(nt, "DIVIDE", _math(nt, "SUBTRACT", sep.outputs["X"], c[0]), hw)
+        dz = _math(nt, "DIVIDE", _math(nt, "SUBTRACT", sep.outputs["Z"], c[2]), hh)
+        q = _math(nt, "ADD", _math(nt, "MULTIPLY", dx, dx), _math(nt, "MULTIPLY", dz, dz))
+        geo = _step(nt, q, 1.15, 0.80)                           # ellipse, bord net (cel)
+        yf = (mouth[1] - bmin[1]) / bsz[1]
+        front = _step(nt, sep.outputs["Y"], yf + 0.10, yf + 0.03)
+        geo = _math(nt, "MULTIPLY", geo, front)
+        at = _n(nt, "ShaderNodeAttribute", attribute_type='GEOMETRY', attribute_name="lipmask")
+        lm = _step(nt, at.outputs["Fac"], 0.35, 0.55)
+        mask = _math(nt, "MAXIMUM", geo, lm)
+        sock = _mix(nt, sock, _lin(C_LIP), mask)
+    sh = _cel(nt, sock, face=face, **SKIN_SHADOW)
+    _lnk(nt, sh, out.inputs["Surface"])
     return m
 
 
+# ----------------------------------------------------------------------------- cheveux
+def _hair(name, color=C_HAIR, locks=True):
+    """2 valeurs : base + mèche sombre (bandes dures étirées), + l'ombre cel violette. Pas de spéculaire."""
+    m, nt, out = _new(name)
+    base = _n(nt, "ShaderNodeRGB")
+    base.outputs[0].default_value = (*_lin(color), 1)
+    sock = base.outputs[0]
+    if locks:
+        texco = _n(nt, "ShaderNodeTexCoord")
+        info = _n(nt, "ShaderNodeObjectInfo")
+        sc = _n(nt, "ShaderNodeVectorMath", operation='MULTIPLY')       # bruit étiré en Z : mèches verticales
+        sc.inputs[1].default_value = (1.0, 1.0, 0.22)
+        _lnk(nt, texco.outputs["Object"], sc.inputs[0])
+        nz = _n(nt, "ShaderNodeTexNoise", noise_dimensions='4D')
+        nz.inputs["Scale"].default_value = 70.0
+        nz.inputs["Detail"].default_value = 1.0
+        nz.inputs["Roughness"].default_value = 0.4
+        _lnk(nt, sc.outputs[0], nz.inputs["Vector"])
+        w = _math(nt, "MULTIPLY", info.outputs["Random"], 20.0)         # mèches différentes d'un objet à l'autre
+        _lnk(nt, w, nz.inputs["W"])
+        band = _step(nt, nz.outputs["Fac"], 0.52, 0.55)                 # bandes dures
+        sock = _mix(nt, sock, _lin(C_HAIR_LOCK), band)
+    sh = _cel(nt, sock, face=True, **HAIR_SHADOW)
+    _lnk(nt, sh, out.inputs["Surface"])
+    return m
+
+
+# ----------------------------------------------------------------------------- yeux
 def _eye(name):
-    """Oeil procédural : d = distance à l'axe de regard (-Y) en coordonnées objet (origine au centre du globe).
-    Rampe normalisée [0,1] -> pupille / iris / limbe / sclère. Pôle arrière -> sclère."""
-    m, nt, b = _new(name)
-    texco = _n(nt, "ShaderNodeTexCoord", -1600, 0)
-    sep = _n(nt, "ShaderNodeSeparateXYZ", -1400, 0)
-    # coordonnées Generated (bbox du globe -> [0,1]) : indépendantes de l'échelle/parent (Object coords étaient
-    # faux dans la scène complète : d > 12 mm partout -> oeil tout blanc). Recentré puis * diamètre = mètres locaux.
-    gc = _n(nt, "ShaderNodeVectorMath", -1550, 0, operation='SUBTRACT')
-    gc.inputs[1].default_value = (0.5, 0.5, 0.5)
-    _lnk(nt, texco, "Generated", gc, 0)
-    gs = _n(nt, "ShaderNodeVectorMath", -1480, 0, operation='SCALE')
-    gs.inputs["Scale"].default_value = 0.036
-    _lnk(nt, gc, 0, gs, 0)
-    _lnk(nt, gs, 0, sep, "Vector")
-    sx = _n(nt, "ShaderNodeMath", -1200, 100, operation='MULTIPLY')
-    _lnk(nt, sep, "X", sx, 0); _lnk(nt, sep, "X", sx, 1)
-    sz = _n(nt, "ShaderNodeMath", -1200, -100, operation='MULTIPLY')
-    _lnk(nt, sep, "Z", sz, 0); _lnk(nt, sep, "Z", sz, 1)
-    s2 = _n(nt, "ShaderNodeMath", -1000, 0, operation='ADD')
-    _lnk(nt, sx, 0, s2, 0); _lnk(nt, sz, 0, s2, 1)
-    d0 = _n(nt, "ShaderNodeMath", -850, 0, operation='SQRT')
-    _lnk(nt, s2, 0, d0, 0)
-    # arrière (y > 0) : +1 m -> sclère
-    back = _n(nt, "ShaderNodeMath", -850, -150, operation='GREATER_THAN')
-    _lnk(nt, sep, "Y", back, 0)
-    back.inputs[1].default_value = 0.0
-    d = _n(nt, "ShaderNodeMath", -650, 0, operation='ADD')
-    _lnk(nt, d0, 0, d, 0); _lnk(nt, back, 0, d, 1)
-    RMAX = 0.0120
-    mr = _n(nt, "ShaderNodeMapRange", -500, 100, clamp=True)
-    mr.inputs["From Min"].default_value = 0.0
-    mr.inputs["From Max"].default_value = RMAX
-    _lnk(nt, d, 0, mr, "Value")
-    cr = _n(nt, "ShaderNodeValToRGB", -300, 100)
-    cr.color_ramp.interpolation = 'LINEAR'
-    # (rayon en m, couleur linéaire) ; iris r 0.0085, pupille r 0.0036, limbe sombre fin
-    stops = [(0.0000, (0.002, 0.002, 0.002)), (0.0034, (0.002, 0.002, 0.002)),
-             (0.0042, (0.075, 0.028, 0.008)), (0.0060, (0.20, 0.08, 0.02)),
-             (0.0076, (0.16, 0.062, 0.016)), (0.0084, (0.035, 0.014, 0.006)),
-             (0.0092, (0.05, 0.03, 0.025)), (0.0102, (0.78, 0.74, 0.66)),
-             (0.0120, (0.78, 0.74, 0.66))]
-    el = cr.color_ramp.elements
-    el[0].position = stops[0][0] / RMAX
-    el[0].color = stops[0][1] + (1,)
-    el[1].position = stops[-1][0] / RMAX
-    el[1].color = stops[-1][1] + (1,)
-    for r, c in stops[1:-1]:
-        e = el.new(r / RMAX)
-        e.color = c + (1,)
-    _lnk(nt, mr, "Result", cr, "Fac")
-    _lnk(nt, cr, "Color", b, "Base Color")
-    # Les grosses softbox du studio saturent toute la calotte si la cornée est miroir (oeil = disque blanc) :
-    # cornée mate-satinée + reflet peint (catchlight) piloté plus bas.
-    _set(b, "Roughness", 0.45)
-    _set(b, ("Specular IOR Level", "Specular"), 0.0)
-    _set(b, ("Coat Weight", "Clearcoat"), 0.0)
-    _set(b, ("Subsurface Weight", "Subsurface"), 0.0)
-    # catchlight peint : petit disque (haut-gauche de l'iris, vu de face = x<0 ... z>0), émission douce
-    cx = _n(nt, "ShaderNodeMath", -500, -250, operation='SUBTRACT'); cx.inputs[1].default_value = 0.0045
-    _lnk(nt, sep, "X", cx, 0)
-    cz = _n(nt, "ShaderNodeMath", -500, -400, operation='SUBTRACT'); cz.inputs[1].default_value = 0.0050
-    _lnk(nt, sep, "Z", cz, 0)
-    cx2 = _n(nt, "ShaderNodeMath", -350, -250, operation='MULTIPLY'); _lnk(nt, cx, 0, cx2, 0); _lnk(nt, cx, 0, cx2, 1)
-    cz2 = _n(nt, "ShaderNodeMath", -350, -400, operation='MULTIPLY'); _lnk(nt, cz, 0, cz2, 0); _lnk(nt, cz, 0, cz2, 1)
-    cs = _n(nt, "ShaderNodeMath", -200, -300, operation='ADD'); _lnk(nt, cx2, 0, cs, 0); _lnk(nt, cz2, 0, cs, 1)
-    cm = _n(nt, "ShaderNodeMapRange", -50, -300, clamp=True)
-    cm.inputs["From Min"].default_value = 0.0000012     # r ~ 1.1 mm plein
-    cm.inputs["From Max"].default_value = 0.0000030     # r ~ 1.7 mm fondu
-    cm.inputs["To Min"].default_value = 1.0; cm.inputs["To Max"].default_value = 0.0
-    _lnk(nt, cs, 0, cm, "Value")
-    fr = _n(nt, "ShaderNodeMath", -50, -450, operation='LESS_THAN')    # face avant seulement
-    _lnk(nt, sep, "Y", fr, 0); fr.inputs[1].default_value = 0.0
-    ch = _n(nt, "ShaderNodeMath", 100, -350, operation='MULTIPLY'); _lnk(nt, cm, 0, ch, 0); _lnk(nt, fr, 0, ch, 1)
-    _lnk(nt, ch, 0, b, "Emission Strength")
-    b.inputs["Emission Color"].default_value = (1, 1, 1, 1)
+    """Oeil plat. Coordonnées Generated (bbox du globe) normalisées : u,v ∈ [-1,1] = x,z / rayon ; axe de regard -Y."""
+    m, nt, out = _new(name)
+    texco = _n(nt, "ShaderNodeTexCoord")
+    sep = _n(nt, "ShaderNodeSeparateXYZ")
+    _lnk(nt, texco.outputs["Generated"], sep.inputs[0])
+    u = _math(nt, "MULTIPLY", _math(nt, "SUBTRACT", sep.outputs["X"], 0.5), 2.0)
+    v = _math(nt, "MULTIPLY", _math(nt, "SUBTRACT", sep.outputs["Z"], 0.5), 2.0)
+    back = _math(nt, "GREATER_THAN", sep.outputs["Y"], 0.5)              # y > centre : arrière -> sclère
+    IR = 0.017 / 0.028                                                    # iris   (fraction du rayon du globe)
+    PR = 0.0075 / 0.028                                                   # pupille
+    # iris légèrement haute (anime) : v compressé
+    d = _math(nt, "SQRT", _math(nt, "ADD", _math(nt, "MULTIPLY", u, u),
+                                _math(nt, "POWER", _math(nt, "MULTIPLY", v, 0.92), 2.0)))
+    d = _math(nt, "ADD", d, _math(nt, "MULTIPLY", back, 10.0))
+    # sclère + ombre de paupière en haut
+    scl = _n(nt, "ShaderNodeRGB")
+    scl.outputs[0].default_value = (*_lin(C_SCLERA), 1)
+    top = _step(nt, v, 0.50, 0.56)
+    col = _mix(nt, scl.outputs[0], _lin(C_SCLERA_SH), top)
+    # iris : 2 tons (haut sombre / bas clair) + anneau limbique
+    t = _step(nt, v, 0.30, -0.10)                                         # 0 en haut, 1 en bas
+    iris = _mix(nt, _lin(C_IRIS_TOP), _lin(C_IRIS_BOT), t)
+    ring = _step(nt, d, IR - 0.12, IR - 0.07)
+    iris = _mix(nt, iris, _lin(C_LIMB), ring)
+    im = _step(nt, d, IR + 0.012, IR - 0.012)
+    col = _mix(nt, col, iris, im)
+    pm = _step(nt, d, PR + 0.012, PR - 0.012)
+    col = _mix(nt, col, _lin(C_PUPIL), pm)
+    # 2 catchlights (haut-gauche vu de face = x<0 ; petit en bas à droite), face avant seulement
+    front = _math(nt, "SUBTRACT", 1.0, back)
+    for cu, cv, r in ((-0.22, 0.24, 0.19), (0.18, -0.20, 0.085)):
+        dd = _math(nt, "SQRT", _math(nt, "ADD", _math(nt, "POWER", _math(nt, "SUBTRACT", u, cu), 2.0),
+                                     _math(nt, "POWER", _math(nt, "SUBTRACT", v, cv), 2.0)))
+        cm = _math(nt, "MULTIPLY", _step(nt, dd, r + 0.012, r - 0.012), front)
+        col = _mix(nt, col, (1.0, 1.0, 1.0), cm)
+    em = _n(nt, "ShaderNodeEmission")
+    _lnk(nt, col, em.inputs["Color"])
+    _lnk(nt, em.outputs[0], out.inputs["Surface"])
     return m
 
 
-def _lid(name, zheight):
-    """Paupière : peau, liseré foncé sur l'arête (z objet bas de la calotte = arête)."""
-    m = _skin(name)
-    nt = m.node_tree
-    b = nt.nodes.get("Principled BSDF")
-    texco = _n(nt, "ShaderNodeTexCoord", -1400, 500)
-    sep = _n(nt, "ShaderNodeSeparateXYZ", -1200, 500)
-    _lnk(nt, texco, "Generated", sep, "Vector")   # Generated : robuste à l'échelle/parent
-    mr = _n(nt, "ShaderNodeMapRange", -1000, 500, clamp=True)
-    mr.inputs["From Min"].default_value = 0.0
-    mr.inputs["From Max"].default_value = 0.0016 / max(zheight, 1e-5)
-    mr.inputs["To Min"].default_value = 1.0     # sur l'arête : 1
-    mr.inputs["To Max"].default_value = 0.0
-    _lnk(nt, sep, "Z", mr, "Value")
-    rim = _n(nt, "ShaderNodeMix", -300, 400, data_type='RGBA')
-    link = b.inputs["Base Color"].links[0]
-    nt.links.new(link.from_socket, rim.inputs[6])
-    rim.inputs[7].default_value = (0.045, 0.016, 0.010, 1)
-    _lnk(nt, mr, "Result", rim, "Factor")
-    nt.links.new(rim.outputs[2], b.inputs["Base Color"])
+# ----------------------------------------------------------------------------- dents
+def _teeth(name):
+    m, nt, out = _new(name)
+    c = _n(nt, "ShaderNodeRGB")
+    c.outputs[0].default_value = (*_lin(C_TEETH), 1)
+    sh = _cel(nt, c.outputs[0], face=True, **TEETH_SHADOW)
+    _lnk(nt, sh, out.inputs["Surface"])
     return m
 
 
-def _lips(name, base_blush, mouth, bbox_min, bbox_size):
-    """Peau de la tête + lèvres #B4574A : attribut `lipmask` (si présent) OU ellipse en coordonnées Generated (repos)."""
-    m = _skin(name, base_blush)
-    nt = m.node_tree
-    b = nt.nodes.get("Principled BSDF")
-    link = b.inputs["Base Color"].links[0]
-    src = link.from_socket
-    # masque géométrique (Generated) : ellipse x,z autour de la bouche + face avant seulement
-    g = _n(nt, "ShaderNodeTexCoord", -1700, 900)
-    sep = _n(nt, "ShaderNodeSeparateXYZ", -1500, 900)
-    _lnk(nt, g, "Generated", sep, "Vector")
-    c = [(mouth[i] - bbox_min[i]) / bbox_size[i] for i in range(3)]
-    hw, hh = 0.028 / bbox_size[0], 0.0075 / bbox_size[2]
-    dx = _n(nt, "ShaderNodeMath", -1300, 900, operation='SUBTRACT'); dx.inputs[1].default_value = c[0]
-    _lnk(nt, sep, "X", dx, 0)
-    dz = _n(nt, "ShaderNodeMath", -1300, 750, operation='SUBTRACT'); dz.inputs[1].default_value = c[2]
-    _lnk(nt, sep, "Z", dz, 0)
-    nx = _n(nt, "ShaderNodeMath", -1150, 900, operation='DIVIDE'); nx.inputs[1].default_value = hw
-    _lnk(nt, dx, 0, nx, 0)
-    nz = _n(nt, "ShaderNodeMath", -1150, 750, operation='DIVIDE'); nz.inputs[1].default_value = hh
-    _lnk(nt, dz, 0, nz, 0)
-    qx = _n(nt, "ShaderNodeMath", -1000, 900, operation='MULTIPLY'); _lnk(nt, nx, 0, qx, 0); _lnk(nt, nx, 0, qx, 1)
-    qz = _n(nt, "ShaderNodeMath", -1000, 750, operation='MULTIPLY'); _lnk(nt, nz, 0, qz, 0); _lnk(nt, nz, 0, qz, 1)
-    q = _n(nt, "ShaderNodeMath", -850, 800, operation='ADD'); _lnk(nt, qx, 0, q, 0); _lnk(nt, qz, 0, q, 1)
-    em = _n(nt, "ShaderNodeMapRange", -700, 800, clamp=True)
-    em.inputs["From Min"].default_value = 0.55; em.inputs["From Max"].default_value = 1.15
-    em.inputs["To Min"].default_value = 1.0; em.inputs["To Max"].default_value = 0.0
-    _lnk(nt, q, 0, em, "Value")
-    fr = _n(nt, "ShaderNodeMapRange", -1150, 600, clamp=True)   # avant du visage : y generated petit
-    yf = (mouth[1] - bbox_min[1]) / bbox_size[1]
-    fr.inputs["From Min"].default_value = yf + 0.10
-    fr.inputs["From Max"].default_value = yf + 0.03
-    fr.inputs["To Min"].default_value = 0.0; fr.inputs["To Max"].default_value = 1.0
-    _lnk(nt, sep, "Y", fr, "Value")
-    geo = _n(nt, "ShaderNodeMath", -550, 800, operation='MULTIPLY')
-    _lnk(nt, em, "Result", geo, 0); _lnk(nt, fr, "Result", geo, 1)
-    at = _n(nt, "ShaderNodeAttribute", -700, 1000)
-    at.attribute_type = 'GEOMETRY'; at.attribute_name = "lipmask"
-    mx = _n(nt, "ShaderNodeMath", -400, 900, operation='MAXIMUM')
-    _lnk(nt, geo, 0, mx, 0); _lnk(nt, at, "Fac", mx, 1)
-    lip = _n(nt, "ShaderNodeMix", -250, 300, data_type='RGBA')
-    nt.links.new(src, lip.inputs[6])
-    lip.inputs[7].default_value = (0.40, 0.055, 0.040, 1)    # #B4574A linéaire
-    lip.inputs[0].default_value = 0.0
-    nt.links.new(mx.outputs[0], lip.inputs[0])
-    nt.links.new(lip.outputs[2], b.inputs["Base Color"])
-    return m
-
-
-def _hair(name, shade):
-    m, nt, b = _new(name)
-    info = _n(nt, "ShaderNodeObjectInfo", -1200, 0)
-    texco = _n(nt, "ShaderNodeTexCoord", -1200, -250)
-    # variation par mèche : random -> mélange châtain / roux
-    mix = _n(nt, "ShaderNodeMix", -800, 100, data_type='RGBA')
-    mix.inputs[6].default_value = HAIR + (1,)
-    mix.inputs[7].default_value = (0.13, 0.045, 0.02, 1)   # reflet roux
-    rg = _n(nt, "ShaderNodeMapRange", -1000, 100, clamp=True)
-    rg.inputs["To Min"].default_value = 0.0
-    rg.inputs["To Max"].default_value = 0.8
-    _lnk(nt, info, "Random", rg, "Value")
-    _lnk(nt, rg, "Result", mix, "Factor")
-    # stries fines le long de la mèche (bruit étiré sur Z objet)
-    st = _n(nt, "ShaderNodeTexNoise", -1000, -250)
-    st.inputs["Scale"].default_value = 60.0
-    st.inputs["Detail"].default_value = 1.0
-    _lnk(nt, texco, "Object", st, "Vector")
-    dark = _n(nt, "ShaderNodeMix", -600, 0, data_type='RGBA', blend_type='MULTIPLY')
-    dark.inputs[0].default_value = 0.25
-    _lnk(nt, mix, 2, dark, 6)
-    _lnk(nt, st, "Color", dark, 7)
-    _lnk(nt, dark, 2, b, "Base Color")
-    _set(b, "Roughness", 0.5)
-    _set(b, ("Specular IOR Level", "Specular"), 0.3)
-    _set(b, ("Coat Weight", "Clearcoat"), 0.0)
-    _set(b, ("Sheen Weight", "Sheen"), 0.0)
-    return m
-
-
+# ----------------------------------------------------------------------------- application
 def apply(ctx):
-    mats = {
-        "skin": _skin("skin"),
-        "eye": _eye("eye"),
-        "hair": _hair("hair", 0.0),
-        "teeth": _simple("teeth", COLORS["teeth"], 0.35),
-        "tongue": _simple("tongue", COLORS["tongue"], 0.45, sss=0.2),
-    }
     lm = getattr(ctx, "landmarks", {}) or {}
 
     def P(key, default):
         v = lm.get(key)
         return Vector(v) if v is not None else Vector(default)
 
+    shared = {
+        "skin": _skin("skin", face=False),
+        "skin_face": _skin("skin_neck", face=True),
+        "hair": _hair("hair"),
+        "brow": _hair("brow", C_BROW, locks=False),
+        "lash": _flat("lash", C_LASH),
+        "teeth": _teeth("teeth"),
+        "tongue": _flat("tongue", C_TONGUE),
+        "mouth_in": _flat("mouth_in", C_MOUTH),
+    }
     for o in ctx.meshes:
-        k = o.get("mat")
-        if k not in mats:
+        if o.type != "MESH":
             continue
-        mat = mats[k]
-        if k == "skin" and o.name == "Head":
-            try:
-                inv = o.matrix_world.inverted()
-                eyeL, eyeR = P("eye_L", (0.0375, -0.086, 1.69)), P("eye_R", (-0.0375, -0.086, 1.69))
-                nose = P("nose_tip", (0, -0.118, 1.638))
-                earL, earR = P("ear_L", (0.093, 0, 1.665)), P("ear_R", (-0.093, 0, 1.665))
-                sp = []
-                for e in (eyeL, eyeR):   # pommettes sous et en dehors des yeux
-                    c = Vector((e.x * 1.45, e.y + 0.012, e.z - 0.040))
-                    sp.append((inv @ c, 0.034, 0.55))
-                sp.append((inv @ nose, 0.020, 0.45))
-                for e in (earL, earR):
-                    sp.append((inv @ e, 0.030, 0.45))
-                mat = _skin("skin_head", sp)
-                try:
-                    vs = [v.co for v in o.data.vertices]
-                    bmin = [min(c[i] for c in vs) for i in range(3)]
-                    bsz = [max(max(c[i] for c in vs) - bmin[i], 1e-6) for i in range(3)]
-                    mc = inv @ P("mouth_center", (0, -0.098, 1.585))
-                    mat = _lips("skin_head", sp, mc, bmin, bsz)
-                except Exception as ex:
-                    print("[materials_skin] lips fallback", ex)
-            except Exception:
-                mat = mats["skin"]
-        if k == "skin" and o.name.startswith("Lid_"):
-            try:
-                zs = [v.co.z for v in o.data.vertices]
-                mat = _lid("skin_lid", max(zs) - min(zs))
-            except Exception as ex:
-                print("[materials_skin] lid fallback", ex)
+        k = o.get("mat")
+        if k not in ("skin", "eye", "hair", "teeth", "tongue", "mouth_in"):
+            continue
+        name = o.name
+        try:
+            if k == "eye":
+                mat = _eye("eye_" + name)
+            elif k == "skin":
+                if name == "Head":
+                    mat = _head_skin(o, P)
+                elif name.startswith(HEAD_SKIN):
+                    mat = shared["skin_face"]
+                else:
+                    mat = shared["skin"]
+            elif k == "hair":
+                if name.startswith("LidRim_"):
+                    mat = shared["lash"]
+                elif name.startswith("Brow_"):
+                    mat = shared["brow"]
+                else:
+                    mat = shared["hair"]
+            elif k == "tongue" and name.startswith("Mouth_Slit"):
+                mat = shared["mouth_in"]                      # ancienne fente : intérieur sombre, pas langue rose
+            else:
+                mat = shared[k]
+        except Exception as ex:
+            print("[materials_skin] fallback", name, ex)
+            mat = shared.get("skin")
         o.data.materials.clear()
         o.data.materials.append(mat)
+
+
+def _head_skin(o, P):
+    """Peau de la tête : rougeur joues/nez/oreilles + lèvres (lipmask ou ellipse) + cel de visage."""
+    inv = o.matrix_world.inverted()
+    eyeL, eyeR = P("eye_L", (0.047, -0.086, 1.672)), P("eye_R", (-0.047, -0.086, 1.672))
+    nose = P("nose_tip", (0, -0.118, 1.638))
+    earL, earR = P("ear_L", (0.093, 0, 1.665)), P("ear_R", (-0.093, 0, 1.665))
+    sp = []
+    for e in (eyeL, eyeR):                      # pommettes sous et en dehors des yeux
+        c = Vector((e.x * 1.35, e.y + 0.012, e.z - 0.040))
+        sp.append((inv @ c, 0.034, 0.55))
+    sp.append((inv @ nose, 0.018, 0.40))
+    for e in (earL, earR):
+        sp.append((inv @ e, 0.030, 0.45))
+    lips = None
+    try:
+        vs = [v.co for v in o.data.vertices]
+        bmin = [min(c[i] for c in vs) for i in range(3)]
+        bsz = [max(max(c[i] for c in vs) - bmin[i], 1e-6) for i in range(3)]
+        mc = inv @ P("mouth_center", (0, -0.098, 1.585))
+        lips = (mc, bmin, bsz)
+    except Exception as ex:
+        print("[materials_skin] lips fallback", ex)
+    return _skin("skin_head", sp, lips, face=True)

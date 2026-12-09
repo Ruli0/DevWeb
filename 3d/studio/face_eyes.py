@@ -14,7 +14,7 @@ LID_EDGE = 62.0       # bord de la paupière sup. (angle polaire depuis le haut 
 LID_REST = 10.0       # regard mi-clos : bord à ~72 deg -> couvre ~25-30 % de l'iris (iris 53..127 deg)
 LID_CLOSED = 100.0    # fermeture complète (deg)
 LOW_EDGE = 123.0      # bord de la paupière inf. relevée (angle polaire depuis le haut)
-RIM_W = 2.2           # demi-largeur angulaire du trait de cils (deg)
+RIM_W = 4.0           # demi-largeur angulaire du trait de cils (deg)
 
 
 def _lm(ctx, key, default):
@@ -59,9 +59,9 @@ def _rim_mesh(name, center):
     """Liseré foncé fin sur l'arête de la paupière (anneau de 2 rangées), animé comme Lid_*."""
     bm = bmesh.new()
     n = 24
-    r = LID_R + 0.0005
+    r = LID_R + 0.0008
     rows = []
-    for ang in (LID_EDGE - RIM_W, LID_EDGE + RIM_W * 0.4):
+    for ang in (LID_EDGE - RIM_W, LID_EDGE + 1.8):
         a = deg(ang)
         rows.append([bm.verts.new((r * math.sin(a) * math.cos(2 * math.pi * i / n),
                                    r * math.sin(a) * math.sin(2 * math.pi * i / n), r * math.cos(a))) for i in range(n)])

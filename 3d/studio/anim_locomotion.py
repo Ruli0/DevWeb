@@ -61,10 +61,13 @@ def _leg_ik(hy, hz, ay, az):
 
 STANCE_ABD = deg(1.0)    # écartement des cuisses (jambes jamais en ciseaux)
 TOE_OUT = deg(8)         # légère rotation externe des pieds
+LAT_K = 1.0              # gain/signe de la correction latérale (vérifié par mesure)
+LAT_PASSES = 3
 BOUNCE = 0.005           # amplitude du rebond (1 cm crête à crête)
 
 
-def _key_pose(ctx, n, corr):
+def _key_pose(ctx, n, corr, corx=None):
+    corx = corx or {}
     f0 = ctx.frames[0]
     for i in range(0, n + 1):
         f, p = f0 + i, 2 * math.pi * i / n
@@ -80,9 +83,21 @@ def _key_pose(ctx, n, corr):
             z += corr.get((s, i), 0.0)
             hy = sg * HIP_X * math.sin(hips_ry)
             tx, sx, tib = _leg_ik(hy, 0.95 + hips_dz, -a, z)
-            key_rot(ctx, f"thigh.{s}", f, x=tx, z=-sg * STANCE_ABD)
+            key_rot(ctx, f"thigh.{s}", f, x=tx, z=-sg * STANCE_ABD + corx.get((s, i), 0.0))
             key_rot(ctx, f"shin.{s}", f, x=sx)
             key_rot(ctx, f"foot.{s}", f, x=pitch - tib, y=-sg * TOE_OUT)
+
+
+def _sole_x(ctx, s):
+    """abscisse monde (latérale) du centre de la semelle."""
+    import bpy
+    o = bpy.data.objects.get(f"Foot_Sole_{s}") or bpy.data.objects.get(f"Foot_{s}")
+    e = o.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    me = e.to_mesh()
+    mw = e.matrix_world
+    x = sum((mw @ v.co).x for v in me.vertices) / max(1, len(me.vertices))
+    e.to_mesh_clear()
+    return x
 
 
 def _shoe_minz(ctx, s):
@@ -107,7 +122,21 @@ def animate(ctx):
     f0, f1 = ctx.frames
     n = f1 - f0
     corr = {}
-    _key_pose(ctx, n, corr)
+    corx = {}
+    LAT_SIGN = {"L": LAT_K, "R": LAT_K}
+    _key_pose(ctx, n, corr, corx)
+    for it in range(LAT_PASSES):                   # passe latérale : le pied d'appui ne dérive pas en x
+        sc = ctx.scene
+        meas = {}
+        for i in range(0, n + 1):
+            sc.frame_set(f0 + i)
+            for s in "LR":
+                meas[(s, i)] = _sole_x(ctx, s)
+        for s in "LR":
+            tgt = sum(meas[(s, i)] for i in range(n)) / n
+            for i in range(0, n + 1):
+                corx[(s, i)] = corx.get((s, i), 0.0) + LAT_SIGN[s] * (meas[(s, i)] - tgt) / 0.9
+        _key_pose(ctx, n, corr, corx)
     for _ in range(3):
         sc = ctx.scene
         for i in range(0, n + 1):
@@ -117,5 +146,5 @@ def animate(ctx):
                 mz = _shoe_minz(ctx, s)
                 if t < DUTY or mz < 0:             # appui : posé ; transfert : jamais sous le sol
                     corr[(s, i)] = corr.get((s, i), 0.0) - mz
-        _key_pose(ctx, n, corr)
+        _key_pose(ctx, n, corr, corx)
     sc.frame_set(f0)

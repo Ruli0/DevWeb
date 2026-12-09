@@ -17,7 +17,7 @@ DEFAULTS = {
     "jaw_max_angle": 0.25,
 }
 # poids de machoire : 1 sous la levre inferieure, 0 au-dessus de la levre superieure
-Z_FULL, Z_ZERO = 1.570, 1.595
+Z_FULL, Z_ZERO = 1.565, 1.595
 JAW_OBJECTS = ("Teeth_Lo", "Tongue", "Mouth_Cavity")
 
 

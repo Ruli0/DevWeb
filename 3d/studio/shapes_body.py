@@ -102,16 +102,16 @@ def hat_weights(keys):
 
 def build(ctx):
     # ---------- Tronc : blouson oversize (hem z 0.93 -> col 1.52), demi-largeur <= 0.19 ----------
-    J = [  # z, cx, cy, rx, ry  (ourlet z 0.90 plus large que le bassin : recouvre >= 1 cm)
-        (0.900, 0, 0.002, 0.176, 0.118),
-        (0.930, 0, 0.002, 0.178, 0.119),
-        (1.00, 0, 0.003, 0.176, 0.113),
-        (1.12, 0, 0.002, 0.170, 0.106),
-        (1.25, 0, 0.000, 0.172, 0.104),
-        (1.33, 0, -0.002, 0.172, 0.100),
-        (1.375, 0, 0.000, 0.150, 0.092),
-        (1.41, 0, 0.001, 0.115, 0.082),
-        (1.445, 0, 0.002, 0.088, 0.072),
+    J = [  # z, cx, cy, rx, ry  (torse plus étroit : jour bras/torse >= 0.04 m ; ourlet recouvre le bassin)
+        (0.900, 0, 0.002, 0.166, 0.116),
+        (0.930, 0, 0.002, 0.166, 0.117),
+        (1.00, 0, 0.003, 0.152, 0.112),
+        (1.12, 0, 0.002, 0.143, 0.106),
+        (1.25, 0, 0.000, 0.142, 0.104),
+        (1.33, 0, -0.002, 0.142, 0.100),
+        (1.375, 0, 0.000, 0.132, 0.092),
+        (1.41, 0, 0.001, 0.108, 0.082),
+        (1.445, 0, 0.002, 0.086, 0.072),
         (1.475, 0, 0.003, 0.071, 0.066),
         (1.505, 0, 0.003, 0.068, 0.063),
     ]
@@ -126,35 +126,50 @@ def build(ctx):
     finish(ctx, o, "cloth_shirt", subsurf=0)
 
     # bassin (sous le blouson) : pantalon
-    P = [(0.80, 0, 0, 0.150, 0.094), (0.86, 0, 0, 0.162, 0.102), (0.95, 0, 0, 0.160, 0.104), (1.02, 0, 0, 0.150, 0.098), (1.06, 0, 0, 0.12, 0.08)]
+    P = [(0.80, 0, 0, 0.140, 0.094), (0.86, 0, 0, 0.150, 0.102), (0.95, 0, 0, 0.146, 0.104), (1.02, 0, 0, 0.140, 0.098), (1.06, 0, 0, 0.12, 0.08)]
     o = tube("Body_Pelvis", capped(P, 3))
     bind_rigid(ctx, o, "hips")
     finish(ctx, o, "cloth_pants", subsurf=0)
 
     # cou : z 1.43 -> 1.58 (rentre de >= 0.02 dans le crâne)
-    N = [(1.43, 0, 0.002, 0.050, 0.047), (1.50, 0, 0.0, 0.048, 0.045), (1.58, 0, -0.004, 0.046, 0.043)]
+    N = [(1.43, 0, 0.002, 0.047, 0.044), (1.50, 0, 0.0, 0.043, 0.041), (1.58, 0, -0.004, 0.042, 0.040)]
     o = tube("Body_Neck", capped(N, 3))
     bind_weights(ctx, o, hat_weights([(1.45, "chest"), (1.50, "neck"), (1.56, "head")]))
     finish(ctx, o, "skin", subsurf=0)
 
     for s, sg in (("L", 1), ("R", -1)):
-        # ---------- Épaule (sphère r 0.06) + manche continue (épaule -> poignet) ----------
-        o = tube(f"Body_Shoulder_{s}", capped([(1.285, 0.186 * sg, 0, 0.054, 0.054), (1.295, 0.186 * sg, 0, 0.054, 0.054)], 6))
-        bind_weights(ctx, o, hat_weights([(1.25, f"upperarm.{s}"), (1.36, f"shoulder.{s}")]))
-        finish(ctx, o, "cloth", subsurf=0)
+        # ---------- Bras : UNE manche continue (deltoïde arrondi -> poignet), sans pastille d'épaule ----------
+        # axe (x, z) : épaule (0.19,1.40) -> coude (0.225,1.15) -> poignet (0.232,0.915)
+        AX = [(0.915, 0.232), (1.15, 0.226), (1.22, 0.222), (1.30, 0.210), (1.36, 0.196), (1.40, 0.188)]
 
-        # axe de manche : (0.19,1.42) -> (0.21,1.15) -> (0.22,0.90) ; rayon 0.055 / 0.045 / 0.04
         def cx(z):
-            return sg * (0.186 + 0.024 * (1.38 - z) / 0.23) if z > 1.15 else sg * (0.21 + 0.01 * (1.15 - z) / 0.25)
-        zs = [1.31, 1.28, 1.26, 1.20, 1.15, 1.10, 1.02, 0.96, 0.93, 0.915]
-        rad = {1.31: 0.053, 1.28: 0.052, 1.26: 0.050, 1.20: 0.048, 1.15: 0.047, 1.10: 0.046, 1.02: 0.043, 0.96: 0.041, 0.93: 0.0415, 0.915: 0.0405}
-        rings = [(z, cx(z), 0.0, rad[z], rad[z] * 0.97) for z in zs[::-1]]  # z croissant
-        o = tube(f"Body_Sleeve_{s}", capped(rings, 4))
-        bind_weights(ctx, o, hat_weights([(1.10, f"forearm.{s}"), (1.22, f"upperarm.{s}")]))
+            z = max(0.915, min(1.40, z))
+            for (z0, x0), (z1, x1) in zip(AX[:-1], AX[1:]):
+                if z <= z1:
+                    return sg * lerp(x0, x1, _smooth01((z - z0) / (z1 - z0)))
+            return sg * AX[-1][1]
+        RD = [(0.915, 0.0405), (0.96, 0.0415), (1.02, 0.043), (1.10, 0.0445), (1.15, 0.0455), (1.20, 0.047),
+              (1.26, 0.051), (1.32, 0.0555), (1.37, 0.0575), (1.40, 0.0575)]
+        zs = [0.915, 0.96, 1.02, 1.07, 1.11, 1.15, 1.19, 1.23, 1.27, 1.31, 1.35, 1.385, 1.40]
+        rings = [(z, cx(z), 0.0, profile(RD, z, 1), profile(RD, z, 1) * 0.97) for z in zs]
+        o = tube(f"Body_Sleeve_{s}", capped(rings, 6))
+        # os : forearm sous le coude (1.07), upperarm entre 1.24 et coude, épaule/upperarm 50 % au sommet
+        def sleeve_w(co, s=s):
+            z = co.z
+            if z <= 1.07:
+                return {f"forearm.{s}": 1.0}
+            if z <= 1.23:
+                t = _smooth01((z - 1.07) / 0.16)
+                return {f"forearm.{s}": 1 - t, f"upperarm.{s}": t}
+            if z <= 1.34:
+                return {f"upperarm.{s}": 1.0}
+            t = _smooth01((z - 1.34) / 0.12) * 0.5
+            return {f"upperarm.{s}": 1 - t, f"shoulder.{s}": t}
+        bind_weights(ctx, o, sleeve_w)
         finish(ctx, o, "cloth", subsurf=0)
 
         # ---------- Main : poignet + paume (+ pouce), pas de flottement ----------
-        hx = sg * 0.222
+        hx = sg * 0.232
         H = [(0.815, 0.0, 0.0, 0.014, 0.022), (0.84, 0.0, 0.0, 0.021, 0.034), (0.875, 0.0, 0.0, 0.024, 0.040),
              (0.905, 0.0, 0.0, 0.024, 0.034), (0.935, 0.0, 0.0, 0.022, 0.028)]
         H = [(z, hx, c2, r1, r2) for (z, c1, c2, r1, r2) in H]
@@ -170,10 +185,10 @@ def build(ctx):
         lx = 0.09 * sg
 
         def lr(z):
-            return profile([(0.09, 0.046, 0), (0.30, 0.054, 0), (0.46, 0.058, 0), (0.52, 0.061, 0), (0.62, 0.068, 0), (0.80, 0.079, 0), (0.97, 0.082, 0)], z, 1)
-        zs = [0.085, 0.10, 0.16, 0.24, 0.32, 0.40, 0.46, 0.52, 0.58, 0.66, 0.76, 0.86, 0.95, 0.99]
+            return profile([(0.09, 0.056, 0), (0.30, 0.058, 0), (0.46, 0.059, 0), (0.52, 0.061, 0), (0.62, 0.066, 0), (0.80, 0.072, 0), (0.97, 0.072, 0)], z, 1)
+        zs = [0.09, 0.10, 0.16, 0.24, 0.32, 0.40, 0.46, 0.52, 0.58, 0.66, 0.76, 0.86, 0.95, 0.99]
         rings = [(z, lx, 0.0 if z < 0.9 else 0.0, lr(z), lr(z) * 1.02) for z in zs]
-        o = tube(f"Body_Leg_{s}", capped(rings, 3))
+        o = tube(f"Body_Leg_{s}", rings + [(1.03, lx, 0.0, 0.06, 0.06), (1.05, lx, 0.0, 0.0, 0.0)])
         bind_weights(ctx, o, hat_weights([(0.10, f"shin.{s}"), (0.44, f"shin.{s}"), (0.60, f"thigh.{s}"), (0.86, f"thigh.{s}"), (0.99, "hips")]))
         finish(ctx, o, "cloth_pants", subsurf=0)
 
@@ -185,19 +200,21 @@ def build(ctx):
         # ---------- Chaussure : baskets (1 volume) + semelle + liseré corail ; axe y ----------
         def sec(y, cz, rz, rx):
             return (y, lx, cz, rx, rz)
-        shoe = [sec(0.075, 0.062, 0.040, 0.034), sec(0.060, 0.064, 0.046, 0.044), sec(0.020, 0.066, 0.046, 0.050),
-                sec(-0.030, 0.063, 0.044, 0.052), sec(-0.090, 0.052, 0.036, 0.052), sec(-0.150, 0.045, 0.030, 0.046),
-                sec(-0.190, 0.039, 0.024, 0.034)]
-        o = tube(f"Foot_{s}", capped(shoe, 4), axis="y")
+        shoe = [sec(0.050, 0.060, 0.036, 0.036), sec(0.030, 0.066, 0.047, 0.046), sec(-0.010, 0.068, 0.049, 0.050),
+                sec(-0.070, 0.062, 0.044, 0.054), sec(-0.130, 0.052, 0.036, 0.056), sec(-0.190, 0.044, 0.029, 0.052),
+                sec(-0.230, 0.038, 0.024, 0.042)]
+        o = tube(f"Foot_{s}", capped(shoe, 5), axis="y")
         bind_rigid(ctx, o, f"foot.{s}")
         finish(ctx, o, "shoe", subsurf=0)
-        sole = [sec(0.078, 0.016, 0.014, 0.034), sec(0.05, 0.016, 0.016, 0.048), sec(-0.03, 0.016, 0.016, 0.054),
-                sec(-0.12, 0.016, 0.016, 0.050), sec(-0.19, 0.016, 0.0145, 0.036)]
-        o = tube(f"Foot_Sole_{s}", capped(sole, 4), axis="y")
+        sole = [sec(0.052, 0.016, 0.015, 0.038), sec(0.030, 0.017, 0.017, 0.050), sec(-0.010, 0.017, 0.017, 0.054),
+                sec(-0.080, 0.017, 0.017, 0.058), sec(-0.150, 0.017, 0.017, 0.058), sec(-0.210, 0.017, 0.016, 0.050),
+                sec(-0.236, 0.017, 0.015, 0.040)]
+        o = tube(f"Foot_Sole_{s}", capped(sole, 5), axis="y")
         bind_rigid(ctx, o, f"foot.{s}")
         finish(ctx, o, "shoe_sole", subsurf=0)
-        lis = [sec(-0.045, 0.0615, 0.0455, 0.0535), sec(-0.065, 0.0585, 0.0425, 0.0545), sec(-0.085, 0.0535, 0.0375, 0.0535)]
-        lis = [(y, c1, c2, r1, r2) for (y, c1, c2, r1, r2) in lis]
-        o = tube(f"Foot_Stripe_{s}", lis, axis="y")
-        bind_rigid(ctx, o, f"foot.{s}")
-        finish(ctx, o, "accent", subsurf=0)
+    # repères du cou pour la tête élargie (setdefault : ne remplace pas ceux de shapes_head)
+    from mathutils import Vector
+    lm = getattr(ctx, "landmarks", None)
+    if isinstance(lm, dict):
+        lm.setdefault("neck_base", Vector((0, 0.002, 1.43)))
+        lm.setdefault("neck_top", Vector((0, -0.004, 1.58)))
