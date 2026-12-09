@@ -23,10 +23,21 @@ Mila entre dans un café en marchant, va jusqu'au bar, dit **« Un café, s'il v
 - Exigence forte : **pas d'épaule ni de bras étranges**, déformations propres dans toutes les poses.
 - **Mains à 5 doigts** (squelette à compléter par le chef de projet : os de doigts).
 
-## Style visuel
-- Anime / « film d'animation 3D » : **ombrage cel à 2 niveaux** (lumière/ombre), **ombre teintée** (violet doux, pas grise),
-  **fin contour sombre** sur les personnages, lumière de contour douce. Décor plus doux/peint.
+## Style visuel (RÉVISÉ avec l'utilisateur, référence « Spring », Blender Studio)
+- **Abandon du cel anime** : cible = **film d'animation 3D stylisé** comme Spring : shading **doux**, textures **peintes**
+  (tissu, peau avec légères rougeurs), cheveux en **mèches/tresses volumineuses**, sourcils et paupières expressifs,
+  **grands yeux** conservés, silhouette de **fille** (pas de barbe, pas de cou-tube). Fond légèrement flou (profondeur de champ).
+- Contour : seulement une **ligne très fine et douce** si utile (pas de trait noir épais). `toon.py` reste utilisable (2 niveaux
+  adoucis) mais le rendu final doit lire comme Spring, pas comme un aplat anime.
 - Lecture avant tout : plans clairs, silhouettes nettes.
+
+## Méthode de rig (RÉVISÉE, inspirée de Spring et de la page blender.org/features/animation)
+- **Skinning lissé** (poids peints, miroir G/D) au lieu du rigide par os. IK jambes et bras (FK/IK), contraintes.
+- **Visage à contrôleurs** : bouche haute/basse, coins, joues, narines/nez, langue (3 os), sourcils, paupières ;
+  shape keys pilotées par drivers ; **poses d'expression nommées** (marqueurs : calme, sourire léger, regard posé, parole).
+- **Os à ressort** (cheveux/tresses, manches, col) ; accessoires (tasse) pris par contraintes.
+- **Animation** en clips NLA (marche, parole, saisie), synchro son, motion paths pour vérifier les trajectoires.
+- Pas de rig à 2 000 os : viser ~150-250 os utiles. Honnêteté : on approche Spring, on ne l'égale pas.
 
 ## Décor
 - Café intime et chaleureux, **en soirée** : bois, lumière orangée intérieure, extérieur bleu nuit derrière une grande fenêtre
@@ -54,8 +65,9 @@ Mila entre dans un café en marchant, va jusqu'au bar, dit **« Un café, s'il v
 | It. | Contenu |
 |---|---|
 | 1-2 | FAIT : socle, visage cadré, yeux/iris, lèvres, sol propre, marche contralatérale |
-| 3 | **Mila anime** : tête ronde, grands yeux, ombrage cel + contour, épaules/bras propres, bouche réelle (fente, dents) |
-| 4 | **Doigts et mains** (os de doigts, 5 doigts, poses de saisie) |
+| 3 | FAIT (cel anime, jugé insuffisant : visage barbu, cou-tube) |
+| 3b | **Mila « Spring »** : visage de fille, cheveux à mèches, shading doux/peint, **skinning lissé**, rig visage à contrôleurs |
+| 4 | **Doigts et mains** (os de doigts, 5 doigts, IK/poses de saisie), os à ressort cheveux/manches |
 | 5 | **Café et accessoires** (décor, tasse, soucoupe) |
 | 6 | **Serveur** |
 | 7 | **Animation** : marche lente, parole sur le son, saisie de la tasse, serveur actif |
