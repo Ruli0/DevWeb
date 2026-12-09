@@ -17,8 +17,8 @@ import render as R  # noqa: E402
 
 # (module, fonction) – l'ordre est le contrat
 PIPELINE = [("skeleton", "build"), ("shapes_body", "build"), ("shapes_head", "build"),
+            ("face_expressions", "apply"), ("face_eyes", "apply"),      # visage AVANT matériaux : tout objet créé est habillé
             ("materials_skin", "apply"), ("materials_outfit", "apply"),
-            ("face_expressions", "apply"), ("face_eyes", "apply"),
             ("anim_locomotion", "animate"), ("anim_secondary", "animate")]
 
 
@@ -72,7 +72,13 @@ def main():
         bones_animated=sorted({fc.data_path.split('"')[1] for fc in R.fcurves_of(act)}) if act else [],
         materials_missing=[o.name for o in meshes if not o.data.materials],
         cameras=list(ctx.cameras), bounds=[list(map(lambda v: round(v, 2), b)) for b in ctx.bounds])
-    report["ok"] = all(m["ok"] for m in report["modules"].values()) and len(ctx.cameras) == 3
+    fb = bpy.data.materials.new("FALLBACK_MAGENTA"); fb.use_nodes = True
+    fb.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (1, 0, 1, 1)
+    for o in meshes:                       # magenta = matériau oublié, visible immédiatement à l'image
+        if not o.data.materials:
+            o.data.materials.append(fb)
+    report["ok"] = (all(m["ok"] for m in report["modules"].values()) and len(ctx.cameras) == 3
+                    and not report["stats"]["materials_missing"])
     print(json.dumps(report["stats"], indent=1))
 
     if a.save_blend:
