@@ -113,12 +113,12 @@ def _sculpt(x, y, z):
     dy = 0.0                                   # négatif = vers l'avant
     dy -= 0.0035 * _g(ax - 0.045, z - 1.715, 0.034, 0.009)      # arcade
     dy -= 0.0020 * _g(ax, z - 1.745, 0.050, 0.015)              # front
-    dy -= 0.0070 * _g(ax - 0.066, z - 1.623, 0.030, 0.022)      # pommettes
+    dy -= 0.0095 * _g(ax - 0.062, z - 1.623, 0.030, 0.022)      # pommettes
     # petit nez : arête, corps, pointe, ailes, narines
     dy -= 0.0040 * _g(ax, z - 1.655, 0.006, 0.017)
-    dy -= 0.0055 * _g(ax, z - 1.640, 0.010, 0.012)
-    dy -= 0.0070 * _g(ax, z - 1.629, 0.0085, 0.0075)
-    dy -= 0.0035 * _g(ax - 0.0115, z - 1.622, 0.0065, 0.0055)
+    dy -= 0.0085 * _g(ax, z - 1.640, 0.010, 0.012)
+    dy -= 0.0110 * _g(ax, z - 1.629, 0.0085, 0.0075)
+    dy -= 0.0055 * _g(ax - 0.0115, z - 1.622, 0.0065, 0.0055)
     dy += 0.0040 * _g(ax - 0.0065, z - 1.6155, 0.004, 0.003)
     # bouche : philtrum, lèvres (petites), commissures, creux sous la lèvre, menton court rond
     dy += 0.0015 * _g(ax, z - 1.607, 0.006, 0.007)
@@ -264,7 +264,7 @@ def _lock(name, spec, mirror=1, width=0.017, thick=0.0042):
 
 
 # ligne d'implantation des cheveux : (azimut depuis l'avant en degrés, z)
-HAIRLINE = [(0, 1.756), (30, 1.752), (55, 1.742), (78, 1.730), (88, 1.714), (97, 1.700), (108, 1.640), (125, 1.600),
+HAIRLINE = [(0, 1.756), (30, 1.752), (55, 1.742), (78, 1.730), (88, 1.714), (97, 1.706), (104, 1.704), (112, 1.690), (122, 1.640), (135, 1.600),
             (180, 1.560)]
 
 
@@ -424,9 +424,9 @@ def _scalp_strands(rng):
         a = -118.0 + (step / 2) * layer
         while a <= 118.0:
             psi = a + rng.uniform(-1.5, 1.5)
-            z0 = _hairline_z(psi) + rng.uniform(-0.002, 0.004) + 0.003
-            if abs(psi) > 96:
-                z0 = max(z0, 1.615)
+            z0 = _hairline_z(psi) + rng.uniform(-0.006, 0.008) + 0.004 + (0.006 if abs(psi) < 14 else 0.0) - 0.004 * math.sin(math.radians(min(abs(psi), 90)) * 2) 
+            if abs(psi) > 120:
+                z0 = max(z0, 1.60)
             end = BUN_C + Vector((rng.uniform(-0.02, 0.02), rng.uniform(-0.012, 0.012), -0.004 + rng.uniform(0, 0.01)))
             ctrl = []
             N = 7
@@ -435,7 +435,7 @@ def _scalp_strands(rng):
                 t = i / (N - 1)
                 z = z0 + (1.800 - z0) * (t ** 0.9) * 0.97
                 # azimut : les mèches glissent légèrement vers l'arrière en montant
-                ps = psi * (1.0 - 0.08 * t) + math.copysign(18.0, psi if psi else 1) * t * (0.5 if abs(psi) < 60 else 0.1)
+                ps = psi * (1.0 - 0.08 * t) + math.copysign(18.0, psi if psi else 1) * t * (1.6 if abs(psi) < 60 else 0.1)
                 off = (0.0035 + 0.0045 * layer + 0.0012 * math.sin(ph + t * 9) + 0.010 * _sstep(40, 88, abs(ps)) * _sstep(1.64, 1.70, z) * (1 - _sstep(1.77, 1.80, z)) + 0.004 * _sstep(1.74, 1.79, z))
                 p = _surf(math.radians(ps), z, off)
                 w = _sstep(0.62, 1.0, t)
@@ -519,7 +519,7 @@ def _ear(name, s, hw):
     bm = bmesh.new()
     NR, NS = 9, 26
     cx, cy, cz = s * (hw - 0.001), 0.004, 1.664
-    A, B = 0.0150, 0.0265
+    A, B = 0.0185, 0.0310
     grid = [[None] * NS for _ in range(NR + 1)]
     center = bm.verts.new((0, 0, 0))
     for ri in range(1, NR + 1):
@@ -532,9 +532,9 @@ def _ear(name, s, hw):
             ez = B * sa
             y = cy + ey * rr + 0.0015 * rr * sa
             z = cz + ez * rr
-            hgt = (0.0045 * math.exp(-((rr - 0.9) / 0.13) ** 2)            # hélix
-                   - 0.0040 * math.exp(-((rr - 0.30) / 0.22) ** 2)           # conque
-                   + 0.0022 * math.exp(-((rr - 0.58) / 0.12) ** 2) * (0.5 + 0.5 * sa)  # anti-hélix
+            hgt = (0.0065 * math.exp(-((rr - 0.9) / 0.13) ** 2)            # hélix
+                   - 0.0058 * math.exp(-((rr - 0.30) / 0.22) ** 2)           # conque
+                   + 0.0035 * math.exp(-((rr - 0.58) / 0.12) ** 2) * (0.5 + 0.5 * sa)  # anti-hélix
                    + 0.0012 * (1 - rr))
             if sa < -0.6:
                 hgt *= 0.45                                                     # lobe plus plat
@@ -707,10 +707,10 @@ def build(ctx):
     finish(ctx, bo, "hair_bun", subsurf=1)
 
     for name, mir, a0, z0, ln, hr, r, turns, drift in (
-            ("Hair_Lock_L0", 1, 66.0, 1.705, 0.135, 0.0095, 0.0068, 3.5, 5.0),
-            ("Hair_Lock_L1", 1, 76.0, 1.690, 0.105, 0.0080, 0.0058, 3.0, 7.0),
-            ("Hair_Lock_R0", -1, 66.0, 1.705, 0.135, 0.0095, 0.0068, 3.5, 5.0),
-            ("Hair_Lock_R1", -1, 76.0, 1.690, 0.105, 0.0080, 0.0058, 3.0, 7.0)):
+            ("Hair_Lock_L0", 1, 58.0, 1.705, 0.135, 0.0095, 0.0068, 3.5, 3.0),
+            ("Hair_Lock_L1", 1, 67.0, 1.690, 0.105, 0.0080, 0.0058, 3.0, 4.0),
+            ("Hair_Lock_R0", -1, 58.0, 1.705, 0.135, 0.0095, 0.0068, 3.5, 3.0),
+            ("Hair_Lock_R1", -1, 67.0, 1.690, 0.105, 0.0080, 0.0058, 3.0, 4.0)):
         o = _ringlet(name, mir, a0, z0, ln, hr, r, turns, drift)
         bind_rigid(ctx, o, "head")
         finish(ctx, o, "hair", subsurf=0)
