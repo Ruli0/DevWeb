@@ -1,5 +1,7 @@
 # CONTEXT – Projet « Mila au café » (source de vérité pour tous les agents)
 
+> Lire aussi `agents/MEMOIRE.md` (mémoire d'alignement, à relire régulièrement).
+
 Décisions prises avec l'utilisateur (séance de « grilling », itération 2 terminée). Les agents lisent ce fichier
 EN PLUS de leur FINAL.md. En cas de contradiction, ce fichier gagne ; l'architecte peut le faire évoluer avec accord de l'utilisateur.
 

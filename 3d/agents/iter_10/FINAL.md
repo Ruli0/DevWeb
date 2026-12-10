@@ -1,5 +1,5 @@
 # FINAL it.10 - « La commande secrete » (20 s, 9:16). Ce fichier gagne sur PLAN.md (critique : CRITIQUE.md)
-Projet /home/user/DevWeb/3d, branche claude/busy-newton-adcoav, `.venv/bin/python`. Interfaces it.9 gelees (FINAL it.9 §0.5). Aucun build/rendu avant la fin du final it.9.
+Lis agents/MEMOIRE.md en premier. Projet /home/user/DevWeb/3d, branche claude/busy-newton-adcoav, `.venv/bin/python`. Interfaces it.9 gelees (FINAL it.9 §0.5). Aucun build/rendu avant la fin du final it.9.
 
 ## 0. Decisions
 1. 8 plans, 20,0 s, 720x1280 PARTOUT (hero 1080 abandonne : 113 min pour 2 s), 12 img/s doubles sauf S1 (marche, 24 img/s deja rendu) ; maintiens (images dupliquees) en fin de plan.
