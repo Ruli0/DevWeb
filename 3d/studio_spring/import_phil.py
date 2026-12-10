@@ -265,3 +265,34 @@ def set_quality(ns, q):
         raise ValueError(q)
     ns.rig.pose.bones[SETTINGS_BONE]["Quality"] = int(q)
     bpy.context.view_layer.update()
+
+
+HAIR_BONE = "DEF-Head"
+
+
+def attach_hair_to_head(ns, bone=HAIR_BONE):
+    """Les cheveux (emetteur GEO-phil_hair.scalp) n'ont pas de modificateur Armature : le script du .blend source
+    (rigged_particle_hair.py) est desactive, donc ils restent fixes quand la tete bouge/s'incline/change d'echelle
+    (cheveux « flottants » vus en it.11). On parente l'emetteur a l'os DEF-Head (parent_type BONE) en gardant sa
+    position de repos : appeler APRES le reglage de l'echelle du rig et sur la pose de repos. Idempotent."""
+    rig = ns.rig
+    pb = rig.pose.bones[bone]
+    saved = {p.name: p.matrix_basis.copy() for p in rig.pose.bones}
+    for p in rig.pose.bones:                      # pose de repos le temps de calculer l'inverse de parentage
+        p.matrix_basis.identity()
+    bpy.context.view_layer.update()
+    n = 0
+    for o in ns.hair_objs:
+        if o.parent_type == 'BONE' and o.parent_bone == bone:
+            continue
+        # l'emetteur est cache en vue (driver hide_viewport) : matrix_world n'est pas evalue -> on le recompose
+        mw = rig.matrix_world @ o.matrix_parent_inverse @ o.matrix_basis
+        o.parent = rig
+        o.parent_type = 'BONE'
+        o.parent_bone = bone
+        o.matrix_parent_inverse = (rig.matrix_world @ pb.matrix).inverted() @ mw
+        n += 1
+    for p in rig.pose.bones:
+        p.matrix_basis = saved[p.name]
+    bpy.context.view_layer.update()
+    return n

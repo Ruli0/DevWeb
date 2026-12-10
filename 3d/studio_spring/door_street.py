@@ -650,9 +650,10 @@ def _dressing(coll, objs, wins):
         halo = _glow_sphere("EXT_lamp_halo_%d" % i, tuple(P_ + Vector((0, 0, 3.72))), 0.8, (1.0, 0.62, 0.28), 0.10, coll, power=4.0)
         halo2 = _glow_sphere("EXT_lamp_halo2_%d" % i, tuple(P_ + Vector((0, 0, 3.72))), 0.22, (1.0, 0.75, 0.45), 3.0, coll, power=3.0)
         roof.visible_camera = False      # it.11 : toit defocalise = « soucoupe » noire flottante
-        if os.environ.get('IT11_NOHALO'):
-            bpy.data.objects.remove(halo); bpy.data.objects.remove(halo2); halo = halo2 = None
-        objs += [o, head, roof, light] + ([halo, halo2] if halo else [])
+        # it.11 3A' : plus de spheres de halo (disques gris/« soucoupes » defocalises, prouve par rendu S1 sans halo) ; la lanterne emissive suffit
+        bpy.data.objects.remove(halo)
+        bpy.data.objects.remove(halo2)
+        objs += [o, head, roof, light]
         lamps.append(light)
     # --- mobilier de rue, voiture
     _props(coll, objs, cx0, cx1)
@@ -855,9 +856,9 @@ def build_door(scene) -> SimpleNamespace:
         go = gn.nodes.new("ShaderNodeOutputMaterial")
         gt = gn.nodes.new("ShaderNodeBsdfTransparent")
         gg = gn.nodes.new("ShaderNodeBsdfGlossy")
-        gg.inputs["Roughness"].default_value = 0.05
+        gg.inputs["Roughness"].default_value = 0.15
         gm = gn.nodes.new("ShaderNodeMixShader")
-        gm.inputs[0].default_value = 0.10
+        gm.inputs[0].default_value = 0.035   # it.11 3A' : reflet 3,5 % (lampe interieure reflétée = tache blanche)
         gn.links.new(gt.outputs[0], gm.inputs[1])
         gn.links.new(gg.outputs[0], gm.inputs[2])
         gn.links.new(gm.outputs[0], go.inputs["Surface"])

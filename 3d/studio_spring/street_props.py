@@ -668,3 +668,58 @@ def street_light(scene):
             c.target, c.track_axis, c.up_axis = tgt, "TRACK_NEGATIVE_Z", "UP_Y"
         out.append(o)
     return out
+
+
+# ------------------------------------------------------------------ ombre de contact sous les pieds de Mila (S1)
+def contact_shadows(scene, rig, bones=("sole_ctrl_L", "sole_ctrl_R"), size=(0.17, 0.30), strength=0.6):
+    """Deux taches sombres douces posees au sol, suivant les semelles par contrainte COPY_LOCATION (X,Y seulement ; le rig n'est pas modifie).
+    Visibles camera seulement. Idempotent."""
+    out = []
+    mat = bpy.data.materials.get("EXT_footshadow_m")
+    if mat is None:
+        mat = bpy.data.materials.new("EXT_footshadow_m")
+        mat.use_nodes = True
+        nt = mat.node_tree
+        nt.nodes.clear()
+        o_ = nt.nodes.new("ShaderNodeOutputMaterial")
+        tc = nt.nodes.new("ShaderNodeTexCoord")
+        vm = nt.nodes.new("ShaderNodeVectorMath")
+        vm.operation = "DISTANCE"
+        vm.inputs[1].default_value = (0.5, 0.5, 0.0)
+        nt.links.new(tc.outputs["UV"], vm.inputs[0])
+        mr = nt.nodes.new("ShaderNodeMapRange")
+        mr.inputs["From Min"].default_value, mr.inputs["From Max"].default_value = 0.0, 0.5
+        mr.inputs["To Min"].default_value, mr.inputs["To Max"].default_value = strength, 0.0
+        mr.interpolation_type = "SMOOTHSTEP"
+        nt.links.new(vm.outputs["Value"], mr.inputs["Value"])
+        tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+        bl = nt.nodes.new("ShaderNodeBsdfDiffuse")
+        bl.inputs["Color"].default_value = (0.0, 0.0, 0.0, 1)
+        mx = nt.nodes.new("ShaderNodeMixShader")
+        nt.links.new(mr.outputs["Result"], mx.inputs[0])
+        nt.links.new(tr.outputs[0], mx.inputs[1])
+        nt.links.new(bl.outputs[0], mx.inputs[2])
+        nt.links.new(mx.outputs[0], o_.inputs["Surface"])
+    for b in bones:
+        nm = "EXT_footshadow_" + b[-1]
+        o = bpy.data.objects.get(nm)
+        if o is None:
+            bm = bmesh.new()
+            vs = [bm.verts.new((x * size[0], y * size[1], 0.0)) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+            f = bm.faces.new(vs)
+            uv = bm.loops.layers.uv.new("UV")
+            for lp, (u, v) in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
+                lp[uv].uv = (u, v)
+            me = bpy.data.meshes.new(nm)
+            bm.to_mesh(me)
+            bm.free()
+            me.materials.append(mat)
+            o = bpy.data.objects.new(nm, me)
+            scene.collection.objects.link(o)
+            o.visible_shadow = o.visible_diffuse = o.visible_glossy = False
+            c = o.constraints.new("COPY_LOCATION")
+            c.target, c.subtarget = rig, b
+            c.use_z = False
+            o.location.z = 0.004
+        out.append(o)
+    return out

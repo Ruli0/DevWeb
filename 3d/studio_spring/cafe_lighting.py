@@ -379,6 +379,17 @@ def set_shot_lighting(shot):
                     if nd.type == "EMISSION":
                         nd.inputs["Strength"].default_value = P.get("winem", 0.9)
     is_s2 = str(shot) in ("S2", "cam_door_in")
+    for o in bpy.data.objects:                      # it.11 3A' : lumieres de surface = invisibles camera (LR_rim vu par la vitre S2 = « lampe blanche »)
+        if o.type == "LIGHT" and o.name.startswith(("LR_", "EXT_")):
+            o.visible_camera = False
+    if str(shot) == "S1":                           # it.11 3A' : ombre de contact sous les bottes (S1 : Mila marche dans la rue)
+        try:
+            from studio_spring import street_props
+            rig = next((o for o in bpy.data.objects if o.type == "ARMATURE" and "sole_ctrl_L" in o.pose.bones), None)
+            if rig is not None:
+                street_props.contact_shadows(bpy.context.scene, rig)
+        except Exception as e:
+            print("WARN contact_shadows:", e)
     sh = ob.get("EXT_sign_halo")                    # halo de l'enseigne = sphere cote rue : visible seulement en S1 (sinon « abat-jour » facette en S2)
     if sh is not None:
         sh.hide_render = str(shot) != "S1"

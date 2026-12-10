@@ -328,10 +328,12 @@ def _phil_close_cam(B):
     from mathutils import Vector
     from studio_spring import cafe_lighting
     rig = B["phil"].rig
-    head = rig.matrix_world @ rig.data.bones["FK-Head"].head_local + Vector((0, 0, 0.25))
+    bpy.context.view_layer.update()
+    pbh = rig.pose.bones["DEF-Head"]                     # position reelle (pose + echelle du rig), pas le repos
+    head = rig.matrix_world @ ((pbh.head + pbh.tail) * 0.5)
     wide = B["cams"]["bar_wide"]
-    pos = head + (wide.location - head) * 0.38
-    cafe_lighting.make_camera(B["sc"], "cam_phil_close", pos, head - Vector((0, 0, 0.12)), 50, B["P"]["res"])
+    pos = head + (wide.location - head) * 0.30
+    cafe_lighting.make_camera(B["sc"], "cam_phil_close", pos, head, 50, B["P"]["res"])
 
 
 # ------------------------------------------------------------------ build

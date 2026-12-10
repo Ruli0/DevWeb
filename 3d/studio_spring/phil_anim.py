@@ -48,7 +48,7 @@ def counter_gaze(rig, ph):
     """Point monde sur le comptoir devant Phil (regard baisse sur le plateau), leger balayage lateral."""
     top, box = PP._defaults_layout()
     base = rig.matrix_world.translation
-    return (box[1] - 0.35, base.y + 0.10 * math.sin(ph + 0.8), top + 0.02)
+    return (box[1] - 0.45, base.y + 0.12 * math.sin(ph + 0.8), top + 0.02)
 
 
 def pose_at(ns, t, period=24, wipe_amp=0.06, breath=0.012, head_scale=0.8, blink_frames=(), shoulder_lift=0.02,
@@ -58,7 +58,7 @@ def pose_at(ns, t, period=24, wipe_amp=0.06, breath=0.012, head_scale=0.8, blink
     rig = PP._rig(ns)
     ph = 2 * math.pi * t / period
     breath_v = math.sin(ph)                           # 1 cycle de respiration par periode
-    PP.barista_idle(rig, lean_deg=10.0 + 2.5 * breath_v, look=counter_gaze(rig, ph))
+    PP.barista_idle(rig, lean_deg=5.0 + 1.5 * breath_v, look=counter_gaze(rig, ph), head_strength=0.35)
     # tete : balancement +-6 deg autour de l'axe vertical + hochement +-3 deg (pivot = base de la tete)
     hb = rig.data.bones['FK-Head']
     piv = Vector(rig.matrix_world @ hb.head_local)
@@ -94,6 +94,8 @@ def build_idle(ns, f0, f1, period=24, key_step=2, blink_frames=(15,), body_scale
     import bpy
     rig = PP._rig(ns)
     rig.scale = (body_scale,) * 3                    # corps x1,25 : la tete (deja reduite) pese moins
+    from studio_spring import import_phil
+    hair_n = import_phil.attach_hair_to_head(ns)     # cheveux suivent l'os de tete (sinon ils flottent derriere)
     if rig.animation_data is None:
         rig.animation_data_create()
     rig.animation_data.action = None
@@ -110,4 +112,4 @@ def build_idle(ns, f0, f1, period=24, key_step=2, blink_frames=(15,), body_scale
         for kp in fc.keyframe_points:
             kp.interpolation = 'BEZIER'
     bpy.context.scene.frame_set(f0)
-    return dict(frames=frames, period=period, blink=list(blink_frames), action=act.name if act else None)
+    return dict(hair_attached=hair_n, frames=frames, period=period, blink=list(blink_frames), action=act.name if act else None)

@@ -139,7 +139,7 @@ def _rests(rig):
 
 
 # ---------------------------------------------------------------- poses
-def _common(rig, lean_deg, look):
+def _common(rig, lean_deg, look, head_strength=0.6):
     _reset(rig)
     fwd, left = _frame(rig)
     # torse : penche vers l'avant autour des hanches (MSTR-Spine_Chest), axe = haut x avant
@@ -153,17 +153,17 @@ def _common(rig, lean_deg, look):
         m = _wmat(rig, 'MSTR-Spine_Chest')
         m.translation.z += dz
         _set_world(rig, 'MSTR-Spine_Chest', m)
-    look_at(rig, look)
+    look_at(rig, look, head_strength=head_strength)
 
 
 def barista_idle(ns, counter_top=None, counter_box=None, lean_deg=10.0, look=LOOK_DEFAULT, hand_dy=0.28,
-                 reach=0.12, pitch_deg=5.0, **_):
+                 reach=0.12, pitch_deg=5.0, head_strength=0.6, **_):
     """Phil debout derriere le comptoir, penche, les 2 mains a plat sur le plateau, regard vers Mila."""
     rig = _rig(ns)
     top, box = _defaults_layout()
     top = top if counter_top is None else counter_top
     box = box if counter_box is None else counter_box
-    _common(rig, lean_deg, look)
+    _common(rig, lean_deg, look, head_strength)
     rests = _rests(rig)
     fwd, left = _frame(rig)
     base = rig.matrix_world.translation
