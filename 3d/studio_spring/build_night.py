@@ -114,12 +114,12 @@ def _base_scene(P, notes):
            "cam_bar": cams["bar"], "cam_bar_wide": cams["bar_wide"]}[P["cam"]]
     if P["cam"] == "cam_door_in":
         # cadrage serre sur la porte (reproductible) : camera dans la salle, 2,5 m de la porte, 30 mm
-        cam.location = (-0.95, 0.95, 1.32)
+        cam.location = (-1.60, 0.90, 1.35)
         cam.data.lens = 30
         cam.data.dof.use_dof = False
         tgt = bpy.data.objects.get("cam_door_in_target")
         if tgt is not None:
-            tgt.location = (-1.85, 3.3, 1.0)
+            tgt.location = (-1.85, 3.2, 1.2)
     sc.camera = cam
     sc.render.resolution_x, sc.render.resolution_y = P["res"]
     sc.cycles.samples = P["spp"]
