@@ -48,3 +48,4 @@ Règle : à la fin de chaque itération, ajouter 3–8 lignes datées en bas («
 ## H. Journal des leçons
 - 2026-12 it.9 : rendu final lancé avant la fin des critiques DA/QA → risque de re-rendus ; prochain cycle : faire passer 2C (DA+QA) AVANT le rendu final, sur triptyques HQ de 1 image par plan.
 - 2026-12 scénario 1 : plan initial non chiffré par plan ; toujours demander la critique budget avant de lancer.
+- 2026-12 it.9 livrée (7,75 s, 1080x1920, −13,9 LUFS). Vu sur planche : S0 tapis encore grand/rayé et Phil petit ; S5 bouche ouverte avec langue (expression peu flatteuse) ; S3a geste « mains au mur » ; marche S1 ok. `check_audio` doit être lancé avec la durée du film (sinon faux ROUGE Q7/Q9/Q10 sur 10 s par défaut).
