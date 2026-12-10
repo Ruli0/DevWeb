@@ -69,7 +69,7 @@ def _pick_N(L, f0, f1, settle, h_target, already_walking, cadence):
     """Choisit le nombre de pas N : pas h dans [0.26,0.30], cadence 100-125 pas/min, vitesse <= 0.65 m/s."""
     best, bscore = None, 1e9
     walk_extra = 0.5 if already_walking else 0.0
-    for N in range(3, 60):
+    for N in range(2, 60):
         S = _increments(N, already_walking)
         h = L / (sum(S) + walk_extra)
         T = (f1 - f0 - settle) / N

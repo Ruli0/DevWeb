@@ -1,9 +1,10 @@
 """File de rendu par blocs (it.8). Ne prepare rien : le .blend du plan est deja anime/sauve, le rendu ne fait que frame_set.
 
-CLI : python render_queue.py --blend X.blend --shot S --frames a:b --res WxH --spp N --out dir [--block 6] [--threads 3] [--camera NOM]
+CLI : python render_queue.py --blend X.blend --shot S --frames a:b --res WxH --spp N --out dir [--block 6] [--threads 3] [--step 1|2] [--camera NOM]
 API : render_shot(blend, shot, frames, res, spp, out, block=6, threads=3, camera=None) -> dict
 
-- Seules les frames PAIRES sont rendues ; les impaires sont listees dans out/manifest.json ("dup": {"3": 2}) et copiees a l'encodage
+- `--step 2` (defaut) : seules les frames PAIRES sont rendues ; `--step 1` : TOUTES les frames (24 img/s natifs, plan S1), pas de doublon.
+- (step 2) Seules les frames PAIRES sont rendues ; les impaires sont listees dans out/manifest.json ("dup": {"3": 2}) et copiees a l'encodage
   (assemble_video). Frame impaire f -> copie de f-1 (ou de f+1 si f-1 est hors plage).
 - 1 process Blender (worker) par bloc : pas de fuite memoire cumulee. flock BLOQUANT sur /tmp/render.lock PAR BLOC.
 - PNG existants sautes (reprise). Watchdog 20 min par bloc, 2 relances. VmHWM de chaque bloc -> out/queue_log.jsonl.
@@ -24,8 +25,10 @@ def _vmhwm_gb(pid_status_text):
     return None
 
 
-def plan_frames(a, b):
-    """-> (pairs a rendre, dup {impaire: source}). Plage inclusive."""
+def plan_frames(a, b, step=2):
+    """-> (frames a rendre, dup {impaire: source}). Plage inclusive. step=1 : toutes les frames, aucun doublon."""
+    if step == 1:
+        return list(range(a, b + 1)), {}
     even = [f for f in range(a, b + 1) if f % 2 == 0]
     dup = {}
     for f in range(a, b + 1):
@@ -85,11 +88,11 @@ def _run_block(blend, frames, res, spp, out, threads, camera, log, shot):
     return False
 
 
-def render_shot(blend, shot, frames, res, spp, out, block=6, threads=3, camera=None):
+def render_shot(blend, shot, frames, res, spp, out, block=6, threads=3, camera=None, step=2):
     a, b = frames
     os.makedirs(out, exist_ok=True)
-    even, dup = plan_frames(a, b)
-    man = dict(shot=shot, blend=os.path.abspath(blend), frames=[a, b], res=list(res), spp=spp, rendered=even, dup=dup)
+    even, dup = plan_frames(a, b, step)
+    man = dict(shot=shot, step=step, blend=os.path.abspath(blend), frames=[a, b], res=list(res), spp=spp, rendered=even, dup=dup)
     with open(os.path.join(out, "manifest.json"), "w") as f:
         json.dump(man, f, indent=1)
     ok = True
@@ -142,12 +145,13 @@ def main():
     ap.add_argument("--block", type=int, default=6)
     ap.add_argument("--threads", type=int, default=3)
     ap.add_argument("--camera", default=None)
+    ap.add_argument("--step", type=int, choices=(1, 2), default=2, help="2 = une frame sur 2 (doublons au montage) ; 1 = toutes (S1 24 img/s)")
     a = ap.parse_args()
     if a.worker:
         return _worker(a)
     fa, fb = (int(v) for v in a.frames.split(":"))
     res = tuple(int(v) for v in a.res.split("x"))
-    man = render_shot(a.blend, a.shot, (fa, fb), res, a.spp, a.out, a.block, a.threads, a.camera)
+    man = render_shot(a.blend, a.shot, (fa, fb), res, a.spp, a.out, a.block, a.threads, a.camera, a.step)
     print("[RQ] done complete=%s" % man["complete"])
     sys.exit(0 if man["complete"] else 1)
 

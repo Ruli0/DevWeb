@@ -9,3 +9,4 @@ HH:MM | role | plan | fait/mesure | chemin_image | DEMANDE|BLOQUE|OK
 12:15 | 1B | S1 final | vu: flaques douces+anneaux, pluie (+5% cout mesure 29.6->31.2 s), degrade ciel sans mosaique, facades PH (pierre, enduit, brique, bois, zinc, pave, asphalte, rideau metal), Mila lum 0.15 (rim chaud) | out/spring/iter_9/test/1B/e/0030.png | OK
 12:17 | 1C | bar_wide | cadrage+lumiere ok (lum 0.18), tapis visible apres fix deplacement plancher (displacement->BUMP), 100+ objets | out/spring/iter_9/test/1C/w10/0000.png | OK
 12:26 | 1C | final | rapport + plan large bar/Phil lum 0.179, 0.1% px 255, 61 objets visibles ; DEMANDE 1B: EXT_facade/EXT_window_0 vus par la porte S2 | out/spring/iter_9/test/1C/final/bar_wide_Phil.png | OK
+12:37 | 2B | code | render_queue --step, assemble hold/cadences mixtes (selftest OK), build_night SHOTS S0..S5 + masques + write_events stub ; lance build --all | - | OK

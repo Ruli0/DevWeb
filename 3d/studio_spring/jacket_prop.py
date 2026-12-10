@@ -22,6 +22,7 @@ LOOP_T = 0.0045         # rayon du fil de la boucle
 ROD_R = 0.007           # rayon de la tige du crochet
 ARM_LEN = 0.14          # saillie du crochet depuis le mur
 PANEL_Z, PANEL_DEPTH = 1.05, 0.065     # lambris du mur gauche (cafe_decor) : jusqu'a z=1,045, saillie 6,5 cm
+DRAPE_TWIST, DRAPE_NARROW, DRAPE_SHIFT, DRAPE_SAG = 7.0, 0.07, 0.03, 0.05   # drape : torsion (deg) / resserrement / decalage lateral (m) / affaissement
 WALL_GAP = 0.02         # ecart mini vise prop <-> mur
 
 
@@ -55,7 +56,7 @@ def _mat(name, color, rough=0.5, metal=0.0):
     return m
 
 
-def make_prop(ns_mila, frame=None, squash=0.94, name="PROP_jacket"):
+def make_prop(ns_mila, frame=None, squash=0.94, name="PROP_jacket", drape=True):
     """Mesh evalue fige (veste + coutures) fusionne ; origine = point de suspension (dos du col), boucle de tissu ajoutee.
     Repere local : +Y = dos de la veste, avant = -Y, +Z haut. `frame` : frame source (defaut = frame courante)."""
     sc = bpy.context.scene
@@ -97,8 +98,16 @@ def make_prop(ns_mila, frame=None, squash=0.94, name="PROP_jacket"):
     piv = sum(cand, Vector()) / len(cand)
 
     # squash Z autour du pivot (veste pendante un peu tassee), et recentrage : pivot -> origine
+    tw = math.radians(DRAPE_TWIST)
     for v in bm.verts:
-        v.co = Vector((v.co.x - piv.x, v.co.y - piv.y, (v.co.z - piv.z) * squash))
+        x, y, z = v.co.x - piv.x, v.co.y - piv.y, (v.co.z - piv.z) * squash
+        if drape:     # tombe du tissu : plus on descend, plus la veste se tord, se resserre, s'affaisse et glisse de cote
+            t = max(0.0, min(1.0, -z / 0.62))
+            a = tw * t * t
+            x, y = x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a)
+            x = x * (1.0 - DRAPE_NARROW * t) + DRAPE_SHIFT * t * t
+            z = z * (1.0 - DRAPE_SAG * t)
+        v.co = Vector((x, y, z))
     # boucle de suspension : tore dans le plan XZ (axe = Y), bas de la boucle plonge de 5 mm dans le col
     cy, cz = 0.0, LOOP_R - 0.005
     loop_me = _torus_mesh(LOOP_R, LOOP_T, Vector((0.0, cy, cz)))
@@ -149,13 +158,14 @@ def _torus_mesh(R, r, center, segs=24, ring=8):
 
 # ---------------------------------------------------------------- patere
 def build_coat_rack(scene, loc=None, wall_x=None, normal=(1.0, 0.0, 0.0)):
-    """Patere murale : planche de chene + 3 crochets laiton (tige horizontale + bout releve).
+    """Patere murale : planche de chene (72 cm) + 5 crochets laiton (tige horizontale + bout releve).
     loc = (x ignore/clamp au mur, y, z) du crochet central ; `normal` = normale du mur vers la salle (defaut +X : mur gauche).
     ns : objs, hook_world (haut de la tige, point d'appui de la boucle), hook_axis_world (sortie du mur), wall_x, root."""
     from studio_spring import cafe_layout
     if wall_x is None:
         wall_x = cafe_layout.X0
     loc = Vector(loc) if loc is not None else Vector((wall_x, 0.7, 1.55))
+    loc.z = min(max(loc.z, 1.55), 1.65)            # crochets a 1,55-1,65 m
     n = Vector(normal).normalized()
     t = Vector((-n.y, n.x, 0.0))       # tangent horizontal (le long du mur)
     base = Vector((wall_x, loc.y, loc.z))
@@ -180,9 +190,9 @@ def build_coat_rack(scene, loc=None, wall_x=None, normal=(1.0, 0.0, 0.0)):
         return ob
 
     # planche : epaisseur 0.02 (X local = normale), largeur 0.42 (le long du mur), hauteur 0.08
-    box("RACK_plank", base + n * 0.011 + Vector((0, 0, 0.0)) , 0.022, 0.42, 0.08, wood)
+    box("RACK_plank", base + n * 0.011 + Vector((0, 0, 0.0)) , 0.022, 0.72, 0.08, wood)      # 72 cm (crochets sur 70 cm)
     hooks = []
-    for k, off in enumerate((-0.14, 0.0, 0.14)):
+    for k, off in enumerate((-0.28, -0.14, 0.0, 0.14, 0.28)):
         p0 = base + t * off
         arm = ARM_LEN
         cyl = _cyl(scene, "RACK_hook_arm_%d" % k, p0 + n * (0.022 + (arm - 0.022) / 2), (arm - 0.022), ROD_R, n, brass)

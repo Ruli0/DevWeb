@@ -7,6 +7,9 @@ assemble(shots, out_mp4, audio=None) -> dict
   - plans 720x1280 upscales Lanczos x1,5 ; 1080x1920 gardes.
   - plan partiel : seules les frames presentes CONSECUTIVES sont gardees ; trou au milieu => plan supprime
     (jamais d'image brouillon etiree).
+  - cadences mixtes : le dossier decrit des frames a 24 img/s ; manifest step=2 (impaires dupliquees = 12 img/s) ou step=1
+    (S1 : toutes les frames rendues = 24 img/s natifs).
+  - "hold": N => maintien d'image figee : la derniere image est repetee N frames en fin de plan (0,25 s = 6).
   - coupes franches ; crossfade_in (4 images par defaut) = xfade avec le plan precedent.
   - piste audio silencieuse si audio=None. credits.txt ecrit a cote du MP4.
 CLI : python assemble_video.py --selftest | --spec spec.json --out x.mp4
@@ -58,7 +61,17 @@ def shot_frame_files(shot):
     last = len(present) - 1 - present[::-1].index(True)
     if not all(present[first:last + 1]):
         return []                                   # trou interne : plan supprime
-    return out[first:last + 1]
+    out = out[first:last + 1]
+    out += [out[-1]] * max(0, int(shot.get("hold", 0) or 0))          # maintien d'image figee
+    return out
+
+
+def film_spec(final_dir, order=("S0", "S1", "S2", "S3a", "S3b", "S4", "S5"), holds=None, crossfade=None):
+    """Spec de montage depuis out/spring/iter_9/final/<plan>/ : holds {plan: n} (defaut S0/S4 = 6), crossfade {plan: True|n}."""
+    holds = {"S0": 6, "S4": 6} if holds is None else holds
+    crossfade = crossfade or {}
+    return [dict(name=n, dir=os.path.join(final_dir, n), hold=holds.get(n, 0), crossfade_in=crossfade.get(n, False))
+            for n in order if os.path.isdir(os.path.join(final_dir, n))]
 
 
 def _encode_shot(files, scale, path):
@@ -165,11 +178,18 @@ def selftest():
         s2 = mk("s2", (720, 1280), 2, 25, (90, 40, 30))
         s3 = mk("s3", (1080, 1920), 2, 19, (40, 90, 40))            # 18 frames hero
         s4 = mk("s4", (720, 1280), 2, 13, (90, 90, 30), holes=(6,))  # trou -> supprime
+        s5 = mk("s5", (720, 1280), 0, 9, (30, 90, 90))               # 10 frames, hold 6
+        s6 = os.path.join(root, "s6")                               # step=1 : 8 frames natives (24 img/s)
+        os.makedirs(s6)
+        for f in range(8):
+            Image.new("RGB", (720, 1280), (200, 30 + f * 20, 30)).save(os.path.join(s6, "%04d.png" % f))
+        json.dump(dict(frames=[0, 7], step=1, rendered=list(range(8)), dup={}), open(os.path.join(s6, "manifest.json"), "w"))
         out = os.path.join(root, "o", "t.mp4")
         res = assemble([dict(name="S1", dir=s1), dict(name="S2", dir=s2, crossfade_in=True), dict(name="S3", dir=s3),
-                        dict(name="S4", dir=s4)], out)
+                        dict(name="S4", dir=s4),
+                        dict(name="S5", dir=s5, hold=6), dict(name="S6", dir=s6)], out)
         st = probe(out)
-        exp = 24 + 24 - 4 + 18
+        exp = 24 + 24 - 4 + 18 + 10 + 6 + 8
         ok = (st["codec_name"] == "h264" and st["pix_fmt"] == "yuv420p" and st["r_frame_rate"] == "24/1"
               and (st["width"], st["height"]) == (W, H) and int(st["nb_frames"]) == exp and res["dropped"] == ["S4"]
               and os.path.exists(os.path.join(root, "o", "credits.txt")))
@@ -186,8 +206,9 @@ if __name__ == "__main__":
     ap.add_argument("--spec")
     ap.add_argument("--out")
     ap.add_argument("--audio")
+    ap.add_argument("--final-dir", help="construit la spec depuis out/spring/iter_9/final (holds S0/S4 = 6)")
     a = ap.parse_args()
     if a.selftest:
         sys.exit(selftest())
-    r = assemble(json.load(open(a.spec)), a.out, a.audio)
+    r = assemble(film_spec(a.final_dir) if a.final_dir else json.load(open(a.spec)), a.out, a.audio)
     print(json.dumps(r, indent=1))

@@ -7,7 +7,7 @@ Usage (un process Blender par plan ; RAM : jamais deux a la fois) :
   .venv/bin/python studio_spring/build_night.py --status
 
 API : SHOTS (dict), build_shot(name, save_to=None, draft=True) -> path ; resultat/ etat des plans dans
-out/spring/iter_8/build_night_status.json (status = ok | stub (repli C1 absent) | failed, + notes).
+out/spring/iter_9/build_night_status.json (status = ok | stub (repli C1 absent) | failed, + notes).
 Ordre applique dans chaque plan : walk(key_look=False) -> speak(blinks=False) -> smile -> scene (anim_scene, C1) -> gaze (dernier).
 Imports tolerants : un module absent => stub documente (le plan est marque `blocked` dans le status, jamais un geste douteux).
 """
@@ -23,22 +23,26 @@ OPEN_DEG = 80.0                         # COORD_NOTES : couloir 0,54 m
 HOLD_CUP = (0.40, -0.04, 1.0)           # COORD_NOTES : un seul essai sur la vraie tasse
 PHIL_HEAD = (2.24, 0.35, 1.15)          # regard vers Phil (anim_walk.LOOK_COUNTER)
 
-# frames = plage RENDU (inclusive, 2 images par image unique) ; anim_end = derniere frame cle (paire)
+# frames = plage RENDU en frames 24 img/s (inclusive). step=2 : 1 image sur 2 rendue (12 img/s doubles, manifest des doublons) ;
+# step=1 : toutes les frames (S1 marche, 24 img/s natifs). hold = frames d'image figee ajoutees a l'encodage (assemble_video).
 SHOTS = {
-    "S1":  dict(cam="cam_street", light="S1", frames=(0, 35), res=(720, 1280), spp=14, hair="half", jacket="worn", phil=False, rack=False,
-                desc="rue de nuit : Mila marche ~1 m (already_walking) et s'arrete devant la porte"),
-    "S2":  dict(cam="cam_door_in", light="S2", frames=(0, 47), res=(720, 1280), spp=16, hair="half", jacket="worn", phil=False, rack=False,
-                desc="porte : paume a plat pousse le battant (open 80 deg), Mila entre"),
-    "S3a": dict(cam="cam_rack", light="S3a", frames=(0, 35), res=(720, 1280), spp=16, hair="half", jacket="worn", phil=False, rack=True,
-                desc="portemanteau (dos 3/4) : les deux mains montent au col ; COUPE"),
-    "S3b": dict(cam="cam_rack", light="S3b", frames=(0, 47), res=(720, 1280), spp=16, hair="half", jacket="off", phil=False, rack=True,
-                desc="pull rouge, veste-prop pendue, main s'ecarte du col, Mila part vers le bar"),
-    "S4":  dict(cam="cam_hero", light="S4", frames=(0, 35), res=(1080, 1920), spp=24, hair="full", jacket="off", phil=False, rack=False,
-                desc="hero : visage 3/4, micro-sourire, 1 clignement, saccade, DOF f/2"),
-    "S5":  dict(cam="cam_hero", light="S4", frames=(0, 35), res=(720, 1280), spp=20, hair="full", jacket="off", phil=False, rack=False,
-                desc="gros plan voix : « Un cafe, s'il vous plait » synchro sur voice_mila.wav, micro-sourire final (camera 3/4 cote +X)"),
+    "S0":  dict(cam="cam_bar_wide", light="S0", frames=(0, 23), step=2, res=(720, 1280), spp=14, hair="half", jacket="off", phil=True, rack=False,
+                hold=6, desc="plan large bar : Phil derriere le comptoir (Mila hors champ), maintien 0,25 s en fin de plan"),
+    "S1":  dict(cam="cam_street", light="S1", frames=(0, 29), step=1, res=(720, 1280), spp=12, hair="half", jacket="worn", phil=False, rack=False,
+                hold=0, desc="rue de nuit : Mila marche vers la porte (24 img/s natifs)"),
+    "S2":  dict(cam="cam_door_in", light="S2", frames=(0, 31), step=2, res=(720, 1280), spp=14, hair="half", jacket="worn", phil=False, rack=False,
+                hold=0, desc="porte : paume a plat pousse le battant (open 80 deg), Mila entre"),
+    "S3a": dict(cam="cam_rack", light="S3a", frames=(0, 11), step=2, res=(720, 1280), spp=14, hair="half", jacket="worn", phil=False, rack=True,
+                hold=0, desc="portemanteau (dos 3/4) : les deux mains au col ; COUPE"),
+    "S3b": dict(cam="cam_rack", light="S3b", frames=(0, 19), step=2, res=(720, 1280), spp=14, hair="half", jacket="off", phil=False, rack=True,
+                hold=0, desc="pull rouge, veste-prop pendue, mains le long du corps, Mila part vers le bar"),
+    "S4":  dict(cam="cam_hero", light="S4", frames=(0, 23), step=2, res=(1080, 1920), spp=24, hair="full", jacket="off", phil=False, rack=False,
+                hold=6, desc="hero : visage 3/4, micro-sourire, 1 clignement, saccade, DOF f/2 ; maintien 0,25 s en fin de plan"),
+    "S5":  dict(cam="cam_hero", light="S4", frames=(0, 31), step=2, res=(720, 1280), spp=16, hair="full", jacket="off", phil=False, rack=False,
+                hold=0, desc="gros plan voix : « Un cafe, s'il vous plait » synchro sur voice_mila.wav, micro-sourire final (camera 3/4 cote +X)"),
 }
-ORDER = ["S4", "S2", "S1", "S3a", "S3b", "S5"]   # S5 = gros plan voix (sans tasse)     # priorite de rendu FINAL.md (colonne P)
+ORDER = ["S4", "S5", "S0", "S1", "S2", "S3a", "S3b"]   # priorite de rendu FINAL.md (hero et voix d'abord)
+FILM_ORDER = ["S0", "S1", "S2", "S3a", "S3b", "S4", "S5"]   # ordre de montage
 
 
 # ------------------------------------------------------------------ imports tolerants
@@ -107,12 +111,48 @@ def _base_scene(P, notes):
     hero = P["res"][0] >= 1080
     cafe_lighting.configure_vertical(sc, P["light"], spp=P["spp"], res=P["res"], hero=hero)
     cam = {"cam_street": cam_street, "cam_door_in": cams["door"], "cam_rack": cams["rack"], "cam_hero": cams["hero"],
-           "cam_bar": cams["bar"]}[P["cam"]]
+           "cam_bar": cams["bar"], "cam_bar_wide": cams["bar_wide"]}[P["cam"]]
     sc.camera = cam
     sc.render.resolution_x, sc.render.resolution_y = P["res"]
     sc.cycles.samples = P["spp"]
+    _mask_for_shot(P, ns)
     bpy.context.view_layer.update()
-    return dict(sc=sc, ns=ns, phil=phil, cafe=cafe, decor=decor, ext=ext, door=door, cam=cam, cams=cams)
+    return dict(P=P, sc=sc, ns=ns, phil=phil, cafe=cafe, decor=decor, ext=ext, door=door, cam=cam, cams=cams)
+
+
+def _mask_for_shot(P, ns):
+    """Masques de rendu par plan, sans toucher aux modules d'autrui :
+    - S0 : Mila hors champ (objets/collections spring* masques au rendu) ; plan large = bar + Phil.
+    - plans interieurs : plans de pluie EXT_rain_* (enfants de cam_street) masques, sauf S1 et S2 (vue par la porte).
+    - S2 (cam_door_in) : le « carton beige » et le « fond bois raye » vus par la porte = EXT_window_0..2 (rectangles emissifs
+      beiges) et EXT_facade (brique mal projetee) de door_street : masques au rendu ; le ciel/immeubles lointains de 1B restent.
+    """
+    import bpy
+    name = P["light"]
+    if P["cam"] == "cam_bar_wide":
+        for o in bpy.data.objects:
+            if "spring" in o.name.lower() or (o.name.startswith(("GEO", "MAT")) and "phil" not in o.name.lower()):
+                o.hide_render = True
+        for c in bpy.data.collections:
+            if c.name.startswith(("spring", "CH-spring")):
+                c.hide_render = True
+    if P["cam"] != "cam_street":
+        for o in bpy.data.objects:
+            if o.name.startswith("EXT_rain") and P["cam"] != "cam_door_in":
+                o.hide_render = True
+    if P["cam"] == "cam_door_in":
+        for o in bpy.data.objects:
+            if o.name == "EXT_facade" or o.name.startswith("EXT_window_"):
+                o.hide_render = True
+
+
+def write_events(name, P, B, notes, rec):
+    """POINT D'EXTENSION (agent SON) : ecrit out/spring/iter_9/anim_events.json (pas, porte, ...) pour le plan `name`.
+    Appelee par build_shot APRES la choregraphie complete (rig anime, porte animee) et avant la sauvegarde du .blend.
+    Entrees : name (S0..S5), P (entree de SHOTS : frames, step...), B (dict de _base_scene : sc, ns, door, cam, rack...),
+    notes (liste de messages du plan), rec (enregistrement de statut). Doit fusionner dans le JSON existant (cle = plan),
+    ne jamais lever d'exception (try/except interne). Vide pour l'instant."""
+    return None
 
 
 def _master_static(ns, x, y, yaw_deg):
@@ -172,11 +212,11 @@ def _choreo(name, P, B, f1, notes):
     if name == "S1":
         end = Vector((-1.75, 3.95))
         d = Vector((-0.25, -1.0)).normalized()
-        # 36 frames (18 images) a <= 0,65 m/s : N=3 pas, settle=0 -> ~0,6 m, cadence ~127 (<= 140 accepte, COORD_NOTES)
+        # 30 frames a 24 img/s (1,25 s) : cles sur TOUTES les frames (step=1), ~0,6 m
         maxd, L = 0.6, 0.6
         start = end - d * L
         yaw = math.degrees(math.atan2(d.x, -d.y))
-        info = _walk(ns, anim_walk, tuple(start), tuple(end), f0, f1, notes, already_walking=True, face_yaw_deg=yaw, settle=0)
+        info = _walk(ns, anim_walk, tuple(start), tuple(end), f0, f1, notes, already_walking=True, face_yaw_deg=yaw, settle=0, step=P.get("step", 2))
         notes.append("S1 distance %.2f m (max %.2f)" % (L, maxd))
         if not info.get("ok"):
             notes.append("WARN walk S1 ok=False (cadence/vitesse hors cible)")
@@ -211,9 +251,11 @@ def _choreo(name, P, B, f1, notes):
         if name == "S3a":
             return status, [(f0, rack.hook_world)]
         return status, [(f0, rack.hook_world), (f1 - 10, PHIL_HEAD)]
+    if name == "S0":                      # Phil seul (Mila masquee) : pose posee dans build_shot ; regard Mila vers Phil
+        return status, [(f0, PHIL_HEAD)]
     if name == "S4":
         anim_smile_mod = anim_smile
-        info = anim_smile_mod.build_smile(ns, 4, f1, 20, intensity=0.35)
+        info = anim_smile_mod.build_smile(ns, 2, f1, 14, intensity=0.35)
         notes.append("smile 4..%d pic 20 (coins -> neutre %s)" % (f1, info["end_neutral"]))
         cam = B["cam"].location
         return status, [(f0, tuple(cam))]
@@ -253,19 +295,19 @@ def _choreo_s5(B, f1, notes):
     ev = np.array([env[min(2 * k, len(env) - 1)] for k in range(len(jaw))], float)
     cc = float(np.corrcoef(jaw, ev)[0, 1])
     notes.append("S5 speech f0=%d duree %.2f s ; correlation machoire/enveloppe (cle) = %.2f" % (S5_F0, dur, cc))
-    sm = anim_smile.build_smile(ns, 16, 46, 34, intensity=0.35)
-    notes.append("smile 16..46 pic 34 (poids a f36 ~ %s)" % sm["weights"].get(36))
-    sc.frame_end = 35
+    sm = anim_smile.build_smile(ns, 10, 34, 26, intensity=0.35)
+    notes.append("smile 10..34 pic 26 (poids a f36 ~ %s)" % sm["weights"].get(36))
+    sc.frame_end = B['P']['frames'][1]
     camp = cam.location
     away = Vector((-0.5, -1.3, 1.40))                      # hors champ cote -X (vers Phil)
-    tg = [(0, tuple(camp)), (12, tuple(camp - Vector((0, 0, 0.07)))), (16, tuple(camp)),
-          (20, tuple(away)), (28, tuple(away - Vector((0, 0, 0.06)))), (32, tuple(away))]
+    tg = [(0, tuple(camp)), (9, tuple(camp - Vector((0, 0, 0.07)))), (12, tuple(camp)),
+          (16, tuple(away)), (22, tuple(away - Vector((0, 0, 0.06)))), (26, tuple(away))]
     return "ok", tg
 
 
 # ------------------------------------------------------------------ build
 def build_shot(name, save_to=None, draft=True):
-    """Construit le .blend du plan `name` (process Blender frais requis) ; sauve out/spring/iter_8/shots/<name>.blend
+    """Construit le .blend du plan `name` (process Blender frais requis) ; sauve out/spring/iter_9/shots/<name>.blend
     (+ <name>_draft.blend : cheveux coupes, pour les planches 360x640). Retourne le chemin."""
     import bpy
     from mathutils import Vector
@@ -275,11 +317,11 @@ def build_shot(name, save_to=None, draft=True):
     notes = []
     path = save_to or os.path.join(SHOT_DIR, name + ".blend")
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-    rec = dict(status="failed", desc=P["desc"], frames=P["frames"], notes=notes, blend=path)
+    rec = dict(status="failed", desc=P["desc"], frames=P["frames"], step=P.get("step", 2), hold=P.get("hold", 0), notes=notes, blend=path)
     try:
         B = _base_scene(P, notes)
         ns, sc = B["ns"], B["sc"]
-        f1 = P["frames"][1] - (P["frames"][1] & 1)       # derniere cle (paire)
+        f1 = P["frames"][1] - (P["frames"][1] & 1 if P.get("step", 2) == 2 else 0)   # derniere cle (paire si step=2 ; toutes si step=1)
         sc.frame_start, sc.frame_end = P["frames"]
         # veste-prop : AVANT les poses du plan, sur la pose idle_stand
         prop = None
@@ -295,12 +337,18 @@ def build_shot(name, save_to=None, draft=True):
             phil_pose.apply(B["phil"], "barista_idle", counter_top=cafe_layout.COUNTER_TOP)
         B['prop'] = prop
         status, targets = _choreo(name, P, B, f1, notes)
+        rec["gaze_targets"] = [[int(f), [round(float(v), 3) for v in t]] for f, t in targets]
         # veste : etat par plan (le basculement worn->off n'a lieu qu'entre deux plans, sur la coupe)
         jacket_prop.set_jacket_state(ns, prop, P["jacket"])
         # gaze en dernier (unique proprietaire de `look`)
         g = anim_gaze.build_gaze(ns, f0=0, f1=f1, targets=targets, blink=True, saccades=True, head_follow=0.5, seed=sum(map(ord, name)) % 97)
         errs = [e[2] for e in g["eye_err"]]
         notes.append("gaze: %d blinks, %d saccades, eye_err max %.1f deg" % (len(g["blinks"]), len(g["saccades"]), max(errs) if errs else -1))
+        # meta lue par check_it8 (gaze_targets present dans TOUS les plans : aucun controle « skipped »)
+        sc["it8_meta"] = json.dumps(dict(shot=name, jacket=P["jacket"], hero=P["res"][0] >= 1080, door=(name == "S2"),
+                                         frames=list(P["frames"]), step=P.get("step", 2), cut_frames=[],
+                                         gaze_targets=rec["gaze_targets"]))
+        write_events(name, P, B, notes, rec)
         # lumiere + LOD
         cafe_lighting.set_shot_lighting(P["light"])
         sc.camera = B["cam"]
@@ -315,7 +363,7 @@ def build_shot(name, save_to=None, draft=True):
             dpath = path.replace(".blend", "_draft.blend")
             bpy.ops.wm.save_as_mainfile(filepath=dpath, copy=True, compress=False)
             rec["draft"] = dpath
-        import_spring.set_particle_lod(ns, P["hair"])
+        import_spring.set_particle_lod(ns, "off" if name == "S0" else P["hair"])
         if B["phil"] is not None:
             import_phil.set_hair_lod(B["phil"], "half")
         if prop is not None and not P["rack"]:
@@ -351,7 +399,8 @@ def sheet(only=None):
             print("[SHEET] %s : %s absent, plan saute" % (name, bl))
             continue
         a, b = P["frames"]
-        uniq = list(range(a, b - (b & 1) + 1, 2))
+        st = P.get("step", 2)
+        uniq = list(range(a + (a & 1 if st == 2 else 0), b + 1, st))
         pick = sorted({uniq[int(round(i * (len(uniq) - 1) / 3.0))] for i in range(4)})
         out = os.path.join(sd, name)
         os.makedirs(out, exist_ok=True)
@@ -375,6 +424,7 @@ def main():
     ap.add_argument("--save", default=None)
     ap.add_argument("--no-draft", action="store_true")
     ap.add_argument("--status", action="store_true")
+    ap.add_argument("--draft", action="store_true", help="(defaut) produit aussi <plan>_draft.blend ; sans effet avec --no-draft")
     a = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])
     only = [s for s in a.only.split(",") if s] or None
     if a.status:
@@ -382,8 +432,15 @@ def main():
     elif a.sheet:
         sheet(only)
     elif a.all:
+        # --all (avec ou sans --draft) reconstruit TOUS les plans (un sous-process par plan) : .blend final + _draft.blend
         for n in (only or ORDER):
             subprocess.run([sys.executable, os.path.abspath(__file__), "--shot", n] + (["--no-draft"] if a.no_draft else []), cwd=ROOT)
+        try:
+            st = json.load(open(STATUS))
+            bad = [n for n in (only or ORDER) if st.get(n, {}).get("status") != "ok"]
+            print("[BUILD_NIGHT] --all : %d/%d plans ok ; non-ok : %s" % (len(only or ORDER) - len(bad), len(only or ORDER), bad or "aucun"))
+        except Exception as e:
+            print("[BUILD_NIGHT] statut illisible", e)
     elif a.shot:
         build_shot(a.shot, a.save, draft=not a.no_draft)
     else:
