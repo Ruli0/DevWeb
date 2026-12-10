@@ -200,7 +200,8 @@ def _choreo(name, P, B, f1, notes):
     if name in ("S3a", "S3b"):
         rack = B["rack"]
         fn = _scene_fn("build_rack_approach" if name == "S3a" else "build_after_rack", notes)
-        ok, r = _try(fn, ns, notes, ns, rack, f0, f1, key_look=False) if fn is not None else (False, None)
+        args = (ns, rack, f0, f1) if name == "S3a" else (ns, rack, B.get("prop"), f0, f1)
+        ok, r = _try(fn, ns, notes, *args, key_look=False) if fn is not None else (False, None)
         if ok:
             notes.append("%s -> %s" % (fn.__name__, str(r)[:200]))
         else:
@@ -266,6 +267,7 @@ def build_shot(name, save_to=None, draft=True):
             notes.append("prop: %s" % (str(rep)[:160],))
         if P["phil"]:
             phil_pose.apply(B["phil"], "barista_idle", counter_top=cafe_layout.COUNTER_TOP)
+        B['prop'] = prop
         status, targets = _choreo(name, P, B, f1, notes)
         # veste : etat par plan (le basculement worn->off n'a lieu qu'entre deux plans, sur la coupe)
         jacket_prop.set_jacket_state(ns, prop, P["jacket"])
