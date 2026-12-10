@@ -340,8 +340,8 @@ def _hermite(a, va, b, vb, n, u):
 
 
 # ================================================================== S2 : porte
-def build_push_door(ns, door_ns, f0, f1, start=None, end=None, side="L", open_deg=105.0, release_deg=24.0, reach=0.46,
-                    walk=True, settle=6, measure=True, gap_mm=3.0, palm_dz=0.20, d_con_range=(0.40, 0.50)):
+def build_push_door(ns, door_ns, f0, f1, start=None, end=None, side="R", open_deg=105.0, release_deg=24.0, reach=0.46,
+                    walk=True, settle=6, measure=True, gap_mm=3.0, palm_dz=0.20, d_con_range=(0.40, 0.50), palm_du=-0.26):
     """Mila (repos a `start`, devant la porte) avance, pose la paume `side` (defaut main gauche) a plat sur le battant ferme a la hauteur de
     `push_world`, POUSSE (le battant est anime ici : son angle est calcule pour que le point de poussee reste a `reach` m devant l'epaule),
     lache a `release_deg`, le battant finit de s'ouvrir (Hermite, vitesse finale nulle) pendant que Mila entre ; arret d'entree.
@@ -355,7 +355,7 @@ def build_push_door(ns, door_ns, f0, f1, start=None, end=None, side="L", open_de
     tg = DS.door_targets(door_ns)
     # it.9 : la paume pousse la VITRE (z = PUSH_Z + palm_dz, au-dessus du panneau plein) : la main reste visible a travers le verre depuis cam_door_in
     n_push = Vector(tg["push_normal"])
-    off_v = lambda n: Vector((0, 0, palm_dz)) + n * 0.0165          # + 16,5 mm : la vitre est en retrait du plan des montants (T/2 - 6 mm)
+    off_v = lambda n: Vector((0, 0, palm_dz)) + n * 0.0165 + Vector((-n.y, n.x, 0.0)) * palm_du          # + 16,5 mm : la vitre est en retrait du plan des montants (T/2 - 6 mm)
     pt0 = Vector(tg["push_world"]) + off_v(n_push)
     nrm_m = -n_push                                         # normale du plan orientee VERS Mila (rue, +Y)
     _pf = tg["push_fn"]
@@ -364,7 +364,7 @@ def build_push_door(ns, door_ns, f0, f1, start=None, end=None, side="L", open_de
     dmax = anim_walk.max_distance(f0, f1, settle, False)      # distance faisable (v <= 0,65 m/s, depart a l'arret)
     if start is None:
         cx = 0.5 * (tg["clear_corridor"][0] + tg["clear_corridor"][1])      # axe du couloir libre (battant ouvert a open_deg)
-        start = (cx, y_face + (0.62 if dmax >= 0.12 else 0.46))                      # epaule a ~0,40 m du battant : la main peut se poser des le debut
+        start = (cx, y_face + (0.52 if dmax >= 0.12 else 0.46))                      # epaule a ~0,40 m du battant : la main peut se poser des le debut
     if end is None:
         end = (start[0], start[1] - 0.92 * dmax)           # arret d'entree : dans l'epaisseur du mur / encadrement si la duree le permet
     info = dict(f0=f0, f1=f1, side=side, open_deg=open_deg, start=tuple(start), end=tuple(end))
