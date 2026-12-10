@@ -23,6 +23,11 @@ audio = None
 if "S5" in start:
     audio = os.path.join(os.path.dirname(a.out), "audio.m4a")
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
-    voice_mix.build_audio(start["S5"], voice, total, audio)
+    try:  # it.9 : mixage sonore complet (sound_mix) ; repli sur l'ancien comportement (voix seule) si echec
+        from studio_spring import sound_mix
+        sound_mix.build_film_audio(shots, audio, voice)
+    except Exception as e:
+        print("sound_mix echec (%s) -> repli voice_mix" % e)
+        voice_mix.build_audio(start["S5"], voice, total, audio)
 print("duree %.2f s, plans %s, debut S5 %s" % (total, [s["name"] for s in shots], start.get("S5")))
 print(av.assemble(shots, a.out, audio=audio))
