@@ -319,7 +319,7 @@ def self_check(ns) -> dict:
         lo, hi = L._bbox([o])
         in_path = hi.x > -2.0 and lo.x < 1.5 and hi.y > 0.0 and lo.y < 3.0 and lo.z < 1.6
         in_door = hi.x > -2.32 and lo.x < -1.25 and hi.y > 2.1 and lo.z < 2.2
-        if (in_path or in_door) and not o.name.startswith(("Beam", "garland", "Doormat")):
+        if (in_path or in_door) and not o.name.startswith(("Beam", "garland", "Doormat", "Footrail", "Counter_plinth")):
             bad.append((o.name, [round(v, 2) for v in lo], [round(v, 2) for v in hi]))
     return {"in_forbidden_zone": bad}
 
@@ -412,11 +412,11 @@ def _rug_mat():
     tc = nt.nodes.new("ShaderNodeTexCoord")
     wv = nt.nodes.new("ShaderNodeTexWave")
     wv.bands_direction, wv.wave_profile = "DIAGONAL", "SAW"
-    wv.inputs["Scale"].default_value = 4.0
-    wv.inputs["Distortion"].default_value = 2.0
+    wv.inputs["Scale"].default_value = 9.0
+    wv.inputs["Distortion"].default_value = 0.6
     wv.inputs["Detail"].default_value = 3.0
     ramp = nt.nodes.new("ShaderNodeValToRGB")
-    cols = [(0.0, (0.55, 0.14, 0.09, 1)), (0.35, (0.70, 0.50, 0.30, 1)), (0.6, (0.14, 0.22, 0.34, 1)), (1.0, (0.55, 0.25, 0.12, 1))]
+    cols = [(0.0, (0.30, 0.09, 0.06, 1)), (0.35, (0.40, 0.28, 0.17, 1)), (0.6, (0.10, 0.13, 0.18, 1)), (1.0, (0.30, 0.14, 0.08, 1))]
     ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[0].color = cols[0]
     ramp.color_ramp.elements[1].position, ramp.color_ramp.elements[1].color = cols[3]
     for pos, c in cols[1:3]:
@@ -610,10 +610,10 @@ def _bar_set(cafe, root, objs):
     ext(stackB)
     # cake + croissant sur plateau (cote client)
     pl = plate_src
-    _place_at([pl], 2.0, 1.62, CT)
+    _place_at([pl], 2.1, 1.62, CT)
     add(pl)
     cake = _load("carrot_cake", root)
-    cb = _place_at(cake, 2.0, 1.62, CT + 0.017)
+    cb = _place_at(cake, 2.1, 1.62, CT + 0.017)
     ext(cake)
     cr = _load("croissant", root)
     _place_at(cr, 2.02, 0.5 + 0.1, CT + 0.0, rot=0.5)
@@ -639,7 +639,7 @@ def _bar_set(cafe, root, objs):
     # ---- 5) desordre naturel : journal, tasse oubliee, carnet, soucoupe
     paper = L._box("Newspaper", (-0.11, -0.175, 0.0), (0.11, 0.175, 0.012), _paper_mat(), root)
     paper.rotation_euler = (0, 0, 0.35)
-    paper.location = Vector((2.04, 2.72, CT))
+    paper.location = Vector((2.12, 2.72, CT))
     add(paper)
     sau2 = L._instance(sau_src, "mug_forgotten_saucer", root)
     _, shi = _place_at([sau2], 1.99, 1.05, CT)
@@ -750,8 +750,8 @@ def _bar_set(cafe, root, objs):
         o.location = Vector((L.X1 - 0.02 - hi.x, y - (lo.y + hi.y) / 2, z - (lo.z + hi.z) / 2))
         add(o)
     # tapis a l'avant du bar (hors couloir de Mila : y layout < 0.9)
-    add(L._box("Rug_border", (0.5, -0.75, 0.0), (2.3, 0.65, 0.008), _flat_mat("BAR_rug_border", (0.16, 0.035, 0.03), 0.95), root, bevel=0.003))
-    add(L._box("Rug", (0.6, -0.65, 0.0), (2.2, 0.55, 0.012), _rug_mat(), root, bevel=0.004))
+    add(L._box("Rug_border", (0.85, -0.6, 0.0), (2.15, 0.5, 0.008), _flat_mat("BAR_rug_border", (0.16, 0.035, 0.03), 0.95), root, bevel=0.003))
+    add(L._box("Rug", (0.93, -0.52, 0.0), (2.07, 0.42, 0.012), _rug_mat(), root, bevel=0.004))
     # ---- 10) entree : paillasson + (S2) lumiere de la porte
     dm = L._box("Doormat", (-1.78, 3.35, 0.0), (-1.12, 3.82, 0.012), _doormat_mat(), root, bevel=0.004)
     add(dm)

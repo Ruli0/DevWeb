@@ -231,7 +231,7 @@ SHOTS = {
     "hero": dict(focus=(0.0, 0.0, HEAD_Z), key=((-1.1, -1.3, 0.55), 80, 0.9), rim=((1.0, 1.5, 0.6), 70, 0.7),
                  fill=((1.2, -2.0, 0.1), 7, 1.6), volume=True, window=45, pendant=60, garland=1.0, door=0),
     "door": dict(focus=(-1.2, 1.5, 1.0), key=((0.8, -2.0, 1.6), 120, 1.4), rim=((-1.0, 3.0, 1.2), 40, 1.0),
-                 fill=((0.5, -2.5, 0.8), 10, 2.0), volume=True, window=60, pendant=70, garland=1.2, door=0),
+                 fill=((0.5, -2.5, 0.8), 10, 2.0), volume=True, window=60, pendant=70, garland=1.2, door=35, edison=4),
     "rack": dict(focus=(-3.0, 0.8, 1.1), key=((-1.4, -0.9, 1.6), 110, 1.2), rim=((-1.0, 2.0, 1.4), 40, 0.8),
                  fill=((0.4, -1.5, 0.6), 9, 1.6), volume=False, window=35, pendant=50, garland=0.8, door=0),
     "bar": dict(focus=(1.6, 0.35, 1.0), key=((0.2, -2.0, 1.7), 100, 1.4), rim=((1.2, 2.2, 1.2), 45, 1.0),
@@ -241,8 +241,8 @@ SHOTS["rack"]["key"] = ((-0.9, -0.9, 1.3), 190, 1.4)
 SHOTS["rack"]["fill"] = ((0.4, -1.5, 0.6), 16, 1.6)
 SHOTS["rack"]["garland"] = 1.5
 SHOTS["bar_wide"] = dict(focus=(1.6, 1.0, 1.1), key=((-1.4, -2.4, 1.4), 42, 1.6), rim=((1.2, 2.6, 1.4), 25, 1.0),
-                         fill=((0.0, -3.0, 0.8), 4, 2.5), volume=False, window=25, pendant=55, garland=0.8, door=0,
-                         edison=9, oil=5, backbar=30, barhaze=True)
+                         fill=((0.0, -3.0, 0.8), 4, 2.5), volume=False, window=20, pendant=46, garland=0.7, door=0,
+                         edison=8, oil=5, backbar=26, barhaze=True)
 ALIAS = {"S0": "bar_wide", "cam_bar_wide": "bar_wide", "S4": "hero", "S2": "door", "S3a": "rack", "S3b": "rack", "S5": "bar", "S1": "door",
          "cam_hero": "hero", "cam_door_in": "door", "cam_rack": "rack", "cam_bar": "bar", "face": "hero"}
 

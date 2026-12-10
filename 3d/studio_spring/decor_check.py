@@ -8,14 +8,19 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 def build(view):
     import bpy
     from studio_spring import build_night as BN, import_spring, import_phil, phil_pose, cafe_layout, cafe_lighting
-    P = dict(cam="cam_bar", light="S0" if view == "bar_wide" else "S2", res=(720, 1280), spp=8, phil=True)
+    P = dict(cam="cam_bar", light={"bar_wide": "S0", "hero": "S4"}.get(view, "S2"), res=(720, 1280), spp=8, phil=True)
     notes = []
     B = BN._base_scene(P, notes)
     sc, ns = B["sc"], B["ns"]
     phil_pose.apply(B["phil"], "barista_idle", counter_top=cafe_layout.COUNTER_TOP)
-    cam = bpy.data.objects["cam_bar_wide" if view == "bar_wide" else "cam_door_in"]
+    if view == "hero":
+        for o in B["phil"].geo_objs:
+            o.hide_render = True
+    from studio_spring import cafe_lighting as CL
+    CL.make_camera(sc, "cam_s2_prev", (-0.95, 0.95, 1.32), (-1.45, 3.1, 1.12), 30, (720, 1280))   # cadrage S2 it.8 (apercu)
+    cam = bpy.data.objects[{"bar_wide": "cam_bar_wide", "hero": "cam_hero"}.get(view, "cam_door_in")]
     sc.camera = cam
-    if view == "bar_wide":        # Mila hors champ (S0 : le plan montre le bar et Phil)
+    if view != "hero":            # Mila hors champ (S0 : le plan montre le bar et Phil)
         for o in bpy.data.objects:
             if "spring" in o.name.lower() or o.name.startswith(("GEO", "MAT")) and "phil" not in o.name.lower():
                 o.hide_render = True
@@ -24,7 +29,7 @@ def build(view):
                 c.hide_render = True
     sc.frame_start = sc.frame_end = 0
     cafe_lighting.set_shot_lighting(P["light"])
-    import_spring.set_particle_lod(ns, "off")
+    import_spring.set_particle_lod(ns, "off" if view != "hero" else "half")
     import_phil.set_hair_lod(B["phil"], "off")
     path = os.path.abspath("out/spring/iter_9/shots/decor_%s_draft.blend" % view)
     bpy.ops.wm.save_as_mainfile(filepath=path, copy=True, compress=False)
