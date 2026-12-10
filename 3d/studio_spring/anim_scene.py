@@ -516,7 +516,7 @@ def _hands_to_local(ns, f0, fg0, f1, targets, S, kinds, kind="open", amount=0.8,
     return frames
 
 
-def build_rack_approach(ns, rack_ns, f0, f1, stand=None, start=None, wall_dist=0.62, win=14, reach_fwd=0.18, walk=True, measure=True, pole_x=0.45, pole_z=0.85):
+def build_rack_approach(ns, rack_ns, f0, f1, stand=None, start=None, wall_dist=0.62, win=14, reach_fwd=0.36, walk=True, measure=True, pole_x=0.55, pole_z=0.85):
     """S3a : Mila marche (deja en marche) vers le mur du portemanteau, arrive dos 3/4 a la camera, face au mur (lacet -90 si mur -X), et
     les deux mains montent vers le col/les epaules (dans le repere du corps, 5-8 cm du torse), doigts ouverts. Fin du plan = geste ouvert.
     stand : (x, y) de master a l'arrivee (defaut : mur + wall_dist le long de la normale, y du crochet)."""
@@ -554,16 +554,16 @@ def build_rack_approach(ns, rack_ns, f0, f1, stand=None, start=None, wall_dist=0
         reps = {}
         for side in "LR":
             sgn = 1.0 if side == "L" else -1.0           # L = +X local
-            lw = Vector((sgn * 0.17, -reach_fwd, 1.02))
-            fdl = Vector((-sgn * 0.30, -0.10, 1.0))
-            ndl = Vector((-sgn * 0.45, 1.0, 0.0))
-            L_, rep = _solve_hand_local(ns, side, Mm, lw, fdl, ndl, "open", 0.8)
+            lw = Vector((sgn * 0.34, -reach_fwd, 1.02))
+            fdl = Vector((-sgn * 0.08, -0.30, 1.0))
+            ndl = Vector((-sgn * 1.2, -0.2, 0.3))
+            L_, rep = _solve_hand_local(ns, side, Mm, lw, fdl, ndl, "open", 0.3)
             tgt[side], reps[side] = L_, rep
         poles = {}
         for side in "LR":
             sg = 1.0 if side == "L" else -1.0
             poles[side] = Mm.inverted() @ (Matrix.Translation(Mm @ Vector((sg * pole_x, 0.02, pole_z))) @ S[f1][POLE[side]].to_3x3().to_4x4())
-        _hands_to_local(ns, f0, fg0, f1, tgt, S, None, "open", 0.8, poles=poles)
+        _hands_to_local(ns, f0, fg0, f1, tgt, S, None, "open", 0.3, poles=poles)
         info["gesture_frames"] = (fg0, f1)
         info["finger_reports"] = reps
         if measure:
@@ -708,7 +708,7 @@ def build_after_rack(ns, rack_ns, prop, f0, f1, yaw_start_deg=-60.0, hold=8, wri
         f_r = min(f1, f_h + 22)                        # fin de l'etape 2 : main = balancement de marche
         Bm = S[f_m]["body"]
         R1 = (Bm.inverted() @ S[f_m][CTRL[side]]).to_3x3().to_4x4()
-        L1 = Matrix.Translation(Vector((-0.22, 0.0, 0.95))) @ L_hold.to_3x3().to_4x4()      # etape 1 : la main descend sans tourner (doigts en haut)
+        L1 = Matrix.Translation(Vector((-0.30, -0.12, 0.98))) @ L_hold.to_3x3().to_4x4()      # etape 1 : la main descend sans tourner (doigts en haut)
         rep_hold = H.finger_report(ns, side)
         for fr in frames:
             sc.frame_set(fr)
