@@ -25,18 +25,23 @@ PHIL_HEAD = (2.24, 0.35, 1.15)          # regard vers Phil (anim_walk.LOOK_COUNT
 
 # frames = plage RENDU en frames 24 img/s (inclusive). step=2 : 1 image sur 2 rendue (12 img/s doubles, manifest des doublons) ;
 # step=1 : toutes les frames (S1 marche, 24 img/s natifs). hold = frames d'image figee ajoutees a l'encodage (assemble_video).
-# BUDGET it.11 (rendu final, 4 coeurs, un rendu a la fois) : S4 hero 12 img x ~5 min = 60 min ; S5 hero 1080x1920 (ex 720p) 16 img x ~5 min = 80 min
-# (blocs de 3 img max, watchdog 20 min) ; S0/S1/S2/S3a/S3b 720p ~1 min/img = ~85 min. Total ~3 h 45.
+# CADENCE it.11 (2e passe) : 24 img/s NATIFS (step=1) pour S1 (marche), S2 (porte + main) et S3b (deplacement) ; 12 img/s (step=2, doublons)
+# pour S0 (quasi fixe), S3a (geste lent), S4 (gros plan), S5 (hero, budget). Les cles de anim_scene sont posees toutes les 2 frames : les
+# frames impaires de S2/S3b sont interpolees (Bezier), jamais dupliquees.
+# BUDGET it.11 (rendu final, 4 coeurs, un rendu a la fois ; 720p ~1 min/img a 14 spp, ~1,5 min/img a 24 spp) :
+#   S0 12 img x 24 spp x 1,5 = 18 min ; S1 30 img x 1 = 30 ; S2 32 img x 24 spp x 1,5 = 48 ; S3a 6 img x 1 = 6 ; S3b 20 img x 1 = 20 ;
+#   S4 hero 12 img x ~5 min = 60 ; S5 hero 1080x1920 16 img x ~5 min = 80 (blocs de 3 img max, watchdog 20 min).
+# Total ~262 min (~4 h 20) ; avant : ~3 h 45.
 SHOTS = {
-    "S0":  dict(cam="cam_bar_wide", light="S0", frames=(0, 23), step=2, res=(720, 1280), spp=14, hair="half", jacket="off", phil=True, rack=False,
+    "S0":  dict(cam="cam_bar_wide", light="S0", frames=(0, 23), step=2, res=(720, 1280), spp=24, hair="half", jacket="off", phil=True, rack=False,
                 hold=6, desc="plan large bar : Phil derriere le comptoir (Mila hors champ), maintien 0,25 s en fin de plan"),
     "S1":  dict(cam="cam_street", light="S1", frames=(0, 29), step=1, res=(720, 1280), spp=12, hair="half", jacket="worn", phil=False, rack=False,
                 hold=0, desc="rue de nuit : Mila marche vers la porte (24 img/s natifs)"),
-    "S2":  dict(cam="cam_door_in", light="S2", frames=(0, 31), step=2, res=(720, 1280), spp=14, hair="half", jacket="worn", phil=False, rack=False,
-                hold=0, desc="porte : paume a plat pousse le battant (open 80 deg), Mila entre"),
+    "S2":  dict(cam="cam_door_in", light="S2", frames=(0, 31), step=1, res=(720, 1280), spp=24, hair="half", jacket="worn", phil=False, rack=False,
+                hold=0, desc="porte : paume a plat pousse le battant (open 80 deg), Mila entre (24 img/s natifs)"),
     "S3a": dict(cam="cam_rack", light="S3a", frames=(0, 11), step=2, res=(720, 1280), spp=14, hair="half", jacket="worn", phil=False, rack=True,
                 hold=0, desc="portemanteau (dos 3/4) : les deux mains au col ; COUPE"),
-    "S3b": dict(cam="cam_rack", light="S3b", frames=(0, 19), step=2, res=(720, 1280), spp=14, hair="half", jacket="off", phil=False, rack=True,
+    "S3b": dict(cam="cam_rack", light="S3b", frames=(0, 19), step=1, res=(720, 1280), spp=14, hair="half", jacket="off", phil=False, rack=True,
                 hold=0, desc="pull rouge, veste-prop pendue, mains le long du corps, Mila part vers le bar"),
     "S4":  dict(cam="cam_hero", light="S4", frames=(0, 23), step=2, res=(1080, 1920), spp=24, hair="full", jacket="off", phil=False, rack=False,
                 hold=6, desc="hero : visage 3/4, micro-sourire, 1 clignement, saccade, DOF f/2 ; maintien 0,25 s en fin de plan"),

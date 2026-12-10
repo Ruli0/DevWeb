@@ -262,6 +262,9 @@ def build_speech(ns, f0, envelope=None, phrases=None, phrase="un_cafe", duration
     sc = bpy.context.scene
     sc.render.fps = fps
     P = rig.pose.bones
+    for b_ in ("tongue_mstr", "tongue_1_def", "tongue_2_def", "tongue_3_def", "tongue_1_fk", "tongue_2_fk", "tongue_3_ik"):   # it.11 : langue scale 0
+        if b_ in P:
+            P[b_].scale = (0.0, 0.0, 0.0)
     base = {b: Vector(P[b].location) for b in (JAW_BONE, "lip_up_ctrl", "lip_low_ctrl")}
     n_end = int(math.ceil(duration_s * fps)) + 6
     n_end += n_end & 1

@@ -33,6 +33,7 @@ EYE_SACC_MAX = 12.0           # amplitude max des saccades (deg)
 EYE_YAW_MAX = 26.0            # it.9 : yeux relatifs a la TETE (bug yeux blancs : pupille derriere le globe)
 EYE_PITCH_MAX = 16.0
 EYE_TOTAL_MAX = 26.0          # angle total oeil/tete (yaw+pitch combines) : mesure < 30 deg partout
+FIX_DIST_MIN = 2.5           # it.11 : distance mini du point de fixation commun (m)
 IGNORE_TARGET_DEG = 70.0      # cible a > 70 deg du corps : regard devant
 LOOK_BONES = ('look', 'look_L', 'look_R')
 EYE_OBJS = ('GEO_spring_eye.', 'GEO_spring_eye_cornea')
@@ -220,6 +221,14 @@ def build_gaze(ns, f0, f1, targets, blink=True, saccades=True, head_follow=0.5, 
     f0 += f0 & 1
     f1 -= f1 & 1
     frames = list(range(f0, f1 + 1, 2))
+    # it.11 (2e passe) : gros plans (camera < 3 m) => clamp yeux 20 deg ; point de fixation commun >= 2,5 m (pas de strabisme convergent)
+    eye_yaw_max, eye_pit_max, eye_tot_max = EYE_YAW_MAX, EYE_PITCH_MAX, EYE_TOTAL_MAX
+    try:
+        cam = sc.camera
+        if cam is not None and (cam.matrix_world.translation - _eye_mid(rig)).length < 3.0:
+            eye_yaw_max, eye_pit_max, eye_tot_max = 20.0, 14.0, 20.0
+    except Exception:
+        pass
     targets = sorted(((int(f), Vector(p)) for f, p in targets), key=lambda x: x[0])
     hidden = []
     for o in getattr(ns, 'geo_objs', []):
@@ -296,22 +305,22 @@ def build_gaze(ns, f0, f1, targets, blink=True, saccades=True, head_follow=0.5, 
         cL, cR = _eye_center('L'), _eye_center('R')
         cm = (cL + cR) * 0.5
         my, mp = _head_rel(rig, T - cm)
-        my = max(-EYE_YAW_MAX, min(EYE_YAW_MAX, my + so[0]))
-        mp = max(-EYE_PITCH_MAX, min(EYE_PITCH_MAX, mp + so[1]))
+        my = max(-eye_yaw_max, min(eye_yaw_max, my + so[0]))
+        mp = max(-eye_pit_max, min(eye_pit_max, mp + so[1]))
         mt = math.hypot(my, mp)
-        if mt > EYE_TOTAL_MAX:
-            my, mp = my * EYE_TOTAL_MAX / mt, mp * EYE_TOTAL_MAX / mt
-        Pfix = cm + _head_dir(rig, my, mp) * max((T - cm).length, 0.6)
+        if mt > eye_tot_max:
+            my, mp = my * eye_tot_max / mt, mp * eye_tot_max / mt
+        Pfix = cm + _head_dir(rig, my, mp) * max((T - cm).length, FIX_DIST_MIN)
         for s_ in 'LR':
             c = _eye_center(s_)
             want = (Pfix - c)                                # direction voulue = point de fixation commun
             # it.9 : clamp relatif a la tete (saccade incluse) ; w_yaw/w_pit = direction monde clampee
             hy, hp = _head_rel(rig, want)
-            hy = max(-EYE_YAW_MAX - 2.0, min(EYE_YAW_MAX + 2.0, hy))
-            hp = max(-EYE_PITCH_MAX - 2.0, min(EYE_PITCH_MAX + 2.0, hp))
+            hy = max(-eye_yaw_max - 2.0, min(eye_yaw_max + 2.0, hy))
+            hp = max(-eye_pit_max - 2.0, min(eye_pit_max + 2.0, hp))
             tot = math.hypot(hy, hp)
-            if tot > EYE_TOTAL_MAX:
-                hy, hp = hy * EYE_TOTAL_MAX / tot, hp * EYE_TOTAL_MAX / tot
+            if tot > eye_tot_max:
+                hy, hp = hy * eye_tot_max / tot, hp * eye_tot_max / tot
             wd = _head_dir(rig, hy, hp)
             w_yaw, w_pit = _yaw(wd), _pitch(wd)
             a_yaw, a_pit = w_yaw, w_pit                       # direction de visee de l'os
@@ -325,8 +334,8 @@ def build_gaze(ns, f0, f1, targets, blink=True, saccades=True, head_follow=0.5, 
                 a_pit -= (pp - w_pit)
                 ry, rp = _head_rel(rig, _dir(a_yaw, a_pit))      # la correction reste dans le clamp tete
                 tt = math.hypot(ry, rp)
-                if tt > EYE_TOTAL_MAX + 1.0:
-                    k = (EYE_TOTAL_MAX + 1.0) / tt
+                if tt > eye_tot_max + 1.0:
+                    k = (eye_tot_max + 1.0) / tt
                     wd2 = _head_dir(rig, ry * k, rp * k)
                     a_yaw, a_pit = _yaw(wd2), _pitch(wd2)
             if calibrate:

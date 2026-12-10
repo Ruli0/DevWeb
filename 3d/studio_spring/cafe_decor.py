@@ -262,6 +262,12 @@ def add_decor(cafe, scene) -> SimpleNamespace:
     # materiaux : meme regle que le layout (rugosite plancher, desaturation legere)
     from studio_spring import cafe_materials
     cafe_materials.apply_cafe_materials(SimpleNamespace(objs=[o for o in objs if o.type == "MESH" and o not in bulbs]))
+    for o in bpy.data.objects:                      # it.11 3A' : abat-jour industriel lisse (silhouette polygonale en S2)
+        if o.type == "MESH" and o.name.startswith("hanging_industrial_lamp") and not any(m.type == "SUBSURF" for m in o.modifiers):
+            for pl in o.data.polygons:
+                pl.use_smooth = True
+            md = o.modifiers.new("smooth_it11", "SUBSURF")
+            md.levels, md.render_levels = 1, 2
     for o in objs:
         if o.type == "MESH":
             o.hide_render = False

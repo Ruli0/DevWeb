@@ -1,6 +1,6 @@
 """Animation idle de Phil (it.11, agent 3C) : respiration, tete, bras qui essuie le comptoir, clignement.
 
-build_idle(ns, f0, f1, period=24, head_scale=0.72, ...) pose Phil (phil_pose.barista_idle) a chaque cle puis
+build_idle(ns, f0, f1, period=24, head_scale=0.8, body_scale=1.25, ...) pose Phil (phil_pose.barista_idle) a chaque cle puis
 keyframe les controles. Aucune rotation_mode ecrite ; positions MONDE via phil_pose. Phil seul (Mila masquee en S0).
 Cycle de `period` frames (24 = 1 s) bouclable : cle d'arrivee == cle de depart.
 """
@@ -34,7 +34,7 @@ def _shift_world(rig, name, delta):
     PP._set_world(rig, name, m)
 
 
-def set_proportions(rig, head_scale=0.72, shoulder_lift=0.025, chest_w=1.06):
+def set_proportions(rig, head_scale=0.8, shoulder_lift=0.025, chest_w=1.06):
     """Tete plus petite (echelle pose de FK-Head autour du cou), epaules relevees, torse un peu plus large."""
     pb = rig.pose.bones
     pb['FK-Head'].scale = (head_scale,) * 3
@@ -44,25 +44,40 @@ def set_proportions(rig, head_scale=0.72, shoulder_lift=0.025, chest_w=1.06):
     PP._upd()
 
 
-def pose_at(ns, t, period=24, wipe_amp=0.13, breath=0.012, head_scale=0.72, blink_frames=(), shoulder_lift=0.02):
-    """Pose Phil a l'instant t (frames, phase = t/period) sans keyframer."""
+def counter_gaze(rig, ph):
+    """Point monde sur le comptoir devant Phil (regard baisse sur le plateau), leger balayage lateral."""
+    top, box = PP._defaults_layout()
+    base = rig.matrix_world.translation
+    return (box[1] - 0.35, base.y + 0.10 * math.sin(ph + 0.8), top + 0.02)
+
+
+def pose_at(ns, t, period=24, wipe_amp=0.06, breath=0.012, head_scale=0.8, blink_frames=(), shoulder_lift=0.02,
+            head_deg=6.0):
+    """Pose Phil a l'instant t (frames, phase = t/period) sans keyframer.
+    Idle : tete +-head_deg (lacet monde) + tangage +-3 deg ; bras +-wipe_amp m (6 cm) ; regard sur le comptoir ; bouche fermee."""
     rig = PP._rig(ns)
     ph = 2 * math.pi * t / period
     breath_v = math.sin(ph)                           # 1 cycle de respiration par periode
-    look = (0.0, 0.0 + 0.55 * math.sin(ph + 0.8), 1.15 + 0.12 * math.sin(ph + 2.0))
-    PP.barista_idle(rig, lean_deg=10.0 + 2.5 * breath_v, look=look)
+    PP.barista_idle(rig, lean_deg=10.0 + 2.5 * breath_v, look=counter_gaze(rig, ph))
+    # tete : balancement +-6 deg autour de l'axe vertical + hochement +-3 deg (pivot = base de la tete)
+    hb = rig.data.bones['FK-Head']
+    piv = Vector(rig.matrix_world @ hb.head_local)
+    PP._rotate_about(rig, 'FK-Head', piv, Vector((0, 0, 1)), math.radians(head_deg) * math.sin(ph + 0.4))
     fwd, left = PP._frame(rig)
+    PP._rotate_about(rig, 'FK-Head', piv, left, math.radians(0.5 * head_deg) * math.sin(2 * ph + 1.0))
     # chest monte/descend (respiration) + epaules relevees
     _shift_world(rig, 'MSTR-Spine_Chest', (0, 0, breath * breath_v + shoulder_lift))
-    # bras droit (cote Mila-exterieur) : essuie le comptoir, va-et-vient sur Y et leger X ; bras gauche : micro-mouvement
-    wy = wipe_amp * math.sin(ph)
-    wx = 0.025 * math.sin(2 * ph)
-    for s, k, a, p0 in (('R', 1.0, 1.0, 0.0), ('L', 1.0, 0.55, 1.9)):
-        wyk, wxk = wipe_amp * a * math.sin(ph + p0), 0.025 * a * math.sin(2 * ph + p0)
+    # bras : va-et-vient +-wipe_amp (6 cm) sur Y et leger X ; le gauche est dephase et plus petit
+    for s, a, p0 in (('R', 1.0, 0.0), ('L', 0.8, 1.9)):
+        wyk, wxk = wipe_amp * a * math.sin(ph + p0), 0.015 * a * math.sin(2 * ph + p0)
         d = (wxk, wyk, 0.0)
         _shift_world(rig, 'IK-MSTR-Wrist.' + s, d)
         _shift_world(rig, 'IK-POLE-Arm.' + s, (d[0] * 0.5, d[1] * 0.5, 0.0))
     rig.pose.bones['FK-Head'].scale = (head_scale,) * 3
+    # bouche fermee : machoire et leviers de levres a zero
+    for n in ('Jaw', 'MSTR-Mouth', 'MSTR-Mouth_Lower'):
+        if n in rig.pose.bones:
+            rig.pose.bones[n].location = (0.0, 0.0, 0.0)
     # clignement : paupieres sup. vers le bas (local Z), ferme a l'image du clignement
     cl = 0.0
     for bf in blink_frames:
@@ -74,11 +89,11 @@ def pose_at(ns, t, period=24, wipe_amp=0.13, breath=0.012, head_scale=0.72, blin
     PP._upd()
 
 
-def build_idle(ns, f0, f1, period=24, key_step=2, blink_frames=(15,), body_scale=1.12, **kw):
+def build_idle(ns, f0, f1, period=24, key_step=2, blink_frames=(15,), body_scale=1.25, **kw):
     """Cles toutes les `key_step` frames sur [f0, f1] ; retourne un dict de rapport."""
     import bpy
     rig = PP._rig(ns)
-    rig.scale = (body_scale,) * 3                    # corps +12 % : la tete (deja reduite) pese moins
+    rig.scale = (body_scale,) * 3                    # corps x1,25 : la tete (deja reduite) pese moins
     if rig.animation_data is None:
         rig.animation_data_create()
     rig.animation_data.action = None

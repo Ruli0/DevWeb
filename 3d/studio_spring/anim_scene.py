@@ -615,7 +615,7 @@ def build_rack_approach(ns, rack_ns, f0, f1, stand=None, start=None, wall_dist=0
         info["collar_gap_mm"] = {}
         for side in "LR":
             sgn = 1.0 if side == "L" else -1.0           # L = +X local
-            lw = Vector((sgn * 0.13, -0.15, 0.97))
+            lw = Vector((sgn * 0.13, -0.15, 0.93))
             fdl = Vector((-sgn * 0.25, -0.10, 1.0))
             ndl = Vector((-sgn * 0.75, 0.65, 0.10))
             for it in range(6):
@@ -758,6 +758,12 @@ def build_after_rack(ns, rack_ns, prop, f0, f1, yaw_start_deg=-60.0, hold=8, wri
             _stand(ns, stand, yaw_start_deg, f0, f1)
             info["walk"] = "static (budget %.2f m)" % wbud
             if turn_deg:      # petit tour de buste vers la salle (master seul, 2 cm de glissement max) pour ne pas figer le plan
+                # it.11 (2e passe, N12 bras tendu a l'envers) : les controles de main/coude sont en MONDE ; sans re-cle ils restaient figes pendant
+                # le tour de buste (bras tendu derriere). On les re-cle dans le repere du corps (pose de repos relative a f0).
+                sc.frame_set(f0)
+                _b0i = Matrix(_body(rig)).inverted()
+                _loc0 = {b_: _b0i @ Matrix(_M(rig, b_)) for b_ in ("hand_ik_ctrl_L", "hand_ik_ctrl_R", "elbow_pole_L", "elbow_pole_R")}
+                _follow = []
                 for fr in frames:
                     u = _smooth((fr - f0 - 2) / float(max(f1 - f0 - 4, 2)))
                     # it.11 : pose vivante = transfert de poids (balancement lateral 2 cm, affaissement 6 mm, lacet +-2 deg) sur le tour de buste
@@ -770,7 +776,12 @@ def build_after_rack(ns, rack_ns, prop, f0, f1, yaw_start_deg=-60.0, hold=8, wri
                     sc.frame_set(fr)
                     pose.set_bone_world(rig, "master", Mw)
                     _key_ctrl(rig, "master", fr)
-                _constant(rig, ["master"])
+                    _upd()
+                    _bd = Matrix(_body(rig))
+                    for b_, L_ in _loc0.items():
+                        pose.set_bone_world(rig, b_, _bd @ L_)
+                        _key_ctrl(rig, b_, fr)
+                _constant(rig, ["master"] + list(_loc0))
                 info["turn_deg"] = turn_deg
         S = _sample(ns, frames, ["master", CTRL[side], POLE[side]])
         if not hand_to_prop:

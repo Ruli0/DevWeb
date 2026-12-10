@@ -308,13 +308,17 @@ def _glow_sphere(name, loc, r, color, strength, coll, power=3.0):
         em = nt.nodes.new("ShaderNodeEmission")
         em.inputs["Color"].default_value = (*color, 1)
         em.inputs["Strength"].default_value = strength
-        lw = nt.nodes.new("ShaderNodeLayerWeight")
-        lw.inputs["Blend"].default_value = 0.5
+        # it.11 3A' : poids = (normale . vue)^p : 1 au centre, 0 au bord -> aucun contour de sphere/disque visible
+        geo = nt.nodes.new("ShaderNodeNewGeometry")
+        dt = nt.nodes.new("ShaderNodeVectorMath")
+        dt.operation = 'DOT_PRODUCT'
+        nt.links.new(geo.outputs["Normal"], dt.inputs[0])
+        nt.links.new(geo.outputs["Incoming"], dt.inputs[1])
         inv = nt.nodes.new("ShaderNodeMath")
-        inv.operation, inv.inputs[0].default_value = 'SUBTRACT', 1.0
-        nt.links.new(lw.outputs["Facing"], inv.inputs[1])
+        inv.operation, inv.use_clamp = 'ABSOLUTE', True
+        nt.links.new(dt.outputs["Value"], inv.inputs[0])
         pw = nt.nodes.new("ShaderNodeMath")
-        pw.operation, pw.inputs[1].default_value = 'POWER', power
+        pw.operation, pw.inputs[1].default_value = 'POWER', power + 1.0
         nt.links.new(inv.outputs[0], pw.inputs[0])
         nt.links.new(pw.outputs[0], mixs.inputs[0])
         nt.links.new(tr.outputs[0], mixs.inputs[1])
@@ -452,7 +456,7 @@ def nightdrop(scene, coll, objs):
     nt.links.new(vo.outputs["Distance"], st.inputs["Value"])
     warm = nt.nodes.new("ShaderNodeMix")
     warm.data_type = "RGBA"
-    warm.inputs[7].default_value = (1.0, 0.55, 0.22, 1)
+    warm.inputs[7].default_value = (0.22, 0.12, 0.05, 1)    # it.11 3A' : fenetres chaudes lointaines tamisees (tache blanche dans la vitre S2)
     nt.links.new(st.outputs["Result"], warm.inputs[0])
     nt.links.new(ramp.outputs["Color"], warm.inputs[6])
     em = nt.nodes.new("ShaderNodeEmission")

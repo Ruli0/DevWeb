@@ -8,7 +8,8 @@ assemble(shots, out_mp4, audio=None) -> dict
   - plan partiel : seules les frames presentes CONSECUTIVES sont gardees ; trou au milieu => plan supprime
     (jamais d'image brouillon etiree).
   - cadences mixtes : le dossier decrit des frames a 24 img/s ; manifest step=2 (impaires dupliquees = 12 img/s) ou step=1
-    (S1 : toutes les frames rendues = 24 img/s natifs).
+    (S1, S2, S3b : toutes les frames rendues = 24 img/s natifs ; le manifest dit "step": 1, aucune frame impaire n'est
+    alors remplacee par sa voisine paire).
   - "hold": N => maintien d'image figee : la derniere image est repetee N frames en fin de plan (0,25 s = 6).
   - coupes franches ; crossfade_in (4 images par defaut) = xfade avec le plan precedent.
   - piste audio silencieuse si audio=None. credits.txt ecrit a cote du MP4.
@@ -19,6 +20,8 @@ import argparse, json, os, shutil, subprocess, sys, tempfile
 FFMPEG = "/usr/bin/ffmpeg"
 FFPROBE = "/usr/bin/ffprobe"
 W, H, FPS = 1080, 1920, 24
+CRF = 14           # it.11 : 15 -> 14
+GRAIN = 1          # grain de film temporel ~0,5 % (noise alls=1 sur 255 niveaux), masque le banding/bruit 8-24 spp
 CREDITS = ("Spring Rig (CC-BY 4.0) Blender Foundation | studio.blender.org\n"
            "Phil - Sprite Fright, Blender Studio | studio.blender.org | CC-BY 4.0, modifie\n"
            "Decor : Poly Haven (CC0) | polyhaven.com\n"
@@ -46,10 +49,11 @@ def shot_frame_files(shot):
             return []
         a, b = nums[0], nums[-1]
     dup = {int(k): v for k, v in man.get("dup", {}).items()}
+    native = int(man.get("step", 2)) == 1          # step=1 : 24 img/s natifs, chaque frame a son PNG (aucun doublon)
     out = []
     for f in range(a, b + 1):
         src = f
-        if f % 2 == 1:
+        if f % 2 == 1 and not native:
             src = dup.get(f, f - 1)
         p = os.path.join(d, "%04d.png" % src)
         out.append(p if os.path.exists(p) else None)
@@ -140,7 +144,7 @@ def assemble(shots, out_mp4, audio=None):
             cmd += ["-i", audio]
         else:
             cmd += ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo"]
-        cmd += ["-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "15", "-preset", "slow",
+        cmd += ["-vf", "noise=alls=%d:allf=t" % GRAIN, "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", str(CRF), "-preset", "slow",
                 "-r", str(FPS), "-c:a", "aac", "-b:a", "128k", "-t", "%f" % dur, "-movflags", "+faststart", out_mp4]
         _run(cmd)
     finally:
@@ -184,6 +188,10 @@ def selftest():
         for f in range(8):
             Image.new("RGB", (720, 1280), (200, 30 + f * 20, 30)).save(os.path.join(s6, "%04d.png" % f))
         json.dump(dict(frames=[0, 7], step=1, rendered=list(range(8)), dup={}), open(os.path.join(s6, "manifest.json"), "w"))
+        f6 = shot_frame_files(dict(name="S6", dir=s6))
+        f2 = shot_frame_files(dict(name="S2", dir=s2))
+        cad_ok = (len(set(f6)) == 8 and len(set(f2)) == len(f2) // 2)      # step=1 : 8 images distinctes ; step=2 : paires dupliquees
+        print("[SELFTEST] cadence step=1 distinctes %d/8 ; step=2 distinctes %d/%d" % (len(set(f6)), len(set(f2)), len(f2)))
         out = os.path.join(root, "o", "t.mp4")
         res = assemble([dict(name="S1", dir=s1), dict(name="S2", dir=s2, crossfade_in=True), dict(name="S3", dir=s3),
                         dict(name="S4", dir=s4),
@@ -191,7 +199,7 @@ def selftest():
         st = probe(out)
         exp = 24 + 24 - 4 + 18 + 10 + 6 + 8
         ok = (st["codec_name"] == "h264" and st["pix_fmt"] == "yuv420p" and st["r_frame_rate"] == "24/1"
-              and (st["width"], st["height"]) == (W, H) and int(st["nb_frames"]) == exp and res["dropped"] == ["S4"]
+              and (st["width"], st["height"]) == (W, H) and int(st["nb_frames"]) == exp and res["dropped"] == ["S4"] and cad_ok
               and os.path.exists(os.path.join(root, "o", "credits.txt")))
         print("[SELFTEST]", json.dumps(st), res, "attendu frames", exp)
         print("[SELFTEST]", "OK" if ok else "ECHEC")

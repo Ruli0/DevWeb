@@ -23,7 +23,7 @@ ROD_R = 0.007           # rayon de la tige du crochet
 ARM_LEN = 0.14          # saillie du crochet depuis le mur
 PANEL_Z, PANEL_DEPTH = 1.05, 0.065     # lambris du mur gauche (cafe_decor) : jusqu'a z=1,045, saillie 6,5 cm
 DRAPE_TWIST, DRAPE_NARROW, DRAPE_SHIFT, DRAPE_SAG = 7.0, 0.07, 0.03, 0.05   # drape : torsion (deg) / resserrement / decalage lateral (m) / affaissement
-WALL_GAP = 0.02         # ecart mini vise prop <-> mur
+WALL_GAP = 0.01         # ecart mini vise prop <-> mur
 # it.11 (3B) : la veste (portee en S1/S2/S3a ET accrochee en S3b) est un MANTEAU MOUTARDE, distinct du pull rouge de dessous.
 COAT_HEX, COAT_FAC = "#B8841E", 0.92
 PULL_HEX = "#C4412F"                   # le pull de dessous (visible quand le manteau est retire, S3b..S5) reste ROUGE

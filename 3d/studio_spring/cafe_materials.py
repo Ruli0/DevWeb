@@ -191,6 +191,10 @@ def replace_spring_fabrics(ns):
                         r = n.inputs["Roughness"]
                         if not r.is_linked and r.default_value < MIN_ROUGH_WOOL:
                             r.default_value = MIN_ROUGH_WOOL
+    try:
+        tune_pull_skin()
+    except Exception:                                  # ne jamais casser le build pour un reglage materiau
+        pass
     remaining = []
     for m in mats.values():
         for nt in _walk_trees(m):
@@ -199,6 +203,42 @@ def replace_spring_fabrics(ns):
                 if img is not None and _is_forbidden(img):
                     remaining.append("%s | %s" % (m.name, img.filepath))
     return {"replaced": replaced, "remaining_forbidden": sorted(set(remaining))}
+
+
+def tune_pull_skin():
+    """it.11 (2e passe, defauts 24/23/N13) : pull = laine mate (roughness >= 0,55, bump laine 0,6, sheen) ; peau = SSS (rayon 1/0,35/0,2 x 0,02 m)."""
+    out = {}
+    m = bpy.data.materials.get("MAT_spring.pullover")
+    if m and m.node_tree:
+        nt = m.node_tree
+        for n in nt.nodes:
+            if n.type == 'BUMP' and n.name == 'Bump':
+                n.inputs["Strength"].default_value = 0.6
+            if n.type == 'BSDF_PRINCIPLED':
+                r = n.inputs["Roughness"]
+                if r.is_linked and not nt.nodes.get("_wool_rough"):
+                    mx = nt.nodes.new("ShaderNodeMath")
+                    mx.name = "_wool_rough"
+                    mx.operation = 'MAXIMUM'
+                    mx.inputs[1].default_value = 0.55
+                    src = r.links[0].from_socket
+                    nt.links.new(src, mx.inputs[0])
+                    nt.links.new(mx.outputs[0], r)
+                elif not r.is_linked:
+                    r.default_value = max(r.default_value, 0.55)
+                n.inputs["Specular IOR Level"].default_value = 0.25
+                n.inputs["Sheen Weight"].default_value = 0.35
+                n.inputs["Sheen Roughness"].default_value = 0.5
+        out["pull"] = True
+    h = bpy.data.materials.get("MAT_spring.head")
+    if h and h.node_tree:
+        for n in h.node_tree.nodes:
+            if n.type == 'BSDF_PRINCIPLED':
+                n.inputs["Subsurface Weight"].default_value = 0.6
+                n.inputs["Subsurface Radius"].default_value = (1.0, 0.35, 0.2)
+                n.inputs["Subsurface Scale"].default_value = 0.02
+        out["skin_sss"] = True
+    return out
 
 
 def apply_cafe_materials(cafe):

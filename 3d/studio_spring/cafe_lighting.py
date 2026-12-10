@@ -232,6 +232,8 @@ SHOTS = {
                  fill=((1.2, -2.0, 0.1), 7, 1.6), volume=True, window=45, pendant=60, garland=1.0, door=0),
     "door": dict(focus=(-1.2, 1.5, 1.0), key=((0.8, -2.0, 1.6), 120, 1.4), rim=((-1.0, 3.0, 1.2), 40, 1.0),
                  fill=((0.5, -2.5, 0.8), 10, 2.0), volume=True, window=60, pendant=70, garland=1.2, door=35, edison=4),
+    "door_s2": dict(focus=(-1.2, 1.5, 1.0), key=((0.8, -2.0, 1.6), 170, 1.4), rim=((-1.0, 3.0, 1.2), 40, 1.0),   # it.11 3A' : key visage +40 %
+                    fill=((0.5, -2.5, 0.8), 10, 2.0), volume=True, window=60, pendant=70, garland=1.2, door=35, edison=4),
     "rack": dict(focus=(-3.0, 0.8, 1.1), key=((-1.4, -0.9, 1.6), 110, 1.2), rim=((-1.0, 2.0, 1.4), 40, 0.8),
                  fill=((0.4, -1.5, 0.6), 9, 1.6), volume=False, window=35, pendant=50, garland=0.8, door=0),
     "bar": dict(focus=(1.6, 0.35, 1.0), key=((0.2, -2.0, 1.7), 100, 1.4), rim=((1.2, 2.2, 1.2), 45, 1.0),
@@ -243,7 +245,7 @@ SHOTS["rack"]["garland"] = 1.5
 SHOTS["bar_wide"] = dict(focus=(1.6, 1.0, 1.1), key=((-1.4, -2.4, 1.4), 42, 1.6), rim=((1.2, 2.6, 1.4), 25, 1.0),
                          fill=((0.0, -3.0, 0.8), 4, 2.5), volume=False, window=20, pendant=46, garland=0.7, door=0,
                          edison=8, oil=5, backbar=26, barhaze=True, winvis=True, winem=1.8)
-ALIAS = {"S0": "bar_wide", "cam_bar_wide": "bar_wide", "S4": "hero", "S2": "door", "S3a": "rack", "S3b": "rack", "S5": "bar", "S1": "door",
+ALIAS = {"S0": "bar_wide", "cam_bar_wide": "bar_wide", "S4": "hero", "S2": "door_s2", "S3a": "rack", "S3b": "rack", "S5": "bar", "S1": "door",
          "cam_hero": "hero", "cam_door_in": "door", "cam_rack": "rack", "cam_bar": "bar", "face": "hero"}
 
 
@@ -376,6 +378,14 @@ def set_shot_lighting(shot):
                 for nd in (mt.node_tree.nodes if mt and mt.node_tree else []):
                     if nd.type == "EMISSION":
                         nd.inputs["Strength"].default_value = P.get("winem", 0.9)
+    is_s2 = str(shot) in ("S2", "cam_door_in")
+    sh = ob.get("EXT_sign_halo")                    # halo de l'enseigne = sphere cote rue : visible seulement en S1 (sinon « abat-jour » facette en S2)
+    if sh is not None:
+        sh.hide_render = str(shot) != "S1"
+    if is_s2:                                       # it.11 3A' : S2 = vue par la vitre : ni halo/lanterne de lampadaire (tache blanche),
+        for o in bpy.data.objects:                  # ni pluie de la camera rue (rayures blanches sur le bois de la porte)
+            if o.name.startswith(("EXT_lamp_halo", "EXT_lamp_head", "EXT_rain")):
+                o.hide_render = True
     nd_ = ob.get("EXT_nightdrop")
     if nd_ is not None:
         nd_.hide_render = str(shot) not in ("S2", "cam_door_in")

@@ -223,7 +223,7 @@ def tune_look():
     mp.inputs['From Min'].default_value = 0.31; mp.inputs['From Max'].default_value = 0.37
     nt.links.new(ab2.outputs['Value'], mp.inputs['Value'])
     ear = N.new('ShaderNodeHueSaturation'); ear.name = 'IT9_ear'
-    ear.inputs['Saturation'].default_value = 0.68; ear.inputs['Value'].default_value = 1.03
+    ear.inputs['Saturation'].default_value = 1.2; ear.inputs['Value'].default_value = 0.98   # it.11 : oreille +15 % rouge
     nt.links.new(mul.outputs[2], ear.inputs['Color'])
     em = N.new('ShaderNodeMix'); em.name = 'IT9_earmix'; em.data_type = 'RGBA'
     nt.links.new(mp.outputs['Result'], em.inputs[0])
