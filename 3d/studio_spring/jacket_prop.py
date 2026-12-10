@@ -400,6 +400,12 @@ def set_jacket_state(ns_mila, prop, state):
                 if m.type == 'PARTICLE_SYSTEM':
                     m.show_render = not off
                     m.show_viewport = not off
+    for o in ns_mila.geo_objs:       # it.11 : le pull porte un modificateur Mask (cache le torse sous la veste) -> le lever quand la veste est retiree
+        if o.name == "GEO-spring_pullover":
+            for m in o.modifiers:
+                if m.type == 'MASK':
+                    m.show_render = not off
+                    m.show_viewport = not off
     if prop is not None:
         prop.hide_render = not off
         prop.hide_viewport = not off
