@@ -18,7 +18,7 @@ sys.path.insert(0, ROOT)
 OUT = os.path.join(ROOT, "out", "spring", "iter_8")
 SHOT_DIR = os.path.join(OUT, "shots")
 STATUS = os.path.join(OUT, "build_night_status.json")
-RACK_HOOK = (-3.2, 0.7, 1.55)          # COORD_NOTES : crochet au-dessus de la tete de Mila (1,37 m)
+RACK_HOOK = (-3.6, 0.7, 1.55)          # COORD_NOTES : crochet au-dessus de la tete de Mila (1,37 m)
 OPEN_DEG = 80.0                         # COORD_NOTES : couloir 0,54 m
 HOLD_CUP = (0.40, -0.04, 1.0)           # COORD_NOTES : un seul essai sur la vraie tasse
 PHIL_HEAD = (2.24, 0.35, 1.15)          # regard vers Phil (anim_walk.LOOK_COUNTER)
@@ -27,18 +27,18 @@ PHIL_HEAD = (2.24, 0.35, 1.15)          # regard vers Phil (anim_walk.LOOK_COUNT
 SHOTS = {
     "S1":  dict(cam="cam_street", light="S1", frames=(0, 35), res=(720, 1280), spp=14, hair="half", jacket="worn", phil=False, rack=False,
                 desc="rue de nuit : Mila marche ~1 m (already_walking) et s'arrete devant la porte"),
-    "S2":  dict(cam="cam_door_in", light="S2", frames=(0, 35), res=(720, 1280), spp=16, hair="half", jacket="worn", phil=False, rack=False,
+    "S2":  dict(cam="cam_door_in", light="S2", frames=(0, 47), res=(720, 1280), spp=16, hair="half", jacket="worn", phil=False, rack=False,
                 desc="porte : paume a plat pousse le battant (open 80 deg), Mila entre"),
-    "S3a": dict(cam="cam_rack", light="S3a", frames=(0, 23), res=(720, 1280), spp=16, hair="half", jacket="worn", phil=False, rack=True,
+    "S3a": dict(cam="cam_rack", light="S3a", frames=(0, 35), res=(720, 1280), spp=16, hair="half", jacket="worn", phil=False, rack=True,
                 desc="portemanteau (dos 3/4) : les deux mains montent au col ; COUPE"),
-    "S3b": dict(cam="cam_rack", light="S3b", frames=(0, 23), res=(720, 1280), spp=16, hair="half", jacket="off", phil=False, rack=True,
+    "S3b": dict(cam="cam_rack", light="S3b", frames=(0, 47), res=(720, 1280), spp=16, hair="half", jacket="off", phil=False, rack=True,
                 desc="pull rouge, veste-prop pendue, main s'ecarte du col, Mila part vers le bar"),
     "S4":  dict(cam="cam_hero", light="S4", frames=(0, 35), res=(1080, 1920), spp=24, hair="full", jacket="off", phil=False, rack=False,
                 desc="hero : visage 3/4, micro-sourire, 1 clignement, saccade, DOF f/2"),
     "S5":  dict(cam="cam_bar", light="S5", frames=(0, 35), res=(720, 1280), spp=16, hair="half", jacket="off", phil=True, rack=False,
                 desc="bar : « Un cafe », regard vers Phil, tasse (optionnel)"),
 }
-ORDER = ["S4", "S2", "S1", "S3a", "S3b", "S5"]     # priorite de rendu FINAL.md (colonne P)
+ORDER = ["S4", "S2", "S1", "S3a", "S3b"]   # S5 supprime (tasse non validee)     # priorite de rendu FINAL.md (colonne P)
 
 
 # ------------------------------------------------------------------ imports tolerants
@@ -258,7 +258,7 @@ def build_shot(name, save_to=None, draft=True):
         prop = None
         B["rack"] = None
         if P["rack"]:
-            B["rack"] = jacket_prop.build_coat_rack(sc, loc=RACK_HOOK)
+            B["rack"] = jacket_prop.build_coat_rack(sc, loc=RACK_HOOK, wall_x=-3.6)
         if P["jacket"] == "off" and P["rack"]:
             prop = jacket_prop.make_prop(ns, frame=0)
             jacket_prop.hang(prop, B["rack"])
