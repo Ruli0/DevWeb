@@ -15,7 +15,7 @@ import argparse, importlib, inspect, json, math, os, subprocess, sys, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-OUT = os.path.join(ROOT, "out", "spring", "iter_9")
+OUT = os.path.join(ROOT, "out", "spring", "iter_11")
 SHOT_DIR = os.path.join(OUT, "shots")
 STATUS = os.path.join(OUT, "build_night_status.json")
 RACK_HOOK = (-3.6, 0.7, 1.55)          # COORD_NOTES : crochet au-dessus de la tete de Mila (1,37 m)
@@ -315,6 +315,18 @@ def _choreo_s5(B, f1, notes):
     return "ok", tg
 
 
+def _phil_close_cam(B):
+    """Camera de controle `cam_phil_close` (S0) : meme axe que cam_bar_wide, 55 % plus pres de la tete de Phil (verifs it.11)."""
+    import bpy
+    from mathutils import Vector
+    from studio_spring import cafe_lighting
+    rig = B["phil"].rig
+    head = rig.matrix_world @ rig.data.bones["FK-Head"].head_local + Vector((0, 0, 0.25))
+    wide = B["cams"]["bar_wide"]
+    pos = head + (wide.location - head) * 0.38
+    cafe_lighting.make_camera(B["sc"], "cam_phil_close", pos, head - Vector((0, 0, 0.12)), 50, B["P"]["res"])
+
+
 # ------------------------------------------------------------------ build
 def build_shot(name, save_to=None, draft=True):
     """Construit le .blend du plan `name` (process Blender frais requis) ; sauve out/spring/iter_9/shots/<name>.blend
@@ -345,6 +357,13 @@ def build_shot(name, save_to=None, draft=True):
             notes.append("prop: %s" % (str(rep)[:160],))
         if P["phil"]:
             phil_pose.apply(B["phil"], "barista_idle", counter_top=cafe_layout.COUNTER_TOP)
+            try:                                  # it.11 : idle visible sur toutes les images (respiration, tete, essuyage, clignement)
+                from studio_spring import phil_anim
+                notes.append("phil_anim: %s" % (str(phil_anim.build_idle(B["phil"], P["frames"][0], P["frames"][1]))[:160],))
+                _phil_close_cam(B)
+            except Exception as e:
+                import traceback
+                notes.append("ECHEC phil_anim %s: %s | %s" % (type(e).__name__, e, traceback.format_exc()[-400:].replace("\n", " | ")))
         B['prop'] = prop
         status, targets = _choreo(name, P, B, f1, notes)
         rec["gaze_targets"] = [[int(f), [round(float(v), 3) for v in t]] for f, t in targets]
