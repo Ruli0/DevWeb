@@ -61,7 +61,29 @@ def _sclera():
     return m
 
 
+IRIS_GROW = 1.5         # cle de forme `iris_grow.*` : iris plus grand (sinon la pupille reste cachee par le contour de l'oeil)
+
+
+def _grow_iris(value=IRIS_GROW):
+    n = 0
+    for side in "RL":
+        o = bpy.data.objects.get("GEO-phil_eye." + side)
+        sk = o.data.shape_keys if o is not None else None
+        if sk is None:
+            continue
+        if sk.animation_data:
+            for d in list(sk.animation_data.drivers):       # valeurs pilotees par Properties_Character_Phil : on fixe
+                sk.animation_data.drivers.remove(d)
+        for k in sk.key_blocks:
+            if k.name.startswith("iris_grow"):
+                k.slider_max = max(k.slider_max, value)
+                k.value = value
+                n += 1
+    return n
+
+
 def set_eyes(ns=None):
     _iris_material()
     _sclera()
-    return {"iris": "phil.eyes_pupils", "pupil_r_uv": round(PUPIL_R * 0.474, 3)}
+    n = _grow_iris()
+    return {"iris": "phil.eyes_pupils", "pupil_r_uv": round(PUPIL_R * 0.474, 3), "iris_grow_keys": n}

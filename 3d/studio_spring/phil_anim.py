@@ -51,14 +51,33 @@ def counter_gaze(rig, ph):
     return (box[0] + 0.15, base.y - 0.30 + 0.10 * math.sin(ph + 0.8), top + 0.03)   # bord client du comptoir, devant la tete
 
 
+def eyes_follow_head(rig, down_deg=6.0, side_deg=0.0, dist=1.5):
+    """Regard = axe avant de la tete (iris centre dans l'orbite) abaisse de down_deg : la tete porte le regard vers le comptoir,
+    l'iris reste visible (un regard tres excentre cache l'iris derriere le contour de l'oeil)."""
+    hb = rig.data.bones['FK-Head']
+    cur = PP._wmat(rig, 'FK-Head')
+    rest = rig.matrix_world @ hb.matrix_local
+    fwd0, _ = PP._frame(rig)
+    fwd = ((cur.to_3x3() @ rest.to_3x3().inverted()) @ fwd0).normalized()
+    up = Vector((0, 0, 1))
+    axis = up.cross(fwd).normalized()
+    from mathutils import Matrix
+    fwd = (Matrix.Rotation(math.radians(-down_deg), 3, axis) @ fwd)
+    fwd = (Matrix.Rotation(math.radians(side_deg), 3, up) @ fwd).normalized()
+    eye_c = (PP._wmat(rig, 'FK-Head').translation) + up * 0.0
+    m = PP._wmat(rig, 'MSTR-TGT-Eyes')
+    m.translation = Vector(rig.matrix_world @ (hb.head_local + hb.tail_local) * 0.5) + fwd * dist
+    PP._set_world(rig, 'MSTR-TGT-Eyes', m)
+
+
 def pose_at(ns, t, period=24, wipe_amp=0.06, breath=0.012, head_scale=0.8, blink_frames=(), shoulder_lift=0.02,
-            head_deg=6.0, head_turn_deg=26.0, gaze=None):
+            head_deg=6.0, head_turn_deg=26.0, gaze=None, head_strength=0.9, eye_down_deg=6.0):
     """Pose Phil a l'instant t (frames, phase = t/period) sans keyframer.
     Idle : tete +-head_deg (lacet monde) + tangage +-3 deg ; bras +-wipe_amp m (6 cm) ; regard sur le comptoir ; bouche fermee."""
     rig = PP._rig(ns)
     ph = 2 * math.pi * t / period
     breath_v = math.sin(ph)                           # 1 cycle de respiration par periode
-    PP.barista_idle(rig, lean_deg=5.0 + 1.5 * breath_v, look=(gaze or counter_gaze(rig, ph)), head_strength=0.5)
+    PP.barista_idle(rig, lean_deg=5.0 + 1.5 * breath_v, look=(gaze or counter_gaze(rig, ph)), head_strength=head_strength)
     # tete : tournee de head_turn_deg vers la camera (3/4, pupilles visibles) + balancement +-6 deg autour de l'axe vertical + hochement +-3 deg (pivot = base de la tete)
     hb = rig.data.bones['FK-Head']
     piv = Vector(rig.matrix_world @ hb.head_local)
@@ -74,6 +93,8 @@ def pose_at(ns, t, period=24, wipe_amp=0.06, breath=0.012, head_scale=0.8, blink
         _shift_world(rig, 'IK-MSTR-Wrist.' + s, d)
         _shift_world(rig, 'IK-POLE-Arm.' + s, (d[0] * 0.5, d[1] * 0.5, 0.0))
     rig.pose.bones['FK-Head'].scale = (head_scale,) * 3
+    PP._upd()
+    eyes_follow_head(rig, down_deg=eye_down_deg, side_deg=4.0 * math.sin(ph + 2.0))
     # bouche fermee : machoire et leviers de levres a zero
     for n in ('Jaw', 'MSTR-Mouth', 'MSTR-Mouth_Lower'):
         if n in rig.pose.bones:

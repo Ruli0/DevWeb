@@ -37,11 +37,11 @@ SHOTS = {
                 hold=6, desc="plan large bar : Phil derriere le comptoir (Mila hors champ), maintien 0,25 s en fin de plan"),
     "S1":  dict(cam="cam_street", light="S1", frames=(0, 29), step=1, res=(720, 1280), spp=12, hair="half", jacket="worn", phil=False, rack=False,
                 hold=0, desc="rue de nuit : Mila marche vers la porte (24 img/s natifs)"),
-    "S2":  dict(cam="cam_door_in", light="S2", frames=(0, 31), step=1, res=(720, 1280), spp=24, hair="half", jacket="worn", phil=False, rack=False,
+    "S2":  dict(cam="cam_door_in", light="S2", frames=(0, 31), step=1, smooth=True, res=(720, 1280), spp=24, hair="half", jacket="worn", phil=False, rack=False,
                 hold=0, desc="porte : paume a plat pousse le battant (open 80 deg), Mila entre (24 img/s natifs)"),
     "S3a": dict(cam="cam_rack", light="S3a", frames=(0, 11), step=2, res=(720, 1280), spp=14, hair="half", jacket="worn", phil=False, rack=True,
                 hold=0, desc="portemanteau (dos 3/4) : les deux mains au col ; COUPE"),
-    "S3b": dict(cam="cam_rack", light="S3b", frames=(0, 19), step=1, res=(720, 1280), spp=14, hair="half", jacket="off", phil=False, rack=True,
+    "S3b": dict(cam="cam_rack", light="S3b", frames=(0, 19), step=1, smooth=True, res=(720, 1280), spp=14, hair="half", jacket="off", phil=False, rack=True,
                 hold=0, desc="pull rouge, veste-prop pendue, mains le long du corps, Mila part vers le bar"),
     "S4":  dict(cam="cam_hero", light="S4", frames=(0, 23), step=2, res=(1080, 1920), spp=24, hair="full", jacket="off", phil=False, rack=False,
                 hold=6, desc="hero : visage 3/4, micro-sourire, 1 clignement, saccade, DOF f/2 ; maintien 0,25 s en fin de plan"),
@@ -106,6 +106,7 @@ def _base_scene(P, notes):
         try:                                          # it.11 : iris/pupille visibles (materiau d'oeil)
             from studio_spring import phil_eyes
             notes.append("phil_eyes: %s" % (phil_eyes.set_eyes(phil),))
+            notes.append("phil_skin: %s" % (phil_outfit.tone_skin(phil),))
         except Exception as e:
             notes.append("ECHEC phil_eyes %s: %s" % (type(e).__name__, e))
     cafe = cafe_layout.build_cafe(sc, cafe_assets)
@@ -221,6 +222,28 @@ def _try(fn, ns, notes, *a, **kw):
         notes.append("TRACE " + traceback.format_exc()[-500:].replace("\n", " | "))
         _reset_pose(ns)
         return False, None
+
+
+def _smooth_keys(notes):
+    """Plans 24 img/s natifs bases sur des cles « sur les paires » (interpolation CONSTANTE des modules anim_*) : sans ceci les frames
+    impaires seraient des doublons (mesure S2 : ecart 14->15 = 0,009). On passe les cles de la choregraphie en LINEAR (apres _choreo,
+    AVANT le regard : saccades et clignements du regard restent CONSTANTS, instantanes)."""
+    import bpy
+    n = 0
+    for o in bpy.data.objects:
+        ad = o.animation_data
+        act = ad.action if ad else None
+        if act is None:
+            continue
+        for layer in act.layers:
+            for strip in layer.strips:
+                for cb in strip.channelbags:
+                    for fc in cb.fcurves:
+                        for kp in fc.keyframe_points:
+                            kp.interpolation = 'LINEAR'
+                            n += 1
+                        fc.update()
+    notes.append("smooth: %d cles passees en LINEAR (24 img/s natifs)" % n)
 
 
 def _choreo(name, P, B, f1, notes):
@@ -380,6 +403,8 @@ def build_shot(name, save_to=None, draft=True):
                 notes.append("ECHEC phil_anim %s: %s | %s" % (type(e).__name__, e, traceback.format_exc()[-400:].replace("\n", " | ")))
         B['prop'] = prop
         status, targets = _choreo(name, P, B, f1, notes)
+        if P.get("smooth"):
+            _smooth_keys(notes)
         rec["gaze_targets"] = [[int(f), [round(float(v), 3) for v in t]] for f, t in targets]
         # veste : etat par plan (le basculement worn->off n'a lieu qu'entre deux plans, sur la coupe)
         jacket_prop.set_jacket_state(ns, prop, P["jacket"])

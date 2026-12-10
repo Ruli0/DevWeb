@@ -143,3 +143,43 @@ def dress(ns=None):
     r.update(neutralize=True, image_nodes=len(imgs), roughness_min=rough_min,
              new_objects=0, material=m.name)
     return r
+
+
+def _trees(nt, seen=None):
+    seen = set() if seen is None else seen
+    if nt in seen:
+        return
+    seen.add(nt)
+    yield nt
+    for n in nt.nodes:
+        if n.type == "GROUP" and n.node_tree:
+            yield from _trees(n.node_tree, seen)
+
+
+def tone_skin(ns=None, saturation=0.78, value=1.06, hue=0.5):
+    """Peau de Phil plus proche de Mila (peche clair) : nez moins rose, bras/visage moins orange.
+    Insere un noeud Teinte/Saturation devant l'entree `Base Color` des groupes SH-skin (y compris imbriques) de phil.head et
+    phil.body. Idempotent."""
+    done = []
+    for mn in ("phil.head", "phil.body"):
+        m = bpy.data.materials.get(mn)
+        if m is None or not m.node_tree:
+            continue
+        for nt in _trees(m.node_tree):
+            for g in [n for n in nt.nodes if n.type == "GROUP" and n.node_tree and n.node_tree.name == "SH-skin"]:
+                if any(n.name == "SKINTONE_" + g.name for n in nt.nodes):
+                    continue
+                sock = g.inputs["Base Color"]
+                if not sock.links:
+                    continue
+                src = sock.links[0].from_socket
+                hs = nt.nodes.new("ShaderNodeHueSaturation")
+                hs.name = "SKINTONE_" + g.name
+                hs.location = (g.location[0] - 200, g.location[1])
+                hs.inputs["Hue"].default_value = hue
+                hs.inputs["Saturation"].default_value = saturation
+                hs.inputs["Value"].default_value = value
+                nt.links.new(src, hs.inputs["Color"])
+                nt.links.new(hs.outputs["Color"], sock)
+                done.append("%s:%s/%s" % (mn, nt.name, g.name))
+    return done
