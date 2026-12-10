@@ -156,6 +156,7 @@ def _load_meta(path, scene, meta):
 
 # ------------------------------------------------------------------ contexte
 class Ctx:
+    step1 = False
     pass
 
 
@@ -230,7 +231,7 @@ def chk_odd_keys(c, frames, meta):
         for fc in all_fcurves(act):
             for kp in fc.keyframe_points:
                 x = kp.co[0]
-                if c.f0 <= x <= c.f1 and abs(x - round(x)) < 1e-4 and int(round(x)) % 2 != 0:
+                if c.f0 <= x <= c.f1 and abs(x - round(x)) < 1e-4 and int(round(x)) % 2 != 0 and not c.step1:   # S1 24 img/s : cles impaires admises
                     odd.append((o.name, fc.data_path[:60], int(round(x))))
                 elif c.f0 <= x <= c.f1 and abs(x - round(x)) >= 1e-4:
                     odd.append((o.name, fc.data_path[:60], round(x, 3)))
@@ -598,7 +599,8 @@ def check(shot_blend, out_dir=None, meta=None, only=None):
     shot = m['shot']
     f0, f1 = (m['frames'] if m.get('frames') else (c.f0, c.f1))
     c.f0, c.f1 = f0, f1
-    frames = list(range(f0 + (f0 & 1), f1 + 1, 2))
+    c.step1 = int(m.get('step', 2) or 2) == 1
+    frames = list(range(f0, f1 + 1)) if c.step1 else list(range(f0 + (f0 & 1), f1 + 1, 2))
     out = dict(shot=shot, blend=os.path.abspath(shot_blend), frames=[f0, f1], n_unique=len(frames), meta={k: v for k, v in m.items()
                if k != 'gaze_targets'}, metrics={}, blocking=[], warn=[])
     want = (lambda k: only is None or k in only)
