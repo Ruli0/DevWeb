@@ -30,6 +30,10 @@ except ImportError:
 HEAD_YAW_MAX = 45.0
 HEAD_PITCH_MAX = 20.0
 EYE_SACC_MAX = 12.0           # amplitude max des saccades (deg)
+EYE_YAW_MAX = 26.0            # it.9 : yeux relatifs a la TETE (bug yeux blancs : pupille derriere le globe)
+EYE_PITCH_MAX = 16.0
+EYE_TOTAL_MAX = 26.0          # angle total oeil/tete (yaw+pitch combines) : mesure < 30 deg partout
+IGNORE_TARGET_DEG = 70.0      # cible a > 70 deg du corps : regard devant
 LOOK_BONES = ('look', 'look_L', 'look_R')
 EYE_OBJS = ('GEO_spring_eye.', 'GEO_spring_eye_cornea')
 
@@ -65,6 +69,30 @@ def _pitch(v):
 def _dir(yaw_deg, pitch_deg):
     y, p = math.radians(yaw_deg), math.radians(pitch_deg)
     return Vector((math.sin(y) * math.cos(p), -math.cos(y) * math.cos(p), math.sin(p)))
+
+
+def _head_frame(rig):
+    """(forward, up, right) monde de la TETE (os head_def_1), orthonormes ; repos : avant = -Y rig, haut = +Z rig."""
+    rest = rig.data.bones['head_def_1'].matrix_local.to_3x3().inverted()
+    H = (_rigw(rig) @ rig.pose.bones['head_def_1'].matrix).to_3x3()
+    f = (H @ (rest @ Vector((0.0, -1.0, 0.0)))).normalized()
+    u0 = (H @ (rest @ Vector((0.0, 0.0, 1.0)))).normalized()
+    r = f.cross(u0).normalized()
+    u = r.cross(f).normalized()
+    return f, u, r
+
+
+def _head_rel(rig, v):
+    """Angles (yaw, pitch) deg de la direction monde v dans le repere de la tete."""
+    f, u, r = _head_frame(rig)
+    v = v.normalized()
+    return math.degrees(math.atan2(v.dot(r), v.dot(f))), math.degrees(math.asin(max(-1.0, min(1.0, v.dot(u)))))
+
+
+def _head_dir(rig, yaw, pit):
+    f, u, r = _head_frame(rig)
+    y, p = math.radians(yaw), math.radians(pit)
+    return (f * math.cos(y) * math.cos(p) + r * math.sin(y) * math.cos(p) + u * math.sin(p)).normalized()
 
 
 def _wrap(a):
@@ -215,6 +243,9 @@ def build_gaze(ns, f0, f1, targets, blink=True, saccades=True, head_follow=0.5, 
         for f, p in targets:
             if f <= fr:
                 cur = p
+        v = cur - mid[fr]                                   # it.9 : cible trop loin derriere/cote => regard devant
+        if abs(_wrap(_yaw(v) - _yaw(fwd[fr]))) > IGNORE_TARGET_DEG:
+            return mid[fr] + fwd[fr] * max(v.length, 0.5)
         return cur
 
     # ---- 2) saccades des yeux (offsets angulaires tenus), sauts instantanes aux changements de cible
@@ -247,6 +278,7 @@ def build_gaze(ns, f0, f1, targets, blink=True, saccades=True, head_follow=0.5, 
     h_pit = _lowpass2(_box(_box(h_pit, 3), 3), alpha)
     # ---- 4) cles (avec correction en boucle fermee : direction reelle de la pupille mesuree sur le maillage de l'oeil)
     eye_err = []
+    eye_rel = []
     for i, fr in enumerate(frames):
         sc.frame_set(fr)
         T = tgt_at(fr)
@@ -259,7 +291,15 @@ def build_gaze(ns, f0, f1, targets, blink=True, saccades=True, head_follow=0.5, 
         for s_ in 'LR':
             c = _eye_center(s_)
             want = (T - c)                                   # direction voulue (hors saccade)
-            w_yaw, w_pit = _yaw(want) + so[0], _pitch(want) + so[1]
+            # it.9 : clamp relatif a la tete (saccade incluse) ; w_yaw/w_pit = direction monde clampee
+            hy, hp = _head_rel(rig, want)
+            hy = max(-EYE_YAW_MAX, min(EYE_YAW_MAX, hy + so[0]))
+            hp = max(-EYE_PITCH_MAX, min(EYE_PITCH_MAX, hp + so[1]))
+            tot = math.hypot(hy, hp)
+            if tot > EYE_TOTAL_MAX:
+                hy, hp = hy * EYE_TOTAL_MAX / tot, hp * EYE_TOTAL_MAX / tot
+            wd = _head_dir(rig, hy, hp)
+            w_yaw, w_pit = _yaw(wd), _pitch(wd)
             a_yaw, a_pit = w_yaw, w_pit                       # direction de visee de l'os
             for it in range(calibrate_iter + 1):
                 _set_world_loc(rig, 'look_' + s_, c + _dir(a_yaw, a_pit) * dists[i])
@@ -269,11 +309,19 @@ def build_gaze(ns, f0, f1, targets, blink=True, saccades=True, head_follow=0.5, 
                 py, pp = _pupil_angles(s_)
                 a_yaw -= _wrap(py - w_yaw)
                 a_pit -= (pp - w_pit)
+                ry, rp = _head_rel(rig, _dir(a_yaw, a_pit))      # la correction reste dans le clamp tete
+                tt = math.hypot(ry, rp)
+                if tt > EYE_TOTAL_MAX + 1.0:
+                    k = (EYE_TOTAL_MAX + 1.0) / tt
+                    wd2 = _head_dir(rig, ry * k, rp * k)
+                    a_yaw, a_pit = _yaw(wd2), _pitch(wd2)
             if calibrate:
                 py, pp = _pupil_angles(s_)
                 # (frame, oeil, ecart pupille->visee voulue (saccade incluse), ecart pupille->cible nominale) en deg
                 eye_err.append((fr, s_, round(math.hypot(_wrap(py - w_yaw), pp - w_pit), 2),
                                 round(math.hypot(_wrap(py - _yaw(want)), pp - _pitch(want)), 2)))
+                pc, pv = _eye_mesh(s_)
+                eye_rel.append((fr, s_, round(math.degrees(math.acos(max(-1, min(1, _head_frame(rig)[0].dot((pv - pc).normalized()))))), 1)))
         for b in LOOK_BONES:
             _key_loc(rig, b, fr)
     _constant(rig, LOOK_BONES)
@@ -287,7 +335,7 @@ def build_gaze(ns, f0, f1, targets, blink=True, saccades=True, head_follow=0.5, 
     sc.frame_set(f0)
     return dict(f0=f0, f1=f1, frames=frames, blinks=blinks, head_yaw=h_yaw, head_pitch=h_pit,
                 saccades=sorted({fr for fr in frames[1:] if sacc[fr] != sacc[frames[frames.index(fr) - 1]]}),
-                sacc=sacc, eye_err=eye_err)
+                sacc=sacc, eye_err=eye_err, eye_rel=eye_rel)
 
 
 # ---------------------------------------------------------------- mesures

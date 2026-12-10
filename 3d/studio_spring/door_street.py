@@ -430,7 +430,7 @@ def _car(coll, x, y, yaw_deg=0.0, color=(0.02, 0.05, 0.09)):
 
 def _props(coll, objs, cx0, cx1):
     """Mobilier de rue : velo, banc, poubelle, bouche d'incendie, bornes, voiture, bouches de vapeur. Rien sur x -2.4..-1.0."""
-    metal = _principled("EXT_iron", (0.025, 0.03, 0.03), 0.45, metal=0.8)
+    metal = _principled("EXT_iron", (0.025, 0.03, 0.03), 0.55, metal=0.8)
     wood = _principled("EXT_bench_wood", (0.12, 0.065, 0.03), 0.6)
     red = _principled("EXT_hydrant", (0.4, 0.03, 0.02), 0.35, metal=0.3)
     objs += _bike(coll, -3.2, 3.52, along=0.0)
@@ -447,7 +447,7 @@ def _props(coll, objs, cx0, cx1):
     bm = bmesh.new()
     _add_cyl(bm, (0, 0, 0.45), 0.2, 0.9, 0, seg=16)
     _add_cyl(bm, (0, 0, 0.93), 0.215, 0.06, 0, seg=16)
-    objs.append(_mesh_obj("EXT_bin", bm, [metal], coll, loc=(-5.3, 3.65, 0.0)))
+    objs.append(_mesh_obj("EXT_bin", bm, [_principled("EXT_bin_metal", (0.05, 0.055, 0.06), 0.5, metal=0.7)], coll, loc=(-5.3, 3.65, 0.0)))
     # bouche d'incendie
     bm = bmesh.new()
     _add_cyl(bm, (0, 0, 0.36), 0.1, 0.72, 0, seg=14)
@@ -611,22 +611,11 @@ def _dressing(coll, objs, wins):
         _add_box(bm, (xx, y_mid - 0.06, -CURB_DROP), (xx + 1.6, y_mid + 0.06, -CURB_DROP + 0.004), 0)
         xx += 4.2
     objs.append(_mesh_obj("EXT_road_dashes", bm, [paint_m], coll))
-    pud = _principled("EXT_puddle", (0.004, 0.005, 0.007), 0.015, **{"Specular IOR Level": 0.9})
-    bm = bmesh.new()
-    for (px_, py_, rr, sq, zz) in ((-0.2, 4.95, 0.42, 0.5, 0.003), (-3.0, 4.35, 0.5, 0.6, 0.003), (1.6, 4.0, 0.36, 0.5, 0.003),
-                                    (-5.6, 4.75, 0.55, 0.45, 0.003), (-1.0, 6.2, 1.2, 0.45, -CURB_DROP + 0.003),
-                                    (-6.0, 7.1, 1.6, 0.4, -CURB_DROP + 0.003), (3.0, 7.4, 1.3, 0.45, -CURB_DROP + 0.003),
-                                    (-10.0, 5.9, 1.1, 0.5, -CURB_DROP + 0.003)):
-        n = 18
-        pts = []
-        for k in range(n):
-            a = 2 * math.pi * k / n
-            rad = rr * (0.8 + 0.35 * rnd.random())
-            pts.append(bm.verts.new((px_ + rad * math.cos(a), py_ + rad * sq * math.sin(a) * 1.0, zz)))
-        c = bm.verts.new((px_, py_, zz))
-        for k in range(n):
-            bm.faces.new((c, pts[k], pts[(k + 1) % n]))
-    objs.append(_mesh_obj("EXT_puddles", bm, [pud], coll))
+    from studio_spring import street_props as SP
+    SP.puddles(coll, objs, rnd, ((-0.2, 4.95, 0.42, 0.5, 0.003), (-3.0, 4.35, 0.5, 0.6, 0.003), (1.6, 4.0, 0.36, 0.5, 0.003),
+                                 (-5.6, 4.75, 0.55, 0.45, 0.003), (-1.0, 6.2, 1.2, 0.45, -CURB_DROP + 0.003),
+                                 (-6.0, 7.1, 1.6, 0.4, -CURB_DROP + 0.003), (3.0, 7.4, 1.3, 0.45, -CURB_DROP + 0.003),
+                                 (-10.0, 5.9, 1.1, 0.5, -CURB_DROP + 0.003)), CURB_DROP)
     # feuilles mortes (hors couloir central de Mila x -2.2..-1.1 : aucune sur son chemin)
     lm = [_principled("EXT_leaf_a", (0.22, 0.09, 0.02), 0.6), _principled("EXT_leaf_b", (0.28, 0.16, 0.03), 0.6),
           _principled("EXT_leaf_c", (0.12, 0.07, 0.03), 0.6)]
@@ -767,6 +756,20 @@ def build_exterior(scene, steam=False) -> SimpleNamespace:
     objs += bokeh
 
     _sky(scene)
+    # it.9 : materiaux PBR PH, vitrines habitees, villes lointaines, brume, gouttieres/affiches, ciel degrade, rim chaud
+    from studio_spring import street_props as SP
+    mats = SP.dress_materials(objs, WALL_EXT_Y, None, DOOR_CX)
+    segs = []
+    for o in bpy.data.objects:
+        if o.name.startswith("Wall_back_") and o.type == 'MESH':
+            bb = [o.matrix_world @ Vector(c) for c in o.bound_box]
+            segs.append((min(p.x for p in bb), max(p.x for p in bb), min(p.z for p in bb), max(p.z for p in bb)))
+    SP.cafe_front(coll, objs, mats, WALL_EXT_Y, segs)
+    SP.gutters_and_signs(coll, objs, mats, WALL_EXT_Y, DOOR_CX, L.X0 - L.WALL + SHIFT.x, L.X1 + L.WALL + SHIFT.x, _tube, _principled)
+    SP.shop_windows(objs)
+    SP.far_city(coll, objs)
+    SP.install_sky_hook()
+    objs += SP.street_light(scene)
     tris = sum(len(o.data.polygons) for o in objs if o.type == 'MESH')
     return SimpleNamespace(coll=coll, objs=objs, lamp=light, lamps=lamps, steam=steam_o, windows=wins, bokeh=bokeh,
                            n_objects=len(objs), n_polys=tris, n_emissive=len(wins) + len(bokeh) + 1)
@@ -873,4 +876,12 @@ def cam_street(scene, res=(720, 1280), name="cam_street"):
     cd.dof.focus_distance = (tgt - cam.location).length
     cd.dof.aperture_fstop = CAM_STREET["fstop"]
     scene.render.resolution_x, scene.render.resolution_y = res
+    from studio_spring import street_props as SP
+    SP.rain(scene, cam)
     return cam
+
+
+def street_light(scene):
+    """Lampe chaude de rim sur Mila (deja appelee par build_exterior) : implementation dans street_props."""
+    from studio_spring import street_props as SP
+    return SP.street_light(scene)

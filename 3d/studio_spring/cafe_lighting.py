@@ -222,6 +222,10 @@ HEAD_Z = 1.185                          # hauteur d'oeil/visage de Mila (1,37 m 
 RACK_HOOK = Vector((-3.35, 0.7, 1.55))  # position par defaut du crochet (mur gauche) ; C2 peut la surcharger
 STREET_CAM_DEFAULT = dict(loc=(-1.85, 8.6, 1.35), target=(-1.85, 3.2, 1.1), lens=35)   # fournie par A3 (valeurs indicatives)
 
+BAR_WIDE_LOC = (0.2, -2.7, 1.42)       # cam_bar_wide (monde final)
+BAR_WIDE_TARGET = (1.75, 1.5, 1.0)
+BAR_WIDE_LENS = 22
+
 # par plan : foyer, decalages (key, rim, fill), puissances, volume, hdri
 SHOTS = {
     "hero": dict(focus=(0.0, 0.0, HEAD_Z), key=((-1.1, -1.3, 0.55), 80, 0.9), rim=((1.0, 1.5, 0.6), 70, 0.7),
@@ -236,7 +240,10 @@ SHOTS = {
 SHOTS["rack"]["key"] = ((-0.9, -0.9, 1.3), 190, 1.4)
 SHOTS["rack"]["fill"] = ((0.4, -1.5, 0.6), 16, 1.6)
 SHOTS["rack"]["garland"] = 1.5
-ALIAS = {"S4": "hero", "S2": "door", "S3a": "rack", "S3b": "rack", "S5": "bar", "S1": "door",
+SHOTS["bar_wide"] = dict(focus=(1.6, 1.0, 1.1), key=((-1.2, -2.6, 1.6), 45, 2.0), rim=((1.2, 2.6, 1.4), 25, 1.0),
+                         fill=((0.0, -3.0, 0.8), 4, 2.5), volume=False, window=30, pendant=90, garland=1.0, door=0,
+                         edison=14, oil=5, backbar=30, barhaze=True)
+ALIAS = {"S0": "bar_wide", "cam_bar_wide": "bar_wide", "S4": "hero", "S2": "door", "S3a": "rack", "S3b": "rack", "S5": "bar", "S1": "door",
          "cam_hero": "hero", "cam_door_in": "door", "cam_rack": "rack", "cam_bar": "bar", "face": "hero"}
 
 
@@ -289,10 +296,13 @@ def make_shot_cameras(scene, res=RES_V, rack_hook=None):
     rx = Vector((rk.x + 1.9, rk.y - 1.7, 1.30))
     rack = make_camera(scene, "cam_rack", rx, (rk.x + 0.5, rk.y, 1.05), 32, res, dof=((rk.x + 0.55, rk.y, 1.05), 5.6))
     bar = make_camera(scene, "cam_bar", (1.6, -2.55, 1.22), (1.6, 0.35, 1.0), 30, res)
-    return {"hero": hero, "door": door, "rack": rack, "bar": bar}
+    # plan large du bar (it.9, 1C) : depuis l'avant-gauche de la salle vers le comptoir (a droite) et Phil, fond = mur du fond
+    wide = make_camera(scene, "cam_bar_wide", BAR_WIDE_LOC, BAR_WIDE_TARGET, BAR_WIDE_LENS, res,
+                       dof=(Vector((2.0, 0.6, 1.1)), 4.0))
+    return {"hero": hero, "door": door, "rack": rack, "bar": bar, "bar_wide": wide}
 
 
-_RIG = ("LR_key", "LR_rim", "LR_fill", "LR_window", "LR_pendant", "LR_garland_a", "LR_garland_b", "LR_sconce_a", "LR_sconce_b", "LR_door")
+_RIG = ("LR_key", "LR_rim", "LR_fill", "LR_window", "LR_pendant", "LR_garland_a", "LR_garland_b", "LR_sconce_a", "LR_sconce_b", "LR_door", "LR_edison_0", "LR_edison_1", "LR_edison_2", "LR_oil", "LR_backbar")
 
 
 def light_rig(scene, shot, decor=None, cafe=None):
@@ -319,6 +329,12 @@ def light_rig(scene, shot, decor=None, cafe=None):
         _point(scene, "LR_sconce_a", sconces[0] + Vector((0, -0.12, 0.05)), 10, WARM, 0.04)
         _point(scene, "LR_sconce_b", sconces[-1] + Vector((0.12, 0, 0.05)), 10, WARM, 0.04)
         _area(scene, "LR_door", Vector((-1.85, 3.9, 1.2)), Vector((-1.85, 1.0, 0.6)), 0, 1.0, (0.35, 0.5, 1.0), size_y=2.0)
+        for i, pt in enumerate(anc.get("edison") or []):               # it.9 (1C) : ampoules Edison du bar
+            _point(scene, "LR_edison_%d" % i, pt, 0, WARM, 0.035)
+        if anc.get("oil") is not None:
+            _point(scene, "LR_oil", anc["oil"], 0, WARM, 0.03)           # lampe a huile du comptoir
+        if anc.get("backbar") is not None:
+            _area(scene, "LR_backbar", anc["backbar"], anc["backbar"] + Vector((0.5, 0, -1.7)), 0, 0.5, WARM, size_y=1.0)
         vs = scene.view_settings
         vs.view_transform, vs.look, vs.exposure = "AgX", "None", -0.6
     set_shot_lighting(shot)
@@ -346,9 +362,19 @@ def set_shot_lighting(shot):
     for nm in ("LR_sconce_a", "LR_sconce_b"):
         ob[nm].data.energy = 10 * g
     ob["LR_door"].data.energy = P["door"]
+    for nm in ("LR_edison_0", "LR_edison_1", "LR_edison_2"):
+        if nm in ob:
+            ob[nm].data.energy = P.get("edison", 0.0)
+    if "LR_oil" in ob:
+        ob["LR_oil"].data.energy = P.get("oil", 0.0)
+    if "LR_backbar" in ob:
+        ob["LR_backbar"].data.energy = P.get("backbar", 0.0)
     haze = ob.get("decor_haze")
     if haze is not None:
         haze.hide_render = not P["volume"]
+    bh = ob.get("bar_haze")
+    if bh is not None:
+        bh.hide_render = not P.get("barhaze", False)
     return k
 
 
