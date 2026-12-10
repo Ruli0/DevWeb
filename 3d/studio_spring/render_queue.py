@@ -139,7 +139,7 @@ def main():
     ap.add_argument("--shot", default="shot")
     ap.add_argument("--frames", default="2:2")
     ap.add_argument("--frames-list", default="")
-    ap.add_argument("--res", default="720x1280")
+    ap.add_argument("--res", default="auto", help="WxH ; auto = resolution du plan dans build_night.SHOTS (S4/S5 = 1080x1920), sinon 720x1280")
     ap.add_argument("--spp", type=int, default=16)
     ap.add_argument("--out", required=True)
     ap.add_argument("--block", type=int, default=6)
@@ -150,6 +150,13 @@ def main():
     if a.worker:
         return _worker(a)
     fa, fb = (int(v) for v in a.frames.split(":"))
+    if a.res == "auto":
+        try:
+            sys.path.insert(0, ROOT)
+            from studio_spring.build_night import SHOTS
+            a.res = "%dx%d" % tuple(SHOTS[a.shot]["res"])
+        except Exception:
+            a.res = "720x1280"
     res = tuple(int(v) for v in a.res.split("x"))
     man = render_shot(a.blend, a.shot, (fa, fb), res, a.spp, a.out, a.block, a.threads, a.camera, a.step)
     print("[RQ] done complete=%s" % man["complete"])

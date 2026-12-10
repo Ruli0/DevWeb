@@ -25,6 +25,8 @@ PHIL_HEAD = (2.24, 0.35, 1.15)          # regard vers Phil (anim_walk.LOOK_COUNT
 
 # frames = plage RENDU en frames 24 img/s (inclusive). step=2 : 1 image sur 2 rendue (12 img/s doubles, manifest des doublons) ;
 # step=1 : toutes les frames (S1 marche, 24 img/s natifs). hold = frames d'image figee ajoutees a l'encodage (assemble_video).
+# BUDGET it.11 (rendu final, 4 coeurs, un rendu a la fois) : S4 hero 12 img x ~5 min = 60 min ; S5 hero 1080x1920 (ex 720p) 16 img x ~5 min = 80 min
+# (blocs de 3 img max, watchdog 20 min) ; S0/S1/S2/S3a/S3b 720p ~1 min/img = ~85 min. Total ~3 h 45.
 SHOTS = {
     "S0":  dict(cam="cam_bar_wide", light="S0", frames=(0, 23), step=2, res=(720, 1280), spp=14, hair="half", jacket="off", phil=True, rack=False,
                 hold=6, desc="plan large bar : Phil derriere le comptoir (Mila hors champ), maintien 0,25 s en fin de plan"),
@@ -38,7 +40,7 @@ SHOTS = {
                 hold=0, desc="pull rouge, veste-prop pendue, mains le long du corps, Mila part vers le bar"),
     "S4":  dict(cam="cam_hero", light="S4", frames=(0, 23), step=2, res=(1080, 1920), spp=24, hair="full", jacket="off", phil=False, rack=False,
                 hold=6, desc="hero : visage 3/4, micro-sourire, 1 clignement, saccade, DOF f/2 ; maintien 0,25 s en fin de plan"),
-    "S5":  dict(cam="cam_hero", light="S4", frames=(0, 31), step=2, res=(720, 1280), spp=16, hair="full", jacket="off", phil=False, rack=False,
+    "S5":  dict(cam="cam_hero", light="S4", frames=(0, 31), step=2, res=(1080, 1920), spp=24, hair="full", jacket="off", phil=False, rack=False,
                 hold=0, desc="gros plan voix : « Un cafe, s'il vous plait » synchro sur voice_mila.wav, micro-sourire final (camera 3/4 cote +X)"),
 }
 ORDER = ["S4", "S5", "S0", "S1", "S2", "S3a", "S3b"]   # priorite de rendu FINAL.md (hero et voix d'abord)
@@ -291,9 +293,9 @@ def _choreo_s5(B, f1, notes):
     ns, sc = B["ns"], B["sc"]
     # camera : 3/4 oppose a S4 (cote +X), 78 mm f/2.2, DOF sur l'oeil proche
     eye = Vector((0.0, 0.0, cafe_lighting.HEAD_Z - 0.01))
-    d3 = Vector((0.42, -0.91, 0.03)).normalized()
-    cam = cafe_lighting.make_camera(sc, "cam_s5", eye + d3 * 1.55, eye + Vector((0.03, 0.0, -0.06)), 78, (720, 1280),
-                                    dof=(eye + Vector((0.03, -0.07, 0)), 2.2))
+    d3 = Vector((-0.28, -0.96, 0.03)).normalized()      # it.11 : meme cote (-X) que S4 -> fond raccord (ancien : +X, fond different)
+    cam = cafe_lighting.make_camera(sc, "cam_s5", eye + d3 * 1.55, eye + Vector((-0.02, 0.0, -0.06)), 78, B["P"]["res"],
+                                    dof=(eye + Vector((-0.03, -0.07, 0)), 2.2))
     B["cam"] = cam
     env = anim_speak.envelope_from_wav(S5_WAV)
     dur = len(env) / 24.0
@@ -309,7 +311,7 @@ def _choreo_s5(B, f1, notes):
     notes.append("smile 10..34 pic 26 (poids a f36 ~ %s)" % sm["weights"].get(36))
     sc.frame_end = B['P']['frames'][1]
     camp = cam.location
-    away = Vector((-0.5, -1.3, 1.40))                      # hors champ cote -X (vers Phil)
+    away = Vector((0.9, -1.0, 1.38))                       # hors champ a droite du cadre (cote Phil)
     tg = [(0, tuple(camp)), (9, tuple(camp - Vector((0, 0, 0.07)))), (12, tuple(camp)),
           (16, tuple(away)), (22, tuple(away - Vector((0, 0, 0.06)))), (26, tuple(away))]
     return "ok", tg
@@ -393,6 +395,11 @@ def build_shot(name, save_to=None, draft=True):
             bpy.ops.wm.save_as_mainfile(filepath=dpath, copy=True, compress=False)
             rec["draft"] = dpath
         import_spring.set_particle_lod(ns, "off" if name == "S0" else P["hair"])
+        try:                                           # it.11 : ruban, halo gris, meches (phil_hair)
+            from studio_spring import phil_hair
+            notes.append("hair: %s" % (phil_hair.tune_mila_hair(ns, "off" if name == "S0" else P["hair"]),))
+        except Exception as e:
+            notes.append("ECHEC phil_hair %s: %s" % (type(e).__name__, e))
         if B["phil"] is not None:
             import_phil.set_hair_lod(B["phil"], "half")
         if prop is not None and not P["rack"]:
