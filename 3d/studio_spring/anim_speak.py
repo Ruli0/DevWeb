@@ -10,7 +10,7 @@ Les sourcils reprennent les os `brow_*` de la pose « Surprised 1 » (poids faib
 
 API
   build_speech(ns, f0, envelope=None, phrases=None, phrase='un_cafe', duration_s=2.2, blinks=True, brows=True, head=True,
-               animate_look=False) -> dict   (animate_look=False : ne touche PAS `look`, propriete d'anim_gaze ; True = ancien hochement it.7)
+               animate_look=False, env_follow=0.0) -> dict   (animate_look=False : ne touche PAS `look`, propriete d'anim_gaze ; True = ancien hochement it.7)
       envelope : None (syllabique synthétique) | liste/ndarray 0..1 à 24 fps indexé depuis f0 | f(t_s)->0..1 | chemin .wav
   envelope_from_wav(path, fps=24) -> ndarray 0..1 (une valeur par frame, stdlib `wave` + numpy)
   synthetic_envelope(timeline, fps=24, n=None) ; PHRASES ; VISEMES ; PHONES
@@ -204,7 +204,7 @@ def _smooth(a):
 
 
 def build_speech(ns, f0, envelope=None, phrases=None, phrase="un_cafe", duration_s=2.2, blinks=True, brows=True, head=True,
-                 jaw_scale=1.0, fps=FPS, animate_look=False):
+                 jaw_scale=1.0, fps=FPS, animate_look=False, env_follow=0.0):
     """Anime la phrase sur le rig de Mila a partir de la frame f0 (arrondie au pair). Retourne un dict de metadonnees."""
     from studio_spring import face_speak
     rig = _rig(ns)
@@ -250,6 +250,8 @@ def build_speech(ns, f0, envelope=None, phrases=None, phrase="un_cafe", duration
         env = max(0.0, min(1.0, envf(t)))
         ue = max(0.0, min(1.0, use_env))
         jaw *= (1 - ue) + ue * (0.45 + 0.55 * env) * _smooth(min(1.0, env / 0.12))
+        if env_follow > 0 and ue > 0:     # machoire pilotee davantage par l'amplitude reelle (voix) : melange avec env*forme
+            jaw = (1 - env_follow * ue) * jaw + env_follow * ue * min(1.0, (0.1 + 0.8 * env) * (0.55 + 0.45 * v[0] / 0.8))
         jaw *= jaw_scale
         P[JAW_BONE].location = (base[JAW_BONE].x + (-0.02 * w if w >= 0 else 0.015 * -w), base[JAW_BONE].y,
                                 base[JAW_BONE].z + JAW_Z * jaw)

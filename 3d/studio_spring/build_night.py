@@ -35,10 +35,10 @@ SHOTS = {
                 desc="pull rouge, veste-prop pendue, main s'ecarte du col, Mila part vers le bar"),
     "S4":  dict(cam="cam_hero", light="S4", frames=(0, 35), res=(1080, 1920), spp=24, hair="full", jacket="off", phil=False, rack=False,
                 desc="hero : visage 3/4, micro-sourire, 1 clignement, saccade, DOF f/2"),
-    "S5":  dict(cam="cam_bar", light="S5", frames=(0, 35), res=(720, 1280), spp=16, hair="half", jacket="off", phil=True, rack=False,
-                desc="bar : « Un cafe », regard vers Phil, tasse (optionnel)"),
+    "S5":  dict(cam="cam_hero", light="S4", frames=(0, 35), res=(720, 1280), spp=20, hair="full", jacket="off", phil=False, rack=False,
+                desc="gros plan voix : « Un cafe, s'il vous plait » synchro sur voice_mila.wav, micro-sourire final (camera 3/4 cote +X)"),
 }
-ORDER = ["S4", "S2", "S1", "S3a", "S3b"]   # S5 supprime (tasse non validee)     # priorite de rendu FINAL.md (colonne P)
+ORDER = ["S4", "S2", "S1", "S3a", "S3b", "S5"]   # S5 = gros plan voix (sans tasse)     # priorite de rendu FINAL.md (colonne P)
 
 
 # ------------------------------------------------------------------ imports tolerants
@@ -218,23 +218,49 @@ def _choreo(name, P, B, f1, notes):
         cam = B["cam"].location
         return status, [(f0, tuple(cam))]
     if name == "S5":
-        from studio_spring import anim_cup
-        _master_static(ns, anim_cup.MASTER_XY[0], anim_cup.MASTER_XY[1], anim_cup.MASTER_YAW_DEG)
-        anim_speak.build_speech(ns, 4, duration_s=1.0, blinks=False, animate_look=False)
-        fn = _scene_fn("hold_cup", notes)
-        cup = bpy.data.objects.get("tea_set_01_cup_small_01")
-        if fn is not None and cup is not None:
-            try:
-                r = _call(fn, ns, cup, f0, f1, hold=HOLD_CUP)
-                notes.append("hold_cup -> %s" % (str(r)[:200],))
-            except Exception as e:
-                status = "stub"
-                notes.append("STUB: hold_cup a echoue (%s: %s) -> tasse hors champ (repli §4)" % (type(e).__name__, e))
-        else:
-            status = "stub"
-            notes.append("S5 sans tasse tenue (repli §4 : tasse hors champ)")
-        return status, [(f0, PHIL_HEAD)]
+        return _choreo_s5(B, f1, notes)
     raise KeyError(name)
+
+
+# ------------------------------------------------------------------ S5 : gros plan voix
+S5_WAV = os.path.join(ROOT, "assets", "audio", "voice_mila.wav")
+S5_F0 = 2                      # voix a shot_start + 0,1 s (frame 2,4) ; paire la plus proche
+S5_JAW_SCALE = 1.0
+S5_ENV_FOLLOW = 0.7
+# decoupage aligne sur l'enveloppe mesuree (s, depuis le debut du wav) : Un | ca | fe | silence 0,61-0,76 | s'il | vous | plait
+S5_PHONES = [("_", 0.07), ("œ̃", 0.12), ("_", 0.03), ("k", 0.03), ("a", 0.09), ("f", 0.10), ("é", 0.17), ("_", 0.15),
+             ("s", 0.06), ("i", 0.07), ("l", 0.03), ("v", 0.03), ("ou", 0.08), ("p", 0.04), ("l", 0.02), ("è", 0.15)]
+
+
+def _choreo_s5(B, f1, notes):
+    import numpy as np
+    from mathutils import Vector
+    from studio_spring import anim_speak, anim_smile, cafe_lighting
+    ns, sc = B["ns"], B["sc"]
+    # camera : 3/4 oppose a S4 (cote +X), 78 mm f/2.2, DOF sur l'oeil proche
+    eye = Vector((0.0, 0.0, cafe_lighting.HEAD_Z - 0.01))
+    d3 = Vector((0.42, -0.91, 0.03)).normalized()
+    cam = cafe_lighting.make_camera(sc, "cam_s5", eye + d3 * 1.55, eye + Vector((0.03, 0.0, -0.06)), 78, (720, 1280),
+                                    dof=(eye + Vector((0.03, -0.07, 0)), 2.2))
+    B["cam"] = cam
+    env = anim_speak.envelope_from_wav(S5_WAV)
+    dur = len(env) / 24.0
+    ph = list(S5_PHONES)
+    ph.append(("_", max(0.02, dur - sum(w for _, w in ph))))
+    info = anim_speak.build_speech(ns, S5_F0, envelope=env, phrases={"mila": ph}, phrase="mila", blinks=False, brows=True,
+                                   animate_look=False, jaw_scale=S5_JAW_SCALE, env_follow=S5_ENV_FOLLOW)
+    jaw = np.array(info["jaw"], float)           # une valeur toutes les 2 frames
+    ev = np.array([env[min(2 * k, len(env) - 1)] for k in range(len(jaw))], float)
+    cc = float(np.corrcoef(jaw, ev)[0, 1])
+    notes.append("S5 speech f0=%d duree %.2f s ; correlation machoire/enveloppe (cle) = %.2f" % (S5_F0, dur, cc))
+    sm = anim_smile.build_smile(ns, 16, 46, 34, intensity=0.35)
+    notes.append("smile 16..46 pic 34 (poids a f36 ~ %s)" % sm["weights"].get(36))
+    sc.frame_end = 35
+    camp = cam.location
+    away = Vector((-0.5, -1.3, 1.40))                      # hors champ cote -X (vers Phil)
+    tg = [(0, tuple(camp)), (12, tuple(camp - Vector((0, 0, 0.07)))), (16, tuple(camp)),
+          (20, tuple(away)), (28, tuple(away - Vector((0, 0, 0.06)))), (32, tuple(away))]
+    return "ok", tg
 
 
 # ------------------------------------------------------------------ build
