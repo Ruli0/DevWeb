@@ -112,6 +112,14 @@ def _base_scene(P, notes):
     cafe_lighting.configure_vertical(sc, P["light"], spp=P["spp"], res=P["res"], hero=hero)
     cam = {"cam_street": cam_street, "cam_door_in": cams["door"], "cam_rack": cams["rack"], "cam_hero": cams["hero"],
            "cam_bar": cams["bar"], "cam_bar_wide": cams["bar_wide"]}[P["cam"]]
+    if P["cam"] == "cam_door_in":
+        # cadrage serre sur la porte (reproductible) : camera dans la salle, 2,5 m de la porte, 30 mm
+        cam.location = (-0.95, 0.95, 1.32)
+        cam.data.lens = 30
+        cam.data.dof.use_dof = False
+        tgt = bpy.data.objects.get("cam_door_in_target")
+        if tgt is not None:
+            tgt.location = (-1.85, 3.3, 1.0)
     sc.camera = cam
     sc.render.resolution_x, sc.render.resolution_y = P["res"]
     sc.cycles.samples = P["spp"]
