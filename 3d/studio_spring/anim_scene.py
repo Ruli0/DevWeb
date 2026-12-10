@@ -110,6 +110,19 @@ def _key_ctrl(rig, bone, fr):
     anim_cup._key_xform(rig, bone, fr)
 
 
+_REST = {}
+
+
+def _set_rest(ns):
+    """Matrice de repos de `master` (idle a l'origine) : le repere du corps = master @ rest^-1 (x = gauche de Mila, -y = devant, z = haut)."""
+    rig = _rig(ns)
+    _REST[rig.name] = Matrix(_M(rig, 'master'))
+
+
+def _body(rig):
+    return _M(rig, 'master') @ _REST[rig.name].inverted()
+
+
 def _sample(ns, frames, bones):
     """{frame: {bone: Matrix monde}} lu sur les cles existantes (frame_set)."""
     sc = bpy.context.scene
@@ -118,6 +131,7 @@ def _sample(ns, frames, bones):
     for fr in frames:
         sc.frame_set(fr)
         out[fr] = {b: Matrix(_M(rig, b)) for b in bones}
+        out[fr]["body"] = Matrix(_body(rig))
     return out
 
 
@@ -185,7 +199,7 @@ def _stand(ns, xy, yaw_deg, f0, f1):
 def _torso_bvh(ns, lat=0.10, zr=(0.55, 1.30)):
     """BVH de la bande centrale du torse (|lateral| < lat dans le repere de master, jacket/pull/echarpe visibles) : le corps sans les bras."""
     rig = _rig(ns)
-    Mi = _M(rig, 'master').inverted()
+    Mi = _body(rig).inverted()
     dg = bpy.context.evaluated_depsgraph_get()
     verts, polys = [], []
     for o in ns.geo_objs:
@@ -353,6 +367,7 @@ def build_push_door(ns, door_ns, f0, f1, start=None, end=None, side="L", open_de
     with _authoring(ns):
         sc.frame_set(f0)
         pose.apply(rig, 'idle_stand')
+        _set_rest(ns)
         if walk:
             P = anim_walk.build_walk(ns, start, end, f0, f1, face_yaw_deg=0.0, settle=settle, key_look=False)
             info["walk"] = {k: P[k] for k in ("N", "h", "cadence_spm", "speed_mps", "ok", "L")}
@@ -474,7 +489,10 @@ def _solve_hand_local(ns, side, Mm, local_wrist, fd_local, nd_local, kind="open"
     return Mm.inverted() @ M, H.finger_report(ns, side)
 
 
-def _hands_to_local(ns, f0, fg0, f1, targets, S, kinds, kind="open", amount=0.8):
+POLE = {"L": "elbow_pole_L", "R": "elbow_pole_R"}
+
+
+def _hands_to_local(ns, f0, fg0, f1, targets, S, kinds, kind="open", amount=0.8, poles=None):
     """Cle les mains `targets` = {side: L (matrice locale a master)} sur fg0..f1 : blend de la marche vers L ; doigts de 1.0 vers l'echelle `kind`."""
     sc = bpy.context.scene
     rig = _rig(ns)
@@ -483,18 +501,22 @@ def _hands_to_local(ns, f0, fg0, f1, targets, S, kinds, kind="open", amount=0.8)
         w = _smooth((fr - fg0) / float(max(f1 - fg0, 2)))
         sc.frame_set(fr)
         for side, L in targets.items():
-            M = _blend(S[fr][CTRL[side]], S[fr]["master"] @ L, w)
+            M = _blend(S[fr][CTRL[side]], S[fr]["body"] @ L, w)
             pose.set_bone_world(rig, CTRL[side], M)
             _key_ctrl(rig, CTRL[side], fr)
+            if poles and side in poles:
+                Mp = _blend(S[fr][POLE[side]], S[fr]["body"] @ poles[side], w)
+                pose.set_bone_world(rig, POLE[side], Mp)
+                _key_ctrl(rig, POLE[side], fr)
             s0 = 1.0
             s1 = 1.0 + (H.KINDS[kind] - 1.0) * amount
             rig.pose.bones["hand_close_" + side].scale[1] = s0 + (s1 - s0) * w
             _S.key(rig, "hand_close_" + side, "scale", fr, 1)
-    _constant(rig, [CTRL[s] for s in targets] + ["hand_close_" + s for s in targets])
+    _constant(rig, [CTRL[s] for s in targets] + [POLE[s] for s in targets] + ["hand_close_" + s for s in targets])
     return frames
 
 
-def build_rack_approach(ns, rack_ns, f0, f1, stand=None, start=None, wall_dist=0.62, win=14, reach_fwd=0.20, walk=True, measure=True):
+def build_rack_approach(ns, rack_ns, f0, f1, stand=None, start=None, wall_dist=0.62, win=14, reach_fwd=0.18, walk=True, measure=True, pole_x=0.45, pole_z=0.85):
     """S3a : Mila marche (deja en marche) vers le mur du portemanteau, arrive dos 3/4 a la camera, face au mur (lacet -90 si mur -X), et
     les deux mains montent vers le col/les epaules (dans le repere du corps, 5-8 cm du torse), doigts ouverts. Fin du plan = geste ouvert.
     stand : (x, y) de master a l'arrivee (defaut : mur + wall_dist le long de la normale, y du crochet)."""
@@ -516,17 +538,18 @@ def build_rack_approach(ns, rack_ns, f0, f1, stand=None, start=None, wall_dist=0
     with _authoring(ns):
         sc.frame_set(f0)
         pose.apply(rig, 'idle_stand')
+        _set_rest(ns)
         if do_walk:
             P = anim_walk.build_walk(ns, start, (st.x, st.y), f0, f1, face_yaw_deg=face_yaw, settle=4, already_walking=True, key_look=False)
             info["walk"] = {k: P[k] for k in ("N", "h", "cadence_spm", "speed_mps", "ok", "L")}
         elif walk:
             _stand(ns, (st.x, st.y), face_yaw, f0, f1)
             info["walk"] = "static (duree trop courte pour 3 pas : %d frames, budget %.2f m)" % (f1 - f0, dmax)
-        S = _sample(ns, frames, ["master"] + list(CTRL.values()))
+        S = _sample(ns, frames, ["master"] + list(CTRL.values()) + list(POLE.values()))
         fg0 = max(f0, f1 - win)
         # --- geste final : mains devant le col/les epaules, paumes vers le corps, doigts en haut/vers l'interieur
         sc.frame_set(f1)
-        Mm = S[f1]["master"]
+        Mm = S[f1]["body"]
         tgt = {}
         reps = {}
         for side in "LR":
@@ -536,7 +559,11 @@ def build_rack_approach(ns, rack_ns, f0, f1, stand=None, start=None, wall_dist=0
             ndl = Vector((-sgn * 0.45, 1.0, 0.0))
             L_, rep = _solve_hand_local(ns, side, Mm, lw, fdl, ndl, "open", 0.8)
             tgt[side], reps[side] = L_, rep
-        _hands_to_local(ns, f0, fg0, f1, tgt, S, None, "open", 0.8)
+        poles = {}
+        for side in "LR":
+            sg = 1.0 if side == "L" else -1.0
+            poles[side] = Mm.inverted() @ (Matrix.Translation(Mm @ Vector((sg * pole_x, 0.02, pole_z))) @ S[f1][POLE[side]].to_3x3().to_4x4())
+        _hands_to_local(ns, f0, fg0, f1, tgt, S, None, "open", 0.8, poles=poles)
         info["gesture_frames"] = (fg0, f1)
         info["finger_reports"] = reps
         if measure:
@@ -554,7 +581,7 @@ def _measure_rack(ns, frames, fg0):
             continue
         sc.frame_set(fr)
         bvh = _torso_bvh(ns)
-        Mi = _M(rig, 'master').inverted()
+        Mi = _body(rig).inverted()
         for side in "LR":
             rep = H.finger_report(ns, side)
             out["flips"] += int(rep["flipped"])
@@ -568,3 +595,190 @@ def _measure_rack(ns, frames, fg0):
             if el.x * sgn < 0.02:
                 out["elbow_cross"] += 1
     return out
+
+
+# ================================================================== S3b : apres le portemanteau
+def _prop_bvh(prop, zmin=0.9, xmax=None):
+    """BVH (monde) de la partie utile de la veste-prop (z > zmin) : evite de construire 240 k faces."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    eo = prop.evaluated_get(dg)
+    me = eo.to_mesh()
+    mw = eo.matrix_world
+    W = [mw @ v.co for v in me.vertices]
+    polys = [tuple(p.vertices) for p in me.polygons if all(W[i].z > zmin for i in p.vertices)]
+    eo.to_mesh_clear()
+    return BVHTree.FromPolygons(W, polys), W
+
+
+def build_after_rack(ns, rack_ns, prop, f0, f1, yaw_start_deg=-60.0, hold=8, wrist_z=1.22, gap_m=0.085, pole_x=0.40, pole_z=0.90,
+                     walk=True, measure=True):
+    """S3b : veste ENLEVEE (prop pendue ; set_jacket_state(..., 'off') est appele ici). Mila est a ~30 cm du mur, lacet `yaw_start_deg`, la main
+    DROITE (cote mur) tient, paume vers la prop, a `gap_m` du maillage de la prop (>= 3 cm, aucun contact) pendant `hold` frames ; puis la main
+    s'ecarte vers le balancement de marche et Mila part vers le bar (cap +X/-Y, lacet vers le cap). Marche reelle si f1-f0 >= ~44 frames,
+    sinon Mila reste immobile (seule la main s'ecarte). Retour : dict de mesures."""
+    from studio_spring import jacket_prop as JP
+    rig = _rig(ns)
+    sc = bpy.context.scene
+    f0, f1 = _ev(f0), _ev(f1)
+    frames = list(range(f0, f1 + 1, 2))
+    side = "R"
+    JP.set_jacket_state(ns, prop, "off")
+    _upd()
+    pbvh, W = _prop_bvh(prop)
+    zs = [w.z for w in W if w.z > 0.9]
+    n = Vector(rack_ns.normal)
+    ztop = max(zs)
+    front = max(w.dot(n) for w in W if 1.10 < w.z < 1.35 and abs(w.y - rack_ns.hook_world.y) < 0.15)
+    Wt = Vector((0.0, 0.0, wrist_z))
+    along = Vector((-n.y, n.x, 0.0))
+    base_xy = Vector((rack_ns.hook_world.x, rack_ns.hook_world.y, 0.0))
+    Wt = base_xy + n * 0.0 + Vector((0.0, 0.0, wrist_z))
+    Wt.x = front + gap_m                                       # premier jet (mur -X : n=+X), affine plus bas par mesure
+    # --- position du corps : l'epaule droite a ~0,29 m du poignet vise
+    psi = math.radians(yaw_start_deg)
+    best = None
+    sh_loc = Vector((-0.094, 0.015, 0.99))
+    for dx in [i * 0.01 for i in range(5, 70)]:
+        for dy in [i * 0.01 for i in range(-30, 31, 2)]:
+            xs, ys = Wt.x + dx, Wt.y + dy
+            sh = Vector((xs, ys, 0)) + Matrix.Rotation(psi, 3, 'Z') @ sh_loc
+            d = (sh - Wt).length
+            clr = xs - 0.20 - front                           # corps (rayon ~0,2) a >= 0 de la face de la prop
+            if clr < 0.07:
+                continue
+            loc = (Matrix.Translation((xs, ys, 0)) @ Matrix.Rotation(psi, 4, 'Z')).inverted() @ Wt      # le poignet doit rester a droite/devant, pas contre le sternum
+            sc_ = abs(d - 0.30) + 2.0 * (abs(loc.x + 0.18) + abs(loc.y + 0.16))
+            if best is None or sc_ < best[0]:
+                best = (sc_, xs, ys, d)
+    _, xs, ys, dsh = best
+    stand = (xs, ys)
+    info = dict(f0=f0, f1=f1, stand=(round(xs, 3), round(ys, 3)), yaw_start_deg=yaw_start_deg, prop_front_x=round(front, 3),
+                shoulder_to_target=round(dsh, 3))
+    with _authoring(ns):
+        sc.frame_set(f0)
+        pose.apply(rig, 'idle_stand')
+        _set_rest(ns)
+        f_w0 = f0 + 2 * ((hold + 4) // 2)           # le corps ne tourne qu'apres le debut du recul de la main
+        wbud = _walk_budget(f1 - f_w0, 0, False)
+        do_walk = walk and wbud > 0.15
+        if do_walk:
+            L = min(0.9 * wbud, 0.55)
+            d = Vector((0.6, -0.8, 0.0))
+            end = (xs + d.x * L, ys + d.y * L)
+            with _yaw_override(yaw_start_deg, f_w0, 14):
+                P = anim_walk.build_walk(ns, stand, end, f_w0, f1, face_yaw_deg=math.degrees(math.atan2(d.x, -d.y)), settle=2, key_look=False)
+            info["walk"] = {k: P[k] for k in ("N", "h", "cadence_spm", "speed_mps", "ok", "L")}
+            _hold_start(ns, f0, f_w0)
+            sc.frame_start, sc.frame_end = f0, f1
+        else:
+            _stand(ns, stand, yaw_start_deg, f0, f1)
+            info["walk"] = "static (budget %.2f m)" % wbud
+        S = _sample(ns, frames, ["master", CTRL[side], POLE[side]])
+        # --- main droite vers la prop, solution a f0 (corps immobile)
+        sc.frame_set(f0)
+        Bf = S[f0]["body"]
+        fd_w = Vector((-n.x * 0.35, -n.y * 0.35, 1.0))                  # doigts en haut, penches vers la prop
+        nd_w = -n                                                       # paume vers la prop
+        H.grip_pose(ns, side, "open", 0.5)
+        C, o = H._calibrate(rig, side)
+        wrist = Wt.copy()
+        for _ in range(2):
+            H.place_rot(rig, side, wrist, H.rot_of(fd_w, nd_w, C), o)
+            C, o = H._calibrate(rig, side)
+        R = H.rot_of(fd_w, nd_w, C)
+        trace = []
+        for _ in range(6):
+            H.place_rot(rig, side, wrist, R, o)
+            _upd()
+            hp = _hand_pts(ns, side)
+            dd = _min_dist(pbvh, hp, 0.5) if hp else None
+            trace.append(None if dd is None else round(dd * 1000, 1))
+            if dd is None or abs(dd - gap_m) < 0.004:
+                break
+            wrist = wrist + n * (gap_m - dd)
+        H.place_rot(rig, side, wrist, R, o)
+        _upd()
+        Mhold_w = Matrix(_M(rig, CTRL[side]))
+        L_hold = Bf.inverted() @ Mhold_w
+        pole_l = Bf.inverted() @ (Matrix.Translation(Bf @ Vector((-pole_x, 0.02, pole_z))) @ S[f0][POLE[side]].to_3x3().to_4x4())
+        info["solve_trace_mm"] = trace
+        info["wrist"] = tuple(round(x, 3) for x in wrist)
+        f_h = f0 + hold
+        f_m = min(f1, f_h + 8)                         # fin de l'etape 1 : main devant la taille, loin de la prop
+        f_r = min(f1, f_h + 22)                        # fin de l'etape 2 : main = balancement de marche
+        Bm = S[f_m]["body"]
+        R1 = (Bm.inverted() @ S[f_m][CTRL[side]]).to_3x3().to_4x4()
+        L1 = Matrix.Translation(Vector((-0.22, 0.0, 0.95))) @ L_hold.to_3x3().to_4x4()      # etape 1 : la main descend sans tourner (doigts en haut)
+        rep_hold = H.finger_report(ns, side)
+        for fr in frames:
+            sc.frame_set(fr)
+            Bf_ = S[fr]["body"]
+            Mw = S[fr][CTRL[side]]
+            if fr <= f_h:
+                M, w = Bf_ @ L_hold, 1.0
+            elif fr <= f_m:
+                u = _smooth((fr - f_h) / float(max(f_m - f_h, 2)))
+                M = _blend(Bf_ @ L_hold, Bf_ @ L1, u)
+                w = 1.0
+            elif fr < f_r:
+                u = _smooth((fr - f_m) / float(max(f_r - f_m, 2)))
+                M = _blend(Bf_ @ L1, Mw, u)
+                w = 1.0 - u
+            else:
+                break
+            pose.set_bone_world(rig, CTRL[side], M)
+            _key_ctrl(rig, CTRL[side], fr)
+            Mp = _blend(S[fr][POLE[side]], Bf_ @ pole_l, w)
+            pose.set_bone_world(rig, POLE[side], Mp)
+            _key_ctrl(rig, POLE[side], fr)
+            rig.pose.bones["hand_close_" + side].scale[1] = 1.0 + (H.KINDS["open"] - 1.0) * 0.5 * w
+            _S.key(rig, "hand_close_" + side, "scale", fr, 1)
+        _constant(rig, [CTRL[side], POLE[side], "hand_close_" + side])
+        info["finger_report_hold"] = rep_hold
+        if measure:
+            out = dict(hand_prop_mm=[], body_prop_mm=[], flips=0, body_clear_mm=[])
+            for fr in frames:
+                if fr > f_r:
+                    break
+                sc.frame_set(fr)
+                rep = H.finger_report(ns, side)
+                out["flips"] += int(rep["flipped"])
+                out.setdefault("wrist_local", []).append((fr, tuple(round(x, 2) for x in (_body(rig).inverted() @ _M(rig, "hand_def_R").translation))))
+                hp = _hand_pts(ns, side)
+                out["hand_prop_mm"].append((fr, round(_min_dist(pbvh, hp, 0.6) * 1000, 1)))
+                bvh = _torso_bvh(ns)
+                if bvh:
+                    out["body_clear_mm"].append((fr, round(_min_dist(bvh, hp) * 1000, 1)))
+                out["body_prop_mm"].append((fr, round(_min_dist(pbvh, _body_points(ns, with_arms=False), 0.6) * 1000, 1)))
+            info.update(out)
+        sc.frame_set(f0)
+    return info
+
+
+# ================================================================== S5 : tasse pleine main
+def hold_cup(ns, cup, f0, f1, hold=(0.40, -0.04, 1.0), side="R", max_pen_mm=3.0):
+    """Un SEUL essai de `anim_cup.build_cup_full` (prise pleine main, tasse deja en main a f0). `ok` False si la penetration > max_pen_mm :
+    dans ce cas les cles de main/tasse sont ANNULEES (hand_ik_ctrl + hand_close + Cup_Empty) et S5 doit etre supprime (repli tasse hors champ)."""
+    rig = _rig(ns)
+    with _authoring(ns):
+        res = anim_cup.build_cup_full(ns, cup, f0, f1, side=side, hold=hold)
+    pen = res.get("penetration_mm_est")
+    ok = (pen is not None and pen <= max_pen_mm and res["finger_report"]["n_fingers"] == 5 and not res["finger_report"]["flipped"]
+          and res.get("tips_near_cup", 0) >= 3)         # doigts reellement enroules (>= 3 bouts a < 12 mm de la tasse)
+    res["ok"] = bool(ok)
+    if not ok:
+        ad = rig.animation_data
+        if ad and ad.action:
+            for layer in ad.action.layers:
+                for strip in layer.strips:
+                    for cb in strip.channelbags:
+                        for fc in list(cb.fcurves):
+                            if any(k in fc.data_path for k in ('"hand_ik_ctrl_%s"' % side, '"hand_close_%s"' % side)):
+                                cb.fcurves.remove(fc)
+        emp = bpy.data.objects.get("Cup_Empty")
+        if emp is not None:
+            emp.animation_data_clear()
+        res["verdict"] = "echec : penetration %s mm, bouts pres de la tasse %s/5 -> S5 supprime (repli tasse hors champ)" % (pen, res.get("tips_near_cup"))
+    else:
+        res["verdict"] = "ok"
+    return res
