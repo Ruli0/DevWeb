@@ -52,17 +52,17 @@ def counter_gaze(rig, ph):
 
 
 def pose_at(ns, t, period=24, wipe_amp=0.06, breath=0.012, head_scale=0.8, blink_frames=(), shoulder_lift=0.02,
-            head_deg=6.0):
+            head_deg=6.0, head_turn_deg=26.0):
     """Pose Phil a l'instant t (frames, phase = t/period) sans keyframer.
     Idle : tete +-head_deg (lacet monde) + tangage +-3 deg ; bras +-wipe_amp m (6 cm) ; regard sur le comptoir ; bouche fermee."""
     rig = PP._rig(ns)
     ph = 2 * math.pi * t / period
     breath_v = math.sin(ph)                           # 1 cycle de respiration par periode
     PP.barista_idle(rig, lean_deg=5.0 + 1.5 * breath_v, look=counter_gaze(rig, ph), head_strength=0.35)
-    # tete : balancement +-6 deg autour de l'axe vertical + hochement +-3 deg (pivot = base de la tete)
+    # tete : tournee de head_turn_deg vers la camera (3/4, pupilles visibles) + balancement +-6 deg autour de l'axe vertical + hochement +-3 deg (pivot = base de la tete)
     hb = rig.data.bones['FK-Head']
     piv = Vector(rig.matrix_world @ hb.head_local)
-    PP._rotate_about(rig, 'FK-Head', piv, Vector((0, 0, 1)), math.radians(head_deg) * math.sin(ph + 0.4))
+    PP._rotate_about(rig, 'FK-Head', piv, Vector((0, 0, 1)), math.radians(head_turn_deg + head_deg * math.sin(ph + 0.4)))
     fwd, left = PP._frame(rig)
     PP._rotate_about(rig, 'FK-Head', piv, left, math.radians(0.5 * head_deg) * math.sin(2 * ph + 1.0))
     # chest monte/descend (respiration) + epaules relevees
