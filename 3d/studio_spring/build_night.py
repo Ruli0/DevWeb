@@ -197,6 +197,8 @@ def _try(fn, ns, notes, *a, **kw):
         return True, _call(fn, *a, **kw)
     except Exception as e:
         notes.append("STUB: anim_scene.%s a echoue (%s: %s) -> repli §4 documente" % (fn.__name__, type(e).__name__, str(e)[:120]))
+        import traceback
+        notes.append("TRACE " + traceback.format_exc()[-500:].replace("\n", " | "))
         _reset_pose(ns)
         return False, None
 

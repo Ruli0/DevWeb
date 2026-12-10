@@ -10,3 +10,5 @@ HH:MM | role | plan | fait/mesure | chemin_image | DEMANDE|BLOQUE|OK
 12:17 | 1C | bar_wide | cadrage+lumiere ok (lum 0.18), tapis visible apres fix deplacement plancher (displacement->BUMP), 100+ objets | out/spring/iter_9/test/1C/w10/0000.png | OK
 12:26 | 1C | final | rapport + plan large bar/Phil lum 0.179, 0.1% px 255, 61 objets visibles ; DEMANDE 1B: EXT_facade/EXT_window_0 vus par la porte S2 | out/spring/iter_9/test/1C/final/bar_wide_Phil.png | OK
 12:37 | 2B | code | render_queue --step, assemble hold/cadences mixtes (selftest OK), build_night SHOTS S0..S5 + masques + write_events stub ; lance build --all | - | OK
+12:42 | 2A | S3a/S3b/S2/S1 | edits faits (anim_scene collar/after_rack sans main au front, push vitre, jacket 5 crochets+drape, anim_walk N=2); builds de test en cours | - | OK
+12:47 | 2B | build --all | 7/7 ok (S2 stub 1er passage = ZeroDivision dans anim_scene 2A en cours d'edition ; rebuild S2 ok) ; lance --sheet | out/spring/iter_9/sheets | OK

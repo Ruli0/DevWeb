@@ -364,7 +364,7 @@ def build_push_door(ns, door_ns, f0, f1, start=None, end=None, side="L", open_de
     dmax = anim_walk.max_distance(f0, f1, settle, False)      # distance faisable (v <= 0,65 m/s, depart a l'arret)
     if start is None:
         cx = 0.5 * (tg["clear_corridor"][0] + tg["clear_corridor"][1])      # axe du couloir libre (battant ouvert a open_deg)
-        start = (cx, y_face + 0.62)                      # epaule a ~0,40 m du battant : la main peut se poser des le debut
+        start = (cx, y_face + (0.62 if dmax >= 0.12 else 0.46))                      # epaule a ~0,40 m du battant : la main peut se poser des le debut
     if end is None:
         end = (start[0], start[1] - 0.92 * dmax)           # arret d'entree : dans l'epaisseur du mur / encadrement si la duree le permet
     info = dict(f0=f0, f1=f1, side=side, open_deg=open_deg, start=tuple(start), end=tuple(end))
@@ -372,9 +372,12 @@ def build_push_door(ns, door_ns, f0, f1, start=None, end=None, side="L", open_de
         sc.frame_set(f0)
         pose.apply(rig, 'idle_stand')
         _set_rest(ns)
-        if walk:
+        if walk and dmax >= 0.12:
             P = anim_walk.build_walk(ns, start, end, f0, f1, face_yaw_deg=0.0, settle=settle, key_look=False)
             info["walk"] = {k: P[k] for k in ("N", "h", "cadence_spm", "speed_mps", "ok", "L")}
+        else:             # duree trop courte pour marcher (< 3 pas) : Mila arrive a ~0,46 m du battant et pousse a l'arret
+            _stand(ns, start, 0.0, f0, f1)
+            info["walk"] = "static (budget %.2f m)" % dmax
         sh_name = "arm_ik_" + side
         S = _sample(ns, frames, ["master", CTRL[side], sh_name])
         ysh = {fr: S[fr][sh_name].translation.y for fr in frames}
@@ -520,7 +523,7 @@ def _hands_to_local(ns, f0, fg0, f1, targets, S, kinds, kind="open", amount=0.8,
     return frames
 
 
-def build_rack_approach(ns, rack_ns, f0, f1, stand=None, start=None, wall_dist=0.40, win=14, reach_fwd=0.36, walk=True, measure=True, pole_x=0.30, pole_z=0.95,
+def build_rack_approach(ns, rack_ns, f0, f1, stand=None, start=None, wall_dist=0.32, win=14, reach_fwd=0.36, walk=True, measure=True, pole_x=0.30, pole_z=0.95,
                         collar_gap_mm=15.0):
     """S3a : Mila marche (deja en marche) vers le mur du portemanteau, arrive dos 3/4 a la camera, face au mur (lacet -90 si mur -X), et
     les deux mains montent vers le col/les epaules (dans le repere du corps, 5-8 cm du torse), doigts ouverts. Fin du plan = geste ouvert.
@@ -561,7 +564,7 @@ def build_rack_approach(ns, rack_ns, f0, f1, stand=None, start=None, wall_dist=0
         info["collar_gap_mm"] = {}
         for side in "LR":
             sgn = 1.0 if side == "L" else -1.0           # L = +X local
-            lw = Vector((sgn * 0.13, -0.15, 1.02))
+            lw = Vector((sgn * 0.13, -0.15, 0.97))
             fdl = Vector((-sgn * 0.25, -0.10, 1.0))
             ndl = Vector((-sgn * 0.75, 0.65, 0.10))
             for it in range(6):
@@ -582,6 +585,12 @@ def build_rack_approach(ns, rack_ns, f0, f1, stand=None, start=None, wall_dist=0
         info["finger_reports"] = reps
         if measure:
             info.update(_measure_rack(ns, frames, fg0))
+            sc.frame_set(f1)
+            pts = _body_points(ns, with_arms=False)
+            hk = rack_ns.hooks[len(rack_ns.hooks) // 2]
+            tip = Vector(hk) + n * 0.14
+            info["body_front_to_hook_tip_horiz_mm"] = round(min(((Vector((p.x, p.y, 0)) - Vector((tip.x, tip.y, 0))).length for p in pts)) * 1000)
+            info["body_to_hook_tip_3d_mm"] = round(min(((p - tip).length for p in pts)) * 1000)
         sc.frame_set(f0)
     return info
 

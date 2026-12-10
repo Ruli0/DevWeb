@@ -315,7 +315,7 @@ def max_distance(f0, f1, settle=10, already_walking=False):
     """Distance max (m) parcourable dans f0..f1 en respectant vitesse <= 0,65 m/s, pas <= 0,30 et cadence >= 100 pas/min (indicatif)."""
     t = (f1 - f0 - settle)
     best = 0.0
-    for N in range(3, 60):
+    for N in range(2, 60):
         T = t / N
         if not (1440.0 / 125 <= T <= 1440.0 / 100):
             continue
