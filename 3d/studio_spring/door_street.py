@@ -46,9 +46,11 @@ CURB_DROP = 0.14
 ROAD_Y1 = 9.6
 FACADE_Y = 10.2
 LAMP_POS = Vector((-4.3, 4.75, 0.0))
+LAMP_XS = (-4.3, 7.0, -10.5, -16.8)                  # lampadaires espaces le long du bord de trottoir (le 1er = ns.lamp)
+GX = 42.0                                     # demi-longueur de la rue (la rue file au loin, vers -X)
 
 # camera de rue : 3/4 depuis le trottoir, cote +X, regarde Mila qui arrive vers la porte
-CAM_STREET = dict(loc=(0.95, 6.2, 1.05), target=(-1.85, 3.75, 0.85), lens=32.0, fstop=4.0)
+CAM_STREET = dict(loc=(3.1, 5.3, 1.2), target=(-1.95, 3.9, 1.0), lens=34.0, fstop=2.4)
 
 _MAT_CACHE = {}
 
@@ -93,7 +95,8 @@ def _emissive(name, color, strength):
     return m
 
 
-def _wet_surface(name, base_dark, base_light, scale, rough_lo=0.16, rough_hi=0.55, bump=0.25, brick=False):
+def _wet_surface(name, base_dark, base_light, scale, rough_lo=0.16, rough_hi=0.55, bump=0.25, brick=False,
+                 paver=False):
     """Materiau mouille procedural : couleur + rugosite modulees par du bruit (flaques = rugosite basse >= 0,15)."""
     m = bpy.data.materials.get(name)
     if m:
@@ -140,6 +143,32 @@ def _wet_surface(name, base_dark, base_light, scale, rough_lo=0.16, rough_hi=0.5
     nt.links.new(nz.outputs["Fac"], bmp.inputs["Height"])
     nt.links.new(bmp.outputs["Normal"], bsdf.inputs["Normal"])
     bsdf.inputs["Specular IOR Level"].default_value = 0.6
+    if paver:
+        # paves : briques claires/sombres irregulieres, joints creux ; rugosite plus basse dans les joints mouilles
+        pv = nt.nodes.new("ShaderNodeTexBrick")
+        pv.inputs["Scale"].default_value = scale
+        pv.inputs["Mortar Size"].default_value = 0.035
+        pv.inputs["Mortar Smooth"].default_value = 0.4
+        pv.inputs["Bias"].default_value = 0.0
+        pv.inputs["Brick Width"].default_value = 0.5
+        pv.inputs["Row Height"].default_value = 0.25
+        pv.inputs["Color1"].default_value = (*base_light, 1)
+        pv.inputs["Color2"].default_value = (*base_dark, 1)
+        pv.inputs["Mortar"].default_value = (0.006, 0.006, 0.007, 1)
+        nt.links.new(mp.outputs["Vector"], pv.inputs["Vector"])
+        mix = nt.nodes.new("ShaderNodeMix")
+        mix.data_type = 'RGBA'
+        mix.blend_type = 'MULTIPLY'
+        mix.inputs[0].default_value = 1.0
+        nt.links.new(pv.outputs["Color"], mix.inputs[6])
+        nt.links.new(ramp.outputs["Color"], mix.inputs[7])
+        nt.links.new(mix.outputs[2], bsdf.inputs["Base Color"])
+        add = nt.nodes.new("ShaderNodeMath")
+        add.operation = 'ADD'
+        nt.links.new(nz.outputs["Fac"], add.inputs[0])
+        nt.links.new(pv.outputs["Fac"], add.inputs[1])
+        nt.links.new(add.outputs[0], bmp.inputs["Height"])
+        bmp.inputs["Strength"].default_value = 0.8
     return m
 
 
@@ -234,7 +263,438 @@ def _sky(scene):
 
 
 # ------------------------------------------------------------------ exterieur
-def build_exterior(scene) -> SimpleNamespace:
+_RNG_SEED = 8
+
+
+def _tube(name, polylines, r, mat, coll, loc=(0, 0, 0), cyclic=False, res=2, rot=(0, 0, 0)):
+    """Courbe POLY(s) avec epaisseur (bevel) : cadres de velo, rampes, neon... `polylines` = liste de listes de points."""
+    cu = bpy.data.curves.new(name, "CURVE")
+    cu.dimensions = '3D'
+    cu.bevel_depth, cu.bevel_resolution, cu.use_fill_caps = r, res, True
+    for pts in polylines:
+        sp = cu.splines.new('POLY')
+        sp.points.add(len(pts) - 1)
+        for i, p in enumerate(pts):
+            sp.points[i].co = (p[0], p[1], p[2], 1.0)
+        sp.use_cyclic_u = cyclic
+    cu.materials.append(mat)
+    o = bpy.data.objects.new(name, cu)
+    coll.objects.link(o)
+    o.location = loc
+    o.rotation_euler = rot
+    return o
+
+
+def _circle_pts(cx, cy, cz, r, n=22, plane='XZ'):
+    pts = []
+    for i in range(n):
+        a = 2 * math.pi * i / n
+        c, s = r * math.cos(a), r * math.sin(a)
+        pts.append((cx + c, cy, cz + s) if plane == 'XZ' else (cx, cy + c, cz + s))
+    return pts
+
+
+def _glow_sphere(name, loc, r, color, strength, coll, power=3.0):
+    """Halo : sphere visible camera seulement, intensite = (1 - facing)^p (centre brillant, bord transparent)."""
+    m = bpy.data.materials.get(name + "_m")
+    if m is None:
+        m = bpy.data.materials.new(name + "_m")
+        m.use_nodes = True
+        nt = m.node_tree
+        nt.nodes.clear()
+        out = nt.nodes.new("ShaderNodeOutputMaterial")
+        mixs = nt.nodes.new("ShaderNodeMixShader")
+        tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+        em = nt.nodes.new("ShaderNodeEmission")
+        em.inputs["Color"].default_value = (*color, 1)
+        em.inputs["Strength"].default_value = strength
+        lw = nt.nodes.new("ShaderNodeLayerWeight")
+        lw.inputs["Blend"].default_value = 0.5
+        inv = nt.nodes.new("ShaderNodeMath")
+        inv.operation, inv.inputs[0].default_value = 'SUBTRACT', 1.0
+        nt.links.new(lw.outputs["Facing"], inv.inputs[1])
+        pw = nt.nodes.new("ShaderNodeMath")
+        pw.operation, pw.inputs[1].default_value = 'POWER', power
+        nt.links.new(inv.outputs[0], pw.inputs[0])
+        nt.links.new(pw.outputs[0], mixs.inputs[0])
+        nt.links.new(tr.outputs[0], mixs.inputs[1])
+        nt.links.new(em.outputs[0], mixs.inputs[2])
+        nt.links.new(mixs.outputs[0], out.inputs["Surface"])
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=12, radius=r)
+    o = _mesh_obj(name, bm, [m], coll, loc=loc)
+    o.visible_shadow = False
+    o.visible_diffuse = False
+    return o
+
+
+# palette de vitres allumees : (couleur, intensite)
+_WIN_PAL = {"amber": ((1.0, 0.52, 0.2), 4.0), "yellow": ((1.0, 0.78, 0.42), 3.2), "soft": ((1.0, 0.86, 0.68), 2.4),
+            "tv": ((0.45, 0.62, 1.0), 2.2), "dim": ((1.0, 0.45, 0.16), 1.1), "lamp": ((1.0, 0.6, 0.28), 6.0)}
+_SHUT = {"green": (0.045, 0.085, 0.06), "grey": (0.09, 0.1, 0.11), "brown": (0.1, 0.055, 0.035),
+         "blue": (0.05, 0.075, 0.13)}
+
+
+def _window(coll, x, z, w, h, mode="dark", shutter=None, yw=None, closed=False, curtain=False):
+    """Fenetre sur le mur de façade (face +Y) : cadre, linteau, appui, vitre (allumee/eteinte), volets/rideau."""
+    yw = WALL_EXT_Y if yw is None else yw
+    frame = _principled("EXT_wframe", (0.2, 0.19, 0.17), 0.6)
+    sill = _principled("EXT_sill", (0.16, 0.15, 0.14), 0.7)
+    if mode in _WIN_PAL:
+        col, st = _WIN_PAL[mode]
+        glass = _emissive("EXT_win_" + mode, col, st)
+    else:
+        glass = _principled("EXT_win_dark", (0.01, 0.014, 0.02), 0.05, **{"Specular IOR Level": 0.8})
+    shm = None
+    if shutter:
+        shm = _principled("EXT_shutter_" + shutter, _SHUT[shutter], 0.55)
+    curt = _principled("EXT_curtain", (0.45, 0.3, 0.2), 0.9)
+    bm = bmesh.new()
+    x0, x1, z0, z1 = x - w / 2, x + w / 2, z - h / 2, z + h / 2
+    _add_box(bm, (x0, yw, z0), (x1, yw + 0.02, z1), 1)                          # vitre (renfoncee)
+    t = 0.05
+    for lo, hi in (((x0 - t, yw, z0 - t), (x0, yw + 0.07, z1 + t)), ((x1, yw, z0 - t), (x1 + t, yw + 0.07, z1 + t)),
+                   ((x0, yw, z0 - t), (x1, yw + 0.07, z0)), ((x0, yw, z1), (x1, yw + 0.07, z1 + t))):
+        _add_box(bm, lo, hi, 0)
+    _add_box(bm, (x - 0.012, yw, z0), (x + 0.012, yw + 0.06, z1), 0)           # meneau
+    _add_box(bm, (x0, yw, z1 - h * 0.28), (x1, yw + 0.06, z1 - h * 0.28 + 0.022), 0)   # imposte
+    _add_box(bm, (x0 - 0.09, yw, z0 - t - 0.05), (x1 + 0.09, yw + 0.13, z0 - t), 2)    # appui
+    _add_box(bm, (x0 - 0.08, yw, z1 + t), (x1 + 0.08, yw + 0.05, z1 + t + 0.06), 2)    # linteau
+    mats = [frame, glass, sill]
+    if curtain:
+        _add_box(bm, (x0, yw + 0.025, z0 + h * 0.35), (x1 - w * 0.35, yw + 0.04, z1), 3)   # rideau tire d'un cote
+        mats.append(curt)
+    if shm is not None:
+        mats.append(shm)
+        k = len(mats) - 1
+        if closed:
+            _add_box(bm, (x0 - 0.01, yw + 0.075, z0 - 0.01), (x, yw + 0.1, z1 + 0.01), k)
+            _add_box(bm, (x, yw + 0.075, z0 - 0.01), (x1 + 0.01, yw + 0.1, z1 + 0.01), k)
+        else:   # volets ouverts a plat contre le mur
+            _add_box(bm, (x0 - w / 2 - t - 0.02, yw, z0 - t), (x0 - t - 0.02, yw + 0.03, z1 + t), k)
+            _add_box(bm, (x1 + t + 0.02, yw, z0 - t), (x1 + w / 2 + t + 0.02, yw + 0.03, z1 + t), k)
+    return _mesh_obj("EXT_win_%d_%d" % (round(x * 10), round(z * 10)), bm, mats, coll)
+
+
+def _bike(coll, x, y, along=1.0):
+    """Velo appuye contre le mur : roues, cadre, guidon, selle (courbes a epaisseur)."""
+    tire = _principled("EXT_bike_tire", (0.01, 0.01, 0.01), 0.7)
+    paint = _principled("EXT_bike_paint", (0.35, 0.03, 0.025), 0.3, metal=0.6)
+    steel = _principled("EXT_bike_steel", (0.5, 0.5, 0.52), 0.3, metal=1.0)
+    out = []
+    R, wb = 0.34, 1.0
+    wheels = _tube("EXT_bike_wheels", [_circle_pts(-wb / 2, 0, R, R, 26), _circle_pts(wb / 2, 0, R, R, 26)], 0.016, tire, coll,
+                   cyclic=True)
+    rim = _tube("EXT_bike_rims", [_circle_pts(-wb / 2, 0, R, R - 0.03, 20), _circle_pts(wb / 2, 0, R, R - 0.03, 20)], 0.006, steel, coll,
+                cyclic=True, res=1)
+    fr = [[(-wb / 2, 0, R), (-0.05, 0, 0.36), (0.12, 0, 0.82), (-0.3, 0, 0.74), (-wb / 2, 0, R)],
+          [(-0.05, 0, 0.36), (wb / 2, 0, R), (0.42, 0, 0.86), (0.12, 0, 0.82)],
+          [(0.42, 0, 0.86), (0.5, 0, 1.0), (0.3, 0.0, 1.02)], [(0.5, -0.2, 0.99), (0.5, 0.2, 0.99)],
+          [(-0.3, 0, 0.74), (-0.3, 0, 0.86), (-0.38, 0, 0.88), (-0.2, 0, 0.88)]]
+    frame = _tube("EXT_bike_frame", fr, 0.014, paint, coll, res=2)
+    for o in (wheels, rim, frame):
+        o.location = (x, y, 0.0)
+        o.rotation_euler = (math.radians(-12), 0, math.radians(along))   # penche vers le mur (-Y)
+        out.append(o)
+    return out
+
+
+def _car(coll, x, y, yaw_deg=0.0, color=(0.02, 0.05, 0.09)):
+    """Voiture garee (silhouette simple : caisse, habitacle effile, vitres, 4 roues, feux rouges)."""
+    paint = _principled("EXT_car_paint", color, 0.12, metal=0.5, **{"Coat Weight": 1.0, "Coat Roughness": 0.04})
+    glass = _principled("EXT_car_glass", (0.005, 0.007, 0.01), 0.04)
+    tire = _principled("EXT_car_tire", (0.012, 0.012, 0.012), 0.7)
+    lamp = _emissive("EXT_car_tail", (1.0, 0.03, 0.02), 7.0)
+    park = _emissive("EXT_car_front", (1.0, 0.75, 0.45), 0.8)
+    chrome = _principled("EXT_car_trim", (0.5, 0.5, 0.5), 0.2, metal=1.0)
+    bm = bmesh.new()
+    L_, W_ = 4.2, 1.78
+    _add_box(bm, (-L_ / 2, -W_ / 2, 0.22), (L_ / 2, W_ / 2, 0.92), 0, bevel=0.1)            # caisse
+    g = _add_box(bm, (-1.15, -W_ / 2 + 0.07, 0.92), (1.05, W_ / 2 - 0.07, 1.38), 0)         # habitacle
+    for v in g:
+        if v.co.z > 1.2:
+            v.co.x = v.co.x * 0.72 + 0.12
+            v.co.y *= 0.9
+    _add_box(bm, (-1.0, -W_ / 2 + 0.065, 0.94), (0.92, W_ / 2 - 0.065, 1.32), 1)            # vitres (enveloppe)
+    for sx, mi in ((-L_ / 2 + 0.02, 2), (L_ / 2 - 0.02, 5)):      # feux arriere rouges / veilleuses avant
+        _add_box(bm, (sx - 0.02, -W_ / 2 + 0.12, 0.62), (sx + 0.02, -W_ / 2 + 0.5, 0.74), mi)
+        _add_box(bm, (sx - 0.02, W_ / 2 - 0.5, 0.62), (sx + 0.02, W_ / 2 - 0.12, 0.74), mi)
+    _add_box(bm, (-L_ / 2 + 0.01, -0.3, 0.45), (-L_ / 2 + 0.03, 0.3, 0.5), 4)               # pare-chocs/plaque
+    for wx in (-1.3, 1.3):
+        for sy in (-1, 1):
+            _add_cyl(bm, (wx, sy * (W_ / 2 - 0.12), 0.31), 0.31, 0.22, 3, axis='Y', seg=16)
+    o = _mesh_obj("EXT_car", bm, [paint, glass, lamp, tire, chrome, park], coll, loc=(x, y, -CURB_DROP + 0.0))
+    o.rotation_euler = (0, 0, math.radians(yaw_deg))
+    return o
+
+
+def _props(coll, objs, cx0, cx1):
+    """Mobilier de rue : velo, banc, poubelle, bouche d'incendie, bornes, voiture, bouches de vapeur. Rien sur x -2.4..-1.0."""
+    metal = _principled("EXT_iron", (0.025, 0.03, 0.03), 0.45, metal=0.8)
+    wood = _principled("EXT_bench_wood", (0.12, 0.065, 0.03), 0.6)
+    red = _principled("EXT_hydrant", (0.4, 0.03, 0.02), 0.35, metal=0.3)
+    objs += _bike(coll, -3.2, 3.52, along=0.0)
+    # banc (au pied d'un voisin)
+    bm = bmesh.new()
+    for i in range(4):
+        _add_box(bm, (-0.7, -0.22 + i * 0.1, 0.44), (0.7, -0.14 + i * 0.1, 0.47), 0, 0.004)
+    for i in range(3):
+        _add_box(bm, (-0.7, 0.2 + 0.03 * i, 0.5 + i * 0.12), (0.7, 0.23 + 0.03 * i, 0.58 + i * 0.12), 0, 0.004)
+    for sx in (-0.62, 0.62):
+        _add_box(bm, (sx - 0.025, -0.22, 0.0), (sx + 0.025, 0.24, 0.47), 1)
+    objs.append(_mesh_obj("EXT_bench", bm, [wood, metal], coll, loc=(-7.4, 3.78, 0.0)))
+    # poubelle
+    bm = bmesh.new()
+    _add_cyl(bm, (0, 0, 0.45), 0.2, 0.9, 0, seg=16)
+    _add_cyl(bm, (0, 0, 0.93), 0.215, 0.06, 0, seg=16)
+    objs.append(_mesh_obj("EXT_bin", bm, [metal], coll, loc=(-5.3, 3.65, 0.0)))
+    # bouche d'incendie
+    bm = bmesh.new()
+    _add_cyl(bm, (0, 0, 0.36), 0.1, 0.72, 0, seg=14)
+    _add_cyl(bm, (0, 0, 0.76), 0.12, 0.06, 0, seg=14)
+    _add_cyl(bm, (0, 0, 0.82), 0.07, 0.08, 0, seg=12)
+    _add_cyl(bm, (0, 0, 0.5), 0.045, 0.34, 0, axis='X', seg=10)
+    objs.append(_mesh_obj("EXT_hydrant", bm, [red], coll, loc=(-6.3, SIDEWALK_Y1 - 0.3, 0.0)))
+    # bornes
+    for i, bx in enumerate((-9.0, 7.5)):
+        bm = bmesh.new()
+        _add_cyl(bm, (0, 0, 0.4), 0.06, 0.8, 0, seg=10)
+        objs.append(_mesh_obj("EXT_bollard_%d" % i, bm, [metal], coll, loc=(bx, SIDEWALK_Y1 - 0.25, 0.0)))
+    objs.append(_car(coll, -6.5, 6.55, 180.0))
+    objs.append(_car(coll, -13.5, 6.6, 0.0, color=(0.12, 0.02, 0.02)))
+
+
+def _dressing(coll, objs, wins):
+    """Façades, fenetres, enseigne, lampadaires, vie : appele par build_exterior."""
+    import random
+    rnd = random.Random(_RNG_SEED)
+    cx0, cx1 = L.X0 - L.WALL + SHIFT.x, L.X1 + L.WALL + SHIFT.x
+    # --- fenetres : cafe (etage), voisin gauche, voisin droit
+    spec = [  # (x, z, w, h, mode, volet)
+        (-3.0, 4.0, 0.8, 1.35, "amber", "green_open"), (-0.75, 4.0, 0.8, 1.35, "dark", "grey_closed"),
+        (0.95, 4.0, 0.8, 1.35, "tv", None), (2.55, 4.0, 0.8, 1.35, "dark", None),
+        (-3.1, 5.75, 0.7, 1.1, "yellow", None), (-0.9, 5.75, 0.7, 1.1, "dark", None),
+        (0.9, 5.75, 0.7, 1.1, "amber", "brown_open"), (2.5, 5.75, 0.7, 1.1, "dim", "blue_closed"),
+        # voisin gauche (x < -3.8)
+        (-5.0, 4.0, 0.85, 1.4, "soft", "grey_open"), (-7.0, 4.0, 0.85, 1.4, "dark", "green_closed"),
+        (-9.0, 4.0, 0.85, 1.4, "lamp", None), (-11.0, 4.0, 0.85, 1.4, "amber", "brown_open"),
+        (-13.0, 4.0, 0.85, 1.4, "dark", None),
+        (-5.0, 6.1, 0.85, 1.3, "dim", None), (-7.0, 6.1, 0.85, 1.3, "yellow", "blue_open"),
+        (-9.0, 6.1, 0.85, 1.3, "dark", "grey_closed"), (-11.0, 6.1, 0.85, 1.3, "tv", None), (-13.0, 6.1, 0.85, 1.3, "amber", None),
+        # voisin droit (x > 3.4)
+        (4.5, 4.0, 0.85, 1.4, "yellow", None), (6.5, 4.0, 0.85, 1.4, "dark", "brown_closed"),
+        (8.5, 4.0, 0.85, 1.4, "amber", "green_open"), (10.5, 4.0, 0.85, 1.4, "soft", None),
+        (4.5, 5.6, 0.8, 1.1, "dark", None), (6.5, 5.6, 0.8, 1.1, "lamp", None), (8.5, 5.6, 0.8, 1.1, "dim", "grey_open"),
+    ]
+    for i, (x, z, w, h, mode, sh) in enumerate(spec):
+        shutter, closed = None, False
+        if sh:
+            shutter, kind = sh.split("_")
+            closed = kind == "closed"
+        wins.append(_window(coll, x, z, w, h, mode=mode, shutter=shutter, closed=closed,
+                            curtain=(shutter is None and mode in _WIN_PAL and i % 3 == 0)))
+    # balcon au-dessus de la porte (porte-fenetre + garde-corps) : n'empiete pas sur le couloir (z > 2.9)
+    iron = _principled("EXT_iron", (0.025, 0.03, 0.03), 0.45, metal=0.8)
+    stone = _principled("EXT_stone", (0.1, 0.095, 0.09), 0.6)
+    bx = DOOR_CX
+    bm = bmesh.new()
+    _add_box(bm, (bx - 0.8, WALL_EXT_Y, 2.9), (bx + 0.8, WALL_EXT_Y + 0.42, 3.04), 0, 0.008)
+    objs.append(_mesh_obj("EXT_balcony_slab", bm, [stone], coll))
+    rails = [[(bx - 0.78, WALL_EXT_Y + 0.4, 3.04), (bx - 0.78, WALL_EXT_Y + 0.4, 3.95), (bx + 0.78, WALL_EXT_Y + 0.4, 3.95),
+              (bx + 0.78, WALL_EXT_Y + 0.4, 3.04)],
+             [(bx - 0.78, WALL_EXT_Y + 0.4, 3.04), (bx - 0.78, WALL_EXT_Y, 3.04 + 0.9)],
+             [(bx + 0.78, WALL_EXT_Y + 0.4, 3.04), (bx + 0.78, WALL_EXT_Y, 3.04 + 0.9)]]
+    for i in range(1, 12):
+        xx = bx - 0.78 + i * 1.56 / 12
+        rails.append([(xx, WALL_EXT_Y + 0.4, 3.04), (xx, WALL_EXT_Y + 0.4, 3.95)])
+    objs.append(_tube("EXT_balcony_rail", rails, 0.009, iron, coll, res=1))
+    objs.append(_window(coll, bx, 4.2, 0.9, 1.5, mode="yellow", shutter=None, curtain=True))
+    # corniches + soubassements pierre sur les voisins (relief)
+    for nm, a, b, ztop in (("L", -GX, cx0 + 0.15, 7.2), ("C", cx0, cx1, 6.8), ("R", cx1 - 0.15, GX, 6.4)):
+        objs.append(_box_obj("EXT_cornice_" + nm, (a, WALL_EXT_Y - 0.05, ztop - 0.12), (b, WALL_EXT_Y + 0.16, ztop + 0.08), stone, coll))
+        if nm != "C":
+            objs.append(_box_obj("EXT_plinth_" + nm, (a, WALL_EXT_Y, -0.4), (b, WALL_EXT_Y + 0.05, 0.45), stone, coll))
+    # gouttiere : tuyau vertical a la jonction
+    objs.append(_tube("EXT_drainpipe", [[(cx0 - 0.08, WALL_EXT_Y + 0.06, 0.0), (cx0 - 0.08, WALL_EXT_Y + 0.06, 7.0)]], 0.035, iron, coll))
+    # --- devantures ombrees/eclairees des voisins
+    lit = _emissive("EXT_shop_glass", (1.0, 0.7, 0.38), 3.0)
+    lit2 = _emissive("EXT_shop_glass_b", (0.9, 0.82, 0.6), 2.2)
+    roller = _principled("EXT_roller", (0.07, 0.075, 0.08), 0.5, metal=0.7)
+    awn1 = _principled("EXT_awning_a", (0.30, 0.03, 0.03), 0.7)
+    awn2 = _principled("EXT_awning_b", (0.03, 0.12, 0.09), 0.7)
+    for (x0_, x1_, mat, aw) in ((-6.6, -4.6, lit, awn1), (4.1, 6.3, lit2, awn2)):
+        sx = (x0_ + x1_) / 2
+        objs.append(_box_obj("EXT_shopwin_%d" % round(sx * 10), (x0_, WALL_EXT_Y, 0.5), (x1_, WALL_EXT_Y + 0.02, 2.2), mat, coll))
+        for nm, lo, hi in (("a", (x0_ - 0.06, WALL_EXT_Y, 0.45), (x0_, WALL_EXT_Y + 0.07, 2.28)),
+                           ("b", (x1_, WALL_EXT_Y, 0.45), (x1_ + 0.06, WALL_EXT_Y + 0.07, 2.28)),
+                           ("c", (x0_, WALL_EXT_Y, 2.2), (x1_, WALL_EXT_Y + 0.07, 2.28)),
+                           ("d", (x0_, WALL_EXT_Y, 0.42), (x1_, WALL_EXT_Y + 0.07, 0.5))):
+            objs.append(_box_obj("EXT_shopfr_%s%d" % (nm, round(sx * 10)), lo, hi, iron, coll))
+        bm = bmesh.new()   # store en pente (marquise)
+        g = _add_box(bm, (x0_ - 0.15, WALL_EXT_Y, 2.3), (x1_ + 0.15, WALL_EXT_Y + 0.8, 2.36), 0)
+        for v in g:
+            if v.co.y > WALL_EXT_Y + 0.4:
+                v.co.z -= 0.28
+        objs.append(_mesh_obj("EXT_awning_%d" % round(sx * 10), bm, [aw], coll))
+    for (x0_, x1_) in ((-10.4, -7.6), (-13.6, -12.6)):    # rideaux metalliques baisses (stries)
+        o = _box_obj("EXT_roller_%d" % round(x0_ * 10), (x0_, WALL_EXT_Y, 0.0), (x1_, WALL_EXT_Y + 0.07, 2.5), roller, coll)
+        objs.append(o)
+    # --- enseigne neon du cafe : "CAFE" au-dessus de la porte + potence avec tasse
+    neon = _emissive("EXT_neon", (1.0, 0.42, 0.14), 9.0)
+    back = _principled("EXT_sign_back", (0.01, 0.012, 0.014), 0.5)
+    objs.append(_box_obj("EXT_sign_board", (DOOR_CX - 0.62, WALL_EXT_Y, 2.28), (DOOR_CX + 0.62, WALL_EXT_Y + 0.035, 2.66), back, coll, bevel=0.006))
+    cu = bpy.data.curves.new("EXT_sign_text", "FONT")
+    cu.body = "CAFÉ"
+    cu.size = 0.25
+    cu.space_character = 1.35
+    cu.align_x, cu.align_y = 'CENTER', 'CENTER'
+    cu.extrude, cu.bevel_depth, cu.bevel_resolution = 0.004, 0.006, 2
+    cu.materials.append(neon)
+    tx = bpy.data.objects.new("EXT_sign_text", cu)
+    coll.objects.link(tx)
+    tx.location = (DOOR_CX, WALL_EXT_Y + 0.045, 2.47)
+    tx.rotation_euler = (math.radians(90), 0, math.radians(180))      # lisible depuis la rue (+Y)
+    objs.append(tx)
+    # potence : bras + disque + tasse neon (plan YZ, visible de face le long du trottoir)
+    px = DOOR_CX + 1.0
+    objs.append(_tube("EXT_blade_arm", [[(px, WALL_EXT_Y, 2.75), (px, WALL_EXT_Y + 0.62, 2.75), (px, WALL_EXT_Y + 0.62, 2.68)],
+                                         [(px, WALL_EXT_Y + 0.05, 2.75), (px, WALL_EXT_Y + 0.55, 2.6)]], 0.008, iron, coll, res=1))
+    cup = [[(px, WALL_EXT_Y + 0.5, 2.5), (px, WALL_EXT_Y + 0.5, 2.38), (px, WALL_EXT_Y + 0.58, 2.31), (px, WALL_EXT_Y + 0.68, 2.31),
+            (px, WALL_EXT_Y + 0.76, 2.38), (px, WALL_EXT_Y + 0.76, 2.5), (px, WALL_EXT_Y + 0.5, 2.5)],
+           [(px, WALL_EXT_Y + 0.76, 2.46), (px, WALL_EXT_Y + 0.84, 2.46), (px, WALL_EXT_Y + 0.84, 2.38), (px, WALL_EXT_Y + 0.77, 2.38)],
+           [(px, WALL_EXT_Y + 0.56, 2.6), (px, WALL_EXT_Y + 0.58, 2.66), (px, WALL_EXT_Y + 0.56, 2.72)],
+           [(px, WALL_EXT_Y + 0.68, 2.6), (px, WALL_EXT_Y + 0.7, 2.66), (px, WALL_EXT_Y + 0.68, 2.72)]]
+    objs.append(_tube("EXT_blade_cup", cup, 0.006, neon, coll, res=1))
+    sl = bpy.data.lights.new("EXT_sign_light", "POINT")
+    sl.energy, sl.color, sl.shadow_soft_size = 14.0, (1.0, 0.5, 0.22), 0.15
+    slo = bpy.data.objects.new("EXT_sign_light", sl)
+    coll.objects.link(slo)
+    slo.location = (DOOR_CX + 0.4, WALL_EXT_Y + 0.55, 2.5)
+    objs.append(slo)
+    objs.append(_glow_sphere("EXT_sign_halo", (DOOR_CX, WALL_EXT_Y + 0.12, 2.47), 0.4, (1.0, 0.42, 0.14), 0.18, coll, power=4.0))
+    # --- lampadaires espaces (le premier = ns.lamp, 260 W)
+    pole_m = _principled("EXT_lamppost", (0.015, 0.02, 0.02), 0.45, metal=0.8)
+    head_m = _emissive("EXT_lamp_head", (1.0, 0.72, 0.4), 14.0)
+    lamps = []
+    for i, lx in enumerate(LAMP_XS):
+        P_ = Vector((lx, LAMP_POS.y, 0.0))
+        bm = bmesh.new()
+        _add_cyl(bm, (0, 0, 0.18), 0.1, 0.36, 0, seg=14)
+        _add_cyl(bm, (0, 0, 0.42), 0.065, 0.1, 0, seg=14)
+        _add_cyl(bm, (0, 0, 1.9), 0.042, 3.0, 0, seg=12)
+        _add_cyl(bm, (0, 0, 3.45), 0.06, 0.08, 0, seg=12)
+        _add_cyl(bm, (0, 0, 3.55), 0.15, 0.04, 0, seg=14)
+        o = _mesh_obj("EXT_lamppost" if i == 0 else "EXT_lamppost_%d" % i, bm, [pole_m], coll, loc=tuple(P_))
+        bm = bmesh.new()   # lanterne : verre emissif + toit conique
+        _add_cyl(bm, (0, 0, 0), 0.12, 0.26, 0, seg=14)
+        head = _mesh_obj("EXT_lamp_head" if i == 0 else "EXT_lamp_head_%d" % i, bm, [head_m], coll, loc=tuple(P_ + Vector((0, 0, 3.72))))
+        bm = bmesh.new()
+        g = bmesh.ops.create_cone(bm, cap_ends=True, segments=14, radius1=0.2, radius2=0.02, depth=0.14)
+        roof = _mesh_obj("EXT_lamp_roof_%d" % i, bm, [pole_m], coll, loc=tuple(P_ + Vector((0, 0, 3.92))))
+        ld = bpy.data.lights.new("EXT_streetlamp" if i == 0 else "EXT_streetlamp_%d" % i, "POINT")
+        ld.energy, ld.color, ld.shadow_soft_size = (260.0 if i == 0 else 190.0), (1.0, 0.68, 0.36), 0.12
+        light = bpy.data.objects.new(ld.name, ld)
+        coll.objects.link(light)
+        light.location = P_ + Vector((0, 0, 3.6))
+        halo = _glow_sphere("EXT_lamp_halo_%d" % i, tuple(P_ + Vector((0, 0, 3.72))), 0.8, (1.0, 0.62, 0.28), 0.22, coll, power=4.0)
+        halo2 = _glow_sphere("EXT_lamp_halo2_%d" % i, tuple(P_ + Vector((0, 0, 3.72))), 0.22, (1.0, 0.75, 0.45), 3.0, coll, power=3.0)
+        objs += [o, head, roof, light, halo, halo2]
+        lamps.append(light)
+    # --- mobilier de rue, voiture
+    _props(coll, objs, cx0, cx1)
+    # --- chaussee : marquage + flaques a reflets + feuilles
+    paint_m = _principled("EXT_roadpaint", (0.5, 0.5, 0.45), 0.3)
+    y_mid = (SIDEWALK_Y1 + 0.16 + ROAD_Y1) / 2 + 0.1
+    bm = bmesh.new()
+    xx = -GX + 0.5
+    while xx < GX - 1:
+        _add_box(bm, (xx, y_mid - 0.06, -CURB_DROP), (xx + 1.6, y_mid + 0.06, -CURB_DROP + 0.004), 0)
+        xx += 4.2
+    objs.append(_mesh_obj("EXT_road_dashes", bm, [paint_m], coll))
+    pud = _principled("EXT_puddle", (0.004, 0.005, 0.007), 0.015, **{"Specular IOR Level": 0.9})
+    bm = bmesh.new()
+    for (px_, py_, rr, sq, zz) in ((-0.2, 4.95, 0.42, 0.5, 0.003), (-3.0, 4.35, 0.5, 0.6, 0.003), (1.6, 4.0, 0.36, 0.5, 0.003),
+                                    (-5.6, 4.75, 0.55, 0.45, 0.003), (-1.0, 6.2, 1.2, 0.45, -CURB_DROP + 0.003),
+                                    (-6.0, 7.1, 1.6, 0.4, -CURB_DROP + 0.003), (3.0, 7.4, 1.3, 0.45, -CURB_DROP + 0.003),
+                                    (-10.0, 5.9, 1.1, 0.5, -CURB_DROP + 0.003)):
+        n = 18
+        pts = []
+        for k in range(n):
+            a = 2 * math.pi * k / n
+            rad = rr * (0.8 + 0.35 * rnd.random())
+            pts.append(bm.verts.new((px_ + rad * math.cos(a), py_ + rad * sq * math.sin(a) * 1.0, zz)))
+        c = bm.verts.new((px_, py_, zz))
+        for k in range(n):
+            bm.faces.new((c, pts[k], pts[(k + 1) % n]))
+    objs.append(_mesh_obj("EXT_puddles", bm, [pud], coll))
+    # feuilles mortes (hors couloir central de Mila x -2.2..-1.1 : aucune sur son chemin)
+    lm = [_principled("EXT_leaf_a", (0.22, 0.09, 0.02), 0.6), _principled("EXT_leaf_b", (0.28, 0.16, 0.03), 0.6),
+          _principled("EXT_leaf_c", (0.12, 0.07, 0.03), 0.6)]
+    bm = bmesh.new()
+    n_leaf = 0
+    while n_leaf < 70:
+        lx = rnd.uniform(-8.5, 5.0)
+        ly = rnd.choice([rnd.uniform(WALL_EXT_Y + 0.1, WALL_EXT_Y + 0.6), rnd.uniform(SIDEWALK_Y1 - 0.5, SIDEWALK_Y1 + 0.5),
+                         rnd.uniform(WALL_EXT_Y + 0.1, SIDEWALK_Y1 - 0.1)])
+        if -2.3 < lx < -1.0 and ly < SIDEWALK_Y1 - 0.5:
+            continue
+        zz = 0.003 if ly < SIDEWALK_Y1 + 0.02 else (-CURB_DROP + 0.003)
+        a = rnd.uniform(0, math.pi)
+        sz = rnd.uniform(0.035, 0.06)
+        pts = []
+        for ux, uy in ((-1, 0), (0, -0.55), (1, 0), (0, 0.55)):
+            pts.append(bm.verts.new((lx + sz * (ux * math.cos(a) - uy * math.sin(a)), ly + sz * (ux * math.sin(a) + uy * math.cos(a)), zz)))
+        f = bm.faces.new(pts)
+        f.material_index = rnd.randrange(3)
+        n_leaf += 1
+    objs.append(_mesh_obj("EXT_leaves", bm, lm, coll))
+    # vapeur de bouche d'egout : petit volume localise (limite), pres du caniveau
+    vol = bpy.data.materials.new("EXT_steam")
+    vol.use_nodes = True
+    nt = vol.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    pv = nt.nodes.new("ShaderNodeVolumePrincipled")
+    pv.inputs["Color"].default_value = (0.75, 0.72, 0.7, 1)
+    pv.inputs["Density"].default_value = 0.0
+    pv.inputs["Anisotropy"].default_value = 0.3
+    nz = nt.nodes.new("ShaderNodeTexNoise")
+    nz.inputs["Scale"].default_value = 3.0
+    nz.inputs["Detail"].default_value = 3.0
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
+    ramp = nt.nodes.new("ShaderNodeMapRange")
+    ramp.inputs["From Min"].default_value = 0.45
+    ramp.inputs["From Max"].default_value = 0.75
+    ramp.inputs["To Max"].default_value = 0.9
+    nt.links.new(nz.outputs["Fac"], ramp.inputs["Value"])
+    grad = nt.nodes.new("ShaderNodeTexGradient")
+    grad.gradient_type = 'LINEAR'
+    nt.links.new(tc.outputs["Generated"], grad.inputs["Vector"])
+    mul = nt.nodes.new("ShaderNodeMath")
+    mul.operation = 'MULTIPLY'
+    nt.links.new(ramp.outputs[0], mul.inputs[0])
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(tc.outputs["Generated"], sep.inputs[0])
+    inv = nt.nodes.new("ShaderNodeMath")
+    inv.operation, inv.inputs[0].default_value = 'SUBTRACT', 1.0
+    nt.links.new(sep.outputs[2], inv.inputs[1])
+    nt.links.new(inv.outputs[0], mul.inputs[1])
+    nt.links.new(mul.outputs[0], pv.inputs["Density"])
+    nt.links.new(pv.outputs[0], out.inputs["Volume"])
+    bm = bmesh.new()
+    _add_box(bm, (-0.7, -0.7, 0.0), (0.7, 0.7, 2.4), 0)
+    steam = _mesh_obj("EXT_steam", bm, [vol], coll, loc=(-6.6, 7.0, -CURB_DROP))
+    steam.visible_shadow = False
+    steam.hide_render = True          # +40 % de temps de rendu mesure : off par defaut (ns.steam.hide_render=False pour l'activer)
+    steam["steam_density_scale"] = 1.0
+    pv.inputs["Density"].default_value = 0.0
+    objs.append(steam)
+    return lamps
+
+
+# ------------------------------------------------------------------ build_exterior
+def build_exterior(scene, steam=False) -> SimpleNamespace:
     coll = _coll(scene, "EXTERIOR")
     objs = []
     # le noir derriere la porte (cafe_layout) est remplace par la vraie rue
@@ -245,12 +705,12 @@ def build_exterior(scene) -> SimpleNamespace:
         elif o.name.startswith("Window_night"):
             o.visible_camera = False     # le plan bleu depasse dans la rue ; il garde son role de lumiere interieure
 
-    paving = _wet_surface("EXT_paving", (0.035, 0.034, 0.036), (0.10, 0.095, 0.09), 9.0, 0.17, 0.5, 0.3)
-    asphalt = _wet_surface("EXT_asphalt", (0.012, 0.012, 0.014), (0.045, 0.045, 0.05), 5.0, 0.15, 0.45, 0.35)
+    paving = _wet_surface("EXT_paving", (0.03, 0.03, 0.034), (0.15, 0.14, 0.13), 3.2, 0.1, 0.42, 0.3, paver=True)
+    asphalt = _wet_surface("EXT_asphalt", (0.012, 0.012, 0.014), (0.05, 0.05, 0.056), 6.0, 0.07, 0.4, 0.35)
     kerb = _principled("EXT_kerb", (0.12, 0.115, 0.11), 0.4)
     brick = _wet_surface("EXT_facade_brick", (0.05, 0.028, 0.022), (0.17, 0.075, 0.05), 2.0, 0.45, 0.8, 0.2, brick=True)
 
-    X0, X1 = -14.0, 14.0
+    X0, X1 = -GX, GX
     sw = _box_obj("EXT_sidewalk", (X0, WALL_EXT_Y, -0.4), (X1, SIDEWALK_Y1, 0.0), paving, coll)
     # trottoir : dessus a z=0 (meme niveau que le sol du cafe), seuil continu
     kb = _box_obj("EXT_kerb", (X0, SIDEWALK_Y1, -CURB_DROP - 0.4), (X1, SIDEWALK_Y1 + 0.16, 0.0), kerb, coll, bevel=0.012)
@@ -281,23 +741,11 @@ def build_exterior(scene) -> SimpleNamespace:
         wins.append(wo)
     objs += wins
 
-    # lampadaire : mat + bras + tete emissive + UNE lumiere chaude
-    pole_m = _principled("EXT_lamppost", (0.015, 0.02, 0.02), 0.45, metal=0.8)
-    head_m = _emissive("EXT_lamp_head", (1.0, 0.72, 0.4), 12.0)
-    bm = bmesh.new()
-    _add_cyl(bm, (0, 0, 1.9), 0.045, 3.8, 0, seg=12)
-    _add_cyl(bm, (0, 0, 0.12), 0.09, 0.24, 0, seg=12)
-    _add_box(bm, (-0.03, -0.03, 3.72), (0.78, 0.03, 3.8), 0)
-    lp = _mesh_obj("EXT_lamppost", bm, [pole_m], coll, loc=tuple(LAMP_POS))
-    bm = bmesh.new()
-    _add_cyl(bm, (0, 0, 0), 0.11, 0.08, 0, seg=16)
-    head = _mesh_obj("EXT_lamp_head", bm, [head_m], coll, loc=tuple(LAMP_POS + Vector((0.78, 0, 3.66))))
-    ld = bpy.data.lights.new("EXT_streetlamp", "POINT")
-    ld.energy, ld.color, ld.shadow_soft_size = 260.0, (1.0, 0.68, 0.36), 0.12
-    light = bpy.data.objects.new("EXT_streetlamp", ld)
-    coll.objects.link(light)
-    light.location = LAMP_POS + Vector((0.78, 0, 3.55))
-    objs += [lp, head, light]
+    # facade/enseigne/lampadaires/mobilier/vie
+    lamps = _dressing(coll, objs, wins)
+    light = lamps[0]
+    steam_o = next(o for o in objs if o.name == "EXT_steam")
+    steam_o.hide_render = not steam
 
     # bokeh : petites spheres emissives lointaines (hors focale), loin dans la rue et sur la facade
     bokeh = []
@@ -305,6 +753,12 @@ def build_exterior(scene) -> SimpleNamespace:
             ((-2.4, FACADE_Y - 0.6, 4.6), (1.0, 0.8, 0.5), 0.07, 16.0),
             ((3.5, FACADE_Y - 0.6, 1.9), (0.5, 0.7, 1.0), 0.08, 14.0),
             ((8.0, ROAD_Y1 + 0.3, 3.3), (1.0, 0.45, 0.2), 0.10, 18.0)]
+    # lumieres lointaines : la rue file vers -X (bokeh de fond, hors profondeur de champ)
+    rb = [(-17.0, 4.8, 3.9), (-21, 6.0, 0.9), (-24, 4.5, 3.4), (-27, 8.2, 1.4), (-29, 5.2, 4.2), (-32, 7.0, 2.6), (-35, 4.9, 3.7),
+          (-38, 6.5, 0.8), (-40, 5.5, 3.0), (-22, 9.0, 4.8), (-30, 9.6, 3.2), (-36, 9.0, 5.2)]
+    cols = [(1.0, 0.55, 0.22), (1.0, 0.8, 0.5), (0.6, 0.75, 1.0), (1.0, 0.25, 0.15), (0.4, 1.0, 0.6), (1.0, 0.45, 0.2)]
+    for i, (bx_, by_, bz_) in enumerate(rb):
+        spec.append(((bx_, by_, bz_), cols[i % len(cols)], 0.12 + 0.03 * (i % 3), 40.0 + 5 * (i % 4)))
     for i, (p, col, r, st) in enumerate(spec):
         bm = bmesh.new()
         bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=r)
@@ -314,7 +768,7 @@ def build_exterior(scene) -> SimpleNamespace:
 
     _sky(scene)
     tris = sum(len(o.data.polygons) for o in objs if o.type == 'MESH')
-    return SimpleNamespace(coll=coll, objs=objs, lamp=light, windows=wins, bokeh=bokeh,
+    return SimpleNamespace(coll=coll, objs=objs, lamp=light, lamps=lamps, steam=steam_o, windows=wins, bokeh=bokeh,
                            n_objects=len(objs), n_polys=tris, n_emissive=len(wins) + len(bokeh) + 1)
 
 
