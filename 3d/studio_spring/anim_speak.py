@@ -53,6 +53,7 @@ PHRASES = {
 }
 STRESS = ("é", "è")             # syllabes accentuees -> sourcils / hochement
 JAW_BONE, JAW_Z = "mouth_ctrl", -0.04
+JAW_MAX = 0.55                  # it.11 (defaut 26) : ouverture max 55 % (pas de grimace dents + langue)
 BROW_SRC = "Surprised 1"
 
 
@@ -169,13 +170,48 @@ def _fcurves(act):
                 yield from cb.fcurves
 
 
+_SYM = {}
+
+
+def _sym_pose(pose_name):
+    """it.11 (defauts 19/26, sourire narquois) : version SYMETRIQUE d'une pose. Pour chaque paire d'os `x_L` / `x_R`, delta = moyenne des deltas
+    (meme signe) ou demi-difference miroir (signes opposes, axe lateral) ; un os present d'un seul cote est amorti de moitie des deux cotes."""
+    from studio_spring import face_speak
+    face_speak._load()
+    if pose_name in _SYM:
+        return _SYM[pose_name]
+    rest = face_speak._REST
+    d = {}
+    for dp, i, v in face_speak._CACHE[pose_name]:
+        d[(dp, i)] = v - rest[(dp, i)]
+    out = {}
+    for (dp, i), dv in d.items():
+        b = dp.split('"')[1]
+        if b.endswith("_L") or b.endswith("_R"):
+            o = b[:-2] + ("_R" if b.endswith("_L") else "_L")
+            dp2 = dp.replace('"%s"' % b, '"%s"' % o)
+            dv2 = d.get((dp2, i), 0.0)
+            if dv * dv2 >= 0:
+                m = 0.5 * (dv + dv2)
+            else:
+                m = 0.5 * (dv - dv2)             # axes en miroir : meme amplitude, signe oppose
+            out[(dp, i)] = m
+        else:
+            out[(dp, i)] = dv
+    _SYM[pose_name] = out
+    return out
+
+
 def _blend_pose_bones(rig, pose_name, weight, prefixes=None):
-    """Applique `pose_name` a `weight` ; si `prefixes`, seulement les os dont le nom commence ainsi. Retourne [(bone, prop)] touches."""
+    """Applique `pose_name` a `weight` ; si `prefixes`, seulement les os dont le nom commence ainsi. Retourne [(bone, prop)] touches.
+    La pose est symetrisee (it.11) : coins de bouche, paupieres et joues L/R identiques."""
     from studio_spring import face_speak
     face_speak._load()
     touched = set()
     rest = face_speak._REST
-    for dp, i, v in face_speak._CACHE[pose_name]:
+    sym = _sym_pose(pose_name)
+    for dp, i, v0 in face_speak._CACHE[pose_name]:
+        v = rest[(dp, i)] + sym[(dp, i)]
         b = dp.split('"')[1]
         if prefixes and not b.startswith(prefixes):
             continue
@@ -190,11 +226,12 @@ def _diff_channels(rig, pose_name, prefixes=None):
     from studio_spring import face_speak
     face_speak._load()
     out = set()
+    sym = _sym_pose(pose_name)
     for dp, i, v in face_speak._CACHE[pose_name]:
         b = dp.split('"')[1]
         if prefixes and not b.startswith(prefixes):
             continue
-        if abs(v - face_speak._REST[(dp, i)]) > 1e-6 and b in rig.pose.bones:
+        if abs(sym[(dp, i)]) > 1e-6 and b in rig.pose.bones:
             out.add((b, dp.rsplit(".", 1)[1]))
     return sorted(out)
 
@@ -219,6 +256,9 @@ def build_speech(ns, f0, envelope=None, phrases=None, phrase="un_cafe", duration
         envf = _env_fn(arr, fps)
     _action(rig)
     face_speak.rest(rig)
+    for o_ in getattr(ns, "geo_objs", []):            # it.11 : pas de dents du bas (la langue est dans le maillage de la tete : on borne l'ouverture)
+        if o_.name.startswith("GEO_spring_teeth_bottom"):
+            o_.hide_render = True
     sc = bpy.context.scene
     sc.render.fps = fps
     P = rig.pose.bones
@@ -253,6 +293,7 @@ def build_speech(ns, f0, envelope=None, phrases=None, phrase="un_cafe", duration
         if env_follow > 0 and ue > 0:     # machoire pilotee davantage par l'amplitude reelle (voix) : melange avec env*forme
             jaw = (1 - env_follow * ue) * jaw + env_follow * ue * min(1.0, (0.1 + 0.8 * env) * (0.55 + 0.45 * v[0] / 0.8))
         jaw *= jaw_scale
+        jaw = min(jaw, JAW_MAX)
         P[JAW_BONE].location = (base[JAW_BONE].x + (-0.02 * w if w >= 0 else 0.015 * -w), base[JAW_BONE].y,
                                 base[JAW_BONE].z + JAW_Z * jaw)
         P["lip_up_ctrl"].location.z = base["lip_up_ctrl"].z + lu * 1e-3

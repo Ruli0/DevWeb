@@ -222,9 +222,9 @@ HEAD_Z = 1.185                          # hauteur d'oeil/visage de Mila (1,37 m 
 RACK_HOOK = Vector((-3.35, 0.7, 1.55))  # position par defaut du crochet (mur gauche) ; C2 peut la surcharger
 STREET_CAM_DEFAULT = dict(loc=(-1.85, 8.6, 1.35), target=(-1.85, 3.2, 1.1), lens=35)   # fournie par A3 (valeurs indicatives)
 
-BAR_WIDE_LOC = (0.3, -3.1, 1.52)         # cam_bar_wide (monde final)
-BAR_WIDE_TARGET = (1.9, 1.3, 1.15)
-BAR_WIDE_LENS = 24
+BAR_WIDE_LOC = (0.3, -3.1, 1.22)         # cam_bar_wide (monde final)
+BAR_WIDE_TARGET = (1.9, 1.3, 0.74)
+BAR_WIDE_LENS = 32
 
 # par plan : foyer, decalages (key, rim, fill), puissances, volume, hdri
 SHOTS = {
@@ -242,7 +242,7 @@ SHOTS["rack"]["fill"] = ((0.4, -1.5, 0.6), 16, 1.6)
 SHOTS["rack"]["garland"] = 1.5
 SHOTS["bar_wide"] = dict(focus=(1.6, 1.0, 1.1), key=((-1.4, -2.4, 1.4), 42, 1.6), rim=((1.2, 2.6, 1.4), 25, 1.0),
                          fill=((0.0, -3.0, 0.8), 4, 2.5), volume=False, window=20, pendant=46, garland=0.7, door=0,
-                         edison=8, oil=5, backbar=26, barhaze=True)
+                         edison=8, oil=5, backbar=26, barhaze=True, winvis=True, winem=1.8)
 ALIAS = {"S0": "bar_wide", "cam_bar_wide": "bar_wide", "S4": "hero", "S2": "door", "S3a": "rack", "S3b": "rack", "S5": "bar", "S1": "door",
          "cam_hero": "hero", "cam_door_in": "door", "cam_rack": "rack", "cam_bar": "bar", "face": "hero"}
 
@@ -369,6 +369,16 @@ def set_shot_lighting(shot):
         ob["LR_oil"].data.energy = P.get("oil", 0.0)
     if "LR_backbar" in ob:
         ob["LR_backbar"].data.energy = P.get("backbar", 0.0)
+    for o in bpy.data.objects:                      # vitre du fond : plan emissif bleu nuit visible camera seulement en S0 (it.11)
+        if o.name.startswith("Window_night") and o.type == "MESH":
+            o.visible_camera = bool(P.get("winvis", False))
+            for mt in o.data.materials:
+                for nd in (mt.node_tree.nodes if mt and mt.node_tree else []):
+                    if nd.type == "EMISSION":
+                        nd.inputs["Strength"].default_value = P.get("winem", 0.9)
+    nd_ = ob.get("EXT_nightdrop")
+    if nd_ is not None:
+        nd_.hide_render = str(shot) not in ("S2", "cam_door_in")
     haze = ob.get("decor_haze")
     if haze is not None:
         haze.hide_render = not P["volume"]

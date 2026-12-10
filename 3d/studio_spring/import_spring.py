@@ -260,4 +260,6 @@ def set_particle_lod(ns, level):
                 s.rendered_child_count = max(1, int(rcc * 0.5))
             for m in o.modifiers:
                 if m.type == 'PARTICLE_SYSTEM' and m.particle_system == ps:
-                    m.show_render = (level != "off")
+                    # it.11 : la veste retiree (S3b..S5, set_jacket_state 'off') ne doit PAS ressortir via ses particules (fuzz) : elle restait portee !
+                    hidden_coat = o.name in ("GEO-spring_jacket", "GEO_spring_jacket_stitches") and o.hide_render
+                    m.show_render = (level != "off") and not hidden_coat

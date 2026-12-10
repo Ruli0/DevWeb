@@ -192,12 +192,12 @@ def _puddle_material():
     em = nt.nodes.new("ShaderNodeEmission")
     em.inputs["Color"].default_value = (0.55, 0.62, 0.8, 1)
     ringk = nt.nodes.new("ShaderNodeMath")
-    ringk.operation, ringk.inputs[1].default_value = 'MULTIPLY', 0.3
+    ringk.operation, ringk.inputs[1].default_value = 'MULTIPLY', 0.12
     nt.links.new(ring.outputs[0], ringk.inputs[0])
     nt.links.new(ringk.outputs[0], em.inputs["Strength"])
     pb = nt.nodes.new("ShaderNodeBsdfPrincipled")
     pb.inputs["Base Color"].default_value = (0.01, 0.012, 0.02, 1)
-    pb.inputs["Roughness"].default_value = 0.08
+    pb.inputs["Roughness"].default_value = 0.15
     pb.inputs["Specular IOR Level"].default_value = 0.8
     add = nt.nodes.new("ShaderNodeAddShader")
     nt.links.new(pb.outputs[0], add.inputs[0])
@@ -242,7 +242,7 @@ def puddles(coll, objs, rnd, spec, curb_drop):
 def rain(scene, cam, name="EXT_rain"):
     """3 plans transparents a stries (bruit etire verticalement, defilement lineaire sur Mapping Y), visibles camera seulement."""
     out = []
-    for i, (d, sx, speed, dens, gain) in enumerate(((1.4, 260.0, 9.0, 0.80, 0.45), (3.2, 190.0, 7.0, 0.76, 0.55), (7.0, 140.0, 5.0, 0.72, 0.6))):
+    for i, (d, sx, speed, dens, gain) in enumerate(((3.6, 420.0, 9.0, 0.84, 0.42), (5.5, 360.0, 7.0, 0.82, 0.45), (8.5, 300.0, 5.0, 0.80, 0.5), (14.0, 260.0, 4.0, 0.78, 0.5))):
         m = bpy.data.materials.new("%s_m%d" % (name, i))
         m.use_nodes = True
         nt = m.node_tree
@@ -259,7 +259,7 @@ def rain(scene, cam, name="EXT_rain"):
         nt.links.new(mp.outputs["Vector"], nz.inputs["Vector"])
         ramp = nt.nodes.new("ShaderNodeMapRange")
         ramp.inputs["From Min"].default_value = dens
-        ramp.inputs["From Max"].default_value = dens + 0.1
+        ramp.inputs["From Max"].default_value = dens + 0.05
         nt.links.new(nz.outputs["Fac"], ramp.inputs["Value"])
         em = nt.nodes.new("ShaderNodeEmission")
         em.inputs["Color"].default_value = (0.62, 0.7, 0.9, 1)
@@ -447,7 +447,7 @@ def far_city(coll, objs):
     city("EXT_far_row2", -66.0, 0, -12.0, 30.0, 11, 15, 24, 'X')
     city("EXT_far_skyline", -50.0, 5.0, 17.0, 0, 16, 11, 19, 'Y')
     # brume : 2 plans degrades (alpha), pas de volume monde
-    for i, (x, op) in enumerate(((-30.0, 0.30), (-16.0, 0.10))):
+    for i, (x, op) in enumerate(((-30.0, 0.12), (-16.0, 0.05))):
         m = bpy.data.materials.new("EXT_mist%d" % i)
         m.use_nodes = True
         nt = m.node_tree

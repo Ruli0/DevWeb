@@ -24,6 +24,45 @@ ARM_LEN = 0.14          # saillie du crochet depuis le mur
 PANEL_Z, PANEL_DEPTH = 1.05, 0.065     # lambris du mur gauche (cafe_decor) : jusqu'a z=1,045, saillie 6,5 cm
 DRAPE_TWIST, DRAPE_NARROW, DRAPE_SHIFT, DRAPE_SAG = 7.0, 0.07, 0.03, 0.05   # drape : torsion (deg) / resserrement / decalage lateral (m) / affaissement
 WALL_GAP = 0.02         # ecart mini vise prop <-> mur
+# it.11 (3B) : la veste (portee en S1/S2/S3a ET accrochee en S3b) est un MANTEAU MOUTARDE, distinct du pull rouge de dessous.
+COAT_HEX, COAT_FAC = "#B8841E", 0.92
+PULL_HEX = "#C4412F"                   # le pull de dessous (visible quand le manteau est retire, S3b..S5) reste ROUGE
+FOLD_N, FOLD_AMP = 7.0, 0.020          # plis verticaux de la prop : nombre d'ondes sur le tour / amplitude (m) au bas
+
+
+def _srgb_lin(h):
+    h = h.lstrip("#")
+    out = []
+    for i in (0, 2, 4):
+        c = int(h[i:i + 2], 16) / 255.0
+        out.append(c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4)
+    return tuple(out) + (1.0,)
+
+
+def restyle_coat(prefixes=("MAT_spring.jacket", "MAT_prop.jacket"), hexcol=COAT_HEX, fac=COAT_FAC):
+    """Recolore les materiaux de la veste (porte + prop) : le noeud `_tint_*` (cafe_materials) vise la couleur du manteau moutarde.
+    Idempotent. Les coutures (stitches) ne sont pas touchees."""
+    col = _srgb_lin(hexcol)
+    pull = _srgb_lin(PULL_HEX)
+    n = 0
+    for m in bpy.data.materials:
+        is_pull = m.name.startswith("MAT_spring.pullover")
+        if not (m.name.startswith(prefixes) or is_pull) or not m.use_nodes:
+            continue
+        stack, seen = [m.node_tree], set()
+        while stack:
+            nt = stack.pop()
+            if nt is None or nt.name in seen:
+                continue
+            seen.add(nt.name)
+            for nd in nt.nodes:
+                if nd.type == 'GROUP' and nd.node_tree:
+                    stack.append(nd.node_tree)
+                if nd.type == 'MIX' and nd.name.startswith("_tint"):
+                    nd.inputs[0].default_value = 0.88 if is_pull else fac
+                    nd.inputs[7].default_value = pull if is_pull else col
+                    n += 1
+    return n
 
 
 def _eval_mesh(obj, dg):
@@ -69,6 +108,7 @@ def make_prop(ns_mila, frame=None, squash=0.94, name="PROP_jacket", drape=True):
     me_s = _eval_mesh(so, dg) if so is not None else None
 
     # materiaux : 0..2 = slots veste (copies), 3 = coutures
+    restyle_coat()
     mats = []
     for i, s in enumerate(jo.material_slots):
         mats.append(_copy_mat(s.material.name, "MAT_prop." + s.material.name.split(".", 1)[-1]) if s.material else None)
@@ -76,6 +116,7 @@ def make_prop(ns_mila, frame=None, squash=0.94, name="PROP_jacket", drape=True):
         mats.append(mats[0])
     st_src = so.material_slots[0].material.name if so is not None and so.material_slots and so.material_slots[0].material else None
     mats.append(_copy_mat(st_src, "MAT_prop.stitches") if st_src else mats[0])
+    restyle_coat()
     if me_s is not None:
         for p in me_s.polygons:
             p.material_index = 3
@@ -107,6 +148,14 @@ def make_prop(ns_mila, frame=None, squash=0.94, name="PROP_jacket", drape=True):
             x, y = x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a)
             x = x * (1.0 - DRAPE_NARROW * t) + DRAPE_SHIFT * t * t
             z = z * (1.0 - DRAPE_SAG * t)
+            if FOLD_AMP > 0.0:     # plis verticaux de tissu lourd : ondes sur le tour (angle autour du pivot), croissantes vers l'ourlet, + evasement
+                th = math.atan2(x, y + 0.12)
+                f = math.sin(FOLD_N * th + 1.7 * t) + 0.45 * math.sin(2.3 * FOLD_N * th + 3.1)
+                k = FOLD_AMP * (0.15 + t) * f
+                r0 = math.hypot(x, y + 0.12)
+                if r0 > 1e-6:
+                    sc_ = 1.0 + k / r0 + 0.10 * t * t
+                    x, y = x * sc_, (y + 0.12) * sc_ - 0.12
         v.co = Vector((x, y, z))
     # boucle de suspension : tore dans le plan XZ (axe = Y), bas de la boucle plonge de 5 mm dans le col
     cy, cz = 0.0, LOOP_R - 0.005
@@ -335,8 +384,16 @@ def set_jacket_state(ns_mila, prop, state):
     if state not in ("worn", "off"):
         raise ValueError(state)
     off = state == "off"
+    restyle_coat()                       # it.11 : manteau moutarde dans TOUS les plans (porte ou accroche)
     for o in ns_mila.geo_objs:
         if o.name in (JACKET_OBJ, STITCH_OBJ):
+            # it.11 (cause racine du « deux Mila rouges ») : un DRIVER (propriete RENDER_JACKET de `master`) pilote hide_render et l'ecrasait
+            # a chaque evaluation => la veste restait portee dans tous les plans. On le retire, puis on fixe l'etat.
+            if o.animation_data:
+                try:
+                    o.driver_remove("hide_render")
+                except (TypeError, RuntimeError, KeyError):
+                    pass
             o.hide_render = off
             o.hide_viewport = off
             for m in o.modifiers:

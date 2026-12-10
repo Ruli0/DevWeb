@@ -223,7 +223,7 @@ def add_decor(cafe, scene) -> SimpleNamespace:
     cu.materials.append(cord)
     root.objects.link(co)
     objs.append(co)
-    bulb_m = _emissive_mat("DECOR_bulb", (1.0, 0.62, 0.28), 60.0)
+    bulb_m = _emissive_mat("DECOR_bulb", (1.0, 0.62, 0.28), 22.0)
     bulb_pos = []
     for i in range(n):
         t = (i + 0.5) / n
@@ -401,7 +401,7 @@ def _paper_mat():
 
 
 def _rug_mat():
-    """Tapis a rayures (wave) + grain, teintes brique/creme/bleu nuit."""
+    """Tapis uni sobre (it.11) : brun-gris desature, grain fin, aucune rayure."""
     m = bpy.data.materials.get("BAR_rug")
     if m:
         return m
@@ -410,27 +410,19 @@ def _rug_mat():
     nt = m.node_tree
     bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
     tc = nt.nodes.new("ShaderNodeTexCoord")
-    wv = nt.nodes.new("ShaderNodeTexWave")
-    wv.bands_direction, wv.wave_profile = "DIAGONAL", "SAW"
-    wv.inputs["Scale"].default_value = 9.0
-    wv.inputs["Distortion"].default_value = 0.6
-    wv.inputs["Detail"].default_value = 3.0
-    ramp = nt.nodes.new("ShaderNodeValToRGB")
-    cols = [(0.0, (0.30, 0.09, 0.06, 1)), (0.35, (0.40, 0.28, 0.17, 1)), (0.6, (0.10, 0.13, 0.18, 1)), (1.0, (0.30, 0.14, 0.08, 1))]
-    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[0].color = cols[0]
-    ramp.color_ramp.elements[1].position, ramp.color_ramp.elements[1].color = cols[3]
-    for pos, c in cols[1:3]:
-        e = ramp.color_ramp.elements.new(pos)
-        e.color = c
     nz = nt.nodes.new("ShaderNodeTexNoise")
-    nz.inputs["Scale"].default_value = 220.0
+    nz.inputs["Scale"].default_value = 160.0
+    mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    mix.inputs[0].default_value = 0.12
+    mix.inputs[6].default_value = (0.17, 0.095, 0.07, 1)
+    mix.inputs[7].default_value = (0.12, 0.075, 0.06, 1)
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.5
-    bump.inputs["Distance"].default_value = 0.003
-    nt.links.new(tc.outputs["Object"], wv.inputs["Vector"])
+    bump.inputs["Strength"].default_value = 0.3
+    bump.inputs["Distance"].default_value = 0.002
     nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
-    nt.links.new(wv.outputs["Fac"], ramp.inputs["Fac"])
-    nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+    nt.links.new(nz.outputs["Fac"], mix.inputs[0])
+    nt.links.new(mix.outputs[2], bsdf.inputs["Base Color"])
     nt.links.new(nz.outputs["Fac"], bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     bsdf.inputs["Roughness"].default_value = 0.95
@@ -704,7 +696,7 @@ def _bar_set(cafe, root, objs):
     # ---- 8) 3 ampoules Edison suspendues (cordon noir + douille laiton + ampoule emissive chaude)
     cordm = _flat_mat("BAR_cord", (0.01, 0.01, 0.01), 0.7)
     brass = _flat_mat("BAR_brass", (0.55, 0.38, 0.14), 0.3, 1.0)
-    glow = _emissive_mat("BAR_edison", (1.0, 0.58, 0.22), 55.0)
+    glow = _emissive_mat("BAR_edison", (1.0, 0.58, 0.22), 20.0)
     edison, e_pts = [], []
     for i, (y, zb) in enumerate(((0.95, 2.05), (1.75, 1.95), (2.6, 2.1))):
         x = 1.75
@@ -750,8 +742,14 @@ def _bar_set(cafe, root, objs):
         o.location = Vector((L.X1 - 0.02 - hi.x, y - (lo.y + hi.y) / 2, z - (lo.z + hi.z) / 2))
         add(o)
     # tapis a l'avant du bar (hors couloir de Mila : y layout < 0.9)
-    add(L._box("Rug_border", (0.85, -0.6, 0.0), (2.15, 0.5, 0.008), _flat_mat("BAR_rug_border", (0.16, 0.035, 0.03), 0.95), root, bevel=0.003))
-    add(L._box("Rug", (0.93, -0.52, 0.0), (2.07, 0.42, 0.012), _rug_mat(), root, bevel=0.004))
+    add(L._box("Rug_border", (1.18, -0.42, 0.0), (1.92, 0.12, 0.008), _flat_mat("BAR_rug_border", (0.09, 0.06, 0.05), 0.95), root, bevel=0.003))
+    add(L._box("Rug", (1.22, -0.38, 0.0), (1.88, 0.08, 0.012), _rug_mat(), root, bevel=0.004))
+    # it.11 : mur d'entree (vu en S2) : 2 cadres a cote de la porte (mur beige sans detail)
+    fr_m = _flat_mat("ENTRY_frame", (0.05, 0.03, 0.02), 0.5)
+    for i, (cx, cz, w, h, col) in enumerate(((-2.65, 1.75, 0.34, 0.44, (0.30, 0.12, 0.07)), (-2.2, 2.0, 0.22, 0.28, (0.10, 0.17, 0.20)))):
+        add(L._box("Entry_frame_%d" % i, (cx - w / 2, L.Y1 - 0.045, cz - h / 2), (cx + w / 2, L.Y1 - 0.005, cz + h / 2), fr_m, root, bevel=0.003))
+        add(L._box("Entry_canvas_%d" % i, (cx - w / 2 + 0.03, L.Y1 - 0.055, cz - h / 2 + 0.03), (cx + w / 2 - 0.03, L.Y1 - 0.045, cz + h / 2 - 0.03),
+                   _flat_mat("ENTRY_canvas_%d" % i, col, 0.8), root))
     # ---- 10) entree : paillasson + (S2) lumiere de la porte
     dm = L._box("Doormat", (-1.78, 3.35, 0.0), (-1.12, 3.82, 0.012), _doormat_mat(), root, bevel=0.004)
     add(dm)

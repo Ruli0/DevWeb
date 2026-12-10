@@ -428,12 +428,59 @@ def _car(coll, x, y, yaw_deg=0.0, color=(0.02, 0.05, 0.09)):
     return o
 
 
+def nightdrop(scene, coll, objs):
+    """Fond de rue nuit (it.11) pour le plan S2 : plan emissif bleu nuit + quelques fenetres chaudes floues, derriere EXT_facade.
+    Masque au rendu par defaut ; cafe_lighting.set_shot_lighting l'allume pour S2 / cam_door_in seulement."""
+    m = bpy.data.materials.get("EXT_nightdrop_m") or bpy.data.materials.new("EXT_nightdrop_m")
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    o_ = nt.nodes.new("ShaderNodeOutputMaterial")
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(tc.outputs["Generated"], sep.inputs[0])
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].color = (0.035, 0.05, 0.10, 1)
+    ramp.color_ramp.elements[1].color = (0.02, 0.045, 0.13, 1)
+    nt.links.new(sep.outputs["Y"], ramp.inputs["Fac"])
+    vo = nt.nodes.new("ShaderNodeTexVoronoi")
+    vo.inputs["Scale"].default_value = 9.0
+    nt.links.new(tc.outputs["Generated"], vo.inputs["Vector"])
+    st = nt.nodes.new("ShaderNodeMapRange")
+    st.inputs["From Min"].default_value = 0.03
+    st.inputs["From Max"].default_value = 0.0
+    nt.links.new(vo.outputs["Distance"], st.inputs["Value"])
+    warm = nt.nodes.new("ShaderNodeMix")
+    warm.data_type = "RGBA"
+    warm.inputs[7].default_value = (1.0, 0.55, 0.22, 1)
+    nt.links.new(st.outputs["Result"], warm.inputs[0])
+    nt.links.new(ramp.outputs["Color"], warm.inputs[6])
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Strength"].default_value = 0.9
+    nt.links.new(warm.outputs[2], em.inputs["Color"])
+    nt.links.new(em.outputs[0], o_.inputs["Surface"])
+    bm = bmesh.new()
+    y = FACADE_Y + 0.45
+    vs = [bm.verts.new(p) for p in ((-9, y, -0.4), (9, y, -0.4), (9, y, 9), (-9, y, 9))]
+    bm.faces.new(vs)
+    uvl = bm.loops.layers.uv.new("UV")
+    me = bpy.data.meshes.new("EXT_nightdrop")
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(m)
+    o = bpy.data.objects.new("EXT_nightdrop", me)
+    coll.objects.link(o)
+    o.hide_render = True
+    o.visible_shadow = o.visible_diffuse = False       # glossy visible : la vitre (transmission rugueuse) voit ce fond
+    objs.append(o)
+
+
 def _props(coll, objs, cx0, cx1):
     """Mobilier de rue : velo, banc, poubelle, bouche d'incendie, bornes, voiture, bouches de vapeur. Rien sur x -2.4..-1.0."""
     metal = _principled("EXT_iron", (0.025, 0.03, 0.03), 0.55, metal=0.8)
     wood = _principled("EXT_bench_wood", (0.12, 0.065, 0.03), 0.6)
     red = _principled("EXT_hydrant", (0.4, 0.03, 0.02), 0.35, metal=0.3)
-    objs += _bike(coll, -3.2, 3.52, along=0.0)
+    objs += _bike(coll, 0.6, 3.52, along=0.0)
     # banc (au pied d'un voisin)
     bm = bmesh.new()
     for i in range(4):
@@ -589,7 +636,7 @@ def _dressing(coll, objs, wins):
         _add_cyl(bm, (0, 0, 0), 0.12, 0.26, 0, seg=14)
         head = _mesh_obj("EXT_lamp_head" if i == 0 else "EXT_lamp_head_%d" % i, bm, [head_m], coll, loc=tuple(P_ + Vector((0, 0, 3.72))))
         bm = bmesh.new()
-        g = bmesh.ops.create_cone(bm, cap_ends=True, segments=14, radius1=0.2, radius2=0.02, depth=0.14)
+        g = bmesh.ops.create_cone(bm, cap_ends=True, segments=14, radius1=0.15, radius2=0.02, depth=0.12)
         roof = _mesh_obj("EXT_lamp_roof_%d" % i, bm, [pole_m], coll, loc=tuple(P_ + Vector((0, 0, 3.92))))
         ld = bpy.data.lights.new("EXT_streetlamp" if i == 0 else "EXT_streetlamp_%d" % i, "POINT")
         ld.energy, ld.color, ld.shadow_soft_size = (260.0 if i == 0 else 190.0), (1.0, 0.68, 0.36), 0.12
@@ -598,6 +645,7 @@ def _dressing(coll, objs, wins):
         light.location = P_ + Vector((0, 0, 3.6))
         halo = _glow_sphere("EXT_lamp_halo_%d" % i, tuple(P_ + Vector((0, 0, 3.72))), 0.8, (1.0, 0.62, 0.28), 0.10, coll, power=4.0)
         halo2 = _glow_sphere("EXT_lamp_halo2_%d" % i, tuple(P_ + Vector((0, 0, 3.72))), 0.22, (1.0, 0.75, 0.45), 3.0, coll, power=3.0)
+        roof.visible_camera = False      # it.11 : toit defocalise = « soucoupe » noire flottante
         objs += [o, head, roof, light, halo, halo2]
         lamps.append(light)
     # --- mobilier de rue, voiture
@@ -696,7 +744,7 @@ def build_exterior(scene, steam=False) -> SimpleNamespace:
 
     paving = _wet_surface("EXT_paving", (0.03, 0.03, 0.034), (0.15, 0.14, 0.13), 3.2, 0.1, 0.42, 0.3, paver=True)
     asphalt = _wet_surface("EXT_asphalt", (0.012, 0.012, 0.014), (0.05, 0.05, 0.056), 6.0, 0.07, 0.4, 0.35)
-    kerb = _principled("EXT_kerb", (0.12, 0.115, 0.11), 0.4)
+    kerb = _principled("EXT_kerb", (0.03, 0.03, 0.034), 0.92)
     brick = _wet_surface("EXT_facade_brick", (0.05, 0.028, 0.022), (0.17, 0.075, 0.05), 2.0, 0.45, 0.8, 0.2, brick=True)
 
     X0, X1 = -GX, GX
@@ -756,6 +804,7 @@ def build_exterior(scene, steam=False) -> SimpleNamespace:
     objs += bokeh
 
     _sky(scene)
+    nightdrop(scene, coll, objs)
     # it.9 : materiaux PBR PH, vitrines habitees, villes lointaines, brume, gouttieres/affiches, ciel degrade, rim chaud
     from studio_spring import street_props as SP
     mats = SP.dress_materials(objs, WALL_EXT_Y, None, DOOR_CX)
@@ -764,7 +813,19 @@ def build_exterior(scene, steam=False) -> SimpleNamespace:
         if o.name.startswith("Wall_back_") and o.type == 'MESH':
             bb = [o.matrix_world @ Vector(c) for c in o.bound_box]
             segs.append((min(p.x for p in bb), max(p.x for p in bb), min(p.z for p in bb), max(p.z for p in bb)))
-    SP.cafe_front(coll, objs, mats, WALL_EXT_Y, segs)
+    # it.11 : l'enduit ne doit JAMAIS recouvrir l'ouverture de la porte (panneau noir vu a travers la vitre en S2)
+    clipped = []
+    for (x0, x1, z0, z1) in segs:
+        if x1 > DOOR_X0 + 0.01 and x0 < DOOR_X1 - 0.01 and z0 < L.DOOR_H:
+            if x0 < DOOR_X0:
+                clipped.append((x0, DOOR_X0, z0, z1))
+            if x1 > DOOR_X1:
+                clipped.append((DOOR_X1, x1, z0, z1))
+            if z1 > L.DOOR_H:
+                clipped.append((max(x0, DOOR_X0), min(x1, DOOR_X1), L.DOOR_H, z1))
+        else:
+            clipped.append((x0, x1, z0, z1))
+    SP.cafe_front(coll, objs, mats, WALL_EXT_Y, clipped)
     SP.gutters_and_signs(coll, objs, mats, WALL_EXT_Y, DOOR_CX, L.X0 - L.WALL + SHIFT.x, L.X1 + L.WALL + SHIFT.x, _tube, _principled)
     SP.shop_windows(objs)
     SP.far_city(coll, objs)
@@ -779,7 +840,21 @@ def build_exterior(scene, steam=False) -> SimpleNamespace:
 def build_door(scene) -> SimpleNamespace:
     coll = _coll(scene, "DOOR")
     paint = _principled("DOOR_paint", (0.02, 0.07, 0.06), 0.42)
-    glass = _principled("DOOR_glass", (0.85, 0.92, 0.95), 0.04, **{"Transmission Weight": 1.0, "IOR": 1.45})
+    glass = bpy.data.materials.get("DOOR_glass")
+    if glass is None:      # it.11 : vitre = transparent 90 % + reflet leger (la transmission rugueuse lisait un blanc brule devant la nuit)
+        glass = bpy.data.materials.new("DOOR_glass")
+        glass.use_nodes = True
+        gn = glass.node_tree
+        gn.nodes.clear()
+        go = gn.nodes.new("ShaderNodeOutputMaterial")
+        gt = gn.nodes.new("ShaderNodeBsdfTransparent")
+        gg = gn.nodes.new("ShaderNodeBsdfGlossy")
+        gg.inputs["Roughness"].default_value = 0.05
+        gm = gn.nodes.new("ShaderNodeMixShader")
+        gm.inputs[0].default_value = 0.10
+        gn.links.new(gt.outputs[0], gm.inputs[1])
+        gn.links.new(gg.outputs[0], gm.inputs[2])
+        gn.links.new(gm.outputs[0], go.inputs["Surface"])
     brass = _principled("DOOR_brass", (0.62, 0.42, 0.16), 0.28, metal=1.0)
     W, H, T = LEAF_W, LEAF_H, LEAF_T
     x0 = 0.0

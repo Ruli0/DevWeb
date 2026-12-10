@@ -22,9 +22,9 @@ PREFIXES = ("mouth_corner_", "cheek_ctrl_L", "cheek_ctrl_R", "nose_ctrl", "eyeli
 POSE2 = "Smile 2"       # it.9 : couche 2 = bouche entrouverte (levres), plissement des paupieres basses / joues / nez
 PREFIXES2_EYES = ("eyelid_low_ctrl_1", "eyelid_low_ctrl_2", "eyelid_low_ctrl_3", "nose_frown", "nostril")
 PREFIXES2_LIPS = ("lip_", "mouth_up_ctrl", "mouth_str_ctrl")
-L2_EYES = 0.7        # poids de la couche 2 (paupieres/nez) relatif au poids de la couche 1
-L2_LIPS = 0.4        # poids des levres (entrouvertes, dents peu visibles)
-INTENSITY_SCALE = 1.45   # appel historique intensity=0.35 -> intensite effective ~0.5 (sourire credible, pas pince)
+L2_EYES = 0.45       # poids de la couche 2 (paupieres/nez) relatif au poids de la couche 1
+L2_LIPS = 0.12       # poids des levres (entrouvertes, dents peu visibles)
+INTENSITY_SCALE = 1.0    # appel historique intensity=0.35 -> intensite effective ~0.5 (sourire credible, pas pince)
 GAIN = 2.3           # calibre par smile_metrics : 0.35 -> >= 6 mm (L et R), 0.6 -> >= 10 mm (Smile 1 pleine = 8.2 mm)
 
 

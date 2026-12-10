@@ -524,7 +524,7 @@ def _hands_to_local(ns, f0, fg0, f1, targets, S, kinds, kind="open", amount=0.8,
 
 
 def build_rack_approach(ns, rack_ns, f0, f1, stand=None, start=None, wall_dist=0.32, win=14, reach_fwd=0.36, walk=True, measure=True, pole_x=0.30, pole_z=0.95,
-                        collar_gap_mm=15.0):
+                        collar_gap_mm=15.0, face_yaw_deg=-8.0):
     """S3a : Mila marche (deja en marche) vers le mur du portemanteau, arrive dos 3/4 a la camera, face au mur (lacet -90 si mur -X), et
     les deux mains montent vers le col/les epaules (dans le repere du corps, 5-8 cm du torse), doigts ouverts. Fin du plan = geste ouvert.
     stand : (x, y) de master a l'arrivee (defaut : mur + wall_dist le long de la normale, y du crochet)."""
@@ -542,6 +542,8 @@ def build_rack_approach(ns, rack_ns, f0, f1, stand=None, start=None, wall_dist=0
         start = (st.x, st.y + L)                     # arrive du cote +Y (porte) en longeant le mur
     face_yaw = math.degrees(math.atan2(-(-n.x), (-n.y)))     # lacet pour regarder -normale (vers le mur) : yaw = atan2(d.x, -d.y), d = -n
     face_yaw = math.degrees(math.atan2(-n.x, n.y))
+    if face_yaw_deg is not None:      # it.11 : 3/4 face camera (camera cote +X/-Y) au lieu de dos au mur ; la tete regarde le portemanteau (anim_gaze)
+        face_yaw = float(face_yaw_deg)
     info = dict(f0=f0, f1=f1, stand=tuple(st), start=tuple(start), face_yaw_deg=round(face_yaw, 1))
     with _authoring(ns):
         sc.frame_set(f0)
@@ -701,7 +703,13 @@ def build_after_rack(ns, rack_ns, prop, f0, f1, yaw_start_deg=-60.0, hold=8, wri
             if turn_deg:      # petit tour de buste vers la salle (master seul, 2 cm de glissement max) pour ne pas figer le plan
                 for fr in frames:
                     u = _smooth((fr - f0 - 2) / float(max(f1 - f0 - 4, 2)))
-                    Mw = Matrix.Translation((xs, ys, 0.0)) @ Matrix.Rotation(math.radians(yaw_start_deg + turn_deg * u), 4, 'Z') @ _REST[rig.name]
+                    # it.11 : pose vivante = transfert de poids (balancement lateral 2 cm, affaissement 6 mm, lacet +-2 deg) sur le tour de buste
+                    ph = 2.0 * math.pi * (fr - f0) / float(max(f1 - f0, 2))
+                    yaw_i = yaw_start_deg + turn_deg * u + 2.0 * math.sin(ph)
+                    side_v = Vector((math.cos(math.radians(yaw_i)), math.sin(math.radians(yaw_i)), 0.0))
+                    sw = 0.02 * math.sin(ph)
+                    Mw = (Matrix.Translation((xs + side_v.x * sw, ys + side_v.y * sw, -0.006 * abs(math.sin(ph))))
+                          @ Matrix.Rotation(math.radians(yaw_i), 4, 'Z') @ _REST[rig.name])
                     sc.frame_set(fr)
                     pose.set_bone_world(rig, "master", Mw)
                     _key_ctrl(rig, "master", fr)

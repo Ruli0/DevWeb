@@ -231,6 +231,9 @@ def build_gaze(ns, f0, f1, targets, blink=True, saccades=True, head_follow=0.5, 
     ad = rig.animation_data_create()
     if ad.action is None:                               # creer une action par une cle neutre sur look
         pass
+    for b_ in ('pupil_ctrl_L', 'pupil_ctrl_R', 'iris_ctrl_L', 'iris_ctrl_R'):   # it.11 : pupilles/iris de meme taille (repos 1.0 impose)
+        if b_ in rig.pose.bones:
+            rig.pose.bones[b_].scale = (1.0, 1.0, 1.0)
     # ---- 1) etat du corps a chaque frame (frame_set : poses de marche deja cles)
     mid, fwd = {}, {}
     for fr in frames:
@@ -288,13 +291,24 @@ def build_gaze(ns, f0, f1, targets, blink=True, saccades=True, head_follow=0.5, 
         so = sacc[fr]
         _set_world_loc(rig, 'look', Hp)
         bpy.context.view_layer.update()
+        # it.11 (defaut 20, strabisme) : UN SEUL point de fixation P pour les deux yeux. Direction cyclope clampee (tete, saccade incluse),
+        # puis P = milieu des yeux + direction x distance ; chaque oeil vise P (convergence naturelle, jamais un oeil clampe et pas l'autre).
+        cL, cR = _eye_center('L'), _eye_center('R')
+        cm = (cL + cR) * 0.5
+        my, mp = _head_rel(rig, T - cm)
+        my = max(-EYE_YAW_MAX, min(EYE_YAW_MAX, my + so[0]))
+        mp = max(-EYE_PITCH_MAX, min(EYE_PITCH_MAX, mp + so[1]))
+        mt = math.hypot(my, mp)
+        if mt > EYE_TOTAL_MAX:
+            my, mp = my * EYE_TOTAL_MAX / mt, mp * EYE_TOTAL_MAX / mt
+        Pfix = cm + _head_dir(rig, my, mp) * max((T - cm).length, 0.6)
         for s_ in 'LR':
             c = _eye_center(s_)
-            want = (T - c)                                   # direction voulue (hors saccade)
+            want = (Pfix - c)                                # direction voulue = point de fixation commun
             # it.9 : clamp relatif a la tete (saccade incluse) ; w_yaw/w_pit = direction monde clampee
             hy, hp = _head_rel(rig, want)
-            hy = max(-EYE_YAW_MAX, min(EYE_YAW_MAX, hy + so[0]))
-            hp = max(-EYE_PITCH_MAX, min(EYE_PITCH_MAX, hp + so[1]))
+            hy = max(-EYE_YAW_MAX - 2.0, min(EYE_YAW_MAX + 2.0, hy))
+            hp = max(-EYE_PITCH_MAX - 2.0, min(EYE_PITCH_MAX + 2.0, hp))
             tot = math.hypot(hy, hp)
             if tot > EYE_TOTAL_MAX:
                 hy, hp = hy * EYE_TOTAL_MAX / tot, hp * EYE_TOTAL_MAX / tot
