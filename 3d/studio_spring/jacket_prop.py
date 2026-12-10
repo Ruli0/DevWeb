@@ -404,12 +404,35 @@ def set_jacket_state(ns_mila, prop, state):
         if o.name == "GEO-spring_pullover":
             for m in o.modifiers:
                 if m.type == 'MASK':
-                    m.show_render = not off
-                    m.show_viewport = not off
+                    if o.animation_data:      # drivers de Spring (RENDER_JACKET) : les retirer, sinon ils ecrasent l'etat
+                        for pr_ in ("show_render", "show_viewport"):
+                            try:
+                                o.driver_remove('modifiers["%s"].%s' % (m.name, pr_))
+                            except (TypeError, RuntimeError, KeyError):
+                                pass
+                    m.show_render = False      # pull COMPLET dans les deux etats (sous la veste il est invisible ; sans veste il fait le torse)
+                    m.show_viewport = False
     if prop is not None:
         prop.hide_render = not off
         prop.hide_viewport = not off
     return state
+
+
+def pullover_full(ns_mila):
+    """Pull complet (Mask retire + driver Spring retire) : meme etat pendant la chorégraphie (mesures) et au rendu."""
+    for o in ns_mila.geo_objs:
+        if o.name == "GEO-spring_pullover":
+            for m in o.modifiers:
+                if m.type == 'MASK':
+                    if o.animation_data:
+                        for pr_ in ("show_render", "show_viewport"):
+                            try:
+                                o.driver_remove('modifiers["%s"].%s' % (m.name, pr_))
+                            except (TypeError, RuntimeError, KeyError):
+                                pass
+                    m.show_render = False
+                    m.show_viewport = False
+    bpy.context.view_layer.update()
 
 
 def jacket_off_frame_required(f_switch, cut_frames):

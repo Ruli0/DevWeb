@@ -222,6 +222,45 @@ def _torso_bvh(ns, lat=0.10, zr=(0.55, 1.30)):
     return BVHTree.FromPolygons(verts, polys) if polys else None
 
 
+def _tip_depth_mm(ns, side, names=("GEO-spring_pullover", "GEO_spring_pants", "GEO-spring_jacket")):
+    """Profondeur max (mm, >= 0) des bouts de doigts `side` DANS le corps visible (distance signee a la normale de la face la plus proche)."""
+    rig = _rig(ns)
+    dg = bpy.context.evaluated_depsgraph_get()
+    dep = 0.0
+    for o in ns.geo_objs:
+        if o.name not in names or o.hide_viewport or o.hide_render:
+            continue
+        b = _obj_bvh(o)
+        for t in H.TIPS:
+            pw = rig.matrix_world @ rig.pose.bones[t + side].tail
+            loc, nrm, idx, dist = b.find_nearest(pw, 0.3)
+            if loc is None:
+                continue
+            sd = (pw - loc).dot(nrm)
+            if sd < 0:
+                dep = max(dep, -sd * 1000.0)
+    return dep
+
+
+def _tip_pen(ns, side, names=("GEO-spring_pullover", "GEO_spring_pants", "GEO-spring_jacket")):
+    """(profondeur max mm, vecteur de sortie monde) du pire bout de doigt dans le corps visible."""
+    rig = _rig(ns)
+    best, vec = 0.0, Vector((0, 0, 0))
+    for o in ns.geo_objs:
+        if o.name not in names or o.hide_viewport or o.hide_render:
+            continue
+        b = _obj_bvh(o)
+        for t in H.TIPS:
+            pw = rig.matrix_world @ rig.pose.bones[t + side].tail
+            loc, nrm, idx, dist = b.find_nearest(pw, 0.3)
+            if loc is None:
+                continue
+            sd = (pw - loc).dot(nrm)
+            if sd < 0 and -sd * 1000 > best:
+                best, vec = -sd * 1000.0, Vector(nrm)
+    return best, vec
+
+
 def _min_dist(bvh, pts, cap=0.6):
     d = 1e9
     for p in pts:
@@ -510,6 +549,14 @@ def _hands_to_local(ns, f0, fg0, f1, targets, S, kinds, kind="open", amount=0.8,
         for side, L in targets.items():
             M = _blend(S[fr][CTRL[side]], S[fr]["body"] @ L, w)
             pose.set_bone_world(rig, CTRL[side], M)
+            for _k in range(4):      # it.11 : en transit, la main ne traverse pas le corps (bouts de doigts <= 2 mm dans pull/pantalon/veste)
+                _upd()
+                dep, out = _tip_pen(ns, side)
+                if dep <= 2.0:
+                    break
+                M = M.copy()
+                M.translation = M.translation + out * ((dep + 4.0) / 1000.0)
+                pose.set_bone_world(rig, CTRL[side], M)
             _key_ctrl(rig, CTRL[side], fr)
             if poles and side in poles:
                 Mp = _blend(S[fr][POLE[side]], S[fr]["body"] @ poles[side], w)
@@ -530,6 +577,8 @@ def build_rack_approach(ns, rack_ns, f0, f1, stand=None, start=None, wall_dist=0
     stand : (x, y) de master a l'arrivee (defaut : mur + wall_dist le long de la normale, y du crochet)."""
     rig = _rig(ns)
     sc = bpy.context.scene
+    from studio_spring import jacket_prop as _JP
+    _JP.pullover_full(ns)
     f0, f1 = _ev(f0), _ev(f1)
     frames = list(range(f0, f1 + 1, 2))
     n = Vector(rack_ns.normal)
@@ -576,6 +625,14 @@ def build_rack_approach(ns, rack_ns, f0, f1, stand=None, start=None, wall_dist=0
                 if d is None or abs(d - collar_gap_mm / 1000.0) < 0.003:
                     break
                 lw = lw + Vector(ndl).normalized() * (d - collar_gap_mm / 1000.0)    # vers le corps si trop loin, en retrait si trop pres
+            # it.11 : bouts de doigts jamais DANS le corps (check_it8 hand_body : pull/pantalon/veste, profondeur <= 2 mm) ; on recule la main (-ndl)
+            for it in range(8):
+                dep = _tip_depth_mm(ns, side)
+                if dep <= 2.0:
+                    break
+                lw = lw - Vector(ndl).normalized() * (dep + 4.0) / 1000.0
+                L_, rep = _solve_hand_local(ns, side, Mm, lw, fdl, ndl, "open", 0.3)
+            info.setdefault("tip_depth_mm", {})[side] = round(_tip_depth_mm(ns, side), 1)
             tgt[side], reps[side] = L_, rep
             info["collar_gap_mm"][side] = None if d is None else round(d * 1000, 1)
         poles = {}
