@@ -48,17 +48,17 @@ def counter_gaze(rig, ph):
     """Point monde sur le comptoir devant Phil (regard baisse sur le plateau), leger balayage lateral."""
     top, box = PP._defaults_layout()
     base = rig.matrix_world.translation
-    return (box[1] - 0.45, base.y + 0.12 * math.sin(ph + 0.8), top + 0.02)
+    return (box[0] + 0.15, base.y - 0.30 + 0.10 * math.sin(ph + 0.8), top + 0.03)   # bord client du comptoir, devant la tete
 
 
 def pose_at(ns, t, period=24, wipe_amp=0.06, breath=0.012, head_scale=0.8, blink_frames=(), shoulder_lift=0.02,
-            head_deg=6.0, head_turn_deg=26.0):
+            head_deg=6.0, head_turn_deg=26.0, gaze=None):
     """Pose Phil a l'instant t (frames, phase = t/period) sans keyframer.
     Idle : tete +-head_deg (lacet monde) + tangage +-3 deg ; bras +-wipe_amp m (6 cm) ; regard sur le comptoir ; bouche fermee."""
     rig = PP._rig(ns)
     ph = 2 * math.pi * t / period
     breath_v = math.sin(ph)                           # 1 cycle de respiration par periode
-    PP.barista_idle(rig, lean_deg=5.0 + 1.5 * breath_v, look=counter_gaze(rig, ph), head_strength=0.35)
+    PP.barista_idle(rig, lean_deg=5.0 + 1.5 * breath_v, look=(gaze or counter_gaze(rig, ph)), head_strength=0.5)
     # tete : tournee de head_turn_deg vers la camera (3/4, pupilles visibles) + balancement +-6 deg autour de l'axe vertical + hochement +-3 deg (pivot = base de la tete)
     hb = rig.data.bones['FK-Head']
     piv = Vector(rig.matrix_world @ hb.head_local)

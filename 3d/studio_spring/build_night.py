@@ -103,6 +103,11 @@ def _base_scene(P, notes):
     if P["phil"]:
         phil = import_phil.append_phil(sc)
         phil_outfit.dress(phil)
+        try:                                          # it.11 : iris/pupille visibles (materiau d'oeil)
+            from studio_spring import phil_eyes
+            notes.append("phil_eyes: %s" % (phil_eyes.set_eyes(phil),))
+        except Exception as e:
+            notes.append("ECHEC phil_eyes %s: %s" % (type(e).__name__, e))
     cafe = cafe_layout.build_cafe(sc, cafe_assets)
     if phil is not None:
         ps = cafe.anchors["phil_spot"]
