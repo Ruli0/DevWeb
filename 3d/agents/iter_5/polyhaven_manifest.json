@@ -1040,6 +1040,48 @@
     "textures/metal_plate_02_nor_gl_1k.exr": "2ba25014b34e7dbca830a4062198f4f9",
     "textures/metal_plate_02_rough_1k.exr": "d2c2e58a2e5ebb6ca064723baab5e1d7"
    }
+  },
+  {
+   "id": "painted_metal_shutter",
+   "kind": "textures",
+   "name": "Painted Metal Shutter",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Dario Barresi": "Baking",
+    "Rico Cilliers": "Processing ",
+    "Charlotte Baglioni": "Photography"
+   },
+   "res": "1k",
+   "bytes": 5135621,
+   "page": "https://polyhaven.com/a/painted_metal_shutter",
+   "files": {
+    "painted_metal_shutter_1k.blend": "aedd3ed8039339d28944391588690732",
+    "textures/painted_metal_shutter_disp_1k.png": "1ffc1edb992300f9d2ab6009c5455929",
+    "textures/painted_metal_shutter_diff_1k.jpg": "b2b648a56ca737d51999525e857f499a",
+    "textures/painted_metal_shutter_rough_1k.exr": "e861591292292ae07c4a2773efed66eb",
+    "textures/painted_metal_shutter_nor_gl_1k.exr": "6f93a19a92c6c8db628817910e8d4226"
+   }
+  },
+  {
+   "id": "green_rough_planks",
+   "kind": "textures",
+   "name": "Green Rough Planks",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Rob Tuytel": "All"
+   },
+   "res": "1k",
+   "bytes": 4634798,
+   "page": "https://polyhaven.com/a/green_rough_planks",
+   "files": {
+    "green_rough_planks_1k.blend": "f5088e2d9fc9f8dc95d26483e3d460cc",
+    "textures/green_rough_planks_nor_gl_1k.exr": "58c5f76ec9b30e2d06fae26fd806def2",
+    "textures/green_rough_planks_diff_1k.jpg": "5234b6ba4f57bdf694adf507a99dd9d4",
+    "textures/green_rough_planks_disp_1k.png": "05cc3c09297d45ba180fa120ff4f02f0",
+    "textures/green_rough_planks_rough_1k.jpg": "eefb7e8c1d36e6b70a0c0e4a7dd57120"
+   }
   }
  ]
 }

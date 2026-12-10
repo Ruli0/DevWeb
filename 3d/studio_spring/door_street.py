@@ -596,7 +596,7 @@ def _dressing(coll, objs, wins):
         light = bpy.data.objects.new(ld.name, ld)
         coll.objects.link(light)
         light.location = P_ + Vector((0, 0, 3.6))
-        halo = _glow_sphere("EXT_lamp_halo_%d" % i, tuple(P_ + Vector((0, 0, 3.72))), 0.8, (1.0, 0.62, 0.28), 0.22, coll, power=4.0)
+        halo = _glow_sphere("EXT_lamp_halo_%d" % i, tuple(P_ + Vector((0, 0, 3.72))), 0.8, (1.0, 0.62, 0.28), 0.10, coll, power=4.0)
         halo2 = _glow_sphere("EXT_lamp_halo2_%d" % i, tuple(P_ + Vector((0, 0, 3.72))), 0.22, (1.0, 0.75, 0.45), 3.0, coll, power=3.0)
         objs += [o, head, roof, light, halo, halo2]
         lamps.append(light)

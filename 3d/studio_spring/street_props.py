@@ -148,7 +148,7 @@ def _puddle_material():
     sm.interpolation_type = 'SMOOTHSTEP'
     sm.inputs["From Min"].default_value = 0.55
     sm.inputs["From Max"].default_value = 0.95
-    sm.inputs["To Min"].default_value = 1.0
+    sm.inputs["To Min"].default_value = 0.9
     sm.inputs["To Max"].default_value = 0.0
     nt.links.new(sub.outputs[0], sm.inputs["Value"])
     # anneaux : fract(r*3 - T + phase)
@@ -159,7 +159,7 @@ def _puddle_material():
     ph.inputs[1].default_value = 5.0
     nt.links.new(oi.outputs["Random"], ph.inputs[0])
     r3 = nt.nodes.new("ShaderNodeMath")
-    r3.operation, r3.inputs[1].default_value = 'MULTIPLY', 3.0
+    r3.operation, r3.inputs[1].default_value = "MULTIPLY", 2.2
     nt.links.new(sep.outputs["X"], r3.inputs[0])
     a1 = nt.nodes.new("ShaderNodeMath")
     a1.operation = 'SUBTRACT'
@@ -174,7 +174,7 @@ def _puddle_material():
     nt.links.new(a2.outputs[0], fr.inputs[0])
     band = nt.nodes.new("ShaderNodeMapRange")
     band.interpolation_type = 'SMOOTHSTEP'
-    band.inputs["From Min"].default_value = 0.78
+    band.inputs["From Min"].default_value = 0.86
     band.inputs["From Max"].default_value = 0.93
     band.inputs["To Min"].default_value = 0.0
     band.inputs["To Max"].default_value = 1.0
@@ -192,11 +192,11 @@ def _puddle_material():
     em = nt.nodes.new("ShaderNodeEmission")
     em.inputs["Color"].default_value = (0.55, 0.62, 0.8, 1)
     ringk = nt.nodes.new("ShaderNodeMath")
-    ringk.operation, ringk.inputs[1].default_value = 'MULTIPLY', 0.25
+    ringk.operation, ringk.inputs[1].default_value = 'MULTIPLY', 0.3
     nt.links.new(ring.outputs[0], ringk.inputs[0])
     nt.links.new(ringk.outputs[0], em.inputs["Strength"])
     pb = nt.nodes.new("ShaderNodeBsdfPrincipled")
-    pb.inputs["Base Color"].default_value = (0.02, 0.025, 0.04, 1)
+    pb.inputs["Base Color"].default_value = (0.01, 0.012, 0.02, 1)
     pb.inputs["Roughness"].default_value = 0.08
     pb.inputs["Specular IOR Level"].default_value = 0.8
     add = nt.nodes.new("ShaderNodeAddShader")
@@ -219,7 +219,7 @@ def puddles(coll, objs, rnd, spec, curb_drop):
         n = 24
         bm = bmesh.new()
         c = bm.verts.new((0, 0, 0))
-        ring = [bm.verts.new((rr * 1.25 * math.cos(2 * math.pi * k / n), rr * 1.25 * sq * math.sin(2 * math.pi * k / n), 0)) for k in range(n)]
+        ring = [bm.verts.new((rr * 2.0 * math.cos(2 * math.pi * k / n), rr * 2.0 * sq * math.sin(2 * math.pi * k / n), 0)) for k in range(n)]
         for k in range(n):
             bm.faces.new((c, ring[k], ring[(k + 1) % n]))
         uvl = bm.loops.layers.uv.new("UV")
@@ -485,6 +485,10 @@ def far_city(coll, objs):
 
 
 # ------------------------------------------------------------------ facades PBR + gouttieres + affiches
+def objs_all():
+    return [o for o in bpy.data.objects if o.name.startswith("EXT_")]
+
+
 def dress_materials(ns_objs, WALL_Y, cafe_segments, door_cx):
     """Applique les materiaux Poly Haven aux objets existants et ajoute habillage du mur de façade du cafe."""
     by = {o.name: o for o in ns_objs}
@@ -499,6 +503,19 @@ def dress_materials(ns_objs, WALL_Y, cafe_segments, door_cx):
                   ("EXT_plinth_L", stone), ("EXT_plinth_R", stone), ("EXT_cornice_L", stone), ("EXT_cornice_C", stone),
                   ("EXT_cornice_R", stone)):
         _set_mat(by.get(n), mt)
+    # volets : bois PH teinte par la couleur du volet d'origine ; rideaux metalliques : PH painted_metal_shutter
+    roll = ph_material("shutter", 0.9, tint=(0.35, 0.37, 0.4), rough_min=0.3)
+    for o in objs_all():
+        if o.type != 'MESH':
+            continue
+        for i, mt in enumerate(o.data.materials):
+            if mt is None:
+                continue
+            if mt.name.startswith("EXT_shutter_"):
+                c = tuple(min(1.0, v * 5.0) for v in mt.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value[:3])
+                o.data.materials[i] = ph_material("wood", 1.4, tint=c, rough_min=0.5)
+            elif mt.name == "EXT_roller":
+                o.data.materials[i] = roll
     return dict(brick=brick, plaster=plaster_w, stone=stone, paving=paving, asphalt=asphalt)
 
 
@@ -584,7 +601,7 @@ def shop_windows(objs):
         wv = nt.nodes.new("ShaderNodeTexWave")           # etageres : bandes horizontales
         wv.wave_type, wv.bands_direction = 'BANDS', 'Z'
         wv.inputs["Scale"].default_value = 6.0
-        wv.inputs["Distortion"].default_value = 3.0
+        wv.inputs["Distortion"].default_value = 0.4
         nt.links.new(tc.outputs["Generated"], wv.inputs["Vector"])
         mul = nt.nodes.new("ShaderNodeMix")
         mul.data_type, mul.blend_type = 'RGBA', 'MULTIPLY'

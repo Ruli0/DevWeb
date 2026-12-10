@@ -222,9 +222,9 @@ HEAD_Z = 1.185                          # hauteur d'oeil/visage de Mila (1,37 m 
 RACK_HOOK = Vector((-3.35, 0.7, 1.55))  # position par defaut du crochet (mur gauche) ; C2 peut la surcharger
 STREET_CAM_DEFAULT = dict(loc=(-1.85, 8.6, 1.35), target=(-1.85, 3.2, 1.1), lens=35)   # fournie par A3 (valeurs indicatives)
 
-BAR_WIDE_LOC = (0.2, -2.7, 1.42)       # cam_bar_wide (monde final)
-BAR_WIDE_TARGET = (1.75, 1.5, 1.0)
-BAR_WIDE_LENS = 22
+BAR_WIDE_LOC = (0.3, -3.1, 1.52)         # cam_bar_wide (monde final)
+BAR_WIDE_TARGET = (1.9, 1.3, 1.15)
+BAR_WIDE_LENS = 24
 
 # par plan : foyer, decalages (key, rim, fill), puissances, volume, hdri
 SHOTS = {
@@ -240,9 +240,9 @@ SHOTS = {
 SHOTS["rack"]["key"] = ((-0.9, -0.9, 1.3), 190, 1.4)
 SHOTS["rack"]["fill"] = ((0.4, -1.5, 0.6), 16, 1.6)
 SHOTS["rack"]["garland"] = 1.5
-SHOTS["bar_wide"] = dict(focus=(1.6, 1.0, 1.1), key=((-1.2, -2.6, 1.6), 45, 2.0), rim=((1.2, 2.6, 1.4), 25, 1.0),
-                         fill=((0.0, -3.0, 0.8), 4, 2.5), volume=False, window=30, pendant=90, garland=1.0, door=0,
-                         edison=14, oil=5, backbar=30, barhaze=True)
+SHOTS["bar_wide"] = dict(focus=(1.6, 1.0, 1.1), key=((-1.4, -2.4, 1.4), 42, 1.6), rim=((1.2, 2.6, 1.4), 25, 1.0),
+                         fill=((0.0, -3.0, 0.8), 4, 2.5), volume=False, window=25, pendant=55, garland=0.8, door=0,
+                         edison=9, oil=5, backbar=30, barhaze=True)
 ALIAS = {"S0": "bar_wide", "cam_bar_wide": "bar_wide", "S4": "hero", "S2": "door", "S3a": "rack", "S3b": "rack", "S5": "bar", "S1": "door",
          "cam_hero": "hero", "cam_door_in": "door", "cam_rack": "rack", "cam_bar": "bar", "face": "hero"}
 

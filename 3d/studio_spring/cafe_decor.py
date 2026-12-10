@@ -400,6 +400,42 @@ def _paper_mat():
     return m
 
 
+def _rug_mat():
+    """Tapis a rayures (wave) + grain, teintes brique/creme/bleu nuit."""
+    m = bpy.data.materials.get("BAR_rug")
+    if m:
+        return m
+    m = bpy.data.materials.new("BAR_rug")
+    m.use_nodes = True
+    nt = m.node_tree
+    bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    wv = nt.nodes.new("ShaderNodeTexWave")
+    wv.inputs["Scale"].default_value = 7.0
+    wv.inputs["Distortion"].default_value = 2.0
+    wv.inputs["Detail"].default_value = 3.0
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    cols = [(0.0, (0.55, 0.14, 0.09, 1)), (0.35, (0.70, 0.50, 0.30, 1)), (0.6, (0.14, 0.22, 0.34, 1)), (1.0, (0.55, 0.25, 0.12, 1))]
+    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[0].color = cols[0]
+    ramp.color_ramp.elements[1].position, ramp.color_ramp.elements[1].color = cols[3]
+    for pos, c in cols[1:3]:
+        e = ramp.color_ramp.elements.new(pos)
+        e.color = c
+    nz = nt.nodes.new("ShaderNodeTexNoise")
+    nz.inputs["Scale"].default_value = 220.0
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.5
+    bump.inputs["Distance"].default_value = 0.003
+    nt.links.new(tc.outputs["Object"], wv.inputs["Vector"])
+    nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
+    nt.links.new(wv.outputs["Fac"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+    nt.links.new(nz.outputs["Fac"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    bsdf.inputs["Roughness"].default_value = 0.95
+    return m
+
+
 def _doormat_mat():
     m = bpy.data.materials.get("BAR_doormat")
     if m:
@@ -528,7 +564,7 @@ def _bar_set(cafe, root, objs):
     # ---- 2) textures PBR : brique (fond droit, mur droit), zinc (plateau), carrelage metro (face du comptoir), platre peint
     brick = _pbr("brick", "#5A3A2C", 0.35, 0.55)
     zinc = _pbr("zinc", "#B7BDC2", 0.45, 0.32)
-    tiles = _pbr("tiles", "#3E5648", 0.55, 0.3)
+    tiles = _pbr("tiles", "#1F3A2E", 0.82, 0.3)
     plast = _pbr("plaster", "#6B5640", 0.45, 0.7)
     by = {o.name: o for o in cafe.objs}
     for nm in ("Wall_back_mid", "Wall_back_R", "Wall_right", "Wall_back_below_window"):
@@ -579,10 +615,10 @@ def _bar_set(cafe, root, objs):
     ext(cr)
     # ---- 4) caisse enregistreuse (cote Phil, bout du comptoir proche), bouilloire, moulin, lampe a huile
     reg = _load("CashRegister_01", root)
-    _place_at(reg, 2.3, 0.82, CT, rot=math.radians(-90), scale=0.55)
+    _place_at(reg, 2.33, 2.05, CT, rot=math.radians(-90), scale=0.55)
     ext(reg)
     kettle = _load("vintage_electric_kettle", root)
-    _place_at(kettle, 2.42, 2.1, CT, rot=math.radians(-60), scale=0.75)
+    _place_at(kettle, 2.42, 0.72, CT, rot=math.radians(-60), scale=0.75)
     ext(kettle)
     lamp = _load("vintage_oil_lamp", root)
     lamp_lo, lamp_hi = _place_at(lamp, 2.0, 0.78, CT, scale=0.45)
@@ -675,15 +711,21 @@ def _bar_set(cafe, root, objs):
         ext([c, s_, b])
         edison.append(b)
         e_pts.append(Vector((x, y, zb - 0.02)))
+    # ---- 8b) repose-pieds laiton + plinthe bois le long du comptoir (cote client)
+    rail = L._cyl("Footrail", (1.82, 1.9, 0.17), 0.018, 2.3, brass, root, axis='Y', seg=12)
+    add(rail)
+    for i, y in enumerate((0.85, 1.9, 2.95)):
+        add(L._box("Footrail_support_%d" % i, (1.82 - 0.012, y - 0.012, 0.0), (1.82 + 0.012, y + 0.012, 0.17), brass, root))
+    add(L._box("Counter_plinth", (1.88, 0.6, 0.0), (1.91, 3.2, 0.09), wood_dark, root))
     # ---- 9) bande de comptoir : ardoise menu (standing_chalkboard) + calathea avant-droit + plantes sur etageres flottantes murales
     slate = _load("standing_chalkboard_01", root)
-    _place_at(slate, 2.75, -1.35, 0.0, rot=math.radians(-135), scale=0.85)
+    _place_at(slate, 2.3, -0.15, 0.0, rot=math.radians(-60), scale=0.8)
     ext(slate)
     cal_src = [o for o in objs if o.name.startswith("calathea_orbifolia_01")]
     cal_src = [o for o in cal_src if not o.name.endswith("_shelf")]
     if cal_src:
         gc = _group_copy(cal_src, root, "front")
-        _place_group(gc, 3.15, -0.75, 0.0, rot_z=1.2, scale=1.25)
+        _place_group(gc, 3.2, -1.0, 0.0, rot_z=1.2, scale=1.25)
         ext(gc)
     for j, (zz, nb) in enumerate(((1.52, 4), (1.9, 5))):          # 2 etageres flottantes sur le mur droit
         sh = L._box("Floating_shelf_%d" % j, (3.3, -1.5, zz), (3.6, -0.3, zz + 0.035), wood_dark, root)
@@ -695,6 +737,15 @@ def _bar_set(cafe, root, objs):
     v2 = _group_copy(vase, root, "float")
     _place_group(v2, 3.45, -0.65, 1.9 + 0.035, scale=0.55)
     ext(v2)
+    fr = cafe_assets.load_model("hanging_picture_frame_02", root)
+    for i, (y, z) in enumerate(((1.55, 2.0), (2.35, 1.85))):
+        o = fr[0] if i == 0 else L._instance(fr[0], "hanging_picture_frame_02.r%d" % i, root)
+        o.rotation_euler = (0, 0, -math.pi / 2)
+        lo, hi = L._bbox([o])
+        o.location = Vector((L.X1 - 0.02 - hi.x, y - (lo.y + hi.y) / 2, z - (lo.z + hi.z) / 2))
+        add(o)
+    # tapis a l'avant du bar (hors couloir de Mila : y layout < 0.9)
+    add(L._box("Rug", (0.6, -0.65, 0.0), (2.2, 0.55, 0.012), _rug_mat(), root, bevel=0.004))
     # ---- 10) entree : paillasson + (S2) lumiere de la porte
     dm = L._box("Doormat", (-1.78, 3.35, 0.0), (-1.12, 3.82, 0.012), _doormat_mat(), root, bevel=0.004)
     add(dm)

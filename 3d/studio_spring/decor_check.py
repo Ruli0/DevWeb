@@ -16,8 +16,12 @@ def build(view):
     cam = bpy.data.objects["cam_bar_wide" if view == "bar_wide" else "cam_door_in"]
     sc.camera = cam
     if view == "bar_wide":        # Mila hors champ (S0 : le plan montre le bar et Phil)
-        for o in bpy.data.collections["CH-spring"].all_objects:
-            o.hide_render = True
+        for o in bpy.data.objects:
+            if "spring" in o.name.lower() or o.name.startswith(("GEO", "MAT")) and "phil" not in o.name.lower():
+                o.hide_render = True
+        for c in bpy.data.collections:
+            if c.name.startswith(("spring", "CH-spring")):
+                c.hide_render = True
     sc.frame_start = sc.frame_end = 0
     cafe_lighting.set_shot_lighting(P["light"])
     import_spring.set_particle_lod(ns, "off")
@@ -29,8 +33,53 @@ def build(view):
     return path
 
 
+def count_visible(blend, camname, frame=0):
+    """Objets distincts (nom sans suffixe .001/_N) dont un point de la bbox est dans le cadre ET non masque (rayon). -> dict"""
+    import bpy, re
+    from mathutils import Vector
+    from bpy_extras.object_utils import world_to_camera_view
+    bpy.ops.wm.open_mainfile(filepath=blend)
+    sc = bpy.context.scene
+    cam = bpy.data.objects[camname]
+    sc.camera = cam
+    sc.frame_set(frame)
+    for o in bpy.data.objects:
+        if "haze" in o.name:
+            o.hide_viewport = True
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    cpos = cam.matrix_world.translation
+    seen = {}
+    for o in bpy.data.objects:
+        if o.type != "MESH" or o.hide_render or o.name.startswith(("Wall", "Floor", "Ceiling", "Beam", "EXT_", "Wainscot", "Window")):
+            continue
+        pts = [o.matrix_world @ Vector(c) for c in o.bound_box]
+        pts.append(sum(pts, Vector()) / 8)
+        for p in pts:
+            v = world_to_camera_view(sc, cam, p)
+            if not (0.0 <= v.x <= 1.0 and 0.0 <= v.y <= 1.0 and v.z > 0):
+                continue
+            d = (p - cpos)
+            L = d.length
+            ok, loc, n, i, hit, m = sc.ray_cast(dg, cpos, d.normalized(), distance=L + 0.02)
+            if ok and (hit == o or (L - (loc - cpos).length) < 0.03):
+                base = re.sub(r"(\.\d+|_\d+)+$", "", o.name)
+                base = re.sub(r"_(L|R|[a-z]+\d*)$", "", base) if o.name.startswith(("garland", "Edison")) else base
+                seen.setdefault(base, 0)
+                seen[base] += 1
+                break
+    return seen
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--view", default="bar_wide")
+    ap.add_argument("--count", default="")
     a = ap.parse_args()
-    build(a.view)
+    if a.count:
+        r = count_visible(os.path.abspath("out/spring/iter_9/shots/decor_%s_draft.blend" % a.view), a.count)
+        print("[VISIBLE]", len(r), json.dumps(sorted(r)))
+    else:
+        build(a.view)
+
+
