@@ -411,7 +411,8 @@ def _rug_mat():
     bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
     tc = nt.nodes.new("ShaderNodeTexCoord")
     wv = nt.nodes.new("ShaderNodeTexWave")
-    wv.inputs["Scale"].default_value = 7.0
+    wv.bands_direction, wv.wave_profile = "DIAGONAL", "SAW"
+    wv.inputs["Scale"].default_value = 4.0
     wv.inputs["Distortion"].default_value = 2.0
     wv.inputs["Detail"].default_value = 3.0
     ramp = nt.nodes.new("ShaderNodeValToRGB")
@@ -561,6 +562,10 @@ def _bar_set(cafe, root, objs):
         if me is not None and me.users == 0 and me.name in bpy.data.meshes:
             bpy.data.meshes.remove(me)
 
+    # le plancher PH a un vrai deplacement (+1,2 cm) qui enterre tout objet plat (tapis, paillasson) : bump seul
+    fm = bpy.data.materials.get("plank_flooring_04")
+    if fm is not None:
+        fm.displacement_method = "BUMP"
     # ---- 2) textures PBR : brique (fond droit, mur droit), zinc (plateau), carrelage metro (face du comptoir), platre peint
     brick = _pbr("brick", "#5A3A2C", 0.35, 0.55)
     zinc = _pbr("zinc", "#B7BDC2", 0.45, 0.32)
@@ -719,7 +724,7 @@ def _bar_set(cafe, root, objs):
     add(L._box("Counter_plinth", (1.88, 0.6, 0.0), (1.91, 3.2, 0.09), wood_dark, root))
     # ---- 9) bande de comptoir : ardoise menu (standing_chalkboard) + calathea avant-droit + plantes sur etageres flottantes murales
     slate = _load("standing_chalkboard_01", root)
-    _place_at(slate, 2.3, -0.15, 0.0, rot=math.radians(-60), scale=0.8)
+    _place_at(slate, 3.15, -0.5, 0.0, rot=math.radians(-70), scale=0.5)
     ext(slate)
     cal_src = [o for o in objs if o.name.startswith("calathea_orbifolia_01")]
     cal_src = [o for o in cal_src if not o.name.endswith("_shelf")]
@@ -745,6 +750,7 @@ def _bar_set(cafe, root, objs):
         o.location = Vector((L.X1 - 0.02 - hi.x, y - (lo.y + hi.y) / 2, z - (lo.z + hi.z) / 2))
         add(o)
     # tapis a l'avant du bar (hors couloir de Mila : y layout < 0.9)
+    add(L._box("Rug_border", (0.5, -0.75, 0.0), (2.3, 0.65, 0.008), _flat_mat("BAR_rug_border", (0.16, 0.035, 0.03), 0.95), root, bevel=0.003))
     add(L._box("Rug", (0.6, -0.65, 0.0), (2.2, 0.55, 0.012), _rug_mat(), root, bevel=0.004))
     # ---- 10) entree : paillasson + (S2) lumiere de la porte
     dm = L._box("Doormat", (-1.78, 3.35, 0.0), (-1.12, 3.82, 0.012), _doormat_mat(), root, bevel=0.004)
