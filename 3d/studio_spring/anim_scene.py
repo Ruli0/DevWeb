@@ -615,9 +615,10 @@ def build_rack_approach(ns, rack_ns, f0, f1, stand=None, start=None, wall_dist=0
         info["collar_gap_mm"] = {}
         for side in "LR":
             sgn = 1.0 if side == "L" else -1.0           # L = +X local
-            lw = Vector((sgn * 0.13, -0.15, 0.93))
-            fdl = Vector((-sgn * 0.25, -0.10, 1.0))
-            ndl = Vector((-sgn * 0.75, 0.65, 0.10))
+            # it.11 (4A, 3e passe) : plus de mains montees vers le visage (geste « chut ») : pose neutre, bras le long du corps, mains pres des hanches
+            lw = Vector((sgn * 0.22, -0.04, 0.80))
+            fdl = Vector((0.0, -0.10, -1.0))
+            ndl = Vector((-sgn * 1.0, 0.1, 0.0))
             for it in range(6):
                 L_, rep = _solve_hand_local(ns, side, Mm, lw, fdl, ndl, "open", 0.3)
                 hp = _hand_pts(ns, side)

@@ -53,6 +53,9 @@ FILM_ORDER = ["S0", "S1", "S2", "S3a", "S3b", "S4", "S5"]   # ordre de montage
 
 
 # ------------------------------------------------------------------ imports tolerants
+PHIL_BACK, PHIL_SCALE, PHIL_HAND_DY = 0.22, 1.3, 0.34
+
+
 def _opt(name):
     try:
         return importlib.import_module("studio_spring." + name), None
@@ -141,6 +144,27 @@ def _base_scene(P, notes):
     return dict(P=P, sc=sc, ns=ns, phil=phil, cafe=cafe, decor=decor, ext=ext, door=door, cam=cam, cams=cams)
 
 
+def _patch_rack_glint():
+    """it.11 4B : lisere bleu-blanc parasite en haut a droite en S3a/S3b (cam_rack) = eclat de lumiere sur le mur gauche
+    (-3.6, y~2.73, z~2.77), a la jonction mur/plafond ; produit par la somme des lumieres de salle (disparait sans lumieres ; aucune
+    lumiere seule ne le supprime). Pas de cause isolee : on le recouvre d'une plaque mate couleur du mur, collee a 5 mm."""
+    import bpy
+    me = bpy.data.meshes.new("rack_glint_patch")
+    y0, y1, z0, z1, x = 2.55, 2.95, 2.62, 2.9, -3.595
+    me.from_pydata([(x, y0, z0), (x, y1, z0), (x, y1, z1), (x, y0, z1)], [], [(0, 1, 2, 3)])
+    m = bpy.data.materials.new("rack_glint_patch_m")
+    m.use_nodes = True
+    b = [n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'][0]
+    b.inputs["Base Color"].default_value = (0.045, 0.026, 0.018, 1)
+    b.inputs["Roughness"].default_value = 1.0
+    for k in ("Specular IOR Level",):
+        if k in b.inputs:
+            b.inputs[k].default_value = 0.0
+    me.materials.append(m)
+    o = bpy.data.objects.new("rack_glint_patch", me)
+    bpy.context.scene.collection.objects.link(o)
+
+
 def _mask_for_shot(P, ns):
     """Masques de rendu par plan, sans toucher aux modules d'autrui :
     - S0 : Mila hors champ (objets/collections spring* masques au rendu) ; plan large = bar + Phil.
@@ -161,10 +185,18 @@ def _mask_for_shot(P, ns):
         for o in bpy.data.objects:
             if o.name.startswith("EXT_rain") and P["cam"] != "cam_door_in":
                 o.hide_render = True
+    if P["cam"] == "cam_rack":
+        _patch_rack_glint()
     if P["cam"] == "cam_door_in":
         for o in bpy.data.objects:
             if o.name == "EXT_facade" or o.name.startswith("EXT_window_"):
                 o.hide_render = True
+            # it.11 4B : la tache blanche floue dans la vitre = reflet (rayon glossy) de l'applique murale
+            # (LR_sconce_*, derriere la camera) ; prouve par rendu avec/sans. Invisible aux rayons glossy
+            # (la lumiere LR_sconce_* reste, seul le reflet disparait).
+            # (la tache vient en fait de la LIGHT ponctuelle LR_sconce_a (rayon > 0 => visible en glossy), l'applique-mesh aussi masquee)
+            if o.name.startswith(("industrial_wall_sconce", "LR_sconce")):
+                o.visible_glossy = False
 
 
 def write_events(name, P, B, notes, rec):
@@ -344,9 +376,8 @@ def _choreo_s5(B, f1, notes):
     notes.append("smile 10..34 pic 26 (poids a f36 ~ %s)" % sm["weights"].get(36))
     sc.frame_end = B['P']['frames'][1]
     camp = cam.location
-    away = Vector((0.9, -1.0, 1.38))                       # hors champ a droite du cadre (cote Phil)
-    tg = [(0, tuple(camp)), (9, tuple(camp - Vector((0, 0, 0.07)))), (12, tuple(camp)),
-          (16, tuple(away)), (22, tuple(away - Vector((0, 0, 0.06)))), (26, tuple(away))]
+    # it.11 (4A, 3e passe) : regard DANS le cadre, vers la camera, sur tout le plan (plus de hors-champ a droite) ; petit hochement 9-12
+    tg = [(0, tuple(camp)), (9, tuple(camp - Vector((0, 0, 0.05)))), (13, tuple(camp))]
     return "ok", tg
 
 
@@ -393,10 +424,16 @@ def build_shot(name, save_to=None, draft=True):
             rep = jacket_prop.hang_report(prop, B["rack"])
             notes.append("prop: %s" % (str(rep)[:160],))
         if P["phil"]:
-            phil_pose.apply(B["phil"], "barista_idle", counter_top=cafe_layout.COUNTER_TOP)
+            # it.11 4B : le ventre de Phil debordait de 0,3 m sur le comptoir (avant-bras noyes dans le tablier) :
+            # recule de PHIL_BACK m, corps x1,3, mains un peu plus ecartees
+            _pr = B["phil"].rig
+            import_phil.place(B["phil"], (_pr.location.x + PHIL_BACK, _pr.location.y, 0.0), -90)
+            _pr.scale = (PHIL_SCALE,) * 3
+            bpy.context.view_layer.update()
+            phil_pose.apply(B["phil"], "barista_idle", counter_top=cafe_layout.COUNTER_TOP, hand_dy=PHIL_HAND_DY)
             try:                                  # it.11 : idle visible sur toutes les images (respiration, tete, essuyage, clignement)
                 from studio_spring import phil_anim
-                notes.append("phil_anim: %s" % (str(phil_anim.build_idle(B["phil"], P["frames"][0], P["frames"][1]))[:160],))
+                notes.append("phil_anim: %s" % (str(phil_anim.build_idle(B["phil"], P["frames"][0], P["frames"][1], body_scale=PHIL_SCALE))[:160],))
                 _phil_close_cam(B)
             except Exception as e:
                 import traceback

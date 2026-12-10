@@ -747,9 +747,9 @@ def _bar_set(cafe, root, objs):
         lo, hi = L._bbox([o])
         o.location = Vector((L.X1 - 0.02 - hi.x, y - (lo.y + hi.y) / 2, z - (lo.z + hi.z) / 2))
         add(o)
-    # tapis a l'avant du bar (hors couloir de Mila : y layout < 0.9)
-    add(L._box("Rug_border", (1.18, -0.42, 0.0), (1.92, 0.12, 0.008), _flat_mat("BAR_rug_border", (0.09, 0.06, 0.05), 0.95), root, bevel=0.003))
-    add(L._box("Rug", (1.22, -0.38, 0.0), (1.88, 0.08, 0.012), _rug_mat(), root, bevel=0.004))
+    # tapis SOUS les tabourets, le long du comptoir (it.11 4B : plus isole au milieu de la salle)
+    add(L._box("Rug_border", (1.03, 0.45, 0.0), (1.87, 1.45, 0.008), _flat_mat("BAR_rug_border", (0.09, 0.06, 0.05), 0.95), root, bevel=0.003))
+    add(L._box("Rug", (1.07, 0.49, 0.0), (1.83, 1.41, 0.012), _rug_mat(), root, bevel=0.004))
     # it.11 : mur d'entree (vu en S2) : 2 cadres a cote de la porte (mur beige sans detail)
     fr_m = _flat_mat("ENTRY_frame", (0.05, 0.03, 0.02), 0.5)
     for i, (cx, cz, w, h, col) in enumerate(((-2.65, 1.75, 0.34, 0.44, (0.30, 0.12, 0.07)), (-2.2, 2.0, 0.22, 0.28, (0.10, 0.17, 0.20)))):

@@ -410,8 +410,9 @@ def set_jacket_state(ns_mila, prop, state):
                                 o.driver_remove('modifiers["%s"].%s' % (m.name, pr_))
                             except (TypeError, RuntimeError, KeyError):
                                 pass
-                    m.show_render = False      # pull COMPLET dans les deux etats (sous la veste il est invisible ; sans veste il fait le torse)
-                    m.show_viewport = False
+                    # it.11 (4A) : veste PORTEE = masque actif (le pull ne depasse plus sous le manteau : « jupon blanc » S1) ; sans veste = pull complet
+                    m.show_render = not off
+                    m.show_viewport = not off
     if prop is not None:
         prop.hide_render = not off
         prop.hide_viewport = not off

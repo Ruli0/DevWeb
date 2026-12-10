@@ -53,7 +53,7 @@ PHRASES = {
 }
 STRESS = ("é", "è")             # syllabes accentuees -> sourcils / hochement
 JAW_BONE, JAW_Z = "mouth_ctrl", -0.04
-JAW_MAX = 0.55                  # it.11 (defaut 26) : ouverture max 55 % (pas de grimace dents + langue)
+JAW_MAX = 0.45                  # it.11 (defaut 26) : ouverture max 45 % (pas de grimace dents + langue)
 BROW_SRC = "Surprised 1"
 
 

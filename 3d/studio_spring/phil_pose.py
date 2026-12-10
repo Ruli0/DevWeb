@@ -156,7 +156,7 @@ def _common(rig, lean_deg, look, head_strength=0.6):
     look_at(rig, look, head_strength=head_strength)
 
 
-def barista_idle(ns, counter_top=None, counter_box=None, lean_deg=10.0, look=LOOK_DEFAULT, hand_dy=0.28,
+def barista_idle(ns, counter_top=None, counter_box=None, lean_deg=10.0, look=LOOK_DEFAULT, hand_dy=0.34,
                  reach=0.12, pitch_deg=5.0, head_strength=0.6, **_):
     """Phil debout derriere le comptoir, penche, les 2 mains a plat sur le plateau, regard vers Mila."""
     rig = _rig(ns)

@@ -14,7 +14,7 @@ WOOL = PH + "/wool_boucle/textures/wool_boucle_diff_1k.jpg"
 LEATHER = PH + "/brown_leather/textures/brown_leather_albedo_1k.jpg"
 FORBIDDEN = ("fabrics", "grunge", "rocky_ridge", "hdri")
 DESAT = 0.15          # désaturation légère de la teinte d'origine
-MIN_ROUGH_WOOL = 0.6
+MIN_ROUGH_WOOL = 0.7
 _cache = {}
 
 
@@ -205,6 +205,34 @@ def replace_spring_fabrics(ns):
     return {"replaced": replaced, "remaining_forbidden": sorted(set(remaining))}
 
 
+def tune_mouth_inside(tint=(0.07, 0.018, 0.02, 1.0)):
+    """it.11 (4A) : interieur de bouche + langue (meme materiau) = rouge tres sombre (teinte levre interieure) : langue invisible, bouche = cavite."""
+    m = bpy.data.materials.get("MAT_spring.head.mouth_inside")
+    if not (m and m.node_tree) or m.node_tree.nodes.get("_mouth_dark"):
+        return {}
+    nt = m.node_tree
+    for n in nt.nodes:
+        if n.type == 'BSDF_PRINCIPLED':
+            inp = n.inputs["Base Color"]
+            mx = nt.nodes.new("ShaderNodeMix")
+            mx.name = "_mouth_dark"
+            mx.data_type = 'RGBA'
+            mx.blend_type = 'MULTIPLY'
+            mx.inputs[0].default_value = 1.0
+            mx.inputs[7].default_value = tint
+            if inp.is_linked:
+                nt.links.new(inp.links[0].from_socket, mx.inputs[6])
+            else:
+                mx.inputs[6].default_value = inp.default_value
+            nt.links.new(mx.outputs[2], inp)
+            n.inputs["Roughness"].default_value = 0.8
+            if "Specular IOR Level" in n.inputs:
+                n.inputs["Specular IOR Level"].default_value = 0.1
+            if "Subsurface Weight" in n.inputs:
+                n.inputs["Subsurface Weight"].default_value = 0.0
+    return {"mouth_inside": True}
+
+
 def tune_pull_skin():
     """it.11 (2e passe, defauts 24/23/N13) : pull = laine mate (roughness >= 0,55, bump laine 0,6, sheen) ; peau = SSS (rayon 1/0,35/0,2 x 0,02 m)."""
     out = {}
@@ -220,16 +248,17 @@ def tune_pull_skin():
                     mx = nt.nodes.new("ShaderNodeMath")
                     mx.name = "_wool_rough"
                     mx.operation = 'MAXIMUM'
-                    mx.inputs[1].default_value = 0.55
+                    mx.inputs[1].default_value = 0.7
                     src = r.links[0].from_socket
                     nt.links.new(src, mx.inputs[0])
                     nt.links.new(mx.outputs[0], r)
                 elif not r.is_linked:
-                    r.default_value = max(r.default_value, 0.55)
+                    r.default_value = max(r.default_value, 0.7)
                 n.inputs["Specular IOR Level"].default_value = 0.25
                 n.inputs["Sheen Weight"].default_value = 0.35
                 n.inputs["Sheen Roughness"].default_value = 0.5
         out["pull"] = True
+    out.update(tune_mouth_inside())
     h = bpy.data.materials.get("MAT_spring.head")
     if h and h.node_tree:
         for n in h.node_tree.nodes:
