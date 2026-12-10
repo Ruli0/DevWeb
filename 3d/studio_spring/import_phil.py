@@ -267,7 +267,7 @@ def set_quality(ns, q):
     bpy.context.view_layer.update()
 
 
-HAIR_BONE = "DEF-Head"
+HAIR_BONE = "FK-Head"
 
 
 def attach_hair_to_head(ns, bone=HAIR_BONE):
