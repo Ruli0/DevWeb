@@ -340,8 +340,8 @@ def _hermite(a, va, b, vb, n, u):
 
 
 # ================================================================== S2 : porte
-def build_push_door(ns, door_ns, f0, f1, start=None, end=None, side="L", open_deg=105.0, release_deg=24.0, reach=0.36,
-                    walk=True, settle=6, measure=True, gap_mm=3.0):
+def build_push_door(ns, door_ns, f0, f1, start=None, end=None, side="L", open_deg=105.0, release_deg=24.0, reach=0.46,
+                    walk=True, settle=6, measure=True, gap_mm=3.0, palm_dz=0.20, d_con_range=(0.40, 0.50)):
     """Mila (repos a `start`, devant la porte) avance, pose la paume `side` (defaut main gauche) a plat sur le battant ferme a la hauteur de
     `push_world`, POUSSE (le battant est anime ici : son angle est calcule pour que le point de poussee reste a `reach` m devant l'epaule),
     lache a `release_deg`, le battant finit de s'ouvrir (Hermite, vitesse finale nulle) pendant que Mila entre ; arret d'entree.
@@ -353,14 +353,18 @@ def build_push_door(ns, door_ns, f0, f1, start=None, end=None, side="L", open_de
     frames = list(range(f0, f1 + 1, 2))
     door_ns.open_deg = float(open_deg)
     tg = DS.door_targets(door_ns)
-    pt0, n_push = Vector(tg["push_world"]), Vector(tg["push_normal"])
+    # it.9 : la paume pousse la VITRE (z = PUSH_Z + palm_dz, au-dessus du panneau plein) : la main reste visible a travers le verre depuis cam_door_in
+    n_push = Vector(tg["push_normal"])
+    off_v = lambda n: Vector((0, 0, palm_dz)) + n * 0.0165          # + 16,5 mm : la vitre est en retrait du plan des montants (T/2 - 6 mm)
+    pt0 = Vector(tg["push_world"]) + off_v(n_push)
     nrm_m = -n_push                                         # normale du plan orientee VERS Mila (rue, +Y)
-    push_fn = tg["push_fn"]
+    _pf = tg["push_fn"]
+    push_fn = lambda d: (_pf(d)[0] + off_v(_pf(d)[1]), _pf(d)[1])
     y_face = pt0.y
     dmax = anim_walk.max_distance(f0, f1, settle, False)      # distance faisable (v <= 0,65 m/s, depart a l'arret)
     if start is None:
         cx = 0.5 * (tg["clear_corridor"][0] + tg["clear_corridor"][1])      # axe du couloir libre (battant ouvert a open_deg)
-        start = (cx, y_face + 0.40)                      # epaule a ~0,40 m du battant : la main peut se poser des le debut
+        start = (cx, y_face + 0.62)                      # epaule a ~0,40 m du battant : la main peut se poser des le debut
     if end is None:
         end = (start[0], start[1] - 0.92 * dmax)           # arret d'entree : dans l'epaisseur du mur / encadrement si la duree le permet
     info = dict(f0=f0, f1=f1, side=side, open_deg=open_deg, start=tuple(start), end=tuple(end))
@@ -377,7 +381,7 @@ def build_push_door(ns, door_ns, f0, f1, start=None, end=None, side="L", open_de
         # --- trame de contact : 1re frame ou l'epaule est a <= reach + 0.04 de la face du battant
         fc = next((fr for fr in frames if ysh[fr] - y_face <= reach + 0.04), frames[len(frames) // 3])
         fc = max(fc, f0 + 8)
-        d_con = max(0.30, min(0.42, ysh[fc] - y_face))
+        d_con = max(d_con_range[0], min(d_con_range[1], ysh[fc] - y_face))
         theta = {}
         for fr in frames:
             theta[fr] = 0.0 if fr <= fc else _door_angle_for_y(push_fn, ysh[fr] - d_con, open_deg)
@@ -516,7 +520,8 @@ def _hands_to_local(ns, f0, fg0, f1, targets, S, kinds, kind="open", amount=0.8,
     return frames
 
 
-def build_rack_approach(ns, rack_ns, f0, f1, stand=None, start=None, wall_dist=0.62, win=14, reach_fwd=0.36, walk=True, measure=True, pole_x=0.55, pole_z=0.85):
+def build_rack_approach(ns, rack_ns, f0, f1, stand=None, start=None, wall_dist=0.40, win=14, reach_fwd=0.36, walk=True, measure=True, pole_x=0.30, pole_z=0.95,
+                        collar_gap_mm=15.0):
     """S3a : Mila marche (deja en marche) vers le mur du portemanteau, arrive dos 3/4 a la camera, face au mur (lacet -90 si mur -X), et
     les deux mains montent vers le col/les epaules (dans le repere du corps, 5-8 cm du torse), doigts ouverts. Fin du plan = geste ouvert.
     stand : (x, y) de master a l'arrivee (defaut : mur + wall_dist le long de la normale, y du crochet)."""
@@ -547,18 +552,27 @@ def build_rack_approach(ns, rack_ns, f0, f1, stand=None, start=None, wall_dist=0
             info["walk"] = "static (duree trop courte pour 3 pas : %d frames, budget %.2f m)" % (f1 - f0, dmax)
         S = _sample(ns, frames, ["master"] + list(CTRL.values()) + list(POLE.values()))
         fg0 = max(f0, f1 - win)
-        # --- geste final : mains devant le col/les epaules, paumes vers le corps, doigts en haut/vers l'interieur
+        # --- geste final (it.9) : mains AU COL (paume vers le col, doigts en haut), a `collar_gap_mm` du pull/echarpe (jamais dedans)
         sc.frame_set(f1)
         Mm = S[f1]["body"]
         tgt = {}
         reps = {}
+        cb = _torso_bvh(ns, lat=0.11, zr=(0.80, 1.30))
+        info["collar_gap_mm"] = {}
         for side in "LR":
             sgn = 1.0 if side == "L" else -1.0           # L = +X local
-            lw = Vector((sgn * 0.34, -reach_fwd, 1.02))
-            fdl = Vector((-sgn * 0.08, -0.30, 1.0))
-            ndl = Vector((-sgn * 1.2, -0.2, 0.3))
-            L_, rep = _solve_hand_local(ns, side, Mm, lw, fdl, ndl, "open", 0.3)
+            lw = Vector((sgn * 0.13, -0.15, 1.02))
+            fdl = Vector((-sgn * 0.25, -0.10, 1.0))
+            ndl = Vector((-sgn * 0.75, 0.65, 0.10))
+            for it in range(6):
+                L_, rep = _solve_hand_local(ns, side, Mm, lw, fdl, ndl, "open", 0.3)
+                hp = _hand_pts(ns, side)
+                d = _min_dist(cb, hp, 0.4) if (cb and hp) else None
+                if d is None or abs(d - collar_gap_mm / 1000.0) < 0.003:
+                    break
+                lw = lw + Vector(ndl).normalized() * (d - collar_gap_mm / 1000.0)    # vers le corps si trop loin, en retrait si trop pres
             tgt[side], reps[side] = L_, rep
+            info["collar_gap_mm"][side] = None if d is None else round(d * 1000, 1)
         poles = {}
         for side in "LR":
             sg = 1.0 if side == "L" else -1.0
@@ -611,8 +625,10 @@ def _prop_bvh(prop, zmin=0.9, xmax=None):
 
 
 def build_after_rack(ns, rack_ns, prop, f0, f1, yaw_start_deg=-60.0, hold=8, wrist_z=1.22, gap_m=0.085, pole_x=0.40, pole_z=0.90,
-                     walk=True, measure=True):
-    """S3b : veste ENLEVEE (prop pendue ; set_jacket_state(..., 'off') est appele ici). Mila est a ~30 cm du mur, lacet `yaw_start_deg`, la main
+                     walk=True, measure=True, hand_to_prop=False):
+    """(it.9) hand_to_prop=False (defaut, repli nominal) : AUCUNE main vers la prop ni au front : les mains restent celles de la marche / du repos
+    (le long du corps). Cause du geste « main au front » it.8 : la main etait tenue a wrist_z=1,22 m (hauteur du nez) pour la phase `hold`.
+    S3b : veste ENLEVEE (prop pendue ; set_jacket_state(..., 'off') est appele ici). Mila est a ~30 cm du mur, lacet `yaw_start_deg`, la main
     DROITE (cote mur) tient, paume vers la prop, a `gap_m` du maillage de la prop (>= 3 cm, aucun contact) pendant `hold` frames ; puis la main
     s'ecarte vers le balancement de marche et Mila part vers le bar (cap +X/-Y, lacet vers le cap). Marche reelle si f1-f0 >= ~44 frames,
     sinon Mila reste immobile (seule la main s'ecarte). Retour : dict de mesures."""
@@ -674,6 +690,15 @@ def build_after_rack(ns, rack_ns, prop, f0, f1, yaw_start_deg=-60.0, hold=8, wri
             _stand(ns, stand, yaw_start_deg, f0, f1)
             info["walk"] = "static (budget %.2f m)" % wbud
         S = _sample(ns, frames, ["master", CTRL[side], POLE[side]])
+        if not hand_to_prop:
+            _constant(rig, None)
+            if measure:
+                sc.frame_set(f0)
+                info["body_prop_mm"] = [(fr, round(_min_dist(pbvh, _body_points(ns, with_arms=True), 0.6) * 1000, 1)) for fr in frames[::4]]
+                zmax = max((_M(rig, CTRL[s_]).translation.z for fr in frames for s_ in "LR" if sc.frame_set(fr) is None), default=0.0)
+                info["hand_z_max_m"] = round(zmax, 3)
+            sc.frame_set(f0)
+            return info
         # --- main droite vers la prop, solution a f0 (corps immobile)
         sc.frame_set(f0)
         Bf = S[f0]["body"]
