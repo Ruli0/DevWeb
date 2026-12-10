@@ -15,7 +15,7 @@ import argparse, importlib, inspect, json, math, os, subprocess, sys, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-OUT = os.path.join(ROOT, "out", "spring", "iter_8")
+OUT = os.path.join(ROOT, "out", "spring", "iter_9")
 SHOT_DIR = os.path.join(OUT, "shots")
 STATUS = os.path.join(OUT, "build_night_status.json")
 RACK_HOOK = (-3.6, 0.7, 1.55)          # COORD_NOTES : crochet au-dessus de la tete de Mila (1,37 m)

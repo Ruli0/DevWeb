@@ -17,7 +17,7 @@ CACHE = ROOT / "assets" / "polyhaven"
 MANIFEST = ROOT / "agents" / "iter_5" / "polyhaven_manifest.json"
 UA = "asset-fetch"
 RES = "1k"
-MAX_BYTES = 150 * 1024 * 1024
+MAX_BYTES = 400 * 1024 * 1024
 ALLOWED_HOSTS = {"api.polyhaven.com", "dl.polyhaven.org"}
 _KIND_BY_TYPE = {0: "hdris", 1: "textures", 2: "models"}
 _DEMO_PREFIXES = ("Sphere", "Plane", "Rim", "Kick", "Key", "Fill", "Camera")
@@ -128,7 +128,7 @@ def _download(aid: str, m: dict) -> None:
         sizes[rel] = len(data)
     total = sum(sizes.values())
     if _cache_bytes() > MAX_BYTES:
-        raise RuntimeError("cache assets/polyhaven > 150 Mo")
+        raise RuntimeError("cache assets/polyhaven > 400 Mo")
     e = {
         "id": aid, "kind": kind, "name": info.get("name", aid), "license": "CC0",
         "polycount": None, "authors": info.get("authors", {}), "res": RES,
