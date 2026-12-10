@@ -650,7 +650,9 @@ def _dressing(coll, objs, wins):
         halo = _glow_sphere("EXT_lamp_halo_%d" % i, tuple(P_ + Vector((0, 0, 3.72))), 0.8, (1.0, 0.62, 0.28), 0.10, coll, power=4.0)
         halo2 = _glow_sphere("EXT_lamp_halo2_%d" % i, tuple(P_ + Vector((0, 0, 3.72))), 0.22, (1.0, 0.75, 0.45), 3.0, coll, power=3.0)
         roof.visible_camera = False      # it.11 : toit defocalise = « soucoupe » noire flottante
-        objs += [o, head, roof, light, halo, halo2]
+        if os.environ.get('IT11_NOHALO'):
+            bpy.data.objects.remove(halo); bpy.data.objects.remove(halo2); halo = halo2 = None
+        objs += [o, head, roof, light] + ([halo, halo2] if halo else [])
         lamps.append(light)
     # --- mobilier de rue, voiture
     _props(coll, objs, cx0, cx1)
