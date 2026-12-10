@@ -1,0 +1,50 @@
+# MÉMOIRE DU PROJET (à lire en premier par tout agent ; à compléter à chaque itération)
+
+Règle : à la fin de chaque itération, ajouter 3–8 lignes datées en bas (« Leçons »). Une leçon = erreur vue + règle qui l'évite. Ne rien supprimer ; marquer [OBSOLÈTE] si dépassé.
+
+## A. Préférences de l'utilisateur
+- Francophone ; vidéos TikTok verticales 9:16 ; ne répond pas la nuit → ne jamais bloquer sur une validation, décider avec défaut documenté.
+- Aime : rue de nuit sous la pluie, ambiance bar cosy. Veut : cohérence avant tout (mains, objets, vêtements), son soigné, expressions du visage.
+- Veut voir des images/vidéos régulièrement ; réponses courtes en français, sans jargon ; dire honnêtement les limites.
+- Son PC (i5-10510U, UHD, 16 Go) n'accélère pas les rendus : le conteneur reste la machine de rendu.
+
+## B. Machine et rendu
+- Blender 5.3.1 en module bpy, Cycles CPU 4 cœurs, 15 Go ; UN rendu à la fois ; `render_queue.py` prend déjà `flock` par bloc : ne JAMAIS l'envelopper dans un `flock` externe (blocage vu).
+- Coûts mesurés : 720x1280 ≈ 1 min/img ; hero 1080x1920 24 spp cheveux pleins ≈ 5 min/img (VmHWM 8 Go). Hero : blocs ≤ 3 images (watchdog 20 min).
+- Redémarrage du conteneur tue les rendus : relancer le driver idempotent (`out/run_final9.sh`), effacer les `*.part`, lancer avec `(setsid nohup … < /dev/null &)`.
+- Un seul build + un seul rendu pendant qu'un rendu final tourne ; agents en lecture seule sinon.
+- Budget : toujours compter par plan (images × min/img) AVANT de promettre une durée ; le premier plan scénario 1 sous-estimait de 40 %.
+
+## C. Rigs et animation (pièges déjà payés)
+- Spring (Mila) : poses en coordonnées MONDE ; jamais `rotation_mode`, jamais bouger l'objet rig (os `master`) ; IK=0.0/FK=1.0 inversés ; animer `sole_ctrl_L/R` pour marcher.
+- Yeux blancs = pupille à >70° de la tête : clamp ±26° (anim_gaze). Main qui « se retourne » : `hand_def_R` >45°.
+- Saisie d'une tasse à pleine main : échec (doigts 20–42 mm dans la tasse) → ne pas montrer de prise ; poser la tasse sur le comptoir.
+- Mains dans le corps : vérifier en mm ET sur image. Un chiffre OK ne prouve pas un geste lisible (S3a ressemblait à « pousse un mur »).
+- Veste : ne jamais montrer la veste quitter les épaules en gros plan ; pendre sur patère à crochets, écharpe reste portée.
+- Marche : cadence 98–125 pas/min à 24 img/s sur 0,4–0,6 m ; au-delà elle paraît pressée.
+
+## D. Décor / lumière
+- Un hook-up de mur = vérifier les coordonnées réelles (crochet patère dans le mur x=-3.6).
+- Objets vus à travers une porte/fenêtre (EXT_window, EXT_facade) = masquer selon plan, par drapeau de plan, pas par nom de caméra.
+- Flaques : adoucir (flaques miroir dures lues comme « objet brillant »).
+- Défauts connus à corriger : tapis S0 trop grand/rayé, vitres trop sombres, Phil petit, sourire S5 = grimace, peau cireuse, mèches de cheveux.
+
+## E. Son
+- Tout synthétisé (numpy ; scipy absent ; ffmpeg OK ; pas de banques réseau). Cible −14 LUFS, TP ≤ −1 dBTP, voix ≥ 12 dB au-dessus du fond.
+- Synchro labiale : corrélation mâchoire/enveloppe ≥ 0,7 ; à 12 img/s ça lit « parle vite » → 24 img/s sur les gros plans parlants si budget.
+- La timeline sonore doit lire `anim_events.json` (vrais frames) ; constantes de repli = ±2 images.
+
+## F. Méthode multi-agents (ce qui marche)
+- Chaîne : architecte → critique (doit TROUVER des défauts sur images) → plan FINAL → ≤3 agents de production sur fichiers disjoints → QA sur images → coordinateur rend.
+- Un agent = une liste de fichiers propres ; `git add <fichiers>` jamais `-A` ; rapport dans `agents/iter_N/reports/` ; journal partagé.
+- Un plan est « prouvé » seulement après lecture d'une IMAGE ; « non vérifié » = échec.
+- Limite de dépense API (429) a tué des agents : reprendre via SendMessage, ne pas relancer à zéro.
+- Les agents de plan ne peuvent pas tester le rig : exiger une sonde réelle avant de bâtir sur une hypothèse.
+- Le coordinateur doit répondre aux « Alors ? » par un état chiffré (images x/y, prochaine étape), pas du récit.
+
+## G. Qualité TikTok (check final)
+- Hook < 2 s ; plans courts ; contraste de cadrage ; pas de main/objet étrange ; raccords de vêtements ; axe des 180° ; crédits (Spring Rig CC-BY Blender Foundation, Phil CC-BY 4.0 modifié, Poly Haven CC0).
+
+## H. Journal des leçons
+- 2026-12 it.9 : rendu final lancé avant la fin des critiques DA/QA → risque de re-rendus ; prochain cycle : faire passer 2C (DA+QA) AVANT le rendu final, sur triptyques HQ de 1 image par plan.
+- 2026-12 scénario 1 : plan initial non chiffré par plan ; toujours demander la critique budget avant de lancer.
