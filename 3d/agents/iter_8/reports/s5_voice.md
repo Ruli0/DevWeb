@@ -13,3 +13,6 @@
 - QA `head` mesure 0 mouvement de tete (limite du QA aussi sur S4) : hochement visible surtout via le regard.
 ## Demandes
 - Coordinateur : S5 est mis dans ORDER (dernier). check_it8 : mettre PHIL_HEAD par defaut pour S5 est faux pour ce plan (cibles = camera puis (-0,5,-1,3,1,4)). Audio : `build_audio(shot_start_s, 'assets/audio/voice_mila.mp3', total_s, out)`.
+## Rendus regardes (360x640, 6 spp, cheveux off, out/spring/iter_8/s5r/)
+- f14 (« fe », pic d'enveloppe) : bouche ouverte, langue visible, regard camera ; f18 (silence 0,61-0,76) : bouche fermee, clignement en cours (blink tombe sur le silence, bien). Ouverture/fermeture nettement visibles ; cadrage = tete + epaules, 3/4 cote +X lisible. Visage plus « surpris » sur « fe » (sourcils accent) : baisser brows si trop.
+- Note : render_queue prend deja le flock : ne PAS l'envelopper dans `flock /tmp/render.lock` (auto-interblocage).
