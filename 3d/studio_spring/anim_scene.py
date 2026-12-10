@@ -634,7 +634,7 @@ def _prop_bvh(prop, zmin=0.9, xmax=None):
 
 
 def build_after_rack(ns, rack_ns, prop, f0, f1, yaw_start_deg=-60.0, hold=8, wrist_z=1.22, gap_m=0.085, pole_x=0.40, pole_z=0.90,
-                     walk=True, measure=True, hand_to_prop=False):
+                     walk=True, measure=True, hand_to_prop=False, turn_deg=40.0):
     """(it.9) hand_to_prop=False (defaut, repli nominal) : AUCUNE main vers la prop ni au front : les mains restent celles de la marche / du repos
     (le long du corps). Cause du geste « main au front » it.8 : la main etait tenue a wrist_z=1,22 m (hauteur du nez) pour la phase `hold`.
     S3b : veste ENLEVEE (prop pendue ; set_jacket_state(..., 'off') est appele ici). Mila est a ~30 cm du mur, lacet `yaw_start_deg`, la main
@@ -698,6 +698,15 @@ def build_after_rack(ns, rack_ns, prop, f0, f1, yaw_start_deg=-60.0, hold=8, wri
         else:
             _stand(ns, stand, yaw_start_deg, f0, f1)
             info["walk"] = "static (budget %.2f m)" % wbud
+            if turn_deg:      # petit tour de buste vers la salle (master seul, 2 cm de glissement max) pour ne pas figer le plan
+                for fr in frames:
+                    u = _smooth((fr - f0 - 2) / float(max(f1 - f0 - 4, 2)))
+                    Mw = Matrix.Translation((xs, ys, 0.0)) @ Matrix.Rotation(math.radians(yaw_start_deg + turn_deg * u), 4, 'Z') @ _REST[rig.name]
+                    sc.frame_set(fr)
+                    pose.set_bone_world(rig, "master", Mw)
+                    _key_ctrl(rig, "master", fr)
+                _constant(rig, ["master"])
+                info["turn_deg"] = turn_deg
         S = _sample(ns, frames, ["master", CTRL[side], POLE[side]])
         if not hand_to_prop:
             _constant(rig, None)

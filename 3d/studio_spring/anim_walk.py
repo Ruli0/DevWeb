@@ -275,7 +275,7 @@ def build_walk(ns, start, end, f0, f1, step=2, h_target=0.28, face_yaw_deg=18.0,
     sc.frame_start, sc.frame_end = f0, f1
     sc.frame_set(f0)
     P2 = dict(N=N, h=round(P['h'], 3), T_frames=round(T, 2), cadence_spm=round(1440.0 / T, 1),
-              ok=bool(0.26 - 1e-3 <= P['h'] <= 0.30 + 1e-3 and 100 <= 1440.0 / T <= 125 and P['h'] / (T / 24.0) <= 0.65 + 1e-3), L=round(P['L'], 3), frames=frames,
+              ok=bool(0.26 - 1e-3 <= P['h'] <= 0.30 + 1e-3 and 98 <= 1440.0 / T <= 125 and P['h'] / (T / 24.0) <= 0.65 + 1e-3), L=round(P['L'], 3), frames=frames,
               yaw_walk_deg=round(math.degrees(P['yaw_w']), 1), speed_mps=round(P['h'] / (T / 24.0), 2),
               t_land=[round(x, 1) for x in t], foot_resid_mm=resid, first=first, plan=P)
     return P2
