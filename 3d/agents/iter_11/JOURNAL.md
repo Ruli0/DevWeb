@@ -13,3 +13,7 @@ HH:MM | role | plan | constat | chemin_image | OK/DEMANDE
 17:57 | 3B | S2 | main à plat sur la vitre, plus de manche émissive visible (silhouette contre-jour, pas de tache orange) ; fond blanc brûlé = hors périmètre | out/spring/iter_11/test/3B/S2_v6/0014.png | DEMANDE (3A/3C : vitre/ciel S2)
 17:57 | 3B | S4 | sourire symétrique discret, bouche fermée sans dents, pull rouge présent ; iris D en bord d'œil = perspective 3/4 (écart pupille/point commun <= 1,9 deg) | out/spring/iter_11/test/3B/S4_v5/0018.png | OK
 17:57 | 3B | S5 | bouche peu ouverte (ouverture max 55 %), pas de dents du bas ni de langue visible, image sur un clignement | out/spring/iter_11/test/3B/S5_v5/0020.png | OK
+19:05 | 3B' | S5 f16/f30 | pull mat laine (roughness>=0,55, bump 0,6, sheen), oreille plus rouge, SSS peau ; bouche ouverte ~55 %, pas de dents du bas ; regard parallele (point commun >= 2,5 m) | out/spring/iter_11/test/3B2/S5/0016.png ; 0030.png | OK (langue rose visible a f30, scale 0 non confirme)
+19:06 | 3B' | S4 f0/f10 | yeux paralleles centres, bouche fermee symetrique ; f10 = clignement (yeux fermes) tombe pile sur la frame de test | out/spring/iter_11/test/3B2/S4/0000.png ; 0010.png | OK
+19:07 | 3B' | S3a f6 | mains au col, un peu plus basses, aucune paume devant la bouche | out/spring/iter_11/test/3B2/S3a/0006.png | OK (partiel : pas de 2e geste vers le crochet)
+19:08 | 3B' | S3b f18 | bras droit pend naturellement (controles main/coude re-cles dans le repere du corps), veste a 1 cm du mur avec plis | out/spring/iter_11/test/3B2/S3b/0018.png | OK
