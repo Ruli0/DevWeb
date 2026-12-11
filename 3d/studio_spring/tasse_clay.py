@@ -34,6 +34,13 @@ CLAY = {
     "marble": (0.95, 0.50, 0.10),    # orange
     "stain":  (0.74, 0.60, 0.38),    # auréole sous la tasse
     "mote":   (0.25, 0.15, 0.08),    # miette
+    "snake":  (0.55, 0.85, 0.05),    # serpent : vert-jaune vif, unique
+    "hill":   (0.20, 0.45, 0.30),    # collines / montagnes lointaines
+    "palm":   (0.05, 0.55, 0.15),    # palmiers / bananiers (troncs et palmes)
+    "leaf":   (0.35, 0.75, 0.30),    # feuillage de jungle
+    "sky":    (0.60, 0.85, 1.00),    # ciel (aussi couleur de fond du rendu clay)
+    "river":  (0.15, 0.60, 0.80),    # riviere
+    "terrace":(0.65, 0.45, 0.25),    # terrasse en bois
     "floor":  (0.70, 0.72, 0.76),
     "wall":   (0.80, 0.82, 0.86),
     "eye":    (0.05, 0.05, 0.05),
@@ -43,7 +50,7 @@ CLAY = {
 MASK = {
     "mila": (1, 0, 0), "phil": (0, 0, 1), "table": (0.5, 0.5, 0.5), "cup": (1, 1, 1), "powder": (1, 0.5, 0),
     "paste": (0.5, 0.25, 0), "puff": (1, 0.8, 0.4), "pot": (0, 1, 0), "lid": (0, 0.5, 0), "sponge": (1, 1, 0),
-    "marble": (1, 0, 1), "stain": (0.8, 0.7, 0.3), "mote": (0.3, 0.1, 0.1), "floor": (0.2, 0.2, 0.2), "wall": (0.1, 0.1, 0.1), "eye": (0, 0, 0), "other": (0, 1, 1),
+    "marble": (1, 0, 1), "stain": (0.8, 0.7, 0.3), "mote": (0.3, 0.1, 0.1), "snake": (0.6, 1, 0), "hill": (0, 0.4, 0.2), "palm": (0, 0.6, 0.1), "leaf": (0.3, 0.8, 0.3), "sky": (0.1, 0.1, 0.4), "river": (0, 0.5, 1), "terrace": (0.6, 0.3, 0.1), "floor": (0.2, 0.2, 0.2), "wall": (0.1, 0.1, 0.1), "eye": (0, 0, 0), "other": (0, 1, 1),
 }
 PALETTES = {"clay": CLAY, "mask": MASK}
 
@@ -58,6 +65,12 @@ NAME_RULES = [
     ("paste*", "paste"), ("pate*", "paste"), ("pâte*", "paste"), ("trace*", "paste"),
     ("puff*", "puff"), ("nuage*", "puff"), ("cloud*", "puff"),
     ("marble*", "marble"), ("bille*", "marble"),
+    ("snake*", "snake"), ("serpent*", "snake"),
+    ("hill*", "hill"), ("colline*", "hill"), ("mountain*", "hill"), ("montagne*", "hill"),
+    ("palm*", "palm"), ("banana*", "palm"), ("trunk*", "palm"),
+    ("leaf*", "leaf"), ("leaves*", "leaf"), ("feuille*", "leaf"), ("jungle*", "leaf"), ("foliage*", "leaf"),
+    ("sky*", "sky"), ("ciel*", "sky"), ("river*", "river"), ("riviere*", "river"), ("rivière*", "river"),
+    ("terrace*", "terrace"), ("terrasse*", "terrace"), ("deck*", "terrace"), ("railing*", "terrace"),
     ("table*", "table"), ("plateau*", "table"), ("desk*", "table"),
     ("floor*", "floor"), ("sol*", "floor"), ("ground*", "floor"),
     ("wall*", "wall"), ("mur*", "wall"),
@@ -225,7 +238,7 @@ def apply_clay(sc, palette="clay", light="FLAT", aa=True, outline=True, shadows=
     sc.view_settings.look = 'None'
     sc.view_settings.exposure, sc.view_settings.gamma = 0.0, 1.0
     sc.display_settings.display_device = 'sRGB'
-    _world(sc, (0.82, 0.86, 0.92) if palette == "clay" else (0, 0, 0))
+    _world(sc, (0.60, 0.85, 1.00) if palette == "clay" else (0, 0, 0))
     if report is not None:
         report.update({k: len(v) for k, v in seen.items()})
     return seen

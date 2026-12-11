@@ -48,6 +48,13 @@ LEGEND = {   # cle palette -> (FR, EN : ce que la couleur doit DEVENIR)
     "puff": ("nuage de poudre brun clair en suspension", "light-brown airborne powder cloud"),
     "stain": ("auréole de tasse sur la table", "cup ring stain on the table"),
     "mote": ("miette brune", "brown crumb"),
+    "snake": ("serpent vert-jaune (dessin animé, jamais gore)", "green-yellow cartoon snake (never gory)"),
+    "hill": ("collines et montagnes lointaines de la vallée colombienne", "distant hills/mountains of the Colombian valley"),
+    "palm": ("palmiers et bananiers (troncs, palmes)", "palm and banana trees (trunks, fronds)"),
+    "leaf": ("feuillage dense de jungle", "dense jungle foliage"),
+    "sky": ("ciel clair", "clear sky"),
+    "river": ("rivière dans la vallée", "river in the valley"),
+    "terrace": ("terrasse en bois sur pilotis", "wooden stilt terrace"),
     "floor": ("sol gris", "grey floor"),
     "wall": ("mur gris-bleu", "grey-blue wall"),
 }
@@ -95,6 +102,13 @@ def _events_from_state():
         "H2": st["sneeze"], "hasard": st["tip"][0],
         "lid": st["lid_pop"], "powder": st["pour"][0], "sponge": st["swipe"][1], "sneeze": st["sneeze"],
         "pot_cup": st["tip"][0], "sigh": st["tip"][1]}
+    try:                                      # evenements du serpent (agent D) : snake_events() -> {nom: secondes | {"s":..}|{"image":..}}
+        from studio_spring import tasse_serpent
+        for k, v in tasse_serpent.snake_events().items():
+            t = v["s"] if isinstance(v, dict) and "s" in v else (v["image"] / FPS if isinstance(v, dict) else float(v))
+            ev["serpent_" + k] = t
+    except Exception as e:
+        print("[GUIDE] serpent : snake_events indisponible (%s)" % (str(e)[:80],))
     return ev
 
 
@@ -151,7 +165,9 @@ def prompts():
         a, b = SHOTS[n]["frames"]
         dur = (b - a + 1) / FPS
         fr, en = PLAN_TXT[n]
-        head = "FORMAT : vertical 9:16 (720x1280), %d images, %.2f s, 24 img/s, durée = celle du clip (ne pas rééchantillonner)." % (b - a + 1, dur)
+        style = ("cartoon 3D animation, cel shading, couleurs vives, jungle colombienne, vallée dégagée derrière, serpent vert, terrasse en bois, "
+                 "cartoon 3D animation, cel-shaded, vivid colors, Colombian jungle, open valley behind, green snake")
+        head = "STYLE CIBLE : " + style + ".\nFORMAT : vertical 9:16 (720x1280), %d images, %.2f s, 24 img/s, durée = celle du clip (ne pas rééchantillonner)." % (b - a + 1, dur)
         txt = ("# %s  (images %d-%d)\n\n## FR\n%s\nSTYLE : film d'animation 3D soigné, personnages Mila et Phil (images de référence fournies : ref/mila.png, ref/phil.png), "
                "mêmes formes et proportions que la vidéo guide ; ne pas changer les silhouettes ; mains à 5 doigts propres ; pas de texte.\n"
                "Couleur du guide -> matière réelle :\n%s\n%s\nRéglages : force de débruitage BASSE (0,3-0,45), image de référence activée, image clé toutes les 12 images.\n\n"

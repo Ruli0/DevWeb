@@ -109,6 +109,21 @@ def _characters(sc, notes):
     return ns, phil
 
 
+def _optional_scenery(sc, notes):
+    """VERSION 3 du scenario : decor jungle + serpent (agent D), imports tardifs ; absents -> note, pas d'erreur."""
+    for mod, fn in (("tasse_jungle", "build_jungle"), ("tasse_serpent", "build_snake")):
+        try:
+            m = importlib.import_module("studio_spring." + mod)
+        except ImportError as e:
+            notes.append("%s absent (%s) : ignore" % (mod, e))
+            continue
+        f = getattr(m, fn, None)
+        if not callable(f):
+            notes.append("%s.%s absent : ignore" % (mod, fn))
+            continue
+        notes.append("%s.%s -> %s" % (mod, fn, str(f(sc))[:100]))
+
+
 def build_scene(name, a, notes):
     """Construit la scene du plan ; renvoie (scene, camera)."""
     import bpy
@@ -132,6 +147,7 @@ def build_scene(name, a, notes):
             for o in [o for o in bpy.data.objects if o.name in ("spring_cube_ELLE", "phil_cube_LUI")]:
                 bpy.data.objects.remove(o)
             ns, phil = _characters(sc, notes)
+        _optional_scenery(sc, notes)
         cam = sc.camera
     else:
         sets = _late("tasse_set")                     # efface TOUT (clear=True) : donc en premier
@@ -151,6 +167,7 @@ def build_scene(name, a, notes):
         ch = _late("tasse_choreo")
         r = ch.build_all(ns, phil)
         notes.append("tasse_choreo.build_all -> %s" % (str(r)[:160],))
+        _optional_scenery(sc, notes)
         cm = _late("tasse_cam")
         cm.build_cameras(sc)
         cam = cm.use_shot(name, sc)
