@@ -63,3 +63,26 @@ B) Rendu « clay » (formes simples, profondeur/contours/masques, quelques secon
 - [ ] Test de saisie : tasse déplacée par la main d'Elle (contact crédible sur image).
 - [ ] Test de versement : trajectoire de poudre plausible (billes) ; tas lisible en 1 s.
 - [ ] Critique sévère sur 3 points : lisibilité du gag, cohérence des positions, fluidité 24 img/s sur mouvements d'objets.
+
+---
+# VERSION 3 — décor tropical (Colombie/jungle), serpent, style dessin animé (demande utilisateur)
+
+## Décor
+Terrasse en bois sur pilotis, table et deux chaises/tabourets, vue DÉGAGÉE derrière eux : vallée de jungle colombienne, montagnes lointaines, palmiers/bananiers, ciel clair, rivière. En clay : grands volumes simples (collines, troncs-cylindres, feuilles = plans courbes), profondeur lisible pour le modèle vidéo, rien de texturé. Vertical 9:16 : horizon bas, ciel en haut (place pour le serpent à l'arrière-plan).
+
+## Style
+Dessin animé d'animation (cartoon) : c'est le rôle du modèle vidéo-vers-vidéo (prompts « cartoon 3D animation, cel-shaded, couleurs vives, jungle tropicale »). Le clay doit donc avoir des silhouettes expressives/simples, poses claires et exagérées (anticipation, rebond), pas de réalisme.
+
+## Le serpent (menace comique, jamais gore)
+- Ironie dramatique : le spectateur VOIT le serpent derrière le couple (hors de leur regard), eux ne le voient jamais.
+- Il se glisse sur le tronc/la balustrade, se dresse, « se prépare à mordre » (balancement, langue) pendant les gaffes ; chaque gaffe du couple le dérange par hasard sans qu'ils le sachent (poudre qui retombe, éponge qui éclabousse = il glisse/recule) : jamais de victoire volontaire du couple.
+- DÉNOUEMENT = l'unique hasard : à l'instant où il fonce, l'éternuement de LUI lance le pot vers la GAUCHE (là où ELLE a déplacé la tasse : cause F1) : le pot (ou le nuage de poudre) frappe le serpent en pleine tête, il bascule la tête la première DANS LA TASSE posée en C, tête coincée (dans la tasse), queue qui s'agite puis il s'éloigne groggy ; le couple, toujours de dos, ne remarque rien, se regarde et rit. Fin : ELLE soulève la tasse (le serpent glisse hors champ en bas) = boucle.
+- Pas de morsure, pas de sang ; lisible muet < 1 s.
+
+## Chaîne (serpent intégré, mêmes 2 allers-retours)
+F1 ELLE déplace la tasse en C (côté du serpent) → H1 LUI verse à côté → F2 ELLE éponge, éclaboussure vers l'arrière : le serpent glisse (1er recul) → H2 LUI éternue, lance le pot à gauche : touche le serpent qui attaquait → serpent dans la tasse (hasard unique) → ils rient sans rien voir.
+
+## Contraintes de production
+- Serpent : chaîne d'os/courbe simple (Hook ou armature), clay vert/jaune bien distinct, ~1,2 m de long, cadré dans le tiers haut/arrière du 9:16, silhouette lisible en profondeur.
+- Chronologie du serpent inscrite dans timeline.json (apparition, dressage, attaque, impact, chute dans la tasse, départ).
+- Mêmes règles : 24 img/s natifs, durées exactes, format 9:16, couleurs plates uniques (serpent = couleur propre), légende et prompts v2v mis à jour (cartoon, jungle).
