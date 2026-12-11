@@ -5,9 +5,9 @@ Usage (UN process Blender frais par plan, jamais Cycles) :
         [--res 720x1280] [--out DIR] [--cubes] [--chars] [--build-only] [--save X.blend]
   .venv/bin/python studio_spring/tasse_build.py --list        # plans, plages d'images, durees (§3 FINAL.md)
 Sorties : out/tasse/<layer>/<Pn>/%04d.png (numero d'image GLOBAL 0..455 du film, 24 img/s).
-Modules attendus (agents T et P, contrat FINAL §2/§5) importes TARD, avec message d'erreur clair s'ils manquent :
+Modules des agents T et P (contrat FINAL §2/§5) importes TARD, avec message d'erreur clair s'ils manquent :
   tasse_set (table, CUP, POT, LID, SPONGE, PILE, PASTE, PUFF_*), tasse_trajectoires, tasse_cam, tasse_choreo.
-  Noms de fonctions acceptes (premier trouve) : voir ENTRY_POINTS ; signature filtree par introspection.
+  API reelle utilisee : tasse_trajectoires.build_all (appelle tasse_set.build_set), tasse_choreo.build_all(ns_elle, ns_lui), tasse_cam.build_cameras/use_shot.
 --cubes : decor provisoire (cubes nommes CUP/POT/LID/SPONGE/PILE/TABLE) pour tester le pipeline clay sans T/P.
 """
 import argparse, importlib, inspect, json, os, sys, time
@@ -34,14 +34,6 @@ TOTAL_FRAMES = sum(s["frames"][1] - s["frames"][0] + 1 for s in SHOTS.values())
 ELLE_FEET, LUI_FEET = (-0.30, -0.50), (0.32, -0.50)
 TABLE_Z, CAM_MAIN = 0.70, (0.0, 1.50, 1.20)
 
-ENTRY_POINTS = {   # module -> fonctions candidates (la premiere presente est appelee)
-    "tasse_set": ["build_set", "build", "build_all", "make_set", "add_set"],
-    "tasse_trajectoires": ["animate", "build_trajectories", "build", "apply", "add_trajectories"],
-    "tasse_cam": ["make_cameras", "build_cameras", "build", "make_all"],
-    "tasse_choreo": ["build_choreo", "choreograph", "build", "apply", "run"],
-}
-
-
 def _late(name):
     try:
         return importlib.import_module("studio_spring." + name)
@@ -55,13 +47,6 @@ def _call(fn, *args, **opt):
     sig = inspect.signature(fn)
     var = any(p.kind == p.VAR_KEYWORD for p in sig.parameters.values())
     return fn(*args, **{k: v for k, v in opt.items() if var or k in sig.parameters})
-
-
-def _entry(mod, name):
-    for fn in ENTRY_POINTS[name]:
-        if callable(getattr(mod, fn, None)):
-            return getattr(mod, fn)
-    raise RuntimeError("studio_spring/%s.py n'expose aucune de %s" % (name, ENTRY_POINTS[name]))
 
 
 def _cubes(sc):
@@ -127,10 +112,18 @@ def _characters(sc, notes):
 def build_scene(name, a, notes):
     """Construit la scene du plan ; renvoie (scene, camera)."""
     import bpy
+    P = SHOTS[name]
+    if a.blend and os.path.exists(a.blend):          # scene de base deja construite (choregraphie lente) : on ne fait que changer de camera
+        bpy.ops.wm.open_mainfile(filepath=a.blend)
+        sc = bpy.context.scene
+        cam = _late("tasse_cam").use_shot(name, sc)
+        sc.frame_start, sc.frame_end = 0, SHOTS["P9"]["frames"][1]
+        sc.render.resolution_x, sc.render.resolution_y = a.res
+        notes.append("base ouverte : %s, camera %s" % (a.blend, cam.name))
+        return sc, cam
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     sc.render.fps = FPS
-    P = SHOTS[name]
     sc.frame_start, sc.frame_end = 0, SHOTS["P9"]["frames"][1]
     ns = phil = None
     if a.cubes:
@@ -183,8 +176,13 @@ def run(a):
     P = SHOTS[a.shot]
     notes, rec = [], dict(status="failed", frames=P["frames"], layer=a.layer, notes=None)
     t0 = time.time()
+    if a.blend and not os.path.exists(a.blend) and not a.save:
+        a.save = a.blend                                 # 1er plan : construit et memorise la base
     try:
         sc, cam = build_scene(a.shot, a, notes)
+        if a.save:                                       # AVANT le remplacement des materiaux = base neutre reutilisable (--blend)
+            bpy.ops.wm.save_as_mainfile(filepath=a.save, copy=True, compress=False)
+            notes.append("base sauvee : %s" % a.save)
         rep = {}
         if a.layer == "clay":
             tasse_clay.apply_clay(sc, "clay", light=a.light, report=rep)
@@ -193,8 +191,6 @@ def run(a):
         elif a.layer == "depth":
             tasse_clay.setup_depth(sc, a.near, a.far)
         notes.append("categories: %s" % rep)
-        if a.save:
-            bpy.ops.wm.save_as_mainfile(filepath=a.save, copy=True, compress=False)
         if not a.build_only:
             f0, f1 = P["frames"]
             if a.frames:
@@ -230,11 +226,14 @@ def main():
     ap.add_argument("--cubes", action="store_true")
     ap.add_argument("--chars", action="store_true", help="avec --cubes : vrais personnages Spring/Phil")
     ap.add_argument("--build-only", action="store_true")
-    ap.add_argument("--save", default=None)
+    ap.add_argument("--save", default=None, help="sauve la scene de base AVANT clay")
+    ap.add_argument("--blend", default=None, help="ouvre cette base (si elle existe) au lieu de reconstruire")
     ap.add_argument("--near", type=float, default=None)
     ap.add_argument("--far", type=float, default=None)
     a = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])
     a.res = tuple(int(v) for v in a.res.split("x"))
+    if a.res[0] * 16 != a.res[1] * 9:              # exigence utilisateur : TOUT en vertical 9:16 exact (720x1280 / 1080x1920 ; 360x640 pour tests)
+        sys.exit("resolution %dx%d refusee : 9:16 exact requis (720x1280 ou 1080x1920)" % a.res)
     if a.list or not a.shot:
         for n in ORDER:
             f = SHOTS[n]["frames"]
