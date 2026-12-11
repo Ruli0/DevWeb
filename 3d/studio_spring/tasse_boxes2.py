@@ -364,6 +364,12 @@ def set_layer(sc, layer):
         CL._world(sc, (0, 0, 0))
     elif layer == "depth":
         CL.setup_depth(sc, 0.5, 4.5)
+        sc.eevee.taa_render_samples = 2            # 8 -> 2 : 5,4 s -> ~1,5 s par image (le materiau est emissif : ni ombres ni raytracing)
+        for attr in ("use_shadows", "use_raytracing"):
+            try:
+                setattr(sc.eevee, attr, False)
+            except Exception:
+                pass
 
 
 def render(a):
