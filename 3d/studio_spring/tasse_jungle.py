@@ -36,7 +36,7 @@ DECK_X = (-2.2, 2.2)
 DECK_Y = (-1.8, 1.00)              # front (camera) -> bord arriere (vallee)
 RAIL_Y, RAIL_TOP, RAIL_MID = -TT.RAIL_Y / 100.0, TT.RAIL_H / 100.0, 0.50      # plan y=-86 -> Blender +0,86 ; h 1,00
 POLE_SNAKE = Vector(TT.W_m(TT.SNAKE_POLE + (0,)))   # poteau du serpent (0,74 ; 0,86), h 1,00 : a DROITE, derriere LUI
-TRUNK_SNAKE = Vector((-0.78, 1.55, 0.0))   # palmier decoratif a gauche
+PALM_LEFT_BASE = Vector((-0.78, 1.55, 0.0))   # palmier decoratif a gauche
 VALLEY_Z = -0.15
 SKY_Y = 18.0
 
@@ -247,10 +247,10 @@ def build_jungle(scene=None):
             o = S.ico("sky_cloud_%d_%d" % (i, j), 1.0, _mat("cloud"), (cx + dx * s * 1.2, SKY_Y - 1.0, cz + 0.15 * (j == 1)), 2, (1.5 * s * sc_, 0.5, 0.55 * s * sc_))
             O[o.name] = o
 
-    # --- vegetation : palmiers (troncs + palmes), bananiers ; le tronc du serpent est TRUNK_SNAKE
-    t, tip = _trunk("palm_trunk_snake", TRUNK_SNAKE, 2.7, (-0.12, 0.05), r0=0.09, r1=0.055, bend=0.06)
+    # --- vegetation : palmiers (troncs + palmes), bananiers ; le tronc du serpent est PALM_LEFT_BASE
+    t, tip = _trunk("palm_trunk_snake", PALM_LEFT_BASE, 2.7, (-0.12, 0.05), r0=0.09, r1=0.055, bend=0.06)
     O[t.name] = t
-    for o in _palm_crown("leaf_palm_snake", TRUNK_SNAKE + tip + Vector((0, 0, 0.0)), n=8, length=1.15, width=0.19, lift=0.30, droop=0.85, yaw0=10):
+    for o in _palm_crown("leaf_palm_snake", PALM_LEFT_BASE + tip + Vector((0, 0, 0.0)), n=8, length=1.15, width=0.19, lift=0.30, droop=0.85, yaw0=10):
         O[o.name] = o
     # palmier de cadre a droite (hors couple), et petit palmier a gauche, plus loin
     for tag, base, h, lean in (("r", Vector((1.35, 1.9, 0.0)), 3.1, (0.15, 0.0)), ("l", Vector((-1.75, 2.6, 0.0)), 3.4, (0.20, 0.0)), ("far", Vector((0.2, 5.5, -0.15)), 3.6, (0.0, 0.0))):

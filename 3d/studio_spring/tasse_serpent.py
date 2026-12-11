@@ -438,6 +438,8 @@ def _test(outdir):
     from studio_spring import tasse_trajectoires as T
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     T.build_all(proxies=True, state_path=os.path.join(here, "out", "tasse_state.json"))
+    if "Cube" in bpy.data.objects:                  # cube par defaut de la scene de depart (non supprime par build_set v4)
+        bpy.data.objects.remove(bpy.data.objects["Cube"], do_unlink=True)
     J.build_jungle()
     O = build_snake()
     cams = C.build_cameras()
