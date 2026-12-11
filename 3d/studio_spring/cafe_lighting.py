@@ -353,6 +353,8 @@ def set_shot_lighting(shot):
         off, w, size = P[key]
         o.location = F + Vector(off)
         o.data.energy, o.data.size = w, size
+        if nm == "LR_rim":
+            o.data.color = (0.72, 0.80, 1.0)   # it.11 : rim moins bleu saturé (liseré bleu S4)
         for c in o.constraints:
             if c.type == "TRACK_TO" and c.target is not None:
                 c.target.location = F
