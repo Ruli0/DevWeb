@@ -23,3 +23,7 @@ HH:MM | role | plan | constat | chemin_image | OK/DEMANDE
 21:25 | 4B | S0 f0 | Phil recule/x1,3, avant-bras visible, tapis sous tabourets | out/spring/iter_11/test/4B/S0_b/0000.png | OK
 21:25 | 4B | S3b f9 | liseré bleu : cause inconnue, plaque murale de masquage, trait residuel discret | out/spring/iter_11/test/4B/S3b_c/0009.png | OK (partiel)
 21:25 | 4B | S1 f0/f29 | saut de pose (foulee -> arret) non corrige | out/spring/iter_11/test/4B/S1_a/sheet.png | DEMANDE (liseré cheveux S4 : 4A)
+21:40 | 4A | S5 f2/16/30 | bouche <=45 %, cavite sombre, regard camera dans le cadre | out/spring/iter_11/test/4A/S5b/0016.png | OK (bout de levre rouge f30)
+21:40 | 4A | S3a f10 | pose neutre, mains aux hanches | out/spring/iter_11/test/4A/S3a/0010.png | OK
+21:40 | 4A | S1 f15 | jupon blanc toujours present (pas pull/pantalon/bottes) | out/spring/iter_11/test/4A/S1c/0015.png | DEMANDE (identifier l'objet)
+21:40 | 4A | S4 | liseré bleu = lumiere LR_rim bleue | - | DEMANDE (cafe_lighting)
