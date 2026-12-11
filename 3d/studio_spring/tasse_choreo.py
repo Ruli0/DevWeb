@@ -88,7 +88,8 @@ def events():
         ("head_back", T["headback"], "tete en arriere (a-a-a)"),
         ("H2_sneeze", T["sneeze"], "H2 gaffe LUI : atchoum (13,4 s)"),
         ("pot_release", T["release"], "bras part a gauche : pot lache/lance (24 img/s natifs 0,5 s)"),
-        ("hasard_pot_on_cup", T["rim"], "HASARD : pot sur le bord de la tasse en C, se vide (14,5 s)"),
+        ("hasard_pot_hits_snake", T["rim"], "V3 HASARD : le pot lance a gauche frappe le serpent (derriere eux) a 14,5 s ; il tombe dans la tasse en C (agent D/T)"),
+        ("laugh", 15.6, "V3 : ils se regardent et rient, sans voir le serpent"),
         ("elle_push_cup", T["push0"], "fin : ELLE repousse la tasse en D (boucle)"),
         ("end", N_FRAMES / FPS, "coupe sur P1"),
     ]
@@ -230,8 +231,8 @@ def build_gaze_elle(ns, table_z=TABLE_Z, seed=3):
           (fr(T["recoil"]), lui),
           (fr(T["nose0"]), lui),
           (fr(T["sneeze"]), lui),
-          (fr(T["release"]) + 6, (-0.10, -0.15, z + 0.30)),   # suit le pot lance
-          (fr(T["rim"]), (C[0], C[1], z + 0.10)),
+          (fr(T["release"]) + 6, lui),                  # V3 : elle regarde LUI (jamais le serpent, derriere eux)
+          (fr(T["rim"]), lui),
           (fr(15.2), lui),
           (fr(T["push0"]), (C[0], C[1], z + 0.05)),
           (fr(T["push1"]) + 6, lui)]
@@ -285,8 +286,7 @@ def _lui_specs(z):
                  (T["hit"] + 0.1, (0.22, -0.34, z + 0.10)),                                   # regarde son pull
                  (T["nose0"], (0.30, -0.40, z + 0.30)),                                       # louche vers son nez
                  (T["headback"], (0.30, 0.2, 2.2)), (T["sneeze"] + 0.1, (0.30, -0.10, z)), 
-                 (T["release"] + 0.8, (-0.10, -0.15, z + 0.30)), (T["rim"], (C[0], C[1], z + 0.10)),
-                 (15.4, ell), (18.0, ell)])
+                 (T["release"] + 0.8, ell), (18.0, ell)])          # V3 : jamais le serpent (derriere eux) : il regarde ELLE
     expr_pts = [(0.0, (0.0, 0.0, 0.0, 0.0, 0.0)), (0.5, (0.0, 0.5, 0.15, -0.6, 0.0)), (T["lid_pop"] - 0.1, (0.0, 0.5, 0.15, -0.6, 0.0)),
                 (T["lid_pop"] + 0.2, (0.0, 0.0, 0.25, 0.8, 0.5)), (T["proud"] + 0.4, (0.0, 0.0, 0.0, 0.4, 0.8)),
                 (T["pour0"], (0.0, 0.0, 0.0, 0.3, 0.5)), (T["pour_end"], (0.0, 0.0, 0.0, 0.2, 0.2)), (T["see_pile"], (0.0, 0.0, 0.1, 0.9, 0.0)),
@@ -294,9 +294,10 @@ def _lui_specs(z):
                 (T["nose0"] + 0.2, (0.0, 0.7, 0.1, -0.4, 0.0)), (T["headback"], (0.0, 0.5, 0.45, 0.6, 0.0)),
                 (T["sneeze"] - 0.1, (0.0, 0.7, 0.5, 0.6, 0.0)), (T["sneeze"] + 0.05, (1.0, 1.0, 0.5, -0.8, 0.0)),
                 (T["sneeze"] + 0.6, (0.6, 0.6, 0.1, -0.3, 0.0)), (T["release"] + 1.3, (0.0, 0.0, 0.0, 0.5, 0.0)),
-                (15.2, (0.0, 0.0, 0.0, 0.4, 0.5)), (18.0, (0.0, 0.0, 0.0, 0.4, 0.6))]
+                (15.2, (0.0, 0.0, 0.0, 0.4, 0.5)), (15.6, (0.0, 0.5, 0.35, 0.5, 0.9)), (17.6, (0.0, 0.5, 0.35, 0.5, 0.9)), (18.4, (0.0, 0.0, 0.0, 0.4, 0.6))]
     expr = Chan(expr_pts)
-    hp = Chan([(0.0, 0.0), (T["headback"] - 0.4, 0.0), (T["headback"], -16.0), (T["sneeze"] - 0.05, -18.0), (T["sneeze"] + 0.12, 26.0), (T["sneeze"] + 0.9, 4.0), (T["sneeze"] + 1.6, 0.0)])
+    hp = Chan([(0.0, 0.0), (T["headback"] - 0.4, 0.0), (T["headback"], -16.0), (T["sneeze"] - 0.05, -18.0), (T["sneeze"] + 0.12, 26.0), (T["sneeze"] + 0.9, 4.0), (T["sneeze"] + 1.6, 0.0)]
+              + [(15.6 + 0.3 * k, (5.0 if k % 2 == 0 else -3.0)) for k in range(8)] + [(18.2, 0.0)])   # rire : hochements (dessin anime)
     return dict(L=lp, Lroll=lroll, R=rp, Rroll=rroll, lean=lean, yaw=yaw, look=look, expr=expr, hpitch=hp, pot0=pot0, pot1=pot1)
 
 
