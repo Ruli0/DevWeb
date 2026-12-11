@@ -31,3 +31,35 @@ Idée de l'utilisateur : un couple et une tasse. Lui veut verser du café en pou
 ## Pipeline possible
 A) Rendu Blender complet (actuel, ~5 h) — fidèle mais lent.
 B) Rendu « clay » (formes simples, profondeur/contours/masques, quelques secondes par image) + habillage par un modèle vidéo externe (idée de l'utilisateur) : test sur 1 plan d'abord (identité de Mila, mains, scintillement).
+
+---
+# VERSION 2 — « que ça se goupille bien » : règles de gag et chaîne resserrée
+
+## Règles (à appliquer par l'architecte et vérifier par le critique)
+1. **Ironie dramatique** : le spectateur VOIT chaque information que le personnage rate (la tasse déplacée est montrée en plan large AVANT que lui regarde ailleurs). Sans ça, pas de gag.
+2. **Chaque erreur a une cause visible et une conséquence visible** ≥ 1 s à l'écran ; pas d'effet sans cause montrée.
+3. **Un seul hasard autorisé** (le dénouement) ; tout le reste vient d'un geste logique des personnages.
+4. **Géographie fixe** : table, tasse, pot, éponge, positions de LUI/ELLE ne changent pas d'un plan à l'autre (schéma vue de dessus + axe des 180° dessiné avant de coder).
+5. **Un gag = un plan de réaction** (visage) puis le suivant ; pas de dialogue ; max 2 objets en mouvement en même temps.
+6. **Les amorces sont posées dans les 3 premières secondes** (éponge visible sur la table, tasse placée à droite, pot dans la main de lui, téléphone posé à gauche) ; tout élément utilisé plus tard doit avoir été vu avant.
+
+## Chaîne resserrée (cause → effet → conséquence suivante)
+| # | Cause (visible) | Effet | Alimente |
+|---|---|---|---|
+| A0 | Amorces : éponge, téléphone, tasse à DROITE (zone verte), pot en main de lui | Spectateur connaît la zone « où verser » = tasse à droite | tout |
+| A1 | Miette sous la tasse (gros plan, couleur contrastée) | Elle soulève la tasse pour essuyer | A2 |
+| A2 | Elle repose la tasse un peu plus à GAUCHE (hors zone) : la main hésite puis s'en va satisfaite | **E1** : tasse hors zone — le spectateur le voit, lui non | A4 |
+| A3 | Le téléphone (posé à droite de lui) vibre : bruit + lueur | Il tourne la tête vers la fenêtre/le téléphone en continuant son geste (cause du regard détourné, pas arbitraire) | A4 |
+| A4 | Il verse « à l'aveugle » vers l'ancienne zone | **E2/E3** : tas de poudre sur la table propre | A5 |
+| A5 | Elle se retourne en entendant le bruit de la poudre | Elle voit le tas | A6 |
+| A6 | Elle prend l'éponge et balaie d'un grand geste vers le bord (côté lui) | **E4** : la poudre part sur son pull | A7 |
+| A7 | La poudre atteint son nez | Éternuement : le pot lui échappe, bras qui part à GAUCHE | A8 |
+| A8 | Pot lancé vers la gauche (conséquence de A2 : la tasse y est) | **Hasard unique** : le pot retombe dans la tasse | A9 |
+| A9 | Ils se regardent, rient ; elle remet la tasse à droite, il la reverse (boucle) | Fin / boucle (début identique) | — |
+
+## Vérifications avant production (portes de qualité)
+- [ ] Schéma vue de dessus (cm) des positions de chaque objet à chaque temps clé.
+- [ ] Storyboard 9 images dessiné en formes simples (rendu clay) ; le critique doit COMPRENDRE le gag sans texte.
+- [ ] Test de saisie : tasse déplacée par la main d'Elle (contact crédible sur image).
+- [ ] Test de versement : trajectoire de poudre plausible (billes) ; tas lisible en 1 s.
+- [ ] Critique sévère sur 3 points : lisibilité du gag, cohérence des positions, fluidité 24 img/s sur mouvements d'objets.
