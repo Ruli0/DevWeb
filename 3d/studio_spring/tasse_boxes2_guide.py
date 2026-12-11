@@ -161,25 +161,17 @@ def clips():
 
 
 def iou():
-    """IoU des silhouettes personnages : boites (masque exact par role) vs clay detaille (classification par couleur la plus proche de la palette clay).
-    Le clay detaille a les CHEVEUX/vetements : la boite n'en a pas, donc l'IoU est un plafond honnete, pas une cible de design."""
-    from studio_spring import tasse_clay as CL
-    pal = dict(CL.CLAY); pal["_sky"] = (0.60, 0.85, 1.00)
-    keys = list(pal)
-    arr = np.array([[round(c * 255) for c in pal[k]] for k in keys], dtype=np.int16)
-    isM = np.array([k.startswith("mila") or k in ("eye",) for k in keys]); isP = np.array([k.startswith("phil") for k in keys])
+    """IoU des silhouettes personnages : boites (masque exact par role) vs clay DETAILLE (couche mask de tasse_build : Mila (255,0,0), Phil (0,0,255), yeux noirs
+    inclus dans le visage par fermeture). Le clay detaille a cheveux/vetements/pull : la boite n'en a pas, d'ou un IoU plafonne (voulu : boites plus simples)."""
     mc = {k: np.array([round(c * 255) for c in v], dtype=np.int16) for k, v in PAL.mask_colors().items()}
     res = []
     for n, (a, b, _l) in TT.shot_bounds().items():
-        for f in list(range(a, b, 12)):
-            cp = os.path.join(OUT, "clay", n, "%04d.png" % f); mp = os.path.join(OUT, "boxes_v2_mask", n, "%04d.png" % f)
+        for f in range(a, b, 12):
+            cp = os.path.join(OUT, "mask", n, "%04d.png" % f); mp = os.path.join(OUT, "boxes_v2_mask", n, "%04d.png" % f)
             if not (os.path.exists(cp) and os.path.exists(mp)):
                 continue
             im = np.asarray(Image.open(cp).convert("RGB"), dtype=np.int16)
-            d = np.abs(im[:, :, None, :] - arr[None, None, :, :]).sum(axis=3)
-            nearest = d.argmin(axis=2)
-            ok = d.min(axis=2) < 120
-            cm = ok & isM[nearest]; cpil = ok & isP[nearest]
+            cm = (np.abs(im - np.array([255, 0, 0])).sum(axis=2) < 6); cpil = (np.abs(im - np.array([0, 0, 255])).sum(axis=2) < 6)
             mk = np.asarray(Image.open(mp).convert("RGB"), dtype=np.int16)
             bm = np.zeros(cm.shape, bool); bp = np.zeros(cm.shape, bool)
             for k, c in mc.items():
