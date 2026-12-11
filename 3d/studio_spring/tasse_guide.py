@@ -174,17 +174,17 @@ def measure(argv):
     for f in range(150, 200, 2):
         sc.frame_set(f)
         z = ob["POT"].matrix_world.to_3x3() @ Vector((0, 0, 1))
-        if math.degrees(math.acos(max(-1, min(1, z.z)))) >= 45:
-            res["H1"] = f; break
-    best, bf, prev = 0, None, pos("SPONGE", 226)
-    for f in range(228, 262, 2):
-        p_ = pos("SPONGE", f); v = (p_ - prev).length / (2 / FPS); prev = p_
-        if v > best: best, bf = v, f
-    res["F2"] = bf
-    prev = pos("POT", 310)
-    for f in range(312, 340, 2):
-        p_ = pos("POT", f); v = (p_ - prev).length / (2 / FPS); prev = p_
-        if v > 0.5: res["POT_RELEASE"] = f - 2; break
+        if math.degrees(math.acos(max(-1, min(1, z.z)))) >= 80:
+            res["POUR0"] = f; break
+    vs, prev = [], pos("SPONGE", 226)
+    for f in range(228, 254, 2):
+        p_ = pos("SPONGE", f); vs.append((f, (p_ - prev).length / (2 / FPS))); prev = p_
+    pk = max(v for _f, v in vs)
+    pf = [f for f, v in vs if v == pk][0]
+    res["F2"] = next((f for f, v in vs if f > pf and v < 0.4 * pk), None)        # F2 = le coup s'arrete (minimum de vitesse apres le pic)
+    for f in range(322, 346, 2):                 # POT_LAND : le pot lance touche le plateau bas (z <= 77 cm)
+        if pos("POT", f).z <= 0.77:
+            res["POT_LAND"] = f; break
     head = [n for n in ob.keys() if n == "snake_head"]
     if head:
         prev = pos("snake_head", 340)

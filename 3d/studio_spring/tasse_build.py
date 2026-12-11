@@ -267,8 +267,9 @@ def rebake():
     traj = _late("tasse_trajectoires")
     S = _late("tasse_set")
     coll = bpy.data.collections.get(S.SET_COLL)
-    O = {o.name: o for o in coll.all_objects}
+    O = {o.name: o for o in coll.all_objects if not o.name.startswith("snake_")}     # le serpent (D) n'est PAS a T : post_choreo effacerait ses cles
     st = traj.post_choreo(O, tracks_path=TRACKS, state_path=os.path.join(ROOT, "out", "tasse_state.json"))
+    _late("tasse_serpent").build_snake(bpy.context.scene)        # recree + rebake le serpent (idempotent : supprime les snake_*)
     print("[REBAKE] avertissements :", st.get("warnings") if isinstance(st, dict) else st)
     bpy.context.scene["times_hash"] = TT.times_hash()
     bpy.ops.wm.save_as_mainfile(filepath=full + ".part.blend", copy=True, compress=False)
