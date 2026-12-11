@@ -170,7 +170,10 @@ def iou():
             cp = os.path.join(OUT, "mask", n, "%04d.png" % f); mp = os.path.join(OUT, "boxes_v2_mask", n, "%04d.png" % f)
             if not (os.path.exists(cp) and os.path.exists(mp)):
                 continue
-            im = np.asarray(Image.open(cp).convert("RGB"), dtype=np.int16)
+            ci = Image.open(cp).convert("RGB")
+            if ci.size != (720, 1280):
+                ci = ci.resize((720, 1280), Image.NEAREST)          # certains masques d'essai du clay sont en 360x640
+            im = np.asarray(ci, dtype=np.int16)
             cm = (np.abs(im - np.array([255, 0, 0])).sum(axis=2) < 6); cpil = (np.abs(im - np.array([0, 0, 255])).sum(axis=2) < 6)
             mk = np.asarray(Image.open(mp).convert("RGB"), dtype=np.int16)
             bm = np.zeros(cm.shape, bool); bp = np.zeros(cm.shape, bool)

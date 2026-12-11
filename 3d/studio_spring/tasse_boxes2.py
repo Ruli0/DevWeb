@@ -461,25 +461,30 @@ def measure():
             if cond(f):
                 return f
         return None
+    z = lambda n, f: pos[n][f][2]
     rows = []
     def add(ev, n, crit, f):
         rows.append(dict(event=ev, ev_frame=EV[ev], object=n, criterion=crit, measured=f, delta=None if f is None else f - EV[ev]))
     thr = 0.0003
-    for ev, n in (("WIPE_D0", "BX_SPONGE"), ("SPONGE_GRAB", "BX_SPONGE"), ("TOWEL_GRAB", "BX_TOWEL"), ("CUP_LIFT0", "BX_CUP_floor"), ("LID_POP", "BX_LID"), ("POT_RELEASE", "BX_POT")):
-        if ev == "WIPE_D0":      # coup d'eponge : pic de vitesse de l'eponge autour de l'evenement
-            add(ev, n, "pic de vitesse de l'eponge", max(range(EV[ev] - 10, EV[ev] + 10), key=lambda f: spd(n, f)))
-        elif ev == "POT_RELEASE":
-            add(ev, n, "pic d'acceleration du pot (lache)", max(range(EV[ev] - 8, EV[ev] + 8), key=lambda f: spd(n, f + 1) - spd(n, f)))
-        else:
-            add(ev, n, "debut de mouvement (> 0,3 mm/img)", first(lambda f: spd(n, f) > thr and spd(n, f - 1) <= thr, EV[ev] - 14, EV[ev] + 14))
+    # convention : l'instant d'un debut de mouvement = DERNIERE image au repos (le deplacement a lieu entre f et f+1) ; l'arret = derniere image en mouvement
+    def onset(n, ev, thr_=thr, win=14):
+        f = first(lambda f: spd(n, f) > thr_ and spd(n, f - 1) <= thr_ * 2, ev - win, ev + win)
+        return None if f is None else f - 1
+    for ev, n, t_ in (("SPONGE_GRAB", "BX_SPONGE", thr), ("TOWEL_GRAB", "BX_TOWEL", thr), ("CUP_LIFT0", "BX_CUP_floor", thr), ("LID_POP", "BX_LID", 0.02)):
+        add(ev, n, "debut de mouvement (derniere image au repos ; seuil %.1f mm/img)" % (t_ * 1000), onset(n, EV[ev], t_))
+    add("WIPE_D0", "BX_SPONGE", "vitesse minimale de l'eponge (contact) 82-94", min(range(82, 95), key=lambda f: spd("BX_SPONGE", f)))
+    f0 = first(lambda f: z("BX_POT", f) - z("BX_POT", f - 1) > 0.02, EV["POT_RELEASE"] - 10, EV["POT_RELEASE"] + 10)
+    add("POT_RELEASE", "BX_POT", "montee > 2 cm/img (derniere image avant)", None if f0 is None else f0 - 1)
     add("F1", "BX_CUP_floor", "pic de vitesse de la glissade", max(range(EV["F1"] - 16, EV["F1"] + 16), key=lambda f: spd("BX_CUP_floor", f)))
-    add("F2", "BX_SPONGE", "pic de vitesse du coup d'eponge", max(range(EV["F2"] - 12, EV["F2"] + 12), key=lambda f: spd("BX_SPONGE", f)))
-    c0 = P("BX_CUP_floor", EV["CUP_SET1"] + 8)
-    add("CUP_AT_C", "BX_CUP_floor", "tasse a < 1 cm de sa position finale (CUP_SET1+8)", first(lambda f: (P("BX_CUP_floor", f) - c0).length < 0.01 and (P("BX_CUP_floor", f - 1) - c0).length >= 0.01, EV["CUP_AT_C"] - 14, EV["CUP_AT_C"] + 14) )
+    pk = max(range(EV["F2"] - 20, EV["F2"] + 4), key=lambda f: spd("BX_SPONGE", f))
+    fs = first(lambda f: f > pk and spd("BX_SPONGE", f) < 0.001, pk, pk + 30)
+    add("F2", "BX_SPONGE", "coup d'eponge : derniere image en mouvement avant l'arret", None if fs is None else fs - 1)
+    add("CUP_AT_C", "BX_CUP_floor", "vitesse minimale de la tasse (passage au centre) 76-92", min(range(76, 92), key=lambda f: spd("BX_CUP_floor", f)))
     add("CUP_SET1", "BX_CUP_floor", "immobile (< 0,3 mm/img)", first(lambda f: spd("BX_CUP_floor", f) < thr and spd("BX_CUP_floor", f - 3) > 0.002, EV["CUP_SET1"] - 12, EV["CUP_SET1"] + 12))
     rest = P("BX_POT", EV["POT_REST"]).z
     add("POT_LAND", "BX_POT", "z <= table + 3 mm", first(lambda f: P("BX_POT", f).z <= rest + 0.003 and P("BX_POT", f - 3).z > rest + 0.05, EV["POT_LAND"] - 10, EV["POT_LAND"] + 10))
-    add("LAUNCH", "BX_snake_head", "tete > 5 cm/img", first(lambda f: spd("BX_snake_head", f) > 0.05, EV["LAUNCH"] - 14, EV["LAUNCH"] + 14))
+    fl = first(lambda f: spd("BX_snake_head", f) > 0.05, EV["LAUNCH"] - 14, EV["LAUNCH"] + 14)
+    add("LAUNCH", "BX_snake_head", "tete > 5 cm/img (derniere image au repos)", None if fl is None else fl - 1)
     xs = lambda f: P("BX_snake_head", f).x
     fp = None
     for f in range(EV["LAUNCH"], EV["CUP_IN"] + 4):
