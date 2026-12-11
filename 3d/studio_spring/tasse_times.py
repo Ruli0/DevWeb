@@ -28,7 +28,7 @@ import os
 import re
 import sys
 
-VERSION = "v5.0-2026-12"
+VERSION = "v5.1-2026-12"   # S1 : ELLE (-24,-36), tabouret 55, apex +1 (corrections coordinateur)
 
 # ----------------------------------------------------------------------------------------------- base
 FPS = 24
@@ -69,8 +69,8 @@ REACTIONS = [("POT_LAND", "SNAKE_COIL"), ("H2", "POT_RELEASE")]                 
 
 # ----------------------------------------------------------------------------------------------- geometrie (cm, plan)
 TABLE = dict(x=(-50, 50), y=(-30, 30), z=TABLE_Z)
-ELLE_FEET, LUI_FEET = (-27, -40), (32, -50)
-ELLE_HEAD, LUI_HEAD = (-27, -40, 122), (32, -50, 140)      # hypotheses de hauteur (a recaler sur les rigs)
+ELLE_FEET, LUI_FEET = (-24, -36), (32, -50)
+ELLE_HEAD, LUI_HEAD = (-24, -36, 122), (32, -50, 140)      # hypotheses de hauteur (a recaler sur les rigs)
 ELLE_SHOULDER_R = (-20.6, -51.5, 99)                         # mesure P iter.12 (epaule droite, vers D)
 LUI_HEAD_R, ELLE_HEAD_R = 13, 11                             # rayons de tete (hyp.)
 ZONE_D, ZONE_C, SPONGE_REST = (2, -5), (-20, -5), (-35, -15)
@@ -78,12 +78,12 @@ CUP_OD, CUP_ID, CUP_H = 9, 8.2, 9
 CUP_MOUTH_Z = TABLE_Z + CUP_H                                # 81
 SPONGE_SIZE = (10, 6, 3)
 POT_D, POT_L, POT_REST_Z = 6, 10, 75
-STOOL = dict(xy=(66, -40), diam=30, h=50)                    # y -55..-25 ; x >= 51 : hors table
-TOWEL = dict(size=(24, 16, 1.5), top_z=51.5)
+STOOL = dict(xy=(66, -40), diam=30, h=55)                    # y -55..-25 ; x >= 51 : hors table
+TOWEL = dict(size=(24, 16, 1.5), top_z=56.5)
 LUI_REACH, LUI_SCALE = 58, 1.25                              # portee epaule->paume (hyp. LUI_SCALE 1,25)
 LUI_STAND = dict(hip_z=78, shoulder_z=123, head=LUI_HEAD)
 LUI_BENT = dict(lean=62, yaw=85, head=(87, -47, 107), shoulder_c=(72, -48, 99), shoulder_cam=(72, -28, 99),
-                palm_towel=(66, -38, 54))
+                palm_towel=(66, -38, 59))
 LUI_SHOULDER_L = (10, -53, 123)                              # epaule gauche debout (derivee : reproduit 82 %/92 % du FINAL)
 POT_PALM_RELEASE, POT_LAND_XYZ, POT_REST_XYZ = (-14, -26, 92), (-36, -26, 75), (-43, -26, 75)
 POT_FLIGHT = EV["POT_LAND"] - EV["POT_RELEASE"]              # 8 images
@@ -94,7 +94,7 @@ SNAKE_POLE, SNAKE_POLE_H, RAIL_H, RAIL_Y = (74, -86), 100, 100, -86
 SNAKE_LEN, SNAKE_DIAM, SNAKE_HEAD_SIZE, SNAKE_HEAD_R = 120, 5, (6, 8, 5), 4
 SNAKE_COILS, SNAKE_COIL_DIAM, SNAKE_REST_Z = 3, 14, (100, 115)
 SNAKE_L = (83, -94, 112)                                     # point de depart du bond (L)
-SNAKE_PASS_XY, SNAKE_PASS_Z, SNAKE_APEX = (32, -50), 127, 129
+SNAKE_PASS_XY, SNAKE_PASS_Z, SNAKE_APEX = (32, -50), 128, 130
 SNAKE_ARRIVE = (-20, -5, 81)                                 # bouche de la tasse en C
 SNAKE_FLIGHT = EV["CUP_IN"] - EV["LAUNCH"]                   # 12 images
 SNAKE_EXIT_Y, SNAKE_EXIT_FRAMES, SNAKE_CUP_DIVE = 30, 10, 6
@@ -108,13 +108,13 @@ CLIP_END_M = 60
 MARGIN_X, MARGIN_Y = (8, 92), (12, 78)                      # % de l'image (zone sure TikTok)
 # points cles projetes (nom, point plan, plage x% attendue donnee par le FINAL ou None) : verification des marges
 KEY_POINTS = {
-    "P1": [("tabouret_bord_droit", (81, -40, 50)), ("poteau", (74, -86, 100)), ("ELLE", (-27, -40, 122)),
-           ("torchon", (66, -40, 51.5))],
-    "P8": [("poteau", (74, -86, 112)), ("pot_lache", POT_PALM_RELEASE), ("tasse_C", (-20, -5, 81)), ("ELLE", (-27, -40, 122)),
-           ("LUI", (32, -50, 140)), ("torchon", (66, -40, 51.5))],
+    "P1": [("tabouret_bord_droit", (81, -40, 55)), ("poteau", (74, -86, 100)), ("ELLE", (-24, -36, 122)),
+           ("torchon", (66, -40, 56.5))],
+    "P8": [("poteau", (74, -86, 112)), ("pot_lache", POT_PALM_RELEASE), ("tasse_C", (-20, -5, 81)), ("ELLE", (-24, -36, 122)),
+           ("LUI", (32, -50, 140)), ("torchon", (66, -40, 56.5))],
     "P9a": [("tasse_C", (-20, -5, 81)), ("tete_LUI_baissee", (87, -47, 107)), ("perchoir", (83, -94, 112)),
-            ("pot", POT_REST_XYZ), ("ELLE", (-27, -40, 122))],
-    "P9b": [("tete_ELLE", (-27, -40, 122)), ("tete_LUI", (32, -50, 140)), ("tasse_C", (-20, -5, 81))],
+            ("pot", POT_REST_XYZ), ("ELLE", (-24, -36, 122))],
+    "P9b": [("tete_ELLE", (-24, -36, 122)), ("tete_LUI", (32, -50, 140)), ("tasse_C", (-20, -5, 81))],
 }
 
 # ----------------------------------------------------------------------------------------------- conversion ecran UNIQUE

@@ -15,42 +15,46 @@ CLAY = {
     "mila":   (0.86, 0.12, 0.12),    # rouge (defaut Mila)
     "phil":   (0.15, 0.32, 0.88),    # bleu (defaut Phil)
     # --- Mila par element (couleur FIXE, une seule par element)
-    "mila_skin": (0.98, 0.78, 0.64), "mila_hair": (0.45, 0.20, 0.65), "mila_pullover": (0.86, 0.12, 0.12),
-    "mila_jacket": (0.95, 0.50, 0.05), "mila_scarf": (0.78, 0.88, 0.10), "mila_pants": (0.20, 0.22, 0.55),
-    "mila_boots": (0.14, 0.14, 0.17), "mila_hairband": (1.00, 0.40, 0.72), "mila_white": (1.0, 1.0, 1.0),
-    "mila_iris": (0.10, 0.65, 0.95), "mila_mouth": (0.80, 0.30, 0.40), "mila_stitch": (0.95, 0.95, 0.55),
+    "mila_skin": (1.0, 0.7, 0.7), "mila_hair": (0.45, 0.2, 0.65), "mila_pullover": (0.86, 0.12, 0.12),
+    "mila_jacket": (0.95, 0.5, 0.05), "mila_scarf": (0.9, 1.0, 0.1), "mila_pants": (0.2, 0.2, 0.5),
+    "mila_boots": (0.14, 0.14, 0.17), "mila_hairband": (1.0, 0.4, 0.72), "mila_white": (0.8, 1.0, 0.8),
+    "mila_iris": (0.1, 0.65, 0.95), "mila_mouth": (0.8, 0.3, 0.4), "mila_stitch": (0.95, 0.95, 0.55),
     # --- Phil par element
-    "phil_skin": (0.15, 0.32, 0.88), "phil_shirt": (0.97, 0.97, 0.60), "phil_shorts": (0.55, 0.12, 0.18),
-    "phil_flippers": (0.98, 0.55, 0.10), "phil_mouth": (0.55, 0.10, 0.20), "phil_tongue": (0.95, 0.55, 0.65),
-    "phil_white": (1.0, 1.0, 1.0), "phil_brow": (0.10, 0.10, 0.30),
-    "table":  (0.90, 0.80, 0.60),    # beige
+    "phil_skin": (0.15, 0.32, 0.88), "phil_shirt": (0.97, 0.97, 0.6), "phil_shorts": (0.6, 0.1, 0.1),
+    "phil_flippers": (0.8, 0.6, 0.2), "phil_mouth": (0.5, 0.1, 0.3), "phil_tongue": (0.8, 0.5, 0.7),
+    "phil_white": (0.8, 0.7, 1.0), "phil_brow": (0.0, 0.0, 0.4),
+    "table":  (0.9, 0.8, 0.6),    # beige
     "cup":    (0.97, 0.97, 0.97),    # blanc
     "powder": (0.45, 0.28, 0.14),    # poudre brune
-    "paste":  (0.30, 0.18, 0.09),    # pate brun fonce
-    "puff":   (0.62, 0.45, 0.28),    # nuage brun clair
+    "paste":  (0.3, 0.1, 0.1),    # pate brun fonce
+    "puff":   (0.5, 0.5, 0.3),    # nuage brun clair
     "pot":    (0.15, 0.62, 0.25),    # vert
-    "lid":    (0.08, 0.40, 0.16),    # vert fonce
-    "sponge": (0.95, 0.80, 0.12),    # jaune
+    "lid":    (0.08, 0.4, 0.16),    # vert fonce
+    "sponge": (0.95, 0.8, 0.12),    # jaune
     "marble": (0.95, 0.50, 0.10),    # orange
-    "stain":  (0.74, 0.60, 0.38),    # auréole sous la tasse
-    "mote":   (0.25, 0.15, 0.08),    # miette
+    "stain":  (0.6, 0.7, 0.3),    # auréole sous la tasse
+    "mote":   (0.2, 0.2, 0.0),    # miette
+    "towel":  (0.2, 0.85, 0.9),    # torchon
+    "stool":  (0.6, 0.2, 0.9),    # tabouret
+    "post":   (0.42, 0.26, 0.12),    # poteau du serpent
+    "rail":   (0.80, 0.66, 0.42),    # balustrade
     "snake":  (0.55, 0.85, 0.05),    # serpent : vert-jaune vif, unique
-    "hill":   (0.20, 0.45, 0.30),    # collines / montagnes lointaines
-    "palm":   (0.05, 0.55, 0.15),    # palmiers / bananiers (troncs et palmes)
-    "leaf":   (0.35, 0.75, 0.30),    # feuillage de jungle
-    "sky":    (0.60, 0.85, 1.00),    # ciel (aussi couleur de fond du rendu clay)
-    "river":  (0.15, 0.60, 0.80),    # riviere
-    "terrace":(0.65, 0.45, 0.25),    # terrasse en bois
-    "floor":  (0.70, 0.72, 0.76),
-    "wall":   (0.80, 0.82, 0.86),
-    "eye":    (0.05, 0.05, 0.05),
+    "hill":   (0.2, 0.4, 0.4),    # collines / montagnes lointaines
+    "palm":   (0.0, 0.7, 0.0),    # palmiers / bananiers (troncs et palmes)
+    "leaf":   (0.3, 0.7, 0.5),    # feuillage de jungle
+    "sky":    (0.6, 0.85, 1.0),    # ciel (aussi couleur de fond du rendu clay)
+    "river":  (0.1, 0.6, 0.7),    # riviere
+    "terrace":(0.8, 0.4, 0.2),    # terrasse en bois
+    "floor":  (0.8, 0.7, 0.8),
+    "wall":   (0.8, 0.5, 0.9),
+    "eye":    (0.0, 0.0, 0.2),
     "other":  (0.60, 0.60, 0.60),
 }
 # ID purs pour les masques (R,G,B,... distincts, aucun degrade)
 MASK = {
     "mila": (1, 0, 0), "phil": (0, 0, 1), "table": (0.5, 0.5, 0.5), "cup": (1, 1, 1), "powder": (1, 0.5, 0),
     "paste": (0.5, 0.25, 0), "puff": (1, 0.8, 0.4), "pot": (0, 1, 0), "lid": (0, 0.5, 0), "sponge": (1, 1, 0),
-    "marble": (1, 0, 1), "stain": (0.8, 0.7, 0.3), "mote": (0.3, 0.1, 0.1), "snake": (0.6, 1, 0), "hill": (0, 0.4, 0.2), "palm": (0, 0.6, 0.1), "leaf": (0.3, 0.8, 0.3), "sky": (0.1, 0.1, 0.4), "river": (0, 0.5, 1), "terrace": (0.6, 0.3, 0.1), "floor": (0.2, 0.2, 0.2), "wall": (0.1, 0.1, 0.1), "eye": (0, 0, 0), "other": (0, 1, 1),
+    "marble": (1, 0, 1), "stain": (0.8, 0.7, 0.3), "mote": (0.3, 0.1, 0.1), "snake": (0.6, 1, 0), "towel": (0, 1, 1), "stool": (0.6, 0, 0.6), "post": (0.4, 0.2, 0), "rail": (0.8, 0.8, 0.3), "hill": (0, 0.4, 0.2), "palm": (0, 0.6, 0.1), "leaf": (0.3, 0.8, 0.3), "sky": (0.1, 0.1, 0.4), "river": (0, 0.5, 1), "terrace": (0.6, 0.3, 0.1), "floor": (0.2, 0.2, 0.2), "wall": (0.1, 0.1, 0.1), "eye": (0, 0, 0), "other": (0, 1, 1),
 }
 PALETTES = {"clay": CLAY, "mask": MASK}
 
@@ -65,7 +69,8 @@ NAME_RULES = [
     ("paste*", "paste"), ("pate*", "paste"), ("pâte*", "paste"), ("trace*", "paste"),
     ("puff*", "puff"), ("nuage*", "puff"), ("cloud*", "puff"),
     ("marble*", "marble"), ("bille*", "marble"),
-    ("snake*", "snake"), ("serpent*", "snake"),
+    ("snake*", "snake"), ("serpent*", "snake"), ("towel*", "towel"), ("stool*", "stool"),
+    ("post*", "post"), ("pole*", "post"), ("poteau*", "post"), ("pilot*", "post"), ("rail*", "rail"), ("balustr*", "rail"),
     ("hill*", "hill"), ("colline*", "hill"), ("mountain*", "hill"), ("montagne*", "hill"),
     ("palm*", "palm"), ("banana*", "palm"), ("trunk*", "palm"),
     ("leaf*", "leaf"), ("leaves*", "leaf"), ("feuille*", "leaf"), ("jungle*", "leaf"), ("foliage*", "leaf"),
@@ -181,6 +186,9 @@ def apply_clay(sc, palette="clay", light="FLAT", aa=True, outline=True, shadows=
         if cat == "hide":
             o.hide_render = True
             continue
+        for m in o.modifiers:                       # cloth/cheveux coupes AVANT tout frame_set (evite la simulation image a image)
+            if m.type in ('CLOTH', 'PARTICLE_SYSTEM', 'HAIR'):
+                m.show_viewport = m.show_render = False
         # particules/cheveux = textures et brins : coupes au rendu clay
         for ps in list(getattr(o, "particle_systems", [])):
             for m in o.modifiers:
@@ -229,7 +237,7 @@ def apply_clay(sc, palette="clay", light="FLAT", aa=True, outline=True, shadows=
     if shadows:
         sh.shadow_intensity = 0.35
     sh.use_dof = False
-    sc.display.render_aa = '8' if aa else 'OFF'
+    sc.display.render_aa = os.environ.get('TASSE_AA', '5') if aa else 'OFF'
     sc.render.film_transparent = False
     sc.render.image_settings.file_format = 'PNG'
     sc.render.image_settings.color_mode = 'RGB'

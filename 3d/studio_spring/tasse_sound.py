@@ -1,16 +1,18 @@
 """tasse_sound (iter.12, agent S) : sons numpy de « La tasse » (muet -> sons de gags), 44,1 kHz mono, 24 img/s.
   .venv/bin/python studio_spring/tasse_sound.py [--events out/tasse/anim_events.json] [--mux]
-Sons : lid (couvercle qui saute), powder (poudre versee), sponge (eponge mouillee), sneeze (eternuement), pot_cup (pot sur la tasse), sigh (soupir).
+Sons (9, = TT.SOUNDS) : lid, powder, sponge, sneeze, pot_land, snake_coil (tres bas), whoosh, tonk, towel.
 Evenements : out/tasse/anim_events.json = {"events":[{"name":"lid","frame":123}, ...]} (frames reelles ecrites par la choregraphie) ;
 absent -> out/tasse/guide/timeline.json prioritaire (tasse_guide.py timeline) ; sinon constantes de repli (+-2 images) ecrites dans ce fichier avec "fallback": true.
-Sorties : out/tasse/final/sounds/<nom>.wav, out/tasse/final/tasse_sound.wav (19 s, ~ -14 LUFS par gain RMS+limiteur) ; --mux ajoute la piste a tasse_clay.mp4.
+Sorties : out/tasse/final/sounds/<nom>.wav, out/tasse/final/tasse_sound.wav (19,0 s, ~ -14 LUFS par gain RMS+limiteur) ; --mux ajoute la piste a tasse_clay.mp4.
 """
 import argparse, json, os, subprocess, wave
 import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "out", "tasse")
-SR, FPS, DUR = 44100, 24, 19.0
-FALLBACK = {"lid": 120, "powder": 176, "sponge": 236, "sneeze": 290, "pot_cup": 332, "sigh": 372}   # images globales (§3)
+import sys; sys.path.insert(0, ROOT)
+from studio_spring import tasse_times as TT          # SOURCE UNIQUE des instants
+SR, FPS, DUR = 44100, TT.FPS, TT.N / TT.FPS
+FALLBACK = dict(TT.SOUNDS)                           # 9 sons : lid, powder, sponge, sneeze, pot_land, snake_coil (tres bas), whoosh, tonk, towel
 rng = np.random.default_rng(12)
 
 
@@ -59,21 +61,47 @@ def sneeze():
     return inhale + .8 * _lp(burst, 3) + voice
 
 
-def pot_cup():
-    n = int(0.8 * SR); t = np.arange(n) / SR
-    knock = np.sin(2 * np.pi * 220 * t) * _env(n, .001, .05) * .6
-    ring = sum(np.sin(2 * np.pi * f * t) * a for f, a in ((2400, .5), (3650, .3), (5200, .2))) * _env(n, .0005, .25)
-    sl = (rng.random(n) < .006) * _noise(n) * (t > .12) * np.exp(-(t - .12).clip(0) / .3) * .5
-    return knock + .5 * ring + _lp(sl, 4)
+def pot_land():
+    n = int(1.0 * SR); t = np.arange(n) / SR
+    thud = np.sin(2 * np.pi * (140 - 60 * np.minimum(t, .15) / .15) * t) * _env(n, .001, .07) * .9
+    roll = _lp(_noise(n), 30) * np.clip((t - .15) / .1, 0, 1) * np.exp(-(t - .15).clip(0) / .5) * (1 + .7 * np.sin(2 * np.pi * 7 * t)) * 1.2
+    grains = (rng.random(n) < .004) * _noise(n) * (t > .05) * np.exp(-t / .4) * .5
+    return thud + roll + _lp(grains, 3)
 
 
-def sigh():
-    n = int(1.4 * SR); t = np.arange(n) / SR
-    w = np.sin(np.pi * np.clip(t / 1.3, 0, 1)) ** 2
-    return .5 * (_noise(n) - _lp(_noise(n), 8)) * w * .6 + .25 * np.sin(2 * np.pi * (260 - 60 * t) * t) * w
+def snake_coil():                                # TRES bas : bourdonnement sourd + frottement lent
+    n = int(1.1 * SR); t = np.arange(n) / SR
+    w = np.sin(np.pi * np.clip(t / 1.1, 0, 1)) ** 1.5
+    rumble = (np.sin(2 * np.pi * 48 * t) + .5 * np.sin(2 * np.pi * 71 * t)) * (1 + .5 * np.sin(2 * np.pi * 5 * t))
+    scale = _lp(_noise(n), 40) * (1 + np.sin(2 * np.pi * 9 * t)) * .8
+    return (.9 * rumble + scale) * w
 
 
-SOUNDS = {"lid": lid, "powder": powder, "sponge": sponge, "sneeze": sneeze, "pot_cup": pot_cup, "sigh": sigh}
+def whoosh():
+    n = int(0.5 * SR); t = np.arange(n) / SR
+    nz = _noise(n)
+    lo = _lp(nz, 40); hi = nz - _lp(nz, 8)
+    u = np.clip(t / .4, 0, 1)
+    return (lo * (1 - u) + hi * u) * np.sin(np.pi * np.clip(t / .5, 0, 1)) ** 1.2
+
+
+def tonk():                                      # tasse creuse touchee : « tonk » boise + court anneau
+    n = int(0.6 * SR); t = np.arange(n) / SR
+    wood = np.sin(2 * np.pi * (330 - 90 * np.minimum(t, .05) / .05) * t) * _env(n, .0008, .06)
+    ring = sum(np.sin(2 * np.pi * f * t) * a for f, a in ((1250, .3), (2700, .15))) * _env(n, .0005, .12)
+    return wood + ring + .3 * _noise(n) * _env(n, .0005, .01)
+
+
+def towel():                                     # frottement de tissu
+    n = int(1.2 * SR); t = np.arange(n) / SR
+    rub = _lp(_noise(n), 3) - _lp(_noise(n), 20)
+    am = np.clip(np.sin(2 * np.pi * 3.5 * t), 0, 1) * np.clip(t / .1, 0, 1) * np.clip((1.1 - t) / .2, 0, 1)
+    return rub * am * 1.5
+
+
+SOUNDS = {"lid": lid, "powder": powder, "sponge": sponge, "sneeze": sneeze, "pot_land": pot_land, "snake_coil": snake_coil,
+          "whoosh": whoosh, "tonk": tonk, "towel": towel}
+assert set(SOUNDS) == set(TT.SOUNDS), (set(SOUNDS) ^ set(TT.SOUNDS))
 
 
 def write_wav(path, x):
@@ -83,18 +111,14 @@ def write_wav(path, x):
         w.writeframes((x * 32767).astype("<i2").tobytes())
 
 
-def load_events(path):
-    tl = os.path.join(OUT, "guide", "timeline.json")          # SOURCE DE VERITE (tasse_guide.py) : le son se cale dessus, jamais l'inverse
+def load_events(path=None):
+    """{son: image} : out/tasse/guide/timeline.json (cle "sons", ecrite par tasse_guide depuis tasse_times) sinon TT.SOUNDS."""
+    tl = os.path.join(OUT, "guide", "timeline.json")
     try:
-        t = json.load(open(tl))["evenements"]
-        return {k: int(t[k]["image"]) for k in FALLBACK}, False
+        t = json.load(open(tl))["sons"]
+        return {k: int(t[k]) for k in FALLBACK}, False
     except Exception:
-        pass
-    try:
-        ev = {e["name"]: int(e["frame"]) for e in json.load(open(path))["events"]}
-        return ev, False
-    except Exception:
-        return dict(FALLBACK), True
+        return dict(TT.SOUNDS), True
 
 
 def mix(events, target_db=-14.0):
@@ -113,18 +137,19 @@ def mix(events, target_db=-14.0):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--events", default=os.path.join(OUT, "anim_events.json"))
+    ap.add_argument("--events", default=None)
     ap.add_argument("--mux", action="store_true")
     a = ap.parse_args()
     d = os.path.join(OUT, "final"); os.makedirs(os.path.join(d, "sounds"), exist_ok=True)
     for k, f in SOUNDS.items():
         x = f(); write_wav(os.path.join(d, "sounds", k + ".wav"), x / (np.max(np.abs(x)) + 1e-9) * 0.8)
     ev, fb = load_events(a.events)
-    if fb:
-        json.dump({"fallback": True, "events": [{"name": k, "frame": v} for k, v in ev.items()]}, open(a.events, "w"), indent=1)
     m = mix(ev)
-    wav = os.path.join(d, "tasse_sound.wav"); write_wav(wav, m)
-    print("[SOUND] %s : %d evenements (%s), crete %.1f dBFS" % (wav, len(ev), "REPLI" if fb else "anim_events.json", 20 * np.log10(np.max(np.abs(m)) + 1e-12)))
+    wav = os.path.join(d, "tasse_sound.wav"); raw = wav + ".raw.wav"; write_wav(raw, m)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-af", "loudnorm=I=-12.5:TP=-1.2:LRA=11", "-ar", str(SR), "-ac", "1", wav], check=True)
+    os.remove(raw)
+    m = np.zeros(1) + 1e-6   # (crete relue ci-dessous par ffmpeg)
+    print("[SOUND] %s : %d evenements (%s)" % (wav, len(ev), "tasse_times (timeline.json absent)" if fb else "timeline.json"))
     mp4 = os.path.join(d, "tasse_clay.mp4")
     if a.mux and os.path.exists(mp4):
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", mp4, "-i", wav, "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-shortest",

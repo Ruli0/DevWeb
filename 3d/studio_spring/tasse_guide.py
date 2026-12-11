@@ -55,11 +55,13 @@ LEGEND = {   # cle palette -> (FR, EN : ce que la couleur doit DEVENIR)
     "sky": ("ciel clair", "clear sky"),
     "river": ("rivière dans la vallée", "river in the valley"),
     "terrace": ("terrasse en bois sur pilotis", "wooden stilt terrace"),
+    "towel": ("torchon de tissu sur le tabouret", "cloth towel on the stool"),
+    "stool": ("tabouret en bois", "wooden stool"),
     "floor": ("sol gris", "grey floor"),
     "wall": ("mur gris-bleu", "grey-blue wall"),
 }
 PLAN_TXT = {
-    "P1": ("Plan large 3/4 : Phil (bleu) lève le pot vert, le couvercle est coincé, il a l'air fier ; Mila (rouge/orange) essuie loin ; une miette sous la tasse blanche.",
+    "P1": ("Plan large 3/4 : Phil (bleu) lève le pot vert, le couvercle est coincé, il a l'air fier ; le serpent vert se dresse sur le poteau derrière eux ; Mila (rouge/orange) essuie loin ; une miette sous la tasse blanche.",
            "Wide 3/4: Phil (blue) lifts the green jar, lid stuck, proud look; Mila (red/orange) wipes far away; a crumb under the white cup."),
     "P2": ("Insert mains : la main de Mila glisse la tasse blanche de droite à gauche en l'essuyant, révèle l'auréole.", "Hands insert: Mila's hand slides the white cup right to left while wiping, revealing the ring stain."),
     "P3": ("Moyen deux personnages : Phil fixe le couvercle vert foncé qui saute, fier ; tasse au premier plan.", "Medium two-shot: Phil stares at the dark-green lid popping off, proud; cup in foreground."),
@@ -67,18 +69,45 @@ PLAN_TXT = {
     "P5": ("Vue haute : Phil verse la poudre brune en regardant Mila ; le tas tombe à côté de la tasse vide.", "High view: Phil pours brown powder while looking at Mila; the pile lands beside the empty cup."),
     "P6": ("Moyen : Mila donne un grand coup d'éponge jaune mouillée ; pâte brune et nuage sur le pull de Phil.", "Medium: Mila swings the wet yellow sponge; brown paste and a cloud hit Phil's shirt."),
     "P7": ("Gros plan Phil 3/4 : la poudre au nez, il pince le nez, tête en arrière puis en avant.", "Close-up Phil 3/4: powder in nose, pinches nose, head back then forward."),
-    "P8": ("Vue haute : atchoum, le pot vert est lancé, nuage sur Mila, le pot se pose sur le bord de la tasse blanche et se vide dedans.", "High view: sneeze, green jar thrown, cloud on Mila, jar lands on the white cup rim and empties into it."),
-    "P9": ("Fin : ils se regardent poudrés, sourire doux sans dents ; Mila soulève la tasse ; coupe sur P1 (boucle).", "End: they look at each other dusted, soft closed smile; Mila lifts the cup; cut back to P1 (loop)."),
+    "P8": ("Vue haute : atchoum, Phil lâche le pot vert qui vole vers la gauche ; nuage sur Mila qui ferme les yeux ; le serpent vert derrière eux s'enroule sans qu'ils le voient.", "High view: sneeze, Phil drops the green jar flying left; cloud on Mila who shuts her eyes; the green snake behind them coils, unseen by them."),
+    "P9a": ("Phil se baisse vers le torchon sur le tabouret ; le serpent vert bondit par-dessus sa tête et plonge dans la tasse blanche (dessin animé, aucune morsure).", "Phil bends toward the towel on the stool; the green snake leaps over his head and dives into the white cup (cartoon, no bite)."),
+    "P9b": ("Phil s'essuie le visage avec le torchon, Mila rit, le serpent groggy sort de la tasse et s'enfuit sous la table ; Mila repose la tasse en D.", "Phil dabs his face with the towel, Mila laughs, the dazed snake climbs out of the cup and slides away; Mila sets the cup back at D."),
 }
 # FINAL §1 : instants prevus (s) des gaffes ; tolerance +-2 images
-EXPECTED = {"F1": 3.0, "H1": 7.5, "F2": 10.5, "H2": 13.5, "hasard": 14.5}
+from studio_spring import tasse_times as TT
+EXPECTED = {n: TT.EV[n] for n in ("F1", "H1", "F2", "H2", "LAUNCH", "PASS", "CUP_IN")}   # images (source = tasse_times)
+
+
+def _lab(rgb):
+    def f(c):
+        c = c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+        return c
+    r, g, b = (f(c) for c in rgb)
+    X = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047; Y = 0.2126 * r + 0.7152 * g + 0.0722 * b; Z = (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883
+    h = lambda t: t ** (1 / 3) if t > 0.008856 else 7.787 * t + 16 / 116
+    return (116 * h(Y) - 16, 500 * (h(X) - h(Y)), 200 * (h(Y) - h(Z)))
+
+
+def delta_e_report(minde=25.0):
+    """Paires de couleurs de la palette clay dont l'ecart Lab (CIE76) < minde (utiles : les elements voisins doivent rester separables)."""
+    keys = [k for k in LEGEND if k in TC.CLAY]
+    bad = []
+    for i, a in enumerate(keys):
+        for b in keys[i + 1:]:
+            la, lb = _lab(TC.CLAY[a]), _lab(TC.CLAY[b])
+            d = sum((x - y) ** 2 for x, y in zip(la, lb)) ** 0.5
+            if d < minde:
+                bad.append((a, b, round(d, 1)))
+    return bad
 
 
 def legend():
     from PIL import Image, ImageDraw, ImageFont
     os.makedirs(G, exist_ok=True)
     rows = [(k, TC.CLAY[k], LEGEND[k]) for k in LEGEND if k in TC.CLAY]
-    json.dump({"note": "couleur plate UNIQUE et fixe par element (sRGB 0-255) ; fond = (209,219,235)", "elements": [
+    de = delta_e_report()
+    print("[GUIDE] couleurs trop proches (DeltaE Lab < 25) :", de or "aucune")
+    json.dump({"delta_e_min25_paires_trop_proches": de, "note": "couleur plate UNIQUE et fixe par element (sRGB 0-255) ; fond = (209,219,235)", "elements": [
         {"cle": k, "rgb": [round(c * 255) for c in rgb], "hex": "#%02x%02x%02x" % tuple(round(c * 255) for c in rgb), "fr": fr, "en": en}
         for k, rgb, (fr, en) in rows]}, open(os.path.join(G, "legende_couleurs.json"), "w"), ensure_ascii=False, indent=1)
     try:
@@ -94,36 +123,16 @@ def legend():
     print("[GUIDE] legende :", len(rows), "elements")
 
 
-def _events_from_state():
-    st = json.load(open(os.path.join(ROOT, "out", "tasse_state.json")))["events"]
-    mid = lambda v: (v[0] + v[1]) / 2.0
-    ev = {   # instants (s) = source unique ; derives de tasse_state.json (agent T)
-        "F1": st["cup_move"][0], "H1": mid(st["pour"]), "F2": st["swipe"][1] if "swipe" in st else st["paste_on"],
-        "H2": st["sneeze"], "hasard": st["tip"][0],
-        "lid": st["lid_pop"], "powder": st["pour"][0], "sponge": st["swipe"][1], "sneeze": st["sneeze"],
-        "pot_cup": st["tip"][0], "sigh": st["tip"][1]}
-    try:                                      # evenements du serpent (agent D) : snake_events() -> {nom: secondes | {"s":..}|{"image":..}}
-        from studio_spring import tasse_serpent
-        for k, v in tasse_serpent.snake_events().items():
-            t = v["s"] if isinstance(v, dict) and "s" in v else (v["image"] / FPS if isinstance(v, dict) else float(v))
-            ev["serpent_" + k] = t
-    except Exception as e:
-        print("[GUIDE] serpent : snake_events indisponible (%s)" % (str(e)[:80],))
-    return ev
-
-
 def timeline():
+    """timeline.json = depuis tasse_times (source unique) : plans, TOUS les evenements EV (image + s), sons, hash. Test Q2 : EXPECTED."""
     os.makedirs(G, exist_ok=True)
-    try:
-        ev = _events_from_state()
-    except Exception as e:
-        sys.exit("[GUIDE] ECHEC : out/tasse_state.json illisible (%s) : lancer tasse_trajectoires.py d'abord" % e)
-    out = {"fps": FPS, "frames_total": TOTAL_FRAMES, "duree_s": TOTAL_FRAMES / FPS, "plans": {}, "evenements": {}}
+    out = {"times_hash": TT.times_hash(), "times_version": TT.VERSION, "fps": FPS, "frames_total": TOTAL_FRAMES,
+           "duree_s": TOTAL_FRAMES / FPS, "plans": {}, "evenements": {}, "sons": dict(TT.SOUNDS)}
     for n in ORDER:
         a, b = SHOTS[n]["frames"]
         out["plans"][n] = {"image_debut": a, "image_fin": b, "debut_s": a / FPS, "fin_s": (b + 1) / FPS, "duree_s": (b - a + 1) / FPS}
-    for k, t in ev.items():
-        out["evenements"][k] = {"image": int(round(t * FPS)), "s": round(t, 3), "plan": next(n for n in ORDER if SHOTS[n]["frames"][0] <= int(round(t * FPS)) <= SHOTS[n]["frames"][1])}
+    for e in TT.events():
+        out["evenements"][e["name"]] = {"image": e["frame"], "s": e["t"], "plan": e["shot"]}
     json.dump(out, open(os.path.join(G, "timeline.json"), "w"), indent=1, ensure_ascii=False)
     with open(os.path.join(G, "decoupage.csv"), "w", newline="") as f:
         w = csv.writer(f)
@@ -131,19 +140,70 @@ def timeline():
         for n in ORDER:
             p = out["plans"][n]
             w.writerow([n, p["image_debut"], p["image_fin"], p["duree_s"]])
-    bad = []
-    for k, exp in EXPECTED.items():
-        d = out["evenements"][k]["image"] - int(round(exp * FPS))
-        print("[GUIDE] %-7s image %3d (%.2f s) prevu %.1f s : ecart %+d images %s" % (k, out["evenements"][k]["image"], out["evenements"][k]["s"], exp, d, "OK" if abs(d) <= 2 else "ECHEC"))
-        if abs(d) > 2:
-            bad.append((k, d))
     tot = sum(p["duree_s"] for p in out["plans"].values())
-    if abs(tot - 19.0) > 0.25:
-        bad.append(("duree", tot))
-    if bad:
-        print("[GUIDE] ECHEC timing : %s (voir DEMANDE dans agents/iter_12/JOURNAL.md)" % bad)
+    if abs(tot - 19.0) > 0.25 or TOTAL_FRAMES != 456:
+        print("[GUIDE] ECHEC duree %.2f s / %d images" % (tot, TOTAL_FRAMES))
         return 1
+    print("[GUIDE] timeline.json : %d plans, %d evenements, hash %s, %.2f s" % (len(ORDER), len(out["evenements"]), out["times_hash"], tot))
     return 0
+
+
+def measure(argv):
+    """Test Q2 sur la SCENE REELLE (base en cache) : instants MESURES des objets animes vs tasse_times, tolerance +-2 images.
+    F1 = tasse a mi-chemin D->C ; H1 = pot incline a 45 deg ; F2 = pic de vitesse de l'eponge ; POT_RELEASE = pot quitte la main (vitesse > 0,5 m/s) ;
+    LAUNCH = tete du serpent > 1,5 m/s ; PASS = tete la plus proche de x LUI ; CUP_IN = tete a < 4 cm de la bouche de la tasse."""
+    import bpy
+    from studio_spring import tasse_build as B
+    full = B.full_blend_path()
+    if not os.path.exists(full):
+        sys.exit("[GUIDE] ECHEC measure : base absente %s (lancer tasse_build.py --shot P1 --build-only)" % full)
+    bpy.ops.wm.open_mainfile(filepath=full)
+    sc = bpy.context.scene
+    ob = bpy.data.objects
+    def pos(name, f):
+        sc.frame_set(f)
+        return ob[name].matrix_world.translation.copy()
+    import math
+    from mathutils import Vector
+    res = {}
+    cup0, cupC = pos("CUP", 0), pos("CUP", 100)
+    d_tot = (cupC - cup0).length
+    for f in range(48, 110, 2):
+        if (pos("CUP", f) - cup0).length >= d_tot / 2:
+            res["F1"] = f; break
+    for f in range(150, 200, 2):
+        sc.frame_set(f)
+        z = ob["POT"].matrix_world.to_3x3() @ Vector((0, 0, 1))
+        if math.degrees(math.acos(max(-1, min(1, z.z)))) >= 45:
+            res["H1"] = f; break
+    best, bf, prev = 0, None, pos("SPONGE", 226)
+    for f in range(228, 262, 2):
+        p_ = pos("SPONGE", f); v = (p_ - prev).length / (2 / FPS); prev = p_
+        if v > best: best, bf = v, f
+    res["F2"] = bf
+    prev = pos("POT", 310)
+    for f in range(312, 340, 2):
+        p_ = pos("POT", f); v = (p_ - prev).length / (2 / FPS); prev = p_
+        if v > 0.5: res["POT_RELEASE"] = f - 2; break
+    head = [n for n in ob.keys() if n == "snake_head"]
+    if head:
+        prev = pos("snake_head", 340)
+        for f in range(342, 380, 2):
+            p_ = pos("snake_head", f); v = (p_ - prev).length / (2 / FPS); prev = p_
+            if v > 1.5: res["LAUNCH"] = f - 2; break
+        res["PASS"] = min(range(350, 380, 2), key=lambda f: abs(pos("snake_head", f).x - TT.W_m((TT.LUI_FEET[0], 0, 0))[0]))
+        for f in range(360, 392, 2):
+            if (pos("snake_head", f) - Vector(TT.W_m((TT.SNAKE_ARRIVE[0], TT.SNAKE_ARRIVE[1], TT.SNAKE_ARRIVE[2])))).length < 0.04:
+                res["CUP_IN"] = f; break
+    bad = 0
+    for k, v in res.items():
+        exp = TT.EV[k]
+        d = None if v is None else v - exp
+        ok = d is not None and abs(d) <= 2
+        bad += not ok
+        print("[GUIDE] mesure %-12s image %s prevu %d ecart %s %s" % (k, v, exp, d, "OK" if ok else "ECHEC"))
+    json.dump({"times_hash": TT.times_hash(), "mesures": res}, open(os.path.join(G, "mesures_q2.json"), "w"), indent=1)
+    return 1 if bad else 0
 
 
 def prompts():
@@ -173,7 +233,7 @@ def prompts():
                "Couleur du guide -> matière réelle :\n%s\n%s\nRéglages : force de débruitage BASSE (0,3-0,45), image de référence activée, image clé toutes les 12 images.\n\n"
                "## EN\n%s\nSTYLE: polished 3D animated film look, characters Mila and Phil (reference images ref/mila.png, ref/phil.png); keep the guide video's silhouettes and proportions; clean 5-finger hands; no text.\n"
                "Guide colour -> real material:\n%s\nFORMAT: vertical 9:16 (720x1280), %d frames, %.2f s, 24 fps, duration = clip length (do not resample).\n"
-               "Settings: LOW denoise strength (0.3-0.45), reference image on, keyframe every 12 frames.\n") % (n, a, b, fr, cols, head, en, cols_en, b - a + 1, dur)
+               "Settings: LOW denoise strength (0.3-0.45), reference image on, keyframe every 12 frames.\nNEGATIVE: no bite, no blood, no gore, no violence, no text, no extra fingers, no extra limbs.\nNÉGATIF : pas de morsure, pas de sang, pas de gore, pas de texte, pas de doigts en trop.\n") % (n, a, b, fr, cols, head, en, cols_en, b - a + 1, dur)
         open(os.path.join(G, "prompt_%s.txt" % n), "w").write(txt)
     print("[GUIDE] 9 prompts + refs", list(refs))
 
@@ -236,6 +296,7 @@ if __name__ == "__main__":
     rc = 0
     if cmd in ("legend", "all"): legend()
     if cmd in ("timeline", "all"): rc |= timeline()
+    if cmd == "measure": rc |= measure(sys.argv[2:])
     if cmd in ("prompts", "all"): prompts()
     if cmd == "clips": clips()
     if cmd == "iou": rc |= iou(sys.argv[2:])

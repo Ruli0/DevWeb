@@ -18,21 +18,18 @@ STATUS = os.path.join(OUT, "build_status.json")
 FPS = 24
 RES = (720, 1280)
 
-# §3 FINAL : (debut s, fin s) -> images GLOBALES [a, b[ a 24 img/s
-_BOUNDS = [0.0, 2.0, 4.5, 5.7, 6.5, 8.5, 11.0, 12.3, 14.8, 19.0]
-DESC = ["Large 3/4 : hook, couvercle coince", "Insert mains : tasse D->C", "Moyen 2 pers., LUI couvercle saute",
-        "Gros plan ELLE sourire", "Large haut : verse a cote", "Moyen : coup d'eponge", "Gros plan LUI : poudre au nez",
-        "Large haut : atchoum, pot sur la tasse", "Fin : regards, boucle sur P1"]
-SHOTS = {}
-for _i in range(9):
-    a, b = int(round(_BOUNDS[_i] * FPS)), int(round(_BOUNDS[_i + 1] * FPS))
-    SHOTS["P%d" % (_i + 1)] = dict(frames=(a, b - 1), dur=_BOUNDS[_i + 1] - _BOUNDS[_i], desc=DESC[_i])
-ORDER = ["P%d" % i for i in range(1, 10)]
-TOTAL_FRAMES = sum(s["frames"][1] - s["frames"][0] + 1 for s in SHOTS.values())
+# 10 plans : SOURCE UNIQUE = tasse_times (images paires a 24 img/s, P9a/P9b)
+from studio_spring import tasse_times as TT
+DESC = {"P1": "Large 3/4 : hook, serpent se dresse derriere", "P2": "Insert mains : tasse D->C", "P3": "Moyen 2 pers., couvercle saute",
+        "P4": "Gros plan ELLE sourire", "P5": "Large haut : verse a cote", "P6": "Moyen : coup d'eponge", "P7": "Gros plan LUI : poudre au nez",
+        "P8": "Large haut : atchoum, pot lance, serpent s'arme", "P9a": "LUI se baisse, serpent bondit dans la tasse", "P9b": "Fin : torchon, rires, tasse reposee"}
+SHOTS = {n: dict(frames=(a_, b_ - 1), dur=(b_ - a_) / TT.FPS, desc=DESC[n]) for n, (a_, b_, _l) in TT.shot_bounds().items()}
+ORDER = list(TT.SHOTS)
+TOTAL_FRAMES = TT.N
 
 # §2 geometrie (m) ; yaw 180 = face a la camera sud (+y) pour le rig Spring (yaw 0 = face -Y)
 ELLE_FEET, LUI_FEET = (-0.30, -0.50), (0.32, -0.50)
-TABLE_Z, CAM_MAIN = 0.70, (0.0, 1.50, 1.20)
+TABLE_Z, CAM_MAIN = TT.TABLE_Z / 100.0, (0.0, 1.50, 1.20)
 
 def _late(name):
     try:
@@ -124,25 +121,39 @@ def _optional_scenery(sc, notes):
         notes.append("%s.%s -> %s" % (mod, fn, str(f(sc))[:100]))
 
 
+TRACKS = os.path.join(OUT, "choreo_tracks.json")      # ecrit par tasse_choreo.build_all (P)
+
+
+def full_blend_path():
+    return os.path.join(OUT, "tasse_full_%s.blend" % TT.times_hash())
+
+
 def build_scene(name, a, notes):
     """Construit la scene du plan ; renvoie (scene, camera)."""
     import bpy
     P = SHOTS[name]
-    if a.blend and os.path.exists(a.blend):          # scene de base deja construite (choregraphie lente) : on ne fait que changer de camera
+    full = None if a.cubes else (a.blend or full_blend_path())
+    if a.cubes and a.blend and os.path.exists(a.blend):
         bpy.ops.wm.open_mainfile(filepath=a.blend)
         sc = bpy.context.scene
-        if a.cubes:
-            cam = sc.camera                              # decor provisoire : une seule camera
-        else:
-            cam = _late("tasse_cam").use_shot(name, sc)
-        sc.frame_start, sc.frame_end = 0, SHOTS["P9"]["frames"][1]
+        cam = sc.camera
         sc.render.resolution_x, sc.render.resolution_y = a.res
-        notes.append("base ouverte : %s, camera %s" % (a.blend, cam.name))
+        notes.append("base cubes ouverte : %s" % a.blend)
+        return sc, cam
+    if full and os.path.exists(full):               # cache : une seule construction (~19 min) par times_hash
+        bpy.ops.wm.open_mainfile(filepath=full)
+        sc = bpy.context.scene
+        if sc.get("times_hash") != TT.times_hash():
+            raise RuntimeError("base PERIMEE %s (times_hash %s != %s) : supprimer et reconstruire" % (full, sc.get("times_hash"), TT.times_hash()))
+        cam = _late("tasse_cam").use_shot(name, sc)
+        sc.frame_start, sc.frame_end = 0, TT.N - 1
+        sc.render.resolution_x, sc.render.resolution_y = a.res
+        notes.append("base ouverte : %s, camera %s" % (os.path.basename(full), cam.name))
         return sc, cam
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     sc.render.fps = FPS
-    sc.frame_start, sc.frame_end = 0, SHOTS["P9"]["frames"][1]
+    sc.frame_start, sc.frame_end = 0, SHOTS["P9b"]["frames"][1]
     ns = phil = None
     if a.cubes:
         _cubes(sc)
@@ -153,11 +164,8 @@ def build_scene(name, a, notes):
         _optional_scenery(sc, notes)
         cam = sc.camera
     else:
-        sets = _late("tasse_set")                     # efface TOUT (clear=True) : donc en premier
-        traj = _late("tasse_trajectoires")
-        O, _st = traj.build_all(proxies=False, state_path=os.path.join(ROOT, "out", "tasse_state.json"))
-        notes.append("tasse_set+trajectoires : %d objets, etat out/tasse_state.json" % len(O))
-        sc = bpy.context.scene
+        # ordre (iter.13) : rigs + choregraphie de P (une fois) -> decor T -> jungle D -> serpent D -> post_choreo T -> cameras
+        t0 = time.time()
         from studio_spring import import_spring, import_phil, pose, face_speak, phil_outfit
         ns = import_spring.append_spring(sc)
         pose.apply(ns.rig, "idle_stand")
@@ -169,12 +177,29 @@ def build_scene(name, a, notes):
             notes.append("phil_outfit.dress KO %s" % e)
         ch = _late("tasse_choreo")
         r = ch.build_all(ns, phil)
-        notes.append("tasse_choreo.build_all -> %s" % (str(r)[:160],))
-        _optional_scenery(sc, notes)
+        notes.append("tasse_choreo.build_all %.0f s -> %s" % (time.time() - t0, str(r)[:140]))
+        S = _late("tasse_set")
+        O = S.build_set(proxies=False, clear="set")
+        for jn, fn in (("tasse_jungle", "build_jungle"), ("tasse_serpent", "build_snake")):
+            m = _late(jn)
+            notes.append("%s.%s -> %s" % (jn, fn, str(getattr(m, fn)(sc))[:80]))
+        traj = _late("tasse_trajectoires")
+        st = traj.post_choreo(O, tracks_path=TRACKS, state_path=os.path.join(ROOT, "out", "tasse_state.json"))
+        notes.append("post_choreo : avertissements %s" % (st.get("warnings") if isinstance(st, dict) else st,))
+        for cube in [o for o in bpy.data.objects if o.name == "Cube"]:      # correction (1) : cube par defaut
+            bpy.data.objects.remove(cube, do_unlink=True)
+        for o in bpy.data.objects:                                          # correction (4) : dalle de terrasse +1 cm (z-fighting avec FLOOR)
+            if o.name.startswith(("terrace_deck", "terrace_plank", "terrace_slat")):
+                o.location.z += 0.01
         cm = _late("tasse_cam")
         cm.build_cameras(sc)
         cam = cm.use_shot(name, sc)
-        sc.frame_start, sc.frame_end = 0, SHOTS["P9"]["frames"][1]
+        sc.frame_start, sc.frame_end = 0, TT.N - 1
+        sc["times_hash"] = TT.times_hash()
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        bpy.ops.wm.save_as_mainfile(filepath=full + ".part.blend", copy=True, compress=False)
+        os.replace(full + ".part.blend", full)
+        notes.append("base sauvee %s (%.0f s)" % (os.path.basename(full), time.time() - t0))
     bpy.context.view_layer.update()
     sc.render.resolution_x, sc.render.resolution_y = a.res
     return sc, cam
@@ -196,8 +221,8 @@ def run(a):
     P = SHOTS[a.shot]
     notes, rec = [], dict(status="failed", frames=P["frames"], layer=a.layer, notes=None)
     t0 = time.time()
-    if a.blend and not os.path.exists(a.blend) and not a.save:
-        a.save = a.blend                                 # 1er plan : construit et memorise la base
+    if a.cubes and a.blend and not os.path.exists(a.blend) and not a.save:
+        a.save = a.blend                                 # decor provisoire : memorise la base
     try:
         sc, cam = build_scene(a.shot, a, notes)
         if a.save:                                       # AVANT le remplacement des materiaux = base neutre reutilisable (--blend)
@@ -235,6 +260,22 @@ def run(a):
     return 0 if rec["status"] == "ok" else 2
 
 
+def rebake():
+    import bpy
+    full = full_blend_path()
+    bpy.ops.wm.open_mainfile(filepath=full)
+    traj = _late("tasse_trajectoires")
+    S = _late("tasse_set")
+    coll = bpy.data.collections.get(S.SET_COLL)
+    O = {o.name: o for o in coll.all_objects}
+    st = traj.post_choreo(O, tracks_path=TRACKS, state_path=os.path.join(ROOT, "out", "tasse_state.json"))
+    print("[REBAKE] avertissements :", st.get("warnings") if isinstance(st, dict) else st)
+    bpy.context.scene["times_hash"] = TT.times_hash()
+    bpy.ops.wm.save_as_mainfile(filepath=full + ".part.blend", copy=True, compress=False)
+    os.replace(full + ".part.blend", full)
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--shot")
@@ -248,6 +289,7 @@ def main():
     ap.add_argument("--cubes", action="store_true")
     ap.add_argument("--chars", action="store_true", help="avec --cubes : vrais personnages Spring/Phil")
     ap.add_argument("--build-only", action="store_true")
+    ap.add_argument("--rebake", action="store_true", help="ouvre la base en cache, rejoue tasse_trajectoires.post_choreo avec choreo_tracks.json, resauve (secondes)")
     ap.add_argument("--save", default=None, help="sauve la scene de base AVANT clay")
     ap.add_argument("--blend", default=None, help="ouvre cette base (si elle existe) au lieu de reconstruire")
     ap.add_argument("--near", type=float, default=None)
@@ -256,6 +298,8 @@ def main():
     a.res = tuple(int(v) for v in a.res.split("x"))
     if a.res[0] * 16 != a.res[1] * 9:              # exigence utilisateur : TOUT en vertical 9:16 exact (720x1280 / 1080x1920 ; 360x640 pour tests)
         sys.exit("resolution %dx%d refusee : 9:16 exact requis (720x1280 ou 1080x1920)" % a.res)
+    if a.rebake:
+        return rebake()
     if a.list or not a.shot:
         for n in ORDER:
             f = SHOTS[n]["frames"]
@@ -263,7 +307,7 @@ def main():
         print("total %d images = %.2f s" % (TOTAL_FRAMES, TOTAL_FRAMES / FPS))
         return 0
     if a.shot not in SHOTS:
-        sys.exit("plan inconnu %s (P1..P9)" % a.shot)
+        sys.exit("plan inconnu %s (%s)" % (a.shot, ORDER))
     return run(a)
 
 
