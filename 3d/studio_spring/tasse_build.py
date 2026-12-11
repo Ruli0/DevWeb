@@ -188,6 +188,8 @@ def run(a):
             tasse_clay.apply_clay(sc, "clay", light=a.light, report=rep)
         elif a.layer == "mask":
             rep.update({k: len(v) for k, v in tasse_clay.setup_mask(sc).items()})
+        elif a.layer == "real":
+            rep["characters"] = tasse_clay.setup_real(sc)
         elif a.layer == "depth":
             tasse_clay.setup_depth(sc, a.near, a.far)
         notes.append("categories: %s" % rep)
@@ -217,7 +219,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--shot")
     ap.add_argument("--list", action="store_true")
-    ap.add_argument("--layer", default="clay", choices=["clay", "depth", "mask"])
+    ap.add_argument("--layer", default="clay", choices=["clay", "depth", "mask", "real"])
     ap.add_argument("--light", default="FLAT", choices=["STUDIO", "FLAT"])
     ap.add_argument("--frames", default=None, help="a:b (images globales)")
     ap.add_argument("--step", type=int, default=1)

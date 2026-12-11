@@ -12,8 +12,17 @@ import os
 
 # ---- palette (sRGB 0-1, appliquee telle quelle : view_transform Standard)
 CLAY = {
-    "mila":   (0.86, 0.12, 0.12),    # rouge
-    "phil":   (0.15, 0.32, 0.88),    # bleu
+    "mila":   (0.86, 0.12, 0.12),    # rouge (defaut Mila)
+    "phil":   (0.15, 0.32, 0.88),    # bleu (defaut Phil)
+    # --- Mila par element (couleur FIXE, une seule par element)
+    "mila_skin": (0.98, 0.78, 0.64), "mila_hair": (0.45, 0.20, 0.65), "mila_pullover": (0.86, 0.12, 0.12),
+    "mila_jacket": (0.95, 0.50, 0.05), "mila_scarf": (0.78, 0.88, 0.10), "mila_pants": (0.20, 0.22, 0.55),
+    "mila_boots": (0.14, 0.14, 0.17), "mila_hairband": (1.00, 0.40, 0.72), "mila_white": (1.0, 1.0, 1.0),
+    "mila_iris": (0.10, 0.65, 0.95), "mila_mouth": (0.80, 0.30, 0.40), "mila_stitch": (0.95, 0.95, 0.55),
+    # --- Phil par element
+    "phil_skin": (0.15, 0.32, 0.88), "phil_shirt": (0.97, 0.97, 0.60), "phil_shorts": (0.55, 0.12, 0.18),
+    "phil_flippers": (0.98, 0.55, 0.10), "phil_mouth": (0.55, 0.10, 0.20), "phil_tongue": (0.95, 0.55, 0.65),
+    "phil_white": (1.0, 1.0, 1.0), "phil_brow": (0.10, 0.10, 0.30),
     "table":  (0.90, 0.80, 0.60),    # beige
     "cup":    (0.97, 0.97, 0.97),    # blanc
     "powder": (0.45, 0.28, 0.14),    # poudre brune
@@ -102,6 +111,32 @@ def classify(o):
     return "other"
 
 
+# (mot du nom de materiau d'origine, role) ; premier qui correspond ; par personnage
+SLOT_RULES = {
+    "mila": [("iris", "mila_iris"), ("pupil", "eye"), ("eyes_white", "mila_white"), ("cornea", "mila_white"), ("teeth", "mila_white"),
+             ("gums", "mila_mouth"), ("mouth", "mila_mouth"), ("hairband", "mila_hairband"), ("stitch", "mila_stitch"), ("button", "mila_stitch"),
+             ("hair", "mila_hair"), ("eyebrow", "mila_hair"), ("eyelash", "eye"), ("pullover", "mila_pullover"), ("jacket", "mila_jacket"),
+             ("scarf", "mila_scarf"), ("pants", "mila_pants"), ("boots", "mila_boots"), ("head", "mila_skin"), ("hands", "mila_skin"),
+             ("skin", "mila_skin")],
+    "phil": [("teeth", "phil_white"), ("gums", "phil_mouth"), ("inner_mouth", "phil_mouth"), ("tongue", "phil_tongue"),
+             ("eyebrow", "phil_brow"), ("shirt", "phil_shirt"), ("shorts", "phil_shorts"), ("flipper", "phil_flippers"),
+             ("body", "phil_skin"), ("head", "phil_skin")],
+}
+SHOW_FOR_CLAY = ("geo_spring_hair_", "geo_spring_hairband")   # volumes de cheveux (hide_render dans le fichier) : montres en clay
+
+
+def slot_role(cat, matname):
+    n = (matname or "").lower()
+    for w, role in SLOT_RULES.get(cat, []):
+        if w in n:
+            return role
+    return cat
+
+
+def _pal_color(pal, role):
+    return pal.get(role) or pal.get(role.split("_")[0]) or pal["other"]
+
+
 def _flat_material(name, rgb):
     import bpy
     mat = bpy.data.materials.get(name)
@@ -118,7 +153,12 @@ def apply_clay(sc, palette="clay", light="FLAT", aa=True, outline=True, shadows=
     """Remplace TOUS les materiaux de la scene ; configure Workbench ; renvoie {categorie: [noms d'objets]}."""
     import bpy
     pal = PALETTES[palette] if isinstance(palette, str) else palette
-    mats = {k: _flat_material("CLAY_" + k, v) for k, v in pal.items()}
+    mats = {k: _flat_material("CLAY_%s_%s" % (palette if isinstance(palette, str) else "x", k), v) for k, v in pal.items()}
+    def mat_for(role):
+        if role in mats:
+            return mats[role]
+        base = role.split("_")[0]
+        return mats.get(base, mats["other"])
     seen = {}
     for o in sc.objects:
         cat = classify(o)
@@ -136,11 +176,29 @@ def apply_clay(sc, palette="clay", light="FLAT", aa=True, outline=True, shadows=
         data = o.data
         if data is None or not hasattr(data, "materials"):
             continue
-        data.materials.clear()
-        data.materials.append(mats.get(cat, mats["other"]))
+        if cat in SLOT_RULES or cat == "eye":
+            # volumes de cheveux caches dans le fichier : visibles en clay (queue/chignon lisibles)
+            if any(o.name.lower().startswith(w) for w in SHOW_FOR_CLAY):
+                o.hide_render = False
+                for c in o.users_collection:
+                    c.hide_render = False
+            if "cornea" in o.name.lower():          # cornee transparente : en clay elle masquerait iris/pupille
+                o.hide_render = True
+                continue
+            owner = _rig_kind(o) or cat
+            old = [m.name if m else "" for m in data.materials] or [""]
+            roles = [slot_role(owner, nm) if cat != "eye" or owner == cat else slot_role(owner, nm) for nm in old]
+            if cat == "eye" and owner in SLOT_RULES and all(r == owner for r in roles):
+                roles = ["eye"] * len(roles)
+            data.materials.clear()
+            for r in roles:
+                data.materials.append(mat_for(r))
+        else:
+            data.materials.clear()
+            data.materials.append(mat_for(cat))
         for slot in o.material_slots:                 # overrides d'objet eventuels
             slot.link = 'DATA'
-        if o.type == 'MESH':
+        if o.type == 'MESH' and not (cat in SLOT_RULES or cat == "eye"):
             for p in data.polygons:
                 p.material_index = 0
     # moteur Workbench, couleur = materiau, pas de texture
@@ -255,3 +313,23 @@ def render_frames(sc, outdir, frames, prefix="", res=None, threads=1):
         os.replace(part, p)
         done.append(p)
     return done
+
+
+def setup_real(sc):
+    """Couche « real » pour le test de silhouette : materiaux d'ORIGINE, cheveux/particules actifs, seuls Mila et Phil rendus,
+    fond transparent (canal alpha = silhouette reelle). Workbench MATERIAL, basse resolution."""
+    n = 0
+    for o in sc.objects:
+        cat = classify(o)
+        if cat in ("mila", "phil", "eye"):
+            n += 1
+        elif o.type in ('MESH', 'CURVE', 'CURVES', 'SURFACE', 'META', 'FONT'):
+            o.hide_render = True
+    sc.render.engine = 'BLENDER_WORKBENCH'
+    sh = sc.display.shading
+    sh.light, sh.color_type = 'STUDIO', 'MATERIAL'
+    sc.display.render_aa = '8'
+    sc.render.film_transparent = True
+    sc.render.image_settings.file_format = 'PNG'
+    sc.render.image_settings.color_mode = 'RGBA'
+    return n

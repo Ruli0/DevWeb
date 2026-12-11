@@ -43,12 +43,12 @@ OUT_TRACKS = os.path.join(ROOT, "out", "tasse", "choreo_tracks.json")
 
 # temps cles (s) -> frames paires (24 img/s) ; FINAL.md §1/§3
 T = dict(
-    wipe_end=1.9, reach=2.0, slide0=2.6, slide1=3.5, wipe_d0=3.7, wipe_d1=4.5,      # F1 : ELLE deplace D->C (P2 : 2,0-4,5 s)
-    lid_pop=5.3, proud=5.5, smile0=5.7, smile_peak=6.1, smile_end=7.2,                # H1 amorce : couvercle, sourire (P3/P4)
-    pour0=6.9, pour1=7.8, pour_end=8.3,                                               # H1 : verse en regardant ELLE (P5)
-    see_pile=8.5, grab=9.0, windup=9.6, hit=10.2, recoil=10.8,                         # F2 : coup d'eponge (P6)
-    nose0=11.0, pinch=11.3, headback=11.9, sneeze=12.6, throw0=12.55, release=12.8,    # H2 : poudre au nez, atchoum, pot lance (P7/P8)
-    rim=14.2, end=19.0, push0=16.0, push1=17.2,                                        # hasard + fin (ELLE repousse la tasse en D)
+    wipe_end=1.9, reach=2.0, slide0=2.5, slide1=3.5, wipe_d0=3.7, wipe_d1=4.5,      # F1 : ELLE deplace D->C, milieu ~3,0 s (P2 2,0-4,5)
+    lid_pop=5.3, proud=5.5, smile0=5.7, smile_peak=6.1, smile_end=7.2,                # couvercle saute (P3), sourire (P4)
+    pour0=6.9, pour1=7.8, pour_end=8.3,                                               # H1 : verse en regardant ELLE, milieu ~7,4 s (P5)
+    see_pile=8.7, grab=9.2, windup=9.9, hit=10.5, recoil=11.1,                         # F2 : coup d'eponge a 10,5 s (P6)
+    nose0=11.0, pinch=11.3, headback=12.2, sneeze=13.4, throw0=13.3, release=13.6,    # H2 : poudre au nez (P7), atchoum 13,4 s, pot lache 13,6 s (P8)
+    rim=14.5, end=19.0, push0=16.0, push1=17.2,                                        # hasard 14,5 s, fin (ELLE repousse la tasse en D)
 )
 
 
@@ -58,6 +58,47 @@ def fr(t, even=True):
 
 
 EVENTS = {k: fr(v, even=False) for k, v in T.items()}
+N_FRAMES = 456          # 19,0 s x 24 img/s NATIFS (frames 0..455) ; aucune interpolation video ensuite
+
+# plans du FINAL.md §3 (debut s, fin s) -> frames exactes
+SHOTS = {"P1": (0.0, 2.0), "P2": (2.0, 4.5), "P3": (4.5, 5.7), "P4": (5.7, 6.5), "P5": (6.5, 8.5), "P6": (8.5, 11.0),
+         "P7": (11.0, 12.3), "P8": (12.3, 14.8), "P9": (14.8, 19.0)}
+
+
+def shot_frames():
+    """{plan: (frame_debut, frame_fin_exclue)} ; P9 finit a 456."""
+    return {k: (int(round(a * FPS)), int(round(b * FPS))) for k, (a, b) in SHOTS.items()}
+
+
+def events():
+    """Evenements du gag avec leur IMAGE EXACTE (24 img/s natifs) : [{name, frame, t, shot, cause_from, desc}]. Lu par tasse_build
+    (out/tasse/guide/timeline.json) et le son. Chaque cause visible precede la gaffe d'au moins 1 s."""
+    E = [
+        ("cup_slide_start", T["slide0"], "F1 ELLE accroche la tasse en D"),
+        ("F1_cup_moved", T["slide1"], "F1 gaffe ELLE : tasse arrivee en C (milieu du glissement ~3,0 s)"),
+        ("lid_pop", T["lid_pop"], "couvercle coince saute (cause du sourire / de la fierte de LUI)"),
+        ("smile_elle", T["smile_peak"], "ELLE sourit a LUI (cause : il la regarde en versant)"),
+        ("pour_start", T["pour0"], "H1 LUI incline le pot en regardant ELLE"),
+        ("H1_pour_mid", 0.5 * (T["pour0"] + T["pour1"]), "H1 gaffe LUI : poudre en D, tasse vide en C (~7,4 s)"),
+        ("pour_end", T["pour_end"], "pot redresse ; tas en D visible"),
+        ("sponge_grab", T["grab"], "ELLE prend l'eponge (cause : tas)"),
+        ("F2_sponge_hit", T["hit"], "F2 gaffe ELLE : grand coup d'eponge, pate sur le pull (10,5 s)"),
+        ("nose_powder", T["nose0"], "poudre/pate au nez de LUI (cause de l'eternuement)"),
+        ("nose_pinch", T["pinch"], "main libre pince le nez"),
+        ("head_back", T["headback"], "tete en arriere (a-a-a)"),
+        ("H2_sneeze", T["sneeze"], "H2 gaffe LUI : atchoum (13,4 s)"),
+        ("pot_release", T["release"], "bras part a gauche : pot lache/lance (24 img/s natifs 0,5 s)"),
+        ("hasard_pot_on_cup", T["rim"], "HASARD : pot sur le bord de la tasse en C, se vide (14,5 s)"),
+        ("elle_push_cup", T["push0"], "fin : ELLE repousse la tasse en D (boucle)"),
+        ("end", N_FRAMES / FPS, "coupe sur P1"),
+    ]
+    sf = shot_frames()
+    out = []
+    for n, t, d in E:
+        f = min(int(round(t * FPS)), N_FRAMES - 1) if n != "end" else N_FRAMES - 1
+        shot = next((k for k, (a, b) in sf.items() if a <= f < b), "P9")
+        out.append(dict(name=n, frame=f, t=round(f / FPS, 3), shot=shot, desc=d))
+    return out
 
 
 def _rig(ns):
@@ -337,17 +378,38 @@ def tracks(ns_elle, ns_lui, table_z=TABLE_Z, step=2):
     return out
 
 
+def smooth_keys(*nss):
+    """24 img/s NATIFS : les modules anim_* cle sur les paires en CONSTANT -> LINEAR (comme build_night._smooth_keys), AVANT le regard."""
+    n = 0
+    for ns in nss:
+        ad = ns.rig.animation_data
+        act = ad.action if ad else None
+        if act is None:
+            continue
+        for layer in act.layers:
+            for strip in layer.strips:
+                for cb in strip.channelbags:
+                    for fc in cb.fcurves:
+                        for kp in fc.keyframe_points:
+                            kp.interpolation = "LINEAR"
+                            n += 1
+    return n
+
+
 def build_all(ns_elle, ns_lui, table_z=TABLE_Z):
     sc = bpy.context.scene
     place_actors(ns_elle, ns_lui)
     rep = {}
-    sc.frame_end = fr(T["end"])
+    sc.frame_end = N_FRAMES - 1
     rep["elle"] = build_elle(ns_elle, table_z)
     rep["smile"] = build_smile_elle(ns_elle)
     rep["lui"] = build_lui(ns_lui, table_z)
+    rep["smooth"] = smooth_keys(ns_elle, ns_lui)
     rep["gaze"] = {k: v for k, v in build_gaze_elle(ns_elle, table_z).items() if k in ("eye_err", "max_eye_deg", "n_keys")}
     tr = tracks(ns_elle, ns_lui, table_z)
     tr["events"] = EVENTS
+    tr["timeline"] = events()
+    tr["shots"] = shot_frames()
     tr["table_z"] = table_z
     os.makedirs(os.path.dirname(OUT_TRACKS), exist_ok=True)
     json.dump(tr, open(OUT_TRACKS, "w"))
@@ -529,7 +591,7 @@ def main_test(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("--test", action="store_true")
     ap.add_argument("--q0", action="store_true")
-    ap.add_argument("--frames", default="80,180,250,312,340")
+    ap.add_argument("--frames", default="72,176,252,322,348")
     ap.add_argument("--outdir", default=os.path.join(ROOT, "out", "tasse", "test", "P"))
     ap.add_argument("--table-z", type=float, default=TABLE_Z)
     ap.add_argument("--cams", default="wide,table")

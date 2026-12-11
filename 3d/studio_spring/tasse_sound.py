@@ -2,7 +2,7 @@
   .venv/bin/python studio_spring/tasse_sound.py [--events out/tasse/anim_events.json] [--mux]
 Sons : lid (couvercle qui saute), powder (poudre versee), sponge (eponge mouillee), sneeze (eternuement), pot_cup (pot sur la tasse), sigh (soupir).
 Evenements : out/tasse/anim_events.json = {"events":[{"name":"lid","frame":123}, ...]} (frames reelles ecrites par la choregraphie) ;
-absent -> constantes de repli (+-2 images) ecrites dans ce fichier avec "fallback": true.
+absent -> out/tasse/guide/timeline.json prioritaire (tasse_guide.py timeline) ; sinon constantes de repli (+-2 images) ecrites dans ce fichier avec "fallback": true.
 Sorties : out/tasse/final/sounds/<nom>.wav, out/tasse/final/tasse_sound.wav (19 s, ~ -14 LUFS par gain RMS+limiteur) ; --mux ajoute la piste a tasse_clay.mp4.
 """
 import argparse, json, os, subprocess, wave
@@ -84,6 +84,12 @@ def write_wav(path, x):
 
 
 def load_events(path):
+    tl = os.path.join(OUT, "guide", "timeline.json")          # SOURCE DE VERITE (tasse_guide.py) : le son se cale dessus, jamais l'inverse
+    try:
+        t = json.load(open(tl))["evenements"]
+        return {k: int(t[k]["image"]) for k in FALLBACK}, False
+    except Exception:
+        pass
     try:
         ev = {e["name"]: int(e["frame"]) for e in json.load(open(path))["events"]}
         return ev, False

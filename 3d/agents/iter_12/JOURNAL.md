@@ -11,3 +11,5 @@ Toutes lues avec Read (planches de 5 images). Constats après correction (v2 des
 - CAM_P8 f330 : vue haute, pot en équilibre sur le bord de la tasse (C), nuage d'éternuement entre eux : lisible.
 - CAM_P9 f400 / CAM_P9B f420 : 2 pers. poudrés (pâte sur LUI) ; insert tasse C lisible.
 Défauts corrigés pendant la preuve : (1) repère miroir (x droite caméra + y vers caméra = main gauche) : ELLE apparaissait à DROITE -> conversion `tasse_set.W` (Y_blender = -y_plan), caméra à y_b=-1,50 qui regarde +Y, rigs Spring (regard -Y) face caméra ; (2) pieds de table et têtes proxy mal parentés (matrice inverse non à jour) -> parentage supprimé.
+
+- [S] DEMANDE pour P (et T) : `tasse_guide.py timeline` mesure les instants de tasse_state.json contre FINAL §1 (+-2 images) : F1 70 (OK), H1 180 (OK), F2 244 vs 252 (-8), H2 305 vs 324 (-19), hasard 341 vs 348 (-7). Decaler : coup d'eponge (swipe fin) a ~10,5 s, eternuement a ~13,5 s, pot sur la bord de la tasse a ~14,5 s (ou dire a S d'adopter d'autres instants de reference). Source unique : out/tasse/guide/timeline.json.
