@@ -1,0 +1,4 @@
+# Rapport face-eyes (iter 1)
+(a) face_eyes.py réécrit : crée Lid_L/R (coque r 0.0195, angle polaire 55°, label skin, rigide sur head, origine = centre du globe via ctx.landmarks eye_* ou défaut ±0.0375,-0.086,1.69) ; regard Eye_* (yaw z, pitch x) : tenu, un changement doux (9° / 3°) f~18, retour, boucle f1=f49 ; clignement 6 frames f20-f25 (R décalé d'une demi-frame) par rotation x de Lid (100° = fermé), paupière repos 7° suivant le pitch ; Brow_* (loc z <= 4 mm, rot y <= 5°) liés au changement de regard. Robuste : recentre Eye_* si origine encore en (0,0,0) ; saute les sourcils s'ils n'existent pas / non centrés.
+(b) Imparfait : non vérifié visuellement (shapes_head encore ancien : pas de Brow_*, orbites absentes, donc paupière peut dépasser sur la tête ellipsoïde) ; pas de paupière inférieure ni cils ; sourcils non animés avec le blink.
+(c) Demandes : shapes_head doit publier ctx.landmarks (eye_L/R) et Brow_L/R centrés ; materials_skin gère Lid_* (skin).

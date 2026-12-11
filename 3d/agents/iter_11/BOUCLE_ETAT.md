@@ -1,0 +1,1 @@
+cycle=3 phase=5 RENDU FINAL lancé (out/run_final11.sh, ~4h50, début ~08h55 UTC). Si driver mort: rm *.part puis relancer out/run_final11.sh (idempotent). Ensuite phase 6 MONTAGE: build_film.py avec F=iter_11/final, sound_mix, envoyer vidéo + liste honnête des défauts, leçons MEMOIRE, stop boucle.

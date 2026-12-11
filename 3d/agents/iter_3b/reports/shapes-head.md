@@ -1,0 +1,4 @@
+# shapes-head it.3b
+Changé (shapes_head.py seul) : joues/menton élargis (KEYS z1.556-1.64), Hair_Cap plus bas (ligne 1.738) et plus volumineux aux côtés, Hair_Bun (sphère aplatie r~0.056 haut/arrière, label hair_bun), Hair_Curl_00..07 (tores torsadés, hair_bun), Hair_Lock_L0/L1/R0/R1 (tubes en S devant les oreilles, fin z 1.592 au-dessus du col), anciennes frange/mèches supprimées. Landmarks ajoutés : neck_top, head_top, cheek_L/R. Interfaces (jaw_weight, Mouth_Cavity, Teeth_*, Tongue, shape keys) inchangées. Build OK, stills iter_81.
+VU : face.png = visage rond, joues pleines, yeux verts, chevelure noire volumineuse avec boucles, col olive ; three_quarter : boucles lisibles en haut de tête.
+Reste faux : boucles = tores lisses (pas de tresses), chignon peu visible de face ; mèches de côté un peu plates/sombres ; largeur chevelure vs crâne non mesurée au pixel (estimée ~1.2-1.25) ; oreilles cachées ; pas de raie/frange souple comme Spring.

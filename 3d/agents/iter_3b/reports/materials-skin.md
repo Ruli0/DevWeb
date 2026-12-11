@@ -1,0 +1,4 @@
+# materials-skin it.3b
+(a) Fait : toon.cel abandonné (cel dur) -> ombrage doux maison en émission (wrap-lambert large -0.55..0.45, ombre chaude #D9906E, jamais mauve). Peau #E9B79C + rougeur #E5A08E (joues/nez/oreilles, pas le menton), lèvres #C9707A. Cheveux #1E1A20 avec reflet large #3A3440 (Layer Weight), hair_bun reflet plus fort, mèches adoucies. Iris verts #2C6B45/#4F9B5E, anneau sombre. Labels lash (#2A1A2E, aplat), brow, hair_bun, teeth, tongue, mouth_in gérés.
+(b) Mesuré face.png (iter_83) : lum menton 0.73 / front 0.69 (ratio 1.06 >= 0.85, pas de mauve) ; iris vert G>R ; cheveux noirs. Vu : visage doux sans plateaux. Reste faux : reflet cheveux discret, rougeurs subtiles, le cou/col crème vient d'autres agents, bouche encore une simple ligne rose (shapes_head), pas de SSS réel.
+(c) Demandes : shapes_head doit émettre hair_bun sur Hair_Bun/Curl ; aucun changement toon.py nécessaire.

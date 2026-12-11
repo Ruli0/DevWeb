@@ -1,0 +1,7 @@
+out/
+.venv
+__pycache__/
+*.blend1
+assets/spring_dl/
+assets/polyhaven/
+assets/phil_dl/

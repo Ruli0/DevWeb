@@ -1,0 +1,1087 @@
+{
+ "fetched": "2026-12-10",
+ "license_proof": "https://polyhaven.com/license : 'Our assets are all licensed as CC0 ... You do not need to give credit'",
+ "assets": [
+  {
+   "id": "pond_bridge_night",
+   "kind": "hdris",
+   "name": "Pond Bridge Night",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Greg Zaal": "All"
+   },
+   "res": "1k",
+   "bytes": 1631624,
+   "page": "https://polyhaven.com/a/pond_bridge_night",
+   "files": {
+    "pond_bridge_night_1k.hdr": "ac23d37c0de6836f0f543f49a41e111f"
+   }
+  },
+  {
+   "id": "bar_chair_round_01",
+   "kind": "models",
+   "name": "Bar Chair Round 01",
+   "license": "CC0",
+   "polycount": 14373,
+   "authors": {
+    "Dairon Sanchez": "All"
+   },
+   "res": "1k",
+   "bytes": 3009684,
+   "page": "https://polyhaven.com/a/bar_chair_round_01",
+   "files": {
+    "bar_chair_round_01_1k.blend": "36535fef774af39ca1dc96a1ee5d36b5",
+    "textures/bar_chair_round_01_rough_1k.exr": "980329462e9db9104c8ab9cf49f9bcf1",
+    "textures/bar_chair_round_01_metal_1k.exr": "d47b5711cd21c4feaebf39babd088844",
+    "textures/bar_chair_round_01_diff_1k.jpg": "f2f927c0536c4570fddb3825da824f36",
+    "textures/bar_chair_round_01_nor_gl_1k.exr": "c4b0520139e378f47c504220d3358e40"
+   }
+  },
+  {
+   "id": "hanging_industrial_lamp",
+   "kind": "models",
+   "name": "Hanging Industrial Lamp",
+   "license": "CC0",
+   "polycount": 9530,
+   "authors": {
+    "Kuutti Siitonen": "All"
+   },
+   "res": "1k",
+   "bytes": 8981547,
+   "page": "https://polyhaven.com/a/hanging_industrial_lamp",
+   "files": {
+    "hanging_industrial_lamp_1k.blend": "3875d96fcf73384145e29aaff9c9079a",
+    "textures/hanging_industrial_lamp_metal_1k.exr": "2600fb4f963d014755ceda2b09aad28e",
+    "textures/hanging_industrial_lamp_nor_gl_1k.exr": "242218d74b0f59cc94ccebc8f784ae7b",
+    "textures/hanging_industrial_lamp_emissive_1k.png": "09e263e913e5f86d363e5b2eacf970d1",
+    "textures/hanging_industrial_lamp_rough_1k.exr": "3150d27e1933dfa3846c88028336f6c8",
+    "textures/hanging_industrial_lamp_glass_nor_gl_1k.png": "3e5af718c8690a2682fd70700f1df0c7",
+    "textures/hanging_industrial_lamp_diff_1k.jpg": "9931801f2ff2533c891105c7a41af39d"
+   }
+  },
+  {
+   "id": "potted_plant_04",
+   "kind": "models",
+   "name": "Potted Plant 04",
+   "license": "CC0",
+   "polycount": 6097,
+   "authors": {
+    "James Ray Cock": "All"
+   },
+   "res": "1k",
+   "bytes": 3023956,
+   "page": "https://polyhaven.com/a/potted_plant_04",
+   "files": {
+    "potted_plant_04_1k.blend": "23de3ca5b6d56422ed28d9d1f99d7308",
+    "textures/potted_plant_04_nor_gl_1k.exr": "f494d3a6b8aa92d00a96dfb90b619fcf",
+    "textures/potted_plant_04_rough_1k.exr": "e553ef2133a289e74abb05a06c92f8c2",
+    "textures/potted_plant_04_diff_1k.jpg": "4a72fb3667fd3686ca4014f6676f59c4"
+   }
+  },
+  {
+   "id": "round_wooden_table_02",
+   "kind": "models",
+   "name": "Round Wooden Table 02",
+   "license": "CC0",
+   "polycount": 4254,
+   "authors": {
+    "Ulan Cabanilla": "All"
+   },
+   "res": "1k",
+   "bytes": 2751486,
+   "page": "https://polyhaven.com/a/round_wooden_table_02",
+   "files": {
+    "round_wooden_table_02_1k.blend": "3bb7be07ac50cf70fc1b06c1d80baffd",
+    "textures/round_wooden_table_02_metal_1k.exr": "2863cdd8bb3c2141cecd960220afe3c7",
+    "textures/round_wooden_table_02_diff_1k.jpg": "2f16277bfd0ff661de3245c11d0b556e",
+    "textures/round_wooden_table_02_nor_gl_1k.exr": "9a1166fb439fc93af891fbb36cd7de6b",
+    "textures/round_wooden_table_02_rough_1k.exr": "e421034c6abbc1f50a70e7f54fa59b13"
+   }
+  },
+  {
+   "id": "tea_set_01",
+   "kind": "models",
+   "name": "Tea Set 01",
+   "license": "CC0",
+   "polycount": 40296,
+   "authors": {
+    "James Ray Cock": "texturing",
+    "Rico Cilliers": "modeling",
+    "Jurita Burger": "graphic design"
+   },
+   "res": "1k",
+   "bytes": 3627906,
+   "page": "https://polyhaven.com/a/tea_set_01",
+   "files": {
+    "tea_set_01_1k.blend": "a48bee92cba3abe48f1a91698ff24054",
+    "textures/tea_set_01_metal_1k.exr": "115a39dd5c8f0e2be4508cacd1d04874",
+    "textures/tea_set_01_nor_gl_1k.exr": "ed08f55a889d6fd5dbf0a09547b76777",
+    "textures/tea_set_01_diff_1k.jpg": "e6a77ef283da8541a67cddc2ff698830",
+    "textures/tea_set_01_rough_1k.exr": "c49476d67edbc77ee15d469f0e8404ed"
+   }
+  },
+  {
+   "id": "wine_bottles_01",
+   "kind": "models",
+   "name": "Wine Bottles 01",
+   "license": "CC0",
+   "polycount": 28848,
+   "authors": {
+    "Rico Cilliers": "modeling",
+    "Jurita Burger": "graphic design"
+   },
+   "res": "1k",
+   "bytes": 10267614,
+   "page": "https://polyhaven.com/a/wine_bottles_01",
+   "files": {
+    "wine_bottles_01_1k.blend": "a7b1e108fc432c209488e623c701ac7a",
+    "textures/wine_bottles_01_alpha_1k.png": "b338d8b0c09fa83d594f1abb6560eaae",
+    "textures/wine_bottles_01_label_clearwater_crystals_01_rough_1k.png": "4c41c0f3bf124ca7c5f972c6e1de9918",
+    "textures/wine_bottles_01_label_clearwater_crystals_01_alpha_1k.png": "e9993133d4ddebb2200dc96560eaa3d0",
+    "textures/wine_bottles_01_label_intertwine_01_metal_1k.png": "48264c44e9bf1f7f2b9df6c0713820af",
+    "textures/wine_bottles_01_label_ftero_vinea_02_diff_1k.png": "ef096bfa13b693b021d854914a6bdb76",
+    "textures/wine_bottles_01_label_ftero_vinea_01_diff_1k.png": "b6e5bb2e73dfb5a6e4af32d738f7b6e6",
+    "textures/wine_bottles_01_paper_nor_gl_1k.png": "6e91741677fe51b11569325dea59edda",
+    "textures/wine_bottles_01_metal_1k.exr": "44050e7d487b4bc68c9c3295527f1291",
+    "textures/wine_bottles_01_label_intertwine_01_rough_1k.png": "dc4a4a3d011d81496794288165776138",
+    "textures/wine_bottles_01_rough_1k.exr": "5d8a3aa44a1b5f556bed1a4724d238ac",
+    "textures/wine_bottles_01_label_clearwater_crystals_01_diff_1k.png": "3a7228d6cda4d754c40fe197ee86c8ea",
+    "textures/wine_bottles_01_label_ftero_vinea_02_alpha_1k.png": "24e3b2b811907cf0753c601b3e23cec8",
+    "textures/wine_bottles_01_label_intertwine_01_alpha_1k.png": "6a827a213b39d5f795047cb98ff9000c",
+    "textures/wine_bottles_01_label_ftero_vinea_01_metal_1k.png": "863c092bed2d5c4201714fa6128dd0c7",
+    "textures/wine_bottles_01_label_ftero_vinea_02_metal_1k.png": "40736c0a1ca12d0c8c85c7230b74a13c",
+    "textures/wine_bottles_01_label_intertwine_01_diff_1k.png": "9dff1f7e6e643854ac36036e8cb129a0",
+    "textures/wine_bottles_01_label_ftero_vinea_02_rough_1k.png": "7c94b8e2f80c61c9723710ed4c26b91e",
+    "textures/wine_bottles_01_label_clearwater_crystals_01_metal_1k.png": "db2e3cb717516cf764936c24fb3f470b",
+    "textures/wine_bottles_01_nor_gl_1k.exr": "2ba312b86d31e8561a11711a5ca0c9a5",
+    "textures/wine_bottles_01_diff_1k.jpg": "e84ada778c6479c2abdd8087fb8eee19",
+    "textures/wine_bottles_01_label_ftero_vinea_01_rough_1k.png": "ce20b5c66951cd172a8be1d998df1403",
+    "textures/wine_bottles_01_label_ftero_vinea_01_alpha_1k.png": "bd43402032a5d92cf0ae34c73eddbc58"
+   }
+  },
+  {
+   "id": "wooden_display_shelves_01",
+   "kind": "models",
+   "name": "Wooden Display Shelves 01",
+   "license": "CC0",
+   "polycount": 3174,
+   "authors": {
+    "James Ray Cock": "All"
+   },
+   "res": "1k",
+   "bytes": 1160682,
+   "page": "https://polyhaven.com/a/wooden_display_shelves_01",
+   "files": {
+    "wooden_display_shelves_01_1k.blend": "d302aa246ca18181943153a0ec39163e",
+    "textures/wooden_display_shelves_01_nor_gl_1k.exr": "b4340b193da215b3c967e989e99f91a2",
+    "textures/wooden_display_shelves_01_rough_1k.jpg": "bc99a6f244c3a2a1b9e669c1be1cc722",
+    "textures/wooden_display_shelves_01_diff_1k.jpg": "b3f7519052957a3f0199e5fcd742a0b6",
+    "textures/wooden_display_shelves_01_metal_1k.exr": "51854459630498e7e1025d260af42bd6"
+   }
+  },
+  {
+   "id": "dark_wood",
+   "kind": "textures",
+   "name": "Dark Wood",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Dario Barresi": "Baking",
+    "Dimitrios Savva": "Photography",
+    "Rico Cilliers": "Tiling"
+   },
+   "res": "1k",
+   "bytes": 4186070,
+   "page": "https://polyhaven.com/a/dark_wood",
+   "files": {
+    "dark_wood_1k.blend": "23456634daba021a7d896f618ed54a16",
+    "textures/dark_wood_diff_1k.jpg": "47fa883f1bb33acc5711245f64b75975",
+    "textures/dark_wood_nor_gl_1k.exr": "90d8bf8a1670b8a0dde3814f5ee8b437",
+    "textures/dark_wood_disp_1k.png": "7339f25a4dc59fc806dfd632edcd5667",
+    "textures/dark_wood_rough_1k.exr": "d5ee54e8fe9b50bb3897f36ba703c6a7"
+   }
+  },
+  {
+   "id": "wool_boucle",
+   "kind": "textures",
+   "name": "Wool Boucle",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "colormass": "Photography",
+    "Rico Cilliers": "Processing"
+   },
+   "res": "1k",
+   "bytes": 16555846,
+   "page": "https://polyhaven.com/a/wool_boucle",
+   "files": {
+    "wool_boucle_1k.blend": "2570878d4f6922c86542fdbfa2464521",
+    "textures/wool_boucle_rough_1k.exr": "b78553b76c99e1dad462cc895db252d6",
+    "textures/wool_boucle_metal_1k.exr": "2fe10ef0e4968365894b52279f12a734",
+    "textures/wool_boucle_disp_1k.png": "660e2f160f17cdc20a3c49a8bed672ba",
+    "textures/wool_boucle_nor_gl_1k.exr": "ff18cb780fba76e37130f7bf337f246c",
+    "textures/wool_boucle_spec_ior_1k.png": "73790d6836f4b526956abf1f0217184e",
+    "textures/wool_boucle_anisotropy_strength_1k.png": "1997c9e73495f572187c3ef97551dda5",
+    "textures/wool_boucle_anisotropy_rotation_1k.png": "60a5371ff98bb2a87386417220c314b0",
+    "textures/wool_boucle_diff_1k.jpg": "e3d4b30b5f36d4763f9bd2f2e8d92f8e"
+   }
+  },
+  {
+   "id": "brown_leather",
+   "kind": "textures",
+   "name": "Brown Leather",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Rob Tuytel": "All"
+   },
+   "res": "1k",
+   "bytes": 5494011,
+   "page": "https://polyhaven.com/a/brown_leather",
+   "files": {
+    "brown_leather_1k.blend": "966d745dc4ad5a6395b1238b33903908",
+    "textures/brown_leather_rough_1k.jpg": "0f3a0148c8d2d25fbeca67e64e79bca0",
+    "textures/brown_leather_nor_gl_1k.exr": "619691d0ae6c98e0281be2ba6f7a38d1",
+    "textures/brown_leather_disp_1k.png": "925c21ab29253ceb1a3df99bb4aa1528",
+    "textures/brown_leather_albedo_1k.jpg": "080b3bf1372766ff2c7ff121ed07b5e8"
+   }
+  },
+  {
+   "id": "plank_flooring_04",
+   "kind": "textures",
+   "name": "Plank Flooring 04",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Dimitrios Savva": "All"
+   },
+   "res": "1k",
+   "bytes": 2957496,
+   "page": "https://polyhaven.com/a/plank_flooring_04",
+   "files": {
+    "plank_flooring_04_1k.blend": "a6e5f4506b2b1cb61475435f2fa74c1f",
+    "textures/plank_flooring_04_diff_1k.jpg": "c8f0ec8572e70561bbeb55e42d1b7fb5",
+    "textures/plank_flooring_04_disp_1k.png": "38611d7b7ba7817202aa5cdb8883944b",
+    "textures/plank_flooring_04_nor_gl_1k.exr": "bc22941cde2b363123bbb7c886b9449b",
+    "textures/plank_flooring_04_rough_1k.exr": "186c5966a99d34d80671d5734ee548f7"
+   }
+  },
+  {
+   "id": "potted_plant_02",
+   "kind": "models",
+   "name": "Potted Plant 02",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Rico Cilliers": "All"
+   },
+   "res": "1k",
+   "bytes": 28065652,
+   "page": "https://polyhaven.com/a/potted_plant_02",
+   "files": {
+    "potted_plant_02_1k.blend": "163df1645574fbc0f35e72ee6d212552",
+    "textures/potted_plant_02_pot_rough_1k.png": "2713c7b90a4f901d887482a708167858",
+    "textures/potted_plant_02_pot_diff_1k.png": "550416d1c00b0ce2c8eba7de8aa5975d",
+    "textures/potted_plant_02_leaves_rough_1k.png": "e88115c549f8d1ed38448311c5564d6f",
+    "textures/potted_plant_02_leaves_nor_gl_1k.png": "5cb84d09b303078b74e161db2fa4009b",
+    "textures/potted_plant_02_leaves_alpha_1k.png": "257cbcf74e428dc583a1d66511f2b3c0",
+    "textures/potted_plant_02_pot_nor_gl_1k.png": "8dfc5af0b07401346b2a02c705c14558",
+    "textures/potted_plant_02_leaves_diff_1k.png": "e40343a5d93db54caba5469b59cff76a"
+   }
+  },
+  {
+   "id": "calathea_orbifolia_01",
+   "kind": "models",
+   "name": "Calathea Orbifolia 01",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Rob Tuytel": "scanning",
+    "Rico Cilliers": "modeling"
+   },
+   "res": "1k",
+   "bytes": 4402591,
+   "page": "https://polyhaven.com/a/calathea_orbifolia_01",
+   "files": {
+    "calathea_orbifolia_01_1k.blend": "1699e6ddbb2e92aac261a385ea81809c",
+    "textures/calathea_orbifolia_01_alpha_1k.png": "42012873854ca2c4d5908e8d359d10c7",
+    "textures/calathea_orbifolia_01_rough_1k.exr": "74ad262acede827cfdc3ad33b5a069ba",
+    "textures/calathea_orbifolia_01_diff_1k.jpg": "a84ed342fdc66b44ddebdb1fd9bee1d5",
+    "textures/calathea_orbifolia_01_disp_1k.png": "f5a1e8837e3f5b4e6038da4f6f6cd7b0",
+    "textures/calathea_orbifolia_01_nor_gl_1k.exr": "2f1518ceabca766432f65d3a57573dad"
+   }
+  },
+  {
+   "id": "hanging_picture_frame_02",
+   "kind": "models",
+   "name": "Hanging Picture Frame 02",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "James Ray Cock": "All"
+   },
+   "res": "1k",
+   "bytes": 7622599,
+   "page": "https://polyhaven.com/a/hanging_picture_frame_02",
+   "files": {
+    "hanging_picture_frame_02_1k.blend": "9c1ab7c43012575345a839d2f9329683",
+    "textures/hanging_picture_frame_02_metallic_1k.exr": "0143f03a29102b0c39b64ab8d00ea162",
+    "textures/hanging_picture_frame_02_roughness_1k.jpg": "cf814e9c1f9389020b2f5ec205da8f65",
+    "textures/hanging_picture_frame_02_diff_1k.jpg": "906c164baad3f02b67244998b7558a9c",
+    "textures/hanging_picture_frame_02_artwork_roughness_1k.png": "446903f6bbaf8eb99e21fc23048658ab",
+    "textures/hanging_picture_frame_02_artwork_nor_gl_1k.png": "b3fc4eb5f9b546b55fe0ba49ad056a8e",
+    "textures/hanging_picture_frame_02_nor_gl_1k.exr": "fb85fdcae8aea46a9da4ca2cbd14840e",
+    "textures/hanging_picture_frame_02_artwork_diff_1k.png": "c65f2361bbf2149d65a6ae63b483e835"
+   }
+  },
+  {
+   "id": "industrial_wall_sconce",
+   "kind": "models",
+   "name": "Industrial Wall Sconce",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Ulan Cabanilla": "All"
+   },
+   "res": "1k",
+   "bytes": 2868640,
+   "page": "https://polyhaven.com/a/industrial_wall_sconce",
+   "files": {
+    "industrial_wall_sconce_1k.blend": "fedd939d6c99c2c0519fd0b858805dc3",
+    "textures/industrial_wall_sconce_bulb_diff_1k.png": "8efc1a6181fa9b99ee41864949a1e584",
+    "textures/industrial_wall_sconce_diff_1k.jpg": "00a9741f896c002be1fb4307a16c834d",
+    "textures/industrial_wall_sconce_metal_1k.exr": "ab96f65d5473e9ba21960e56d5cef4a4",
+    "textures/industrial_wall_sconce_nor_gl_1k.exr": "20d0fac0fa7dbb7934ec433177c54dd3",
+    "textures/industrial_wall_sconce_rough_1k.exr": "92fd8bb4fc6374b106defb70f7bd317b"
+   }
+  },
+  {
+   "id": "red_brick_03",
+   "kind": "textures",
+   "name": "Red Brick 03",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Rob Tuytel": "All"
+   },
+   "res": "1k",
+   "bytes": 5386117,
+   "page": "https://polyhaven.com/a/red_brick_03",
+   "files": {
+    "red_brick_03_1k.blend": "3c072671d0382da950f0dd3e833a6a3e",
+    "textures/red_brick_03_diff_1k.jpg": "d157c6d6dd774762b4269927a87fe9b5",
+    "textures/red_brick_03_nor_gl_1k.exr": "0c25482a5e73b088ea6122b77f4d899d",
+    "textures/red_brick_03_disp_1k.png": "c59c7944c3b4701b4226523ced4291e6",
+    "textures/red_brick_03_rough_1k.jpg": "8f16439361c5fe27f9df03be279ce8c9"
+   }
+  },
+  {
+   "id": "metal_plate",
+   "kind": "textures",
+   "name": "Metal Plate",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Rob Tuytel": "All"
+   },
+   "res": "1k",
+   "bytes": 7021779,
+   "page": "https://polyhaven.com/a/metal_plate",
+   "files": {
+    "metal_plate_1k.blend": "7077b514333741d2bfa1c6fe11367b08",
+    "textures/metal_plate_diff_1k.jpg": "bd9daf4c04046ca392a38b8df955ed26",
+    "textures/metal_plate_metal_1k.exr": "e84588ef5439ccac5fae826bd5cdf50f",
+    "textures/metal_plate_disp_1k.png": "ec8c2ea0e05928cbf1239f920a5980ad",
+    "textures/metal_plate_rough_1k.exr": "534ddb0428181cfe83d757b9b9693632",
+    "textures/metal_plate_nor_gl_1k.exr": "a241b076a7d64c93469934d6526bc94f"
+   }
+  },
+  {
+   "id": "painted_plaster_wall",
+   "kind": "textures",
+   "name": "Painted Plaster Wall",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Amal Kumar": "All"
+   },
+   "res": "1k",
+   "bytes": 4981159,
+   "page": "https://polyhaven.com/a/painted_plaster_wall",
+   "files": {
+    "painted_plaster_wall_1k.blend": "3077984029644983b479916d9f656687",
+    "textures/painted_plaster_wall_nor_gl_1k.exr": "48cd5a012bb80b83a7424b8deb2fcdf9",
+    "textures/painted_plaster_wall_rough_1k.exr": "96f3110ddf09badeff7c08bb3d328b5b",
+    "textures/painted_plaster_wall_disp_1k.png": "93566ac87958b2c5c6b25e1c2091ea32",
+    "textures/painted_plaster_wall_diff_1k.jpg": "15ba8c1f63a5ab412b1eabe31728540a"
+   }
+  },
+  {
+   "id": "old_wooden_floor_02",
+   "kind": "textures",
+   "name": "Old Wooden Floor 02",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Charlotte Baglioni": "Scanning",
+    "Jenelle van Heerden": "Processing"
+   },
+   "res": "1k",
+   "bytes": 4895462,
+   "page": "https://polyhaven.com/a/old_wooden_floor_02",
+   "files": {
+    "old_wooden_floor_02_1k.blend": "f6854af4f4cb44c2f48d794aa8b3f899",
+    "textures/old_wooden_floor_02_ao_1k.jpg": "0c6d60462081793723a1116857830340",
+    "textures/old_wooden_floor_02_diff_1k.jpg": "c3f6b1d3e8853b0fa46c49382e352da7",
+    "textures/old_wooden_floor_02_disp_1k.png": "b86f1255803d9cde18915dd1dadc19a5",
+    "textures/old_wooden_floor_02_nor_gl_1k.exr": "ba552d529324aa185d631d370bde457e",
+    "textures/old_wooden_floor_02_rough_1k.exr": "4d4ba7cd32fe3f15702664fd974dc874"
+   }
+  },
+  {
+   "id": "long_white_tiles",
+   "kind": "textures",
+   "name": "Long White Tiles",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Jenelle van Heerden": "processing",
+    "Sergej Majboroda": "photography"
+   },
+   "res": "1k",
+   "bytes": 5607995,
+   "page": "https://polyhaven.com/a/long_white_tiles",
+   "files": {
+    "long_white_tiles_1k.blend": "c41d5cba42f636d11af666db9438ab77",
+    "textures/long_white_tiles_disp_1k.png": "03ceab411bad42419a9be920f0911096",
+    "textures/long_white_tiles_ao_1k.jpg": "2f13cc97dcbdafa2a207573d9b10f29e",
+    "textures/long_white_tiles_diff_1k.jpg": "49f7e4c3a0afd9a8ca3df5ac75747353",
+    "textures/long_white_tiles_nor_gl_1k.exr": "a0834467c4490d19e15ca69556ed40e2",
+    "textures/long_white_tiles_rough_1k.exr": "bb9f5e88943966abed9475009174bb01"
+   }
+  },
+  {
+   "id": "wood_table_worn",
+   "kind": "textures",
+   "name": "Wood Table Worn",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Dimitrios Savva": "Photography",
+    "Rico Cilliers": "Processing"
+   },
+   "res": "1k",
+   "bytes": 5214254,
+   "page": "https://polyhaven.com/a/wood_table_worn",
+   "files": {
+    "wood_table_worn_1k.blend": "0ea90a5813722753f0ed07411de0d936",
+    "textures/wood_table_worn_diff_1k.jpg": "8c71f701f70fef34b87fb7c8742ad0a5",
+    "textures/wood_table_worn_nor_gl_1k.exr": "5727de9a78e9a1c164b50459a0d7c905",
+    "textures/wood_table_worn_disp_1k.png": "232e04bc0b5684754c1ffa127953f77b",
+    "textures/wood_table_worn_rough_1k.exr": "5a187f738eddff6c003bfd1e67753e69"
+   }
+  },
+  {
+   "id": "CashRegister_01",
+   "kind": "models",
+   "name": "Cash Register 01",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Joe Seabuhr": "All"
+   },
+   "res": "1k",
+   "bytes": 3011921,
+   "page": "https://polyhaven.com/a/CashRegister_01",
+   "files": {
+    "CashRegister_01_1k.blend": "a9ac5b9071864967149d51460c52eed8",
+    "textures/CashRegister_01_diff_1k.jpg": "bfa598c754195bfd8e639f169c58a379",
+    "textures/CashRegister_01_nor_gl_1k.exr": "1807f06507e8267e94c169f662c40dcf",
+    "textures/CashRegister_01_glass_roughness_1k.png": "764840d1e2b2ac56b7bc6fe626392fe8",
+    "textures/CashRegister_01_glass_metallic_1k.png": "14c604b27ea726bc5b38e48671f77ce0",
+    "textures/CashRegister_01_glass_diff_1k.png": "d66a450eb5573325db686d9e6c7d2ff8",
+    "textures/CashRegister_01_metallic_1k.exr": "01062afe4bbd05b71486fcba06d52e9f",
+    "textures/CashRegister_01_glass_opacity_1k.png": "e79d5d89f44c31b04ee18ec269238ecc",
+    "textures/CashRegister_01_glass_nor_gl_1k.png": "a824b4f1ae03e13ec56c9b2dc2a33d20",
+    "textures/CashRegister_01_roughness_1k.jpg": "99cadf40ceafedf2099473e3344b4fbb"
+   }
+  },
+  {
+   "id": "standing_chalkboard_01",
+   "kind": "models",
+   "name": "Standing Chalkboard 01",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "ParzivalCG": "All"
+   },
+   "res": "1k",
+   "bytes": 14625821,
+   "page": "https://polyhaven.com/a/standing_chalkboard_01",
+   "files": {
+    "standing_chalkboard_01_1k.blend": "ae0721a47c1eb7143653835f22d09443",
+    "textures/standing_chalkboard_01_board_rough_1k.png": "39a8896e79ac328feacae93aaf1fcece",
+    "textures/standing_chalkboard_01_board_diff_1k.png": "5c643782587e47b4ea54e9e28a03b3ff",
+    "textures/standing_chalkboard_01_board_nor_gl_1k.png": "c7f3b82ba769fe60232c22d62d78f62e",
+    "textures/standing_chalkboard_01_frame_diff_1k.png": "6d5c591cb7a3a9120d8bb3a14a12a6c0",
+    "textures/standing_chalkboard_01_frame_rough_1k.png": "e1638790110f76e2e9e61b8cf72948ad",
+    "textures/standing_chalkboard_01_frame_metal_1k.png": "8d13ee65d90944cc31ad766f7cded36b",
+    "textures/standing_chalkboard_01_frame_nor_gl_1k.png": "ad7c3c8b5423c840ad749f2fb67a7a96",
+    "textures/standing_chalkboard_01_board_metal_1k.png": "7dbccd7cf96289c530c9bc56caa3f2c2"
+   }
+  },
+  {
+   "id": "decorative_book_set_01",
+   "kind": "models",
+   "name": "Decorative Book Set 01",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "James Ray Cock": "All"
+   },
+   "res": "1k",
+   "bytes": 63717785,
+   "page": "https://polyhaven.com/a/decorative_book_set_01",
+   "files": {
+    "decorative_book_set_01_1k.blend": "125ff0c746e314b5ea435f5a9ae5f1c6",
+    "textures/book_hardcover_01_cover34_1k.png": "422ab2e4c5c5ac4d3c96978ead7d38f0",
+    "textures/book_hardcover_01_cover36_1k.png": "a30b680fd48f89b7d48f5efe3b21fc9c",
+    "textures/book_hardcover_01_cover35_1k.png": "5d23c19d7fa933ddff8661373445df7a",
+    "textures/catalogue_hardcover_01_nor_gl_1k.exr": "ab4cf5d34c4f99474bc35cf0761a0a46",
+    "textures/book_hardcover_01_cover75_1k.png": "7c4900994a7caf7dbecbd7e839805217",
+    "textures/catalogue_softcover_01_cover57_1k.png": "7f12fa2e5145ff01f87d975e95d823c3",
+    "textures/catalogue_softcover_01_nor_gl_1k.exr": "c4f5421b78e407d1ce6396996291290a",
+    "textures/book_hardcover_01_cover37_1k.png": "f453b7f44d922c36f240662e6521fe13",
+    "textures/magazine_01_cover43_1k.png": "44a758d5ca055dc6810abaee141a73c6",
+    "textures/book_softcover_01_cover25_1k.png": "7e4da3ae9db3aec5248bce9af6894f8a",
+    "textures/book_softcover_01_cover27_1k.png": "4777fd464aeac4f51f5845b84b7936c1",
+    "textures/book_softcover_01_cover64_1k.png": "a8eda11626d38c4dd822a7fd7b0eb311",
+    "textures/book_hardcover_01_cover79_1k.png": "4e9c6244d4f819fd2eefc79cfa2917d9",
+    "textures/book_softcover_01_cover28_1k.png": "d5add5e2c73219bf49b2911b388ef9bd",
+    "textures/catalogue_softcover_01_cover10_1k.png": "11b32cb7bffa5d880ddd664a3710cc9c",
+    "textures/book_softcover_01_cover59_1k.png": "021978ac602dc7a8879646c5fa87d988",
+    "textures/magazine_01_cover74_1k.png": "b04f6607e2a8c61c4be600111e92c00a",
+    "textures/magazine_01_cover89_1k.png": "1d9669d1dd4cd65e7a4884083a739a41",
+    "textures/book_hardcover_01_mask02_1k.png": "5742ae42c7c65d302bb3ca94a701537c",
+    "textures/book_softcover_01_mask02_1k.png": "98b985014bb2310b7877888aa216051b",
+    "textures/book_hardcover_01_roughness_1k.jpg": "508c69bb1b8e8357ede54f1e54c3ca3c",
+    "textures/magazine_01_mask02_1k.png": "94471ae02e00f55f6f59b801b4bf9d59",
+    "textures/catalogue_softcover_01_diff_1k.jpg": "c5beb648326b7061157d070cabe734b2",
+    "textures/book_hardcover_01_cover41_1k.png": "927d2b3c3e845b0426bd85288797a58e",
+    "textures/book_hardcover_01_cover08_1k.png": "ebd5fdb5a487425313762dc527fce467",
+    "textures/catalogue_hardcover_01_cover03_1k.png": "9dd90a8919c08381bfc54d6b0fae5d93",
+    "textures/magazine_01_cover18_1k.png": "8033bde6915c0a5b4bc78b285de34228",
+    "textures/book_hardcover_01_cover80_1k.png": "ed8417671dfd8b4148db0c6333190f48",
+    "textures/book_hardcover_01_cover23_1k.png": "b75bb06c2722af83973aef4a57ea955d",
+    "textures/book_hardcover_01_cover48_1k.png": "cdb0b24e7276cd42a68d55bd50708586",
+    "textures/book_hardcover_01_cover49_1k.png": "f5161922e359487cf42e3404527a0460",
+    "textures/magazine_01_cover72_1k.png": "e362fcf90057b6dafeba8fcf0c9100f0",
+    "textures/magazine_01_cover73_1k.png": "155e6eb59fd9b74a2dd82ee6a3f66ec5",
+    "textures/book_hardcover_01_cover66_1k.png": "a3551163b120a8408aa83d37e5dc1133",
+    "textures/book_softcover_01_cover33_1k.png": "81093e0af6987301719becfb7ca7d184",
+    "textures/book_softcover_01_cover11_1k.png": "9dfa9465d86691d085b9b4ce51911b9f",
+    "textures/book_hardcover_01_cover62_1k.png": "dc1dfa51d73d5aa43631583876522105",
+    "textures/book_softcover_01_cover12_1k.png": "f1959d7ad9b9a5ea57a062853d6a1641",
+    "textures/magazine_01_cover50_1k.png": "0a65cdeaeeb19b4f787bb92cfda10a6e",
+    "textures/book_softcover_01_cover63_1k.png": "fbf782145b90a424deeb9d1b3474e98a",
+    "textures/book_softcover_01_cover38_1k.png": "8d1ebb33d11afb8e375800ca9b6b7ac5",
+    "textures/book_softcover_01_cover56_1k.png": "bce05b376c4cd278ba748c4424f5476b",
+    "textures/book_softcover_01_cover81_1k.png": "1bc2957882394e659d305ca7302aa055",
+    "textures/catalogue_hardcover_01_cover55_1k.png": "e8064fbe0500e6eb3c974d37984b11b2",
+    "textures/catalogue_softcover_01_cover26_1k.png": "bc7eef187b7fa0ef4c405228bf2ec41d",
+    "textures/book_hardcover_01_cover85_1k.png": "627248dd3675b77c4eacf15bb322da0f",
+    "textures/catalogue_hardcover_01_cover44_1k.png": "bcbd0eef5d443aa22004bb3f27324984",
+    "textures/book_softcover_01_cover52_1k.png": "99d79bf25940594f5dcbdffd548c3514",
+    "textures/book_softcover_01_cover45_1k.png": "3b4757f45f3c91674aadce9e94cc306a",
+    "textures/catalogue_hardcover_01_diff_1k.jpg": "b7e7012360fc34fd96507eb225298aa9",
+    "textures/book_hardcover_01_mask01_1k.png": "477cd1f585207f0544174a5a6cb19154",
+    "textures/magazine_01_nor_gl_1k.exr": "ef4109650ec87c91404a36dec61463f3",
+    "textures/book_softcover_01_mask01_1k.png": "5b06d64fdca778bd161244cb695a3358",
+    "textures/book_softcover_01_cover67_1k.png": "f8064c3935f7478471c5323d5b8c9525",
+    "textures/book_softcover_01_cover70_1k.png": "be83bdaf99aaeaf3edadeea42901b7cc",
+    "textures/book_softcover_01_roughness_1k.jpg": "96ebf7b7aa9403f58034771a32736465",
+    "textures/magazine_01_mask03_1k.png": "56425fa7b09937ddddc139e8bdce7428",
+    "textures/book_softcover_01_cover78_1k.png": "ca3deb990045363f1c151cd4f2295d13",
+    "textures/magazine_01_cover22_1k.png": "4b253b5a4737ab1817e9b810365780ac",
+    "textures/book_hardcover_01_cover15_1k.png": "d22fc0fe22fb9a3d6b68fdff7ecdd275",
+    "textures/book_hardcover_01_cover13_1k.png": "a3ee009f2c2d291221a62132d58cda92",
+    "textures/book_softcover_01_cover01_1k.png": "5c1880ddca1f0a75fddc2d09532b4208",
+    "textures/catalogue_hardcover_01_mask01_1k.png": "cebd31c13826bf4db53ef34efa0337bf",
+    "textures/magazine_01_cover20_1k.png": "fa84de4960a7b645c7f35e11efafe92a",
+    "textures/magazine_01_cover21_1k.png": "0d84a7a67286fb680eb518bd69cbe5fc",
+    "textures/book_softcover_01_cover05_1k.png": "ccf11faa80f01aea0a454340b80859d3",
+    "textures/book_softcover_01_cover40_1k.png": "05d2e0ed3b55a5b589b9acbe2b9d2475",
+    "textures/book_softcover_01_cover04_1k.png": "22079e6d4c80763780a962adb9c93247",
+    "textures/catalogue_softcover_01_mask03_1k.png": "7591f7a9990e5f3663d99a6567d01557",
+    "textures/catalogue_hardcover_01_mask03_1k.png": "69db47e22ea881dcde495e1abad9c5fa",
+    "textures/catalogue_softcover_01_mask02_1k.png": "e0487d83bde3c9675617695fdaacaf89",
+    "textures/catalogue_softcover_01_mask01_1k.png": "d47a68c53b30c8010b0e4eb0c44e1ecb",
+    "textures/catalogue_hardcover_01_mask02_1k.png": "1f71f39ab75ce1d9b2b0f90c46ca4326",
+    "textures/book_softcover_01_cover09_1k.png": "e82c146058bd3901a6db22cc3472905b",
+    "textures/book_hardcover_01_diff_1k.jpg": "2dcf1187cd737a4e52549d0d4d07e880",
+    "textures/book_hardcover_01_cover51_1k.png": "d36748011c56190b7710b179893ea78c",
+    "textures/book_hardcover_01_cover54_1k.png": "b51a7c564da780d813a529fe3743b833",
+    "textures/book_softcover_01_cover39_1k.png": "1992109fd6768275839c8f9f9c024003",
+    "textures/book_softcover_01_cover82_1k.png": "61f184aafb3c14c960d7f308bd6488e4",
+    "textures/book_softcover_01_cover46_1k.png": "e61b10ebee5ffcf940282946c168bb3d",
+    "textures/book_softcover_01_cover88_1k.png": "c8cbce041f7c2e3f483d8106859ba03d",
+    "textures/magazine_01_cover19_1k.png": "535a5f8b956979124e4682f02db75e92",
+    "textures/book_softcover_01_cover86_1k.png": "0114f4fc8530d23f5a41046a4249a8af",
+    "textures/book_softcover_01_cover77_1k.png": "140ece615433266164824139cde1be91",
+    "textures/book_hardcover_01_cover07_1k.png": "adc8df6ec8f0a00820ba08e7449ee4c1",
+    "textures/book_softcover_01_diff_1k.jpg": "8f3a77de2335c9150c196469544ddc37",
+    "textures/catalogue_softcover_01_roughness_1k.jpg": "7f5a2421935c280e46bf7549da07cf63",
+    "textures/book_hardcover_01_cover06_1k.png": "42a2940ad1258ce64ef64cf51f5ba761",
+    "textures/book_softcover_01_nor_gl_1k.exr": "312706df5a586018ea060ec0880f230f",
+    "textures/book_hardcover_01_cover42_1k.png": "36303892c929def280d8f846cea83ff8",
+    "textures/magazine_01_cover17_1k.png": "82088e0764b803ad2ba48530a647c489",
+    "textures/magazine_01_cover16_1k.png": "399b5240f837b0b6370e58890ca1c6d3",
+    "textures/book_hardcover_01_nor_gl_1k.exr": "9423e4771c05613dc38b6eea13cfb333",
+    "textures/book_hardcover_01_cover29_1k.png": "2d4d8f99fab707367a26bc51555245f1",
+    "textures/catalogue_hardcover_01_roughness_1k.jpg": "d38b441cc9ba761c146005b019da2f34",
+    "textures/book_hardcover_01_cover24_1k.png": "d8cb5c8b290eb596ae5c3fbdaa4a5cf9",
+    "textures/book_softcover_01_cover14_1k.png": "b8d99641991283814e9b677c518fc50b",
+    "textures/book_softcover_01_cover31_1k.png": "f53b8905f0358ea7dc230393b2429939",
+    "textures/book_hardcover_01_cover65_1k.png": "188256d3ff766eb10602c8ea94b8764a",
+    "textures/magazine_01_cover71_1k.png": "95726d8f238e3d5f63bd6eced7a6f813",
+    "textures/magazine_01_roughness_1k.jpg": "edbbbea12c3206a492900d896c7a264c",
+    "textures/book_hardcover_01_cover47_1k.png": "ba2331f5d8aa6d67a72d5b005ff62f64",
+    "textures/magazine_01_diff_1k.jpg": "199a4adba473b983fa547d625a920845",
+    "textures/book_softcover_01_cover32_1k.png": "6c068a62d0fa8542e2349a1e80b3d97e",
+    "textures/catalogue_hardcover_01_cover60_1k.png": "455b78c43ad73401ae6f1fa2a85b3acb",
+    "textures/book_hardcover_01_cover69_1k.png": "116b4bdb1bc57067142f82dfdd960215",
+    "textures/book_hardcover_01_cover68_1k.png": "ff4ca1ff4afaaa270f4d6af4ae8d754d",
+    "textures/magazine_01_cover53_1k.png": "14b8892077e671e33e3cb68f9b0523ed",
+    "textures/book_softcover_01_cover61_1k.png": "c98a9a7c2731a0e06a0925c06afc0768",
+    "textures/book_softcover_01_cover58_1k.png": "ea024fad90dbf11156a1f859b7e2f713",
+    "textures/book_hardcover_01_cover87_1k.png": "1a68f9616c9b2af0944079c72926f3dc",
+    "textures/book_hardcover_01_cover83_1k.png": "c3d3e977d7a793a7f03a75e4d381b630",
+    "textures/book_hardcover_01_mask03_1k.png": "90f14ac5082d89d3c4e2b1f4312ef698",
+    "textures/book_softcover_01_mask03_1k.png": "1bdeabc7890475ce9afa2194434c6949",
+    "textures/book_hardcover_01_cover02_1k.png": "dd95a79b5f62c801cb2660f115459d52",
+    "textures/book_softcover_01_cover76_1k.png": "6381c8d779beb81e9bf3fbc81ebb2537",
+    "textures/magazine_01_mask01_1k.png": "641af5aba929a4c9e30aa2cb9765a863"
+   }
+  },
+  {
+   "id": "vintage_electric_kettle",
+   "kind": "models",
+   "name": "Vintage Electric Kettle",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "SV Garip": "All"
+   },
+   "res": "1k",
+   "bytes": 3634274,
+   "page": "https://polyhaven.com/a/vintage_electric_kettle",
+   "files": {
+    "vintage_electric_kettle_1k.blend": "760a5cc70599584f0d90b52a8d9e227e",
+    "textures/vintage_electric_kettle_alpha_1k.png": "10ea46cd789621621942869f40d25aba",
+    "textures/vintage_electric_kettle_diff_1k.jpg": "758b520b36cd419442d06fa5ea2b4924",
+    "textures/vintage_electric_kettle_metal_1k.exr": "91d637cda2bab014515ebdce823217e8",
+    "textures/vintage_electric_kettle_nor_gl_1k.exr": "855f03b14e7166ce266aa152a2fbe5db",
+    "textures/vintage_electric_kettle_rough_1k.exr": "ebeb30ec5811377b1f319ab9cebba374"
+   }
+  },
+  {
+   "id": "croissant",
+   "kind": "models",
+   "name": "Croissant",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Greg Zaal": "Processing",
+    "Dario Barresi": "Scanning"
+   },
+   "res": "1k",
+   "bytes": 3352553,
+   "page": "https://polyhaven.com/a/croissant",
+   "files": {
+    "croissant_1k.blend": "bc98f0259725ece128e7fa80897d2c2a",
+    "textures/croissant_rough_1k.exr": "6dc0fad96402d0ac05a5ab60a57d13dd",
+    "textures/croissant_diff_1k.jpg": "4c60b005947f78e0b8049b017a5ce87d",
+    "textures/croissant_nor_gl_1k.exr": "96ad4f1f22e631c37eef5f5672086c25"
+   }
+  },
+  {
+   "id": "carrot_cake",
+   "kind": "models",
+   "name": "Carrot Cake",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Greg Zaal": "photography",
+    "James Ray Cock": "processing"
+   },
+   "res": "1k",
+   "bytes": 7710461,
+   "page": "https://polyhaven.com/a/carrot_cake",
+   "files": {
+    "carrot_cake_1k.blend": "954d526442b4af836978fa2d30ef2213",
+    "textures/carrot_cake_nor_gl_1k.exr": "b1636f8b45d436aa60e047c777e41ac9",
+    "textures/carrot_cake_diff_1k.jpg": "8acc0a0ec2901a981a951d1c5c93cec2",
+    "textures/carrot_cake_rough_1k.exr": "4a10eba98d42b86a6ff1c81bd3ef0586",
+    "textures/carrot_cake_metal_1k.exr": "0128e0d8df2fdd8c0fa5ee31c8d8b43a",
+    "textures/carrot_cake_mask03_1k.png": "26c1eca92b428fdcdf796f688a450c69",
+    "textures/carrot_cake_disp_1k.png": "89abe534f6b8af22ba2bd89d5592854b",
+    "textures/carrot_cake_mask02_1k.png": "df7205438500163b3793b0be06cf8df5",
+    "textures/carrot_cake_mask01_1k.png": "ab15a66960e29b5141b38e35e2902ac5"
+   }
+  },
+  {
+   "id": "brass_pot_01",
+   "kind": "models",
+   "name": "Brass Pot 01",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Rico Cilliers": "All"
+   },
+   "res": "1k",
+   "bytes": 2530935,
+   "page": "https://polyhaven.com/a/brass_pot_01",
+   "files": {
+    "brass_pot_01_1k.blend": "a7c112e4d15ef7effb01ac7127c817bb",
+    "textures/brass_pot_01_rough_1k.exr": "eb9bfb3aaad32dc75b7919485a95acd2",
+    "textures/brass_pot_01_nor_gl_1k.exr": "0839544f0b380c09ea75f1e827ff0b4a",
+    "textures/brass_pot_01_metal_1k.exr": "4db49c6c7f68f81f9c487dceabf7c5b0",
+    "textures/brass_pot_01_diff_1k.jpg": "dd37598e39de2c9415329868e6d5c8dd"
+   }
+  },
+  {
+   "id": "ceramic_vase_01",
+   "kind": "models",
+   "name": "Ceramic Vase 01",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "James Ray Cock": "All"
+   },
+   "res": "1k",
+   "bytes": 572927,
+   "page": "https://polyhaven.com/a/ceramic_vase_01",
+   "files": {
+    "ceramic_vase_01_1k.blend": "d0a1e5c955c6eee50d70682f26f20021",
+    "textures/ceramic_vase_01_metal_1k.exr": "35f2f8492c954a8417824ad045e0466e",
+    "textures/ceramic_vase_01_diff_1k.jpg": "52337c4fedc46490476d46a8950e1d6b",
+    "textures/ceramic_vase_01_nor_gl_1k.exr": "48a93ca306d844e75255654916e35b33",
+    "textures/ceramic_vase_01_rough_1k.jpg": "468e6fcbcf12bff685d225d9e3f803d4"
+   }
+  },
+  {
+   "id": "wicker_basket_01",
+   "kind": "models",
+   "name": "Wicker Basket 01",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Kuutti Siitonen": "All"
+   },
+   "res": "1k",
+   "bytes": 3563143,
+   "page": "https://polyhaven.com/a/wicker_basket_01",
+   "files": {
+    "wicker_basket_01_1k.blend": "d818874672e5c35402d56fa03955e77e",
+    "textures/wicker_basket_01_nor_gl_1k.exr": "7d7e92085f44dacded72209380200c4e",
+    "textures/wicker_basket_01_diff_1k.jpg": "54c05d9c5e4f92930cbbf67e4770fc61",
+    "textures/wicker_basket_01_rough_1k.exr": "f2f8433e54063bda5edf8e7928e3e989"
+   }
+  },
+  {
+   "id": "wooden_bowl_01",
+   "kind": "models",
+   "name": "Wooden Bowl 01",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Oliver Harries": "All"
+   },
+   "res": "1k",
+   "bytes": 2911848,
+   "page": "https://polyhaven.com/a/wooden_bowl_01",
+   "files": {
+    "wooden_bowl_01_1k.blend": "d7eb152f2d193a1f4a74ddaa21d1c894",
+    "textures/wooden_bowl_01_diff_1k.jpg": "64626044995a55e0525dbf8ad1388914",
+    "textures/wooden_bowl_01_rough_1k.exr": "5dde8244650240fed697e7f9979b75e7",
+    "textures/wooden_bowl_01_nor_gl_1k.exr": "0d6316a11efb0bf7e4e33c86e25a89fa"
+   }
+  },
+  {
+   "id": "jug_01",
+   "kind": "models",
+   "name": "Jug 01",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Kuutti Siitonen": "All"
+   },
+   "res": "1k",
+   "bytes": 2419731,
+   "page": "https://polyhaven.com/a/jug_01",
+   "files": {
+    "jug_01_1k.blend": "6b0a3920e8b0c03d9d35fb1aa0dbe807",
+    "textures/jug_01_nor_gl_1k.exr": "15f28f9c4416fe91d33f328ae27a22a3",
+    "textures/jug_01_metal_1k.exr": "90a9acdbb70fc4958df96a528b1e6a89",
+    "textures/jug_01_diff_1k.jpg": "ffe6e4999d473e6969c1432fa1ea5e21",
+    "textures/jug_01_rough_1k.exr": "99a5aec892a99f0e9b38d7be972e0005"
+   }
+  },
+  {
+   "id": "mantel_clock_01",
+   "kind": "models",
+   "name": "Mantel Clock 01",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Yann Kervran": "Rigging",
+    "Rico Cilliers": "Modeling & Texturing"
+   },
+   "res": "1k",
+   "bytes": 3878346,
+   "page": "https://polyhaven.com/a/mantel_clock_01",
+   "files": {
+    "mantel_clock_01_1k.blend": "9a6b2df69666a8e7c449db034cc64602",
+    "textures/mantel_clock_01_anisotropy_angle_1k.png": "6ae62e99a2c1ccb50333b63a5d0bf234",
+    "textures/mantel_clock_01_diff_1k.jpg": "a012d80ace15cc37f75e8679702bb92f",
+    "textures/mantel_clock_01_anisotropy_level_1k.png": "03dc15e881408d15b1e8adae22807592",
+    "textures/mantel_clock_01_rough_1k.exr": "0c6cfdd5d56eb278d66a9b6000e0b972",
+    "textures/mantel_clock_01_metal_1k.exr": "9704917537da5fd3b77dced70750fe6d",
+    "textures/mantel_clock_01_nor_gl_1k.exr": "15e746e813eb96edcdfa737680260350"
+   }
+  },
+  {
+   "id": "vintage_oil_lamp",
+   "kind": "models",
+   "name": "Vintage Oil Lamp",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Monsta3D": "All"
+   },
+   "res": "1k",
+   "bytes": 3005708,
+   "page": "https://polyhaven.com/a/vintage_oil_lamp",
+   "files": {
+    "vintage_oil_lamp_1k.blend": "286f425d82f61bc24a8ce83173c2c663",
+    "textures/vintage_oil_lamp_rough_1k.exr": "e7488f3591ab742d269f9a878b8def46",
+    "textures/vintage_oil_lamp_glass_alpha_1k.png": "7ea627d44af3277fc3247b9049ef190d",
+    "textures/vintage_oil_lamp_glass_nor_gl_1k.png": "31501e760ef8f29a156db7dcd0b039de",
+    "textures/vintage_oil_lamp_nor_gl_1k.exr": "53373236b6e90007896d159d56d2f97c",
+    "textures/vintage_oil_lamp_flame_alpha_1k.png": "8bdcaa2e6429b2936b7768afa889086e",
+    "textures/vintage_oil_lamp_glass_rough_1k.png": "a31601ccc17604ef5361d141dd7b59ef",
+    "textures/vintage_oil_lamp_diff_1k.jpg": "fd73c81fc05f116ca4f908badb5b8974",
+    "textures/vintage_oil_lamp_glass_diff_1k.png": "74b65b8eaca29de3edd8a92e59b4ce83",
+    "textures/vintage_oil_lamp_metal_1k.exr": "41fe348f9970dfeca7ddfc2fca7e1b77",
+    "textures/vintage_oil_lamp_flame_diff_1k.png": "d80a801f8ea113b1a084b616f9894e52",
+    "textures/vintage_oil_lamp_glass_metal_1k.png": "13f90ea3621b4c8d20ead18ca4858725"
+   }
+  },
+  {
+   "id": "office_notepads",
+   "kind": "models",
+   "name": "Office Notepads",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Ulan Cabanilla": "All"
+   },
+   "res": "1k",
+   "bytes": 1888220,
+   "page": "https://polyhaven.com/a/office_notepads",
+   "files": {
+    "office_notepads_1k.blend": "8926b400a4a79951d7e09be3acec4c32",
+    "textures/office_notepads_diff_1k.jpg": "8e0b41ecab0c337761582b50499b465c",
+    "textures/office_notepads_nor_gl_1k.exr": "92428231da42cd8f9b4ee8bfd394c1b8",
+    "textures/office_notepads_rough_1k.exr": "ea660e95c89325358114c49be932f417"
+   }
+  },
+  {
+   "id": "caged_hanging_light",
+   "kind": "models",
+   "name": "Caged Hanging Light",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Ulan Cabanilla": "All"
+   },
+   "res": "1k",
+   "bytes": 4676390,
+   "page": "https://polyhaven.com/a/caged_hanging_light",
+   "files": {
+    "caged_hanging_light_1k.blend": "4de282cf635db2770a9ba0b732c87269",
+    "textures/caged_hanging_light_diff_1k.jpg": "22233dfbdc8339a55c04b230b6cf2668",
+    "textures/caged_hanging_light_emissive_1k.png": "4d3e32522b509c7b98382120f5274841",
+    "textures/caged_hanging_light_metal_1k.exr": "72d568474ae4841a3685a5c1aa9effaf",
+    "textures/caged_hanging_light_nor_gl_1k.exr": "7fb4874639108d6bb9eb27ba338625e3",
+    "textures/caged_hanging_light_rough_1k.exr": "4368a93b41629a01a45bb1c03406b207"
+   }
+  },
+  {
+   "id": "brick_wall_005",
+   "kind": "textures",
+   "name": "Brick Wall 005",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Dario Barresi": "Processing",
+    "Dimitrios Savva": "Photography"
+   },
+   "res": "1k",
+   "bytes": 5464107,
+   "page": "https://polyhaven.com/a/brick_wall_005",
+   "files": {
+    "brick_wall_005_1k.blend": "475dc84babde08f45427c2cb0d0d3f3d",
+    "textures/brick_wall_005_diff_1k.jpg": "f5b727170f1e91eeb617ad363792fe62",
+    "textures/brick_wall_005_nor_gl_1k.exr": "513f1f9f09fefb8ed3937737270ab5ca",
+    "textures/brick_wall_005_rough_1k.exr": "85b77cf1e95fe7a9555cc0fc96ee084a",
+    "textures/brick_wall_005_disp_1k.png": "4f3d3970afe8b704cd3791368be84cbc"
+   }
+  },
+  {
+   "id": "plastered_wall_02",
+   "kind": "textures",
+   "name": "Plastered Wall 02",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Charlotte Baglioni": "All"
+   },
+   "res": "1k",
+   "bytes": 4622785,
+   "page": "https://polyhaven.com/a/plastered_wall_02",
+   "files": {
+    "plastered_wall_02_1k.blend": "102e6f5d560cfce8ac5cf7c430f96cc3",
+    "textures/plastered_wall_02_disp_1k.png": "2ed2bcc83a0b85f4a30160a7d84b6723",
+    "textures/plastered_wall_02_diff_1k.jpg": "3ca0d02e87ad5c6eb21efa4b05b7748e",
+    "textures/plastered_wall_02_nor_gl_1k.exr": "9199606035100891304ac6cfc63b87be",
+    "textures/plastered_wall_02_rough_1k.exr": "d41afb2bc3a2d10b50fa9fa59dc9d190"
+   }
+  },
+  {
+   "id": "plaster_stone_wall_02",
+   "kind": "textures",
+   "name": "Plaster Stone Wall 02",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Charlotte Baglioni": "All"
+   },
+   "res": "1k",
+   "bytes": 5272129,
+   "page": "https://polyhaven.com/a/plaster_stone_wall_02",
+   "files": {
+    "plaster_stone_wall_02_1k.blend": "412a1970f8fbbe2ab2ed4cef65aa7108",
+    "textures/plaster_stone_wall_02_diff_1k.jpg": "8f3228aff32d87d2d6b2f0ea93959cd8",
+    "textures/plaster_stone_wall_02_disp_1k.png": "bc5b819f8e03274a04334a1b7d3d9d32",
+    "textures/plaster_stone_wall_02_nor_gl_1k.exr": "ac51727b1c7f8588613b86d60a735508",
+    "textures/plaster_stone_wall_02_rough_1k.exr": "c5c065a87be7c4a36cc529bee3542108"
+   }
+  },
+  {
+   "id": "cobblestone_floor_03",
+   "kind": "textures",
+   "name": "Cobblestone Floor 03",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Rob Tuytel": "All"
+   },
+   "res": "1k",
+   "bytes": 2916698,
+   "page": "https://polyhaven.com/a/cobblestone_floor_03",
+   "files": {
+    "cobblestone_floor_03_1k.blend": "0b1679977f390ff0a44cdc2fabb0acf0",
+    "textures/cobblestone_floor_03_disp_1k.png": "4b2bda388a5e1c8d839fc842e5d933a4",
+    "textures/cobblestone_floor_03_diff_1k.jpg": "d5e23f634ea666527747ea22734d1984",
+    "textures/cobblestone_floor_03_nor_gl_1k.exr": "c47f74f159edf7613d1a3686e4bf4e14",
+    "textures/cobblestone_floor_03_rough_1k.jpg": "e136999af6faa42d51aef4ddfe9e7b87"
+   }
+  },
+  {
+   "id": "asphalt_04",
+   "kind": "textures",
+   "name": "Asphalt 04",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Jenelle van Heerden": "Processing",
+    "Sergej Majboroda": "Photography"
+   },
+   "res": "1k",
+   "bytes": 5531684,
+   "page": "https://polyhaven.com/a/asphalt_04",
+   "files": {
+    "asphalt_04_1k.blend": "ea3ddf2f74b800e1bf3d18b12264029d",
+    "textures/asphalt_04_rough_1k.exr": "9f0742ae1894dba3f63f3b8b8e74a0d5",
+    "textures/asphalt_04_diff_1k.jpg": "729a3299145b25982a48f2f9e05e7f21",
+    "textures/asphalt_04_nor_gl_1k.exr": "ced096c335f666d9014704903230aad1",
+    "textures/asphalt_04_disp_1k.png": "b60b90f02b419e5c6910b9aa111b468c"
+   }
+  },
+  {
+   "id": "metal_plate_02",
+   "kind": "textures",
+   "name": "Metal Plate 02",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Rob Tuytel": "All"
+   },
+   "res": "1k",
+   "bytes": 4256449,
+   "page": "https://polyhaven.com/a/metal_plate_02",
+   "files": {
+    "metal_plate_02_1k.blend": "2709df887d233a75cea18d4592863231",
+    "textures/metal_plate_02_diff_1k.jpg": "531b7e067dc537e0b3c7962175e04ffd",
+    "textures/metal_plate_02_disp_1k.png": "1d7b2d6f44083c6ee7a00c3e4f9202eb",
+    "textures/metal_plate_02_metal_1k.exr": "6b10aea047fd547e2615d92a30c61969",
+    "textures/metal_plate_02_nor_gl_1k.exr": "2ba25014b34e7dbca830a4062198f4f9",
+    "textures/metal_plate_02_rough_1k.exr": "d2c2e58a2e5ebb6ca064723baab5e1d7"
+   }
+  },
+  {
+   "id": "painted_metal_shutter",
+   "kind": "textures",
+   "name": "Painted Metal Shutter",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Dario Barresi": "Baking",
+    "Rico Cilliers": "Processing ",
+    "Charlotte Baglioni": "Photography"
+   },
+   "res": "1k",
+   "bytes": 5135621,
+   "page": "https://polyhaven.com/a/painted_metal_shutter",
+   "files": {
+    "painted_metal_shutter_1k.blend": "aedd3ed8039339d28944391588690732",
+    "textures/painted_metal_shutter_disp_1k.png": "1ffc1edb992300f9d2ab6009c5455929",
+    "textures/painted_metal_shutter_diff_1k.jpg": "b2b648a56ca737d51999525e857f499a",
+    "textures/painted_metal_shutter_rough_1k.exr": "e861591292292ae07c4a2773efed66eb",
+    "textures/painted_metal_shutter_nor_gl_1k.exr": "6f93a19a92c6c8db628817910e8d4226"
+   }
+  },
+  {
+   "id": "green_rough_planks",
+   "kind": "textures",
+   "name": "Green Rough Planks",
+   "license": "CC0",
+   "polycount": null,
+   "authors": {
+    "Rob Tuytel": "All"
+   },
+   "res": "1k",
+   "bytes": 4634798,
+   "page": "https://polyhaven.com/a/green_rough_planks",
+   "files": {
+    "green_rough_planks_1k.blend": "f5088e2d9fc9f8dc95d26483e3d460cc",
+    "textures/green_rough_planks_nor_gl_1k.exr": "58c5f76ec9b30e2d06fae26fd806def2",
+    "textures/green_rough_planks_diff_1k.jpg": "5234b6ba4f57bdf694adf507a99dd9d4",
+    "textures/green_rough_planks_disp_1k.png": "05cc3c09297d45ba180fa120ff4f02f0",
+    "textures/green_rough_planks_rough_1k.jpg": "eefb7e8c1d36e6b70a0c0e4a7dd57120"
+   }
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+# materials-skin iter 1
+(a) Réécrit materials_skin.py : peau Principled SSS (Burley si dispo, rayon court), variation de teinte, rougeur joues/nez/oreilles sur Head (via ctx.landmarks, repli sur cotes par défaut), micro-bump doux, coat léger ; oeil procédural (coord. objet centrées, pôle -Y : pupille 0.0035, iris 0.0085 radial, limbe sombre, sclère, coat brillant) ; cheveux Principled doux, variation par mèche (Object Info random) ; dents/langue. Noms d'entrées Principled via helper défensif. Check OK, materials_missing vide.
+(b) Imparfait : aucun rendu visuel vérifié (pas de rendu lancé) ; le reflet de l'oeil dépend des lumières (pas de reflet fixe peint) ; rougeur dépend de l'origine/position réelle de Head ; couleurs linéaires approximées à la main.
+(c) Demandes : Eye_* doivent avoir leur origine au centre du globe (sinon iris décalé) ; Head doit porter obj['mat']='skin' et se nommer 'Head'.
