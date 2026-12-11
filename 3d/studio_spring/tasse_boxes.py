@@ -38,7 +38,7 @@ def _seg_mila(s):
     }
     for S in "LR":
         d["uarm_" + S] = ("arm_def_" + S, ("arm_def_%s" % S, H), ("forearm_def_%s" % S, H), "mila_jacket")
-        d["farm_" + S] = ("forearm_def_" + S, ("forearm_def_%s" % S, H), ("hand_def_%s" % S, H), "mila_jacket")
+        d["farm_" + S] = ("forearm_def_" + S, ("forearm_def_%s" % S, H), ("hand_def_%s" % S, H), "mila_pullover")
         d["hand_" + S] = ("hand_def_" + S, ("hand_def_%s" % S, H), ("fing_mid_4_def_%s" % S, T), "mila_skin")
         d["thigh_" + S] = ("thigh_def_" + S, ("thigh_def_%s" % S, H), ("shin_def_%s" % S, H), "mila_pants")
         d["shin_" + S] = ("shin_def_" + S, ("shin_def_%s" % S, H), ("foot_def_%s" % S, H), "mila_pants")
@@ -55,7 +55,7 @@ def _seg_phil(s):
         "pelvis": ("DEF-Spine", ("MID", hips), ("DEF-Spine", T), "phil_shorts"),
     }
     for S in "LR":
-        d["uarm_" + S] = ("DEF-UpperArm1." + S, ("DEF-UpperArm1.%s" % S, H), ("DEF-Forearm1.%s" % S, H), "phil_shirt")
+        d["uarm_" + S] = ("DEF-UpperArm1." + S, ("DEF-UpperArm1.%s" % S, H), ("DEF-Forearm1.%s" % S, H), "phil_white")
         d["farm_" + S] = ("DEF-Forearm1." + S, ("DEF-Forearm1.%s" % S, H), ("DEF-Wrist.%s" % S, H), "phil_skin")
         d["hand_" + S] = ("DEF-Wrist." + S, ("DEF-Wrist.%s" % S, H), ("DEF-Finger_Middle3.%s" % S, T), "phil_skin")
         d["thigh_" + S] = ("DEF-Thigh1." + S, ("DEF-Thigh1.%s" % S, H), ("DEF-Knee1.%s" % S, H), "phil_shorts")
@@ -68,7 +68,15 @@ MILA_MESHES = ["GEO-spring_head", "GEO_spring_arms", "GEO-spring_jacket", "GEO-s
                "GEO_spring_boots.l", "GEO_spring_boots.r", "GEO_spring_scarf"]
 PHIL_MESHES = ["GEO-phil_head", "GEO-phil_body", "GEO-phil_shirt", "GEO-phil_arms", "GEO-phil_pants", "GEO-phil_flippers"]
 # biais de rayon (m) : un segment « gros » (ventre de Phil) attire les sommets proches de son volume, pas seulement de son axe
-RADIUS = {"mila": {}, "phil": {"torso": 0.34, "pelvis": 0.22, "head": 0.18}}
+RADIUS = {"mila": {}, "phil": {"torso": 0.04, "pelvis": 0.02, "uarm_L": -0.12, "uarm_R": -0.12, "farm_L": -0.12, "farm_R": -0.12}}
+# segments autorises par mesh (prefixe de nom de segment) : evite qu'un ventre/une manche soit pris par le mauvais segment
+ALLOW = {
+    "GEO-spring_head": ("head",), "GEO_spring_arms": ("uarm", "farm", "hand", "torso"), "GEO-spring_jacket": ("torso", "uarm", "farm", "pelvis"),
+    "GEO-spring_pullover": ("torso", "uarm", "farm", "pelvis"), "GEO_spring_pants": ("pelvis", "thigh", "shin"),
+    "GEO_spring_boots.l": ("shin", "foot"), "GEO_spring_boots.r": ("shin", "foot"), "GEO_spring_scarf": ("head", "torso"),
+    "GEO-phil_head": ("head",), "GEO-phil_body": ("torso", "pelvis", "thigh", "head"), "GEO-phil_shirt": ("torso", "pelvis", "uarm", "farm"),
+    "GEO-phil_arms": ("uarm", "farm", "hand"), "GEO-phil_pants": ("pelvis", "thigh", "shin"), "GEO-phil_flippers": ("foot", "shin"),
+}
 CHARS = {"mila": ("RIG-Spring", _seg_mila, MILA_MESHES, "BX_M_"), "phil": ("RIG-Phil", _seg_phil, PHIL_MESHES, "BX_P_")}
 
 
@@ -156,6 +164,8 @@ def build_characters(sc, coll, notes):
                 p = mw @ v.co
                 best, bd = None, 1e9
                 for n, (a, b) in pts.items():
+                    if not n.split("_")[0] in ALLOW.get(mn, (n.split("_")[0],)):
+                        continue
                     d = _dist_seg(p, a, b) - RADIUS[key].get(n, 0.0)
                     if d < bd:
                         best, bd = n, d
@@ -475,6 +485,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--build", action="store_true")
     ap.add_argument("--render", action="store_true")
+    ap.add_argument("--measure", action="store_true")
     ap.add_argument("--shot")
     ap.add_argument("--frames")
     ap.add_argument("--step", type=int, default=1)
@@ -484,6 +495,76 @@ def main():
         build()
     if a.render:
         render(a)
+    if a.measure:
+        measure()
+
+
+
+# ------------------------------------------------------------------ mesure du timing (boites)
+def measure():
+    """Positions des BOITES image par image (frame_set sur la base boites) ; ecart des instants d'evenement (images) ; ecrit out/tasse/boxes_timing.json."""
+    import bpy
+    from mathutils import Vector
+    bpy.ops.wm.open_mainfile(filepath=BOXES)
+    sc = bpy.context.scene
+    names = ["BX_CUP", "BX_POT", "BX_LID", "BX_SPONGE", "BX_TOWEL", "BX_snake_head", "BX_snake_3", "BX_M_hand_L", "BX_M_hand_R", "BX_P_head"]
+    pos = {n: [] for n in names}
+    vis = []
+    drift = {"CUP": 0.0, "POT": 0.0, "LID": 0.0, "SPONGE": 0.0, "TOWEL": 0.0}
+    src = {k: bpy.data.objects[k] for k in drift}
+    fcs = {k: [_fc(src[k], "location", i) for i in range(3)] for k in drift}
+    for f in range(TT.N):
+        sc.frame_set(f)
+        dg = bpy.context.evaluated_depsgraph_get()
+        for n in names:
+            o = bpy.data.objects[n].evaluated_get(dg)
+            c = sum((Vector(v) for v in o.bound_box), Vector()) / 8.0
+            pos[n].append(tuple(o.matrix_world @ c))
+        vis.append(not bpy.data.objects["BX_snake_3"].evaluated_get(dg).hide_render)
+        for k in drift:
+            o = bpy.data.objects["BX_" + k].evaluated_get(dg)
+            want = Vector([fcs[k][i].evaluate(f) for i in range(3)])
+            drift[k] = max(drift[k], (o.matrix_world.translation - want).length)
+    def spd(n, f):
+        a, b = Vector(pos[n][max(f - 1, 0)]), Vector(pos[n][f])
+        return (b - a).length
+    EV = TT.EV
+    res = {}
+    def first(cond, lo, hi):
+        for f in range(max(lo, 1), min(hi, TT.N - 1)):
+            if cond(f):
+                return f
+        return None
+    def onset(n, ev, win=14, thr=0.002):
+        return first(lambda f: spd(n, f) > thr, ev - win, ev + win)
+    def stop(n, ev, win=14, thr=0.002):
+        return first(lambda f: spd(n, f) < thr and spd(n, f - 1) > thr, ev - win, ev + win)
+    z = lambda n, f: pos[n][f][2]
+    rows = []
+    def add(ev, n, kind, f):
+        rows.append(dict(event=ev, ev_frame=EV[ev], object=n, kind=kind, measured=f, delta=None if f is None else f - EV[ev]))
+    for ev, n in (("WIPE_D0", "BX_SPONGE"), ("SPONGE_GRAB", "BX_SPONGE"), ("TOWEL_GRAB", "BX_TOWEL"), ("CUP_LIFT0", "BX_CUP")):
+        add(ev, n, "debut de mouvement (>2 mm/img)", onset(n, EV[ev]))
+    add("F1", "BX_CUP", "pic de vitesse de la glissade", max(range(EV["F1"] - 16, EV["F1"] + 16), key=lambda f: spd("BX_CUP", f)))
+    for ev, n in (("CUP_AT_C", "BX_CUP"), ("CUP_SET1", "BX_CUP")):
+        add(ev, n, "immobile (<0,5 mm/img)", first(lambda f: spd(n, f) < 0.0005 and spd(n, f - 3) > 0.002, EV[ev] - 12, EV[ev] + 12))
+    rest = z("BX_POT", EV["POT_REST"])
+    add("POT_LAND", "BX_POT", "z <= table+3mm", first(lambda f: z("BX_POT", f) <= rest + 0.003 and z("BX_POT", f - 3) > rest + 0.05, EV["POT_LAND"] - 10, EV["POT_LAND"] + 10))
+    add("LID_POP", "BX_LID", "z>+5mm", first(lambda f: z("BX_LID", f) > z("BX_LID", EV["LID_POP"] - 12) + 0.005, EV["LID_POP"] - 12, EV["LID_POP"] + 14))
+    add("POT_RELEASE", "BX_POT", "montee > 2 cm/img", first(lambda f: z("BX_POT", f) - z("BX_POT", f - 1) > 0.02, EV["POT_RELEASE"] - 10, EV["POT_RELEASE"] + 10))
+    add("LAUNCH", "BX_snake_head", "vitesse tete > 5 cm/img", first(lambda f: spd("BX_snake_head", f) > 0.05, EV["LAUNCH"] - 14, EV["LAUNCH"] + 14))
+    cupd = lambda f: (Vector(pos["BX_snake_head"][f]) - Vector(pos["BX_CUP"][f])).length
+    lo, hi = EV["LAUNCH"], EV["SNAKE_OUT"]
+    fm = min(range(lo, hi), key=cupd)
+    add("CUP_IN", "BX_snake_head", "distance tete-tasse minimale", fm)
+    gone = first(lambda f: not vis[f], EV["SNAKE_GONE"] - 14, EV["SNAKE_GONE"] + 14)
+    add("SNAKE_GONE", "BX_snake_3", "boites serpent masquees", gone)
+    out = dict(n_frames=TT.N, fps=TT.FPS, duration_s=TT.N / TT.FPS, max_box_vs_source_m=drift, events=rows,
+               cup_dist_at_CUP_IN_m=round(cupd(fm), 3), head_min_dist_frame=fm, snake_visible_frames=sum(vis))
+    json.dump(out, open(os.path.join(OUT, "boxes_timing.json"), "w"), indent=1)
+    print("[MEASURE] derive boite/source (m):", {k: round(v, 6) for k, v in drift.items()})
+    for r in rows:
+        print("[MEASURE] %-12s EV=%3d mesure=%s delta=%s  (%s, %s)" % (r["event"], r["ev_frame"], r["measured"], r["delta"], r["object"], r["kind"]))
 
 
 if __name__ == "__main__":
