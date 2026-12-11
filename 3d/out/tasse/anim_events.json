@@ -1,0 +1,379 @@
+{
+ "times_hash": "66d5ee2bee",
+ "fps": 24,
+ "n_frames": 456,
+ "events": [
+  {
+   "name": "SNAKE_RISE0",
+   "frame": 36,
+   "t": 1.5,
+   "shot": "P1"
+  },
+  {
+   "name": "ELLE_REACH",
+   "frame": 48,
+   "t": 2.0,
+   "shot": "P2"
+  },
+  {
+   "name": "ELLE_LIFT",
+   "frame": 60,
+   "t": 2.5,
+   "shot": "P2"
+  },
+  {
+   "name": "SNAKE_RISE1",
+   "frame": 60,
+   "t": 2.5,
+   "shot": "P2"
+  },
+  {
+   "name": "F1",
+   "frame": 72,
+   "t": 3.0,
+   "shot": "P2"
+  },
+  {
+   "name": "CUP_AT_C",
+   "frame": 84,
+   "t": 3.5,
+   "shot": "P2"
+  },
+  {
+   "name": "WIPE_D0",
+   "frame": 88,
+   "t": 3.6667,
+   "shot": "P2"
+  },
+  {
+   "name": "CRUMB_GONE",
+   "frame": 92,
+   "t": 3.8333,
+   "shot": "P2"
+  },
+  {
+   "name": "CUP_SET1",
+   "frame": 94,
+   "t": 3.9167,
+   "shot": "P2"
+  },
+  {
+   "name": "WIPE_D1",
+   "frame": 108,
+   "t": 4.5,
+   "shot": "P3"
+  },
+  {
+   "name": "LID_POP",
+   "frame": 128,
+   "t": 5.3333,
+   "shot": "P3"
+  },
+  {
+   "name": "LID_LAND",
+   "frame": 140,
+   "t": 5.8333,
+   "shot": "P4"
+  },
+  {
+   "name": "SMILE_PEAK",
+   "frame": 146,
+   "t": 6.0833,
+   "shot": "P4"
+  },
+  {
+   "name": "POUR_TILT0",
+   "frame": 158,
+   "t": 6.5833,
+   "shot": "P5"
+  },
+  {
+   "name": "POUR0",
+   "frame": 168,
+   "t": 7.0,
+   "shot": "P5"
+  },
+  {
+   "name": "H1",
+   "frame": 180,
+   "t": 7.5,
+   "shot": "P5"
+  },
+  {
+   "name": "POUR1",
+   "frame": 192,
+   "t": 8.0,
+   "shot": "P5"
+  },
+  {
+   "name": "POUR_BACK1",
+   "frame": 204,
+   "t": 8.5,
+   "shot": "P6"
+  },
+  {
+   "name": "SEE_PILE",
+   "frame": 210,
+   "t": 8.75,
+   "shot": "P6"
+  },
+  {
+   "name": "SPONGE_GRAB",
+   "frame": 220,
+   "t": 9.1667,
+   "shot": "P6"
+  },
+  {
+   "name": "PILE_OFF0",
+   "frame": 238,
+   "t": 9.9167,
+   "shot": "P6"
+  },
+  {
+   "name": "WINDUP",
+   "frame": 238,
+   "t": 9.9167,
+   "shot": "P6"
+  },
+  {
+   "name": "PILE_OFF1",
+   "frame": 246,
+   "t": 10.25,
+   "shot": "P6"
+  },
+  {
+   "name": "F2",
+   "frame": 252,
+   "t": 10.5,
+   "shot": "P6"
+  },
+  {
+   "name": "LUI_LOOK_TOWEL_1",
+   "frame": 260,
+   "t": 10.8333,
+   "shot": "P6"
+  },
+  {
+   "name": "NOSE",
+   "frame": 264,
+   "t": 11.0,
+   "shot": "P7"
+  },
+  {
+   "name": "PUFF_NOSE0",
+   "frame": 266,
+   "t": 11.0833,
+   "shot": "P7"
+  },
+  {
+   "name": "PINCH",
+   "frame": 272,
+   "t": 11.3333,
+   "shot": "P7"
+  },
+  {
+   "name": "SWIPE_BACK1",
+   "frame": 276,
+   "t": 11.5,
+   "shot": "P7"
+  },
+  {
+   "name": "HEADBACK",
+   "frame": 292,
+   "t": 12.1667,
+   "shot": "P7"
+  },
+  {
+   "name": "H2",
+   "frame": 322,
+   "t": 13.4167,
+   "shot": "P8"
+  },
+  {
+   "name": "POT_RELEASE",
+   "frame": 326,
+   "t": 13.5833,
+   "shot": "P8"
+  },
+  {
+   "name": "CLOUD_ELLE",
+   "frame": 330,
+   "t": 13.75,
+   "shot": "P8"
+  },
+  {
+   "name": "ELLE_EYES_SHUT",
+   "frame": 334,
+   "t": 13.9167,
+   "shot": "P8"
+  },
+  {
+   "name": "LUI_LOOK_ELLE",
+   "frame": 334,
+   "t": 13.9167,
+   "shot": "P8"
+  },
+  {
+   "name": "POT_LAND",
+   "frame": 334,
+   "t": 13.9167,
+   "shot": "P8"
+  },
+  {
+   "name": "SNAKE_COIL",
+   "frame": 336,
+   "t": 14.0,
+   "shot": "P8"
+  },
+  {
+   "name": "LUI_LOOK_TOWEL_2",
+   "frame": 344,
+   "t": 14.3333,
+   "shot": "P9a"
+  },
+  {
+   "name": "POT_REST",
+   "frame": 348,
+   "t": 14.5,
+   "shot": "P9a"
+  },
+  {
+   "name": "BEND0",
+   "frame": 354,
+   "t": 14.75,
+   "shot": "P9a"
+  },
+  {
+   "name": "SNAKE_LOCK",
+   "frame": 354,
+   "t": 14.75,
+   "shot": "P9a"
+  },
+  {
+   "name": "LAUNCH",
+   "frame": 360,
+   "t": 15.0,
+   "shot": "P9a"
+  },
+  {
+   "name": "PASS",
+   "frame": 366,
+   "t": 15.25,
+   "shot": "P9a"
+  },
+  {
+   "name": "BEND1",
+   "frame": 370,
+   "t": 15.4167,
+   "shot": "P9a"
+  },
+  {
+   "name": "CUP_IN",
+   "frame": 372,
+   "t": 15.5,
+   "shot": "P9a"
+  },
+  {
+   "name": "SNAKE_DAZED0",
+   "frame": 376,
+   "t": 15.6667,
+   "shot": "P9a"
+  },
+  {
+   "name": "TOWEL_GRAB",
+   "frame": 376,
+   "t": 15.6667,
+   "shot": "P9a"
+  },
+  {
+   "name": "RISE0",
+   "frame": 378,
+   "t": 15.75,
+   "shot": "P9a"
+  },
+  {
+   "name": "SNAKE_OUT",
+   "frame": 392,
+   "t": 16.3333,
+   "shot": "P9a"
+  },
+  {
+   "name": "RISE1",
+   "frame": 394,
+   "t": 16.4167,
+   "shot": "P9a"
+  },
+  {
+   "name": "DAB0",
+   "frame": 396,
+   "t": 16.5,
+   "shot": "P9a"
+  },
+  {
+   "name": "SNAKE_OUT1",
+   "frame": 398,
+   "t": 16.5833,
+   "shot": "P9a"
+  },
+  {
+   "name": "SNAKE_GONE",
+   "frame": 408,
+   "t": 17.0,
+   "shot": "P9b"
+  },
+  {
+   "name": "SNAKE_SLIDE1",
+   "frame": 408,
+   "t": 17.0,
+   "shot": "P9b"
+  },
+  {
+   "name": "ELLE_EYES_OPEN",
+   "frame": 410,
+   "t": 17.0833,
+   "shot": "P9b"
+  },
+  {
+   "name": "LAUGH0",
+   "frame": 416,
+   "t": 17.3333,
+   "shot": "P9b"
+  },
+  {
+   "name": "DAB1",
+   "frame": 420,
+   "t": 17.5,
+   "shot": "P9b"
+  },
+  {
+   "name": "GRAINS0",
+   "frame": 420,
+   "t": 17.5,
+   "shot": "P9b"
+  },
+  {
+   "name": "CUP_LIFT0",
+   "frame": 426,
+   "t": 17.75,
+   "shot": "P9b"
+  },
+  {
+   "name": "CUP_LIFT1",
+   "frame": 434,
+   "t": 18.0833,
+   "shot": "P9b"
+  },
+  {
+   "name": "LAUGH1",
+   "frame": 446,
+   "t": 18.5833,
+   "shot": "P9b"
+  },
+  {
+   "name": "CUP_BACK_D",
+   "frame": 450,
+   "t": 18.75,
+   "shot": "P9b"
+  }
+ ]
+}

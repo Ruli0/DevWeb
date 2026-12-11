@@ -36,3 +36,9 @@ Défauts corrigés pendant la preuve : (1) repère miroir (x droite caméra + y 
 P1 f24 : ELLE gauche, LUI droite, tabouret violet + torchon cyan à droite (hors table), pot rouge tenu ; P2 f80 : tasse vers C, miette/auréole en D ; P3 f130 : couvercle en vol, tasse C au 1er plan ;
 P4/P7 : gros plans (proxies sans visage) ; P5 f182 : pot incliné, billes ; P6 f252 : éponge sur la poitrine de LUI ; P8 f334 : pot couché à gauche de la tasse, nuage entre eux, tabouret visible ;
 P9a f376 : large, torchon encore sur le tabouret (repli : piste lui_R de P incohérente) ; P9b f420 : tasse en C, torchon au visage de LUI en repli. Défaut vu et corrigé : cube par défaut resté dans la scène (clear='set' ne l'efface pas) -> tests en clear=True.
+
+## Agent P v5 (tasse_times, ELLE gauche / LUI droite) - out/tasse/test/P/v5_*.png (Workbench 360x640, camera large)
+- v5_f072 : ELLE a gauche, LUI a droite (convention T respectee) ; main d'ELLE au flanc de la tasse (decalee +2,5 cm), lisible.
+- v5_f180 : LUI tourne la tete vers ELLE (lacet corrige, vu), pot incline dans sa main.
+- v5_f370 : ELLE figee, mains sur les yeux (lisible) ; LUI penche vers le tabouret, tete hors cadre a droite (camera large de test).
+- v5_f400 : LUI redresse, main au visage (essuie) ; ELLE toujours mains sur les yeux (ouvre a 410).
