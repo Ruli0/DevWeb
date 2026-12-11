@@ -20,6 +20,7 @@ import bpy  # noqa: E402,I001
 from mathutils import Vector  # noqa: E402
 
 from studio_spring import tasse_set as S  # noqa: E402
+from studio_spring import tasse_times as TT  # noqa: E402
 
 EL = Vector((S.ELLE_FEET[0], S.ELLE_FEET[1], S.ELLE_HEAD_Z))
 LU = Vector((S.LUI_FEET[0], S.LUI_FEET[1], S.LUI_HEAD_Z))
@@ -31,41 +32,59 @@ def _off(center, deg, dist, z):
     return Vector((center.x + dist * math.sin(a), center.y + dist * math.cos(a), z))
 
 
-# nom : (position, cible, focale mm, f/ (None = net partout), distance de mise au point = cible)
+def _cm3(p):
+    return Vector([c / 100.0 for c in p])
+
+
+def _tt(name):
+    pos, tgt, focal = TT.CAMS[name]
+    return (_cm3(pos), _cm3(tgt), focal, None)
+
+
+# nom : (position, cible, focale mm, f/ (None = net partout)) ; P1, P8, P9a, P9b = tasse_times.CAMS (source unique)
 CAMS = {
-    # P1 large 3/4 (hook) : camera principale sud y+150 z1,2 m, 3/4 legerement a droite
-    "CAM_P1": (Vector((0.45, 1.50, 1.20)), Vector((0.00, -0.50, 0.98)), 48, None),
+    "CAM_P1": _tt("P1"),                                                  # large 3/4 (30,150,120) -> (15,-50,98) 40 mm
     # P2 insert table, mains seules : tasse D->C, cote anse
-    "CAM_P2": (Vector((-0.05, 0.62, 1.08)), Vector((-0.09, -0.12, 0.80)), 36, None),
+    "CAM_P2": (Vector((-0.05, 0.62, 1.10)), Vector((-0.09, -0.12, 0.82)), 36, None),
     # P3 moyen 2 pers., tasse C au 1er plan (flou), LUI net
-    "CAM_P3": (Vector((-0.20, 0.80, 0.98)), Vector((0.12, -0.50, 1.02)), 50, 2.8),
+    "CAM_P3": (Vector((-0.20, 0.80, 1.00)), Vector((0.12, -0.45, 1.04)), 50, 2.8),
     # P4 gros plan ELLE a 35 deg (cote LUI, meme demi-plan)
     "CAM_P4": (_off(EL, 35, 1.00, 1.26), EL + Vector((0, 0, 0.0)), 72, None),
     # P5 large vue haute : C et D visibles, pot au-dessus de D, tasse C vide
-    "CAM_P5": (Vector((0.10, 1.05, 1.95)), Vector((0.02, -0.22, 0.86)), 40, None),
+    "CAM_P5": (Vector((0.10, 1.05, 1.95)), Vector((0.02, -0.22, 0.88)), 40, None),
     # P6 moyen 2 pers. (coup d'eponge)
-    "CAM_P6": (Vector((0.15, 1.25, 1.18)), Vector((0.02, -0.40, 1.00)), 66, None),
+    "CAM_P6": (Vector((0.15, 1.25, 1.20)), Vector((0.02, -0.40, 1.02)), 66, None),
     # P7 gros plan LUI 3/4 profil (a -35 deg, meme demi-plan)
     "CAM_P7": (_off(LU, -35, 1.00, 1.42), LU, 72, None),
-    # P8 large vue haute : vol du pot, nuage sur ELLE, equilibre sur la tasse
-    "CAM_P8": (Vector((0.00, 1.10, 1.85)), Vector((0.00, -0.25, 0.92)), 38, None),
-    # P9 deux personnages (fin) puis P9B insert tasse
-    "CAM_P9": (Vector((0.10, 1.45, 1.22)), Vector((0.00, -0.50, 1.00)), 60, None),
-    "CAM_P9B": (Vector((-0.12, 0.52, 1.02)), Vector((-0.20, -0.08, 0.84)), 42, None),
+    "CAM_P8": _tt("P8"),                                                  # large vue haute 38 mm, cible (10,-25,92)
+    "CAM_P9a": _tt("P9a"),                                                # large (18,95,130) -> (18,-50,95) 30 mm
+    "CAM_P9b": _tt("P9b"),                                                # 2 personnes (0,85,115) -> (0,-50,112) 50 mm
 }
 
-# plan -> camera(s) ; image repere pour le test (milieu d'action)
 SHOT_CAM = {"P1": "CAM_P1", "P2": "CAM_P2", "P3": "CAM_P3", "P4": "CAM_P4", "P5": "CAM_P5", "P6": "CAM_P6",
-            "P7": "CAM_P7", "P8": "CAM_P8", "P9": "CAM_P9"}
-TEST_FRAME = {"CAM_P1": 24, "CAM_P2": 78, "CAM_P3": 130, "CAM_P4": 150, "CAM_P5": 182, "CAM_P6": 242,
-              "CAM_P7": 284, "CAM_P8": 330, "CAM_P9": 400, "CAM_P9B": 420}
+            "P7": "CAM_P7", "P8": "CAM_P8", "P9a": "CAM_P9a", "P9b": "CAM_P9b"}
+# image de controle par plan (milieu d'action) : P6 = F2, P8 = POT_LAND, P9a = en vol du serpent, P9b = tasse levee/boucle
+TEST_FRAME = {"CAM_P1": 24, "CAM_P2": 80, "CAM_P3": 130, "CAM_P4": 150, "CAM_P5": 182, "CAM_P6": TT.EV["F2"],
+              "CAM_P7": 284, "CAM_P8": TT.EV["POT_LAND"], "CAM_P9a": 376, "CAM_P9b": 420}
 
 
 def shot_frames(name):
-    for n, a, b in S.SHOTS:
-        if n == name:
-            return int(round(a * S.FPS)), int(round(b * S.FPS)) - 1
-    raise KeyError(name)
+    a, b, _l = TT.shot_bounds()[name]
+    return a, b - 1
+
+
+def project_report(verbose=True):
+    """Fonction pure (sans bpy) : projection steno des points cles de tasse_times.KEY_POINTS dans les marges (x 8-92 %, y 12-78 %)."""
+    rows = []
+    for shot, pts in TT.KEY_POINTS.items():
+        cam = TT.CAMS[shot]
+        for nm, p in pts:
+            r = TT.project(cam, p)
+            ok = r is not None and TT.MARGIN_X[0] <= r[0] <= TT.MARGIN_X[1] and TT.MARGIN_Y[0] <= r[1] <= TT.MARGIN_Y[1]
+            rows.append((shot, nm, None if r is None else (round(r[0], 1), round(r[1], 1)), ok))
+            if verbose:
+                print("%-4s %-20s %s %s" % (shot, nm, rows[-1][2], "ok" if ok else "HORS MARGES"))
+    return rows
 
 
 def build_cameras(scene=None):
@@ -77,7 +96,7 @@ def build_cameras(scene=None):
         cd.sensor_fit = "HORIZONTAL"
         cd.sensor_width = 36.0
         cd.lens = focal
-        cd.clip_start, cd.clip_end = 0.05, 20.0
+        cd.clip_start, cd.clip_end = 0.05, float(TT.CLIP_END_M)
         cd.dof.use_dof = fstop is not None
         if fstop is not None:
             cd.dof.aperture_fstop = fstop
@@ -103,7 +122,8 @@ def use_shot(shot, scene=None):
 def _test(outdir):
     from studio_spring import tasse_trajectoires as T
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    O, _ = T.build_all(proxies=True, state_path=os.path.join(here, "out", "tasse_state.json"))
+    O, _ = T.build_all(proxies=True, state_path=os.path.join(here, "out", "tasse_state.json"),
+                       tracks_path=os.path.join(here, "out", "tasse", "choreo_tracks.json"), clear=True)
     cams = build_cameras()
     sc = S.setup_render(engine="WORKBENCH", res=(360, 640))
     # lumiere douce pour le Workbench : soleil non necessaire (STUDIO) ; fond uni
@@ -119,6 +139,8 @@ def _test(outdir):
 if __name__ == "__main__":
     if "--test" in sys.argv:
         _test(sys.argv[sys.argv.index("--test") + 1])
+    elif "--project" in sys.argv:
+        project_report()
     else:
         S.build_set()
         cs = build_cameras()

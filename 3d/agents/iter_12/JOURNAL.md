@@ -31,3 +31,8 @@ Défauts corrigés pendant la preuve : (1) repère miroir (x droite caméra + y 
 - f322 wide (H2, atchoum) : LUI penche, pot en main gauche ; tete de nouveau du mauvais cote (meme cause).
 - f348 table (hasard) : bras de LUI jete vers -x, pot couche au-dessus de la table : lisible. Pot/serpent = agents T/D.
 - Axe image : camera au sud (y+) regardant -y => +x est a GAUCHE de l'image : LUI (x=+0,32) apparait a gauche. A trancher (miroir x ou camera).
+
+## Agent T v4 (iter.13) : 10 images Workbench 360x640 (out/tasse/test/T/, planches sheet_1/2.png), lues avec Read
+P1 f24 : ELLE gauche, LUI droite, tabouret violet + torchon cyan à droite (hors table), pot rouge tenu ; P2 f80 : tasse vers C, miette/auréole en D ; P3 f130 : couvercle en vol, tasse C au 1er plan ;
+P4/P7 : gros plans (proxies sans visage) ; P5 f182 : pot incliné, billes ; P6 f252 : éponge sur la poitrine de LUI ; P8 f334 : pot couché à gauche de la tasse, nuage entre eux, tabouret visible ;
+P9a f376 : large, torchon encore sur le tabouret (repli : piste lui_R de P incohérente) ; P9b f420 : tasse en C, torchon au visage de LUI en repli. Défaut vu et corrigé : cube par défaut resté dans la scène (clear='set' ne l'efface pas) -> tests en clear=True.

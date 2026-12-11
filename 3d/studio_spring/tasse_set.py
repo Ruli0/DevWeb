@@ -2,7 +2,7 @@
 
 Agent T, iter.12 (pipeline B : la video clay sert de guide a un modele video-vers-video).
 Unites : metres. Repere : x droite camera, y vers la camera (+y = sud, cote camera), z haut. cm du plan = metres / 100.
-Noms d'objets du contrat : CUP, POT, LID, SPONGE, PILE, PASTE, PUFF_* (+ TABLE, MOTE, STAIN, CUP_FILL, BEAD_###, BEADH_#).
+Noms d'objets du contrat : CUP, POT, LID, SPONGE, PILE, PASTE, PUFF_* (+ TABLE, MOTE, STAIN, STOOL, TOWEL, BEAD_###, BEADH_#).
 Aucun fichier existant n'est modifie. `build_set()` vide la scene courante puis construit tout.
 
 Test : .venv/bin/python studio_spring/tasse_set.py --check
@@ -20,45 +20,44 @@ import bpy  # noqa: E402,I001
 import bmesh  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
+from studio_spring import tasse_times as TT  # noqa: E402
+
 # ----------------------------------------------------------------------------------------------- constantes §2 (cm -> m)
-FPS = 24
-TOTAL_S = 19.0
-TOTAL_FRAMES = 456
-TABLE_W, TABLE_D, TABLE_Z, TABLE_T = 1.00, 0.60, 0.70, 0.04      # table 100x60 cm, plateau z 0,70 (a recaler : sonde Q0)
-ELLE_FEET = (-0.30, -0.50)
-LUI_FEET = (0.32, -0.50)
-CAM_MAIN = (0.0, 1.50, 1.20)                                      # caméra principale : sud y+150, z 1,2 m
-ZONE_D = (0.02, -0.05)                                            # D (cible)
-ZONE_C = (-0.20, -0.05)                                           # C (hors zone)
-SPONGE_REST = (-0.35, -0.15)
-CRUMB = (0.02, -0.05)                                             # miette sous la tasse en D
-CUP_D_OUT, CUP_H, CUP_WALL = 0.09, 0.09, 0.004                    # tasse O 9 cm (ouverture > pot 6 cm)
-POT_D, POT_H = 0.06, 0.10                                         # pot cylindre 6x10
-SPONGE_SIZE = (0.10, 0.06, 0.03)
+FPS = TT.FPS
+TOTAL_FRAMES = TT.N
+TOTAL_S = TT.N / TT.FPS
+TABLE_W, TABLE_D, TABLE_Z, TABLE_T = 1.00, 0.60, TT.TABLE_Z / 100.0, 0.04     # table 100x60 cm, plateau z 0,72 (TT.TABLE_Z)
+ELLE_FEET = tuple(c / 100.0 for c in TT.ELLE_FEET)
+LUI_FEET = tuple(c / 100.0 for c in TT.LUI_FEET)
+ZONE_D = tuple(c / 100.0 for c in TT.ZONE_D)                      # D (cible)
+ZONE_C = tuple(c / 100.0 for c in TT.ZONE_C)                      # C (hors zone)
+SPONGE_REST = tuple(c / 100.0 for c in TT.SPONGE_REST)
+CRUMB = ZONE_D                                                    # miette sous la tasse en D
+CUP_D_OUT, CUP_H, CUP_WALL = TT.CUP_OD / 100.0, TT.CUP_H / 100.0, 0.004
+POT_D, POT_H = TT.POT_D / 100.0, TT.POT_L / 100.0
+SPONGE_SIZE = tuple(c / 100.0 for c in TT.SPONGE_SIZE)
+STOOL_XY, STOOL_D, STOOL_H = tuple(c / 100.0 for c in TT.STOOL["xy"]), TT.STOOL["diam"] / 100.0, TT.STOOL["h"] / 100.0
+TOWEL_SIZE, TOWEL_TOP = tuple(c / 100.0 for c in TT.TOWEL["size"]), TT.TOWEL["top_z"] / 100.0
 BEAD_R = 0.0015                                                   # billes de 3 mm
-# Hypotheses de hauteur des personnages (a recaler sur les rigs : Mila 1,37 m ; Phil plus grand) :
-ELLE_HEAD_Z, LUI_HEAD_Z = 1.22, 1.40
+ELLE_HEAD_Z, LUI_HEAD_Z = TT.ELLE_HEAD[2] / 100.0, TT.LUI_HEAD[2] / 100.0
 ELLE_H, LUI_H = 1.37, 1.50
 
-# Plans (FINAL §3) : (nom, debut s, fin s)
-SHOTS = [("P1", 0.0, 2.0), ("P2", 2.0, 4.5), ("P3", 4.5, 5.7), ("P4", 5.7, 6.5), ("P5", 6.5, 8.5),
-         ("P6", 8.5, 11.0), ("P7", 11.0, 12.3), ("P8", 12.3, 14.8), ("P9", 14.8, 19.0)]
+# Plans : TT.shot_bounds() (images, 10 plans P1..P9b)
+SHOTS = TT.shot_bounds()
 
 # Palette clay : couleurs plates, tres distinctes (guide video-vers-video)
 PALETTE = {
     "bg": (0.62, 0.66, 0.72), "floor": (0.50, 0.52, 0.55), "wall": (0.70, 0.72, 0.76),
     "table": (0.78, 0.60, 0.40), "cup": (0.20, 0.45, 0.90), "pot": (0.85, 0.18, 0.15), "lid": (0.95, 0.75, 0.10),
     "sponge": (0.95, 0.85, 0.20), "powder": (0.96, 0.93, 0.82), "paste": (0.72, 0.64, 0.50), "puff": (0.98, 0.98, 0.98),
-    "mote": (0.22, 0.14, 0.08), "stain": (0.55, 0.38, 0.22), "elle": (0.95, 0.55, 0.65), "lui": (0.35, 0.65, 0.45),
+    "mote": (0.22, 0.14, 0.08), "stool": (0.55, 0.40, 0.75), "towel": (0.10, 0.85, 0.85), "stain": (0.55, 0.38, 0.22), "elle": (0.95, 0.55, 0.65), "lui": (0.35, 0.65, 0.45),
 }
 
 
 # ----------------------------------------------------------------------------------------------- utilitaires
 def W(p):
-    """Repere du plan (x droite camera, y vers camera, z haut : main gauche) -> monde Blender (droit) : Y_b = -y.
-    La camera est donc au NORD-Blender negatif (y_b = -1,50) et regarde +Y ; Mila (rig Spring) regarde -Y = vers la camera.
-    Toutes les coordonnees de ce fichier restent celles du plan (§2) ; W() est appliquee a chaque placement."""
-    return Vector((p[0], -p[1], p[2]))
+    """Plan (metres) -> monde Blender : = tasse_times.W_m (source unique, Y_b = -y) ; p en METRES, TT attend des cm."""
+    return Vector(TT.W_m(tuple(c * 100.0 for c in p)))
 
 
 def mat(name, rgb, rough=1.0):
@@ -75,8 +74,20 @@ def mat(name, rgb, rough=1.0):
     return m
 
 
+SET_COLL = "TASSE_SET"
+
+
+def _coll():
+    c = bpy.data.collections.get(SET_COLL)
+    if c is None:
+        c = bpy.data.collections.new(SET_COLL)
+    if c.name not in bpy.context.scene.collection.children:
+        bpy.context.scene.collection.children.link(c)
+    return c
+
+
 def _link(obj):
-    bpy.context.scene.collection.objects.link(obj)
+    _coll().objects.link(obj)
     return obj
 
 
@@ -205,17 +216,19 @@ def make_puff(name, m, seed):
     return _join_bm(name, parts, m)
 
 
-def build_set(proxies=True, clear=True):
+def build_set(proxies=True, clear="set"):
     """Construit tout le decor. Retourne un dict nom -> objet."""
     sc = bpy.context.scene
-    if clear:
+    if clear == "set":          # n'efface que la collection du decor (les rigs, le serpent, les cameras restent)
+        for o in list(_coll().objects):
+            bpy.data.objects.remove(o, do_unlink=True)
+    elif clear:
         for o in list(bpy.data.objects):
             bpy.data.objects.remove(o, do_unlink=True)
     O = {}
     M = {k: mat("CLAY_" + k, v) for k, v in PALETTE.items()}
     # salle : sol + mur de fond (plats)
-    O["FLOOR"] = box("FLOOR", (6, 6, 0.02), M["floor"], (0, 0, -0.01))
-    O["WALL"] = box("WALL", (6, 0.05, 3.0), M["wall"], W((0, -1.20, 1.5)))
+    O["FLOOR"] = box("FLOOR", (4, 4, 0.02), M["floor"], (0, 0, -0.01))     # pas de mur : vue degagee (v4)
     # table 100x60, plateau z 0,70 (face superieure)
     top = box("TABLE", (TABLE_W, TABLE_D, TABLE_T), M["table"], (0, 0, TABLE_Z - TABLE_T / 2))
     O["TABLE"] = top
@@ -223,6 +236,9 @@ def build_set(proxies=True, clear=True):
         leg = box("TABLE_LEG%d" % i, (0.05, 0.05, TABLE_Z - TABLE_T), M["table"],
                   W((sx * (TABLE_W / 2 - 0.05), sy * (TABLE_D / 2 - 0.05), (TABLE_Z - TABLE_T) / 2)))
         O[leg.name] = leg
+    # tabouret + torchon (v4) : le torchon est pris par LUI a TOWEL_GRAB
+    O["STOOL"] = cylinder_between("STOOL", STOOL_D / 2, STOOL_H, M["stool"], W((*STOOL_XY, 0)))
+    O["TOWEL"] = rounded_box("TOWEL", TOWEL_SIZE, M["towel"], W((*STOOL_XY, TOWEL_TOP - TOWEL_SIZE[2] / 2)), bevel=0.003)
     O["CUP"] = make_cup(M["cup"])
     O["CUP_HANDLE"] = O["CUP"].children[0]
     O["POT"], O["LID"] = make_pot(M["pot"], M["lid"])
@@ -231,15 +247,12 @@ def build_set(proxies=True, clear=True):
     O["PILE"] = revolve("PILE", [(0, 0), (0.032, 0), (0.026, 0.008), (0.014, 0.019), (0, 0.026)], M["powder"], 24)
     O["PILE"].location = W((*ZONE_D, TABLE_Z))
     O["PASTE"] = ico("PASTE", 0.03, M["paste"], W((LUI_FEET[0] - 0.02, LUI_FEET[1] + 0.115, 0.98)), 2, (1.5, 0.45, 1.2))
-    O["CUP_FILL"] = revolve("CUP_FILL", [(0, 0), (0.036, 0), (0.030, 0.010), (0.015, 0.022), (0, 0.027)], M["powder"], 24)
-    O["CUP_FILL"].parent = O["CUP"]
-    O["CUP_FILL"].location = (0, 0, 0.008)
     # miette + auréole sous la tasse en D (plates)
     O["STAIN"] = revolve("STAIN", [(0, 0.0005), (0.050, 0.0005), (0.050, 0.0016), (0.041, 0.0016), (0.041, 0.0005)], M["stain"], 40)
     O["STAIN"].location = W((*ZONE_D, TABLE_Z))
     O["MOTE"] = ico("MOTE", 0.006, M["mote"], W((CRUMB[0] + 0.01, CRUMB[1] + 0.012, TABLE_Z + 0.002)), 1, (1.0, 1.0, 0.35))
     # nuages (sprites 3D simples, blancs plats)
-    for k, nm in enumerate(["PUFF_POP", "PUFF_WIPE", "PUFF_NOSE", "PUFF_SNEEZE", "PUFF_CUP"]):
+    for k, nm in enumerate(["PUFF_POP", "PUFF_WIPE", "PUFF_NOSE", "PUFF_SNEEZE"]):
         O[nm] = make_puff(nm, M["puff"], 10 + k)
         O[nm].scale = (0.0, 0.0, 0.0)
     # billes de 3 mm : un maillage partage, pool BEAD_### (tas D + tasse) et BEADH_# (poudre des cheveux)
@@ -267,7 +280,7 @@ def build_set(proxies=True, clear=True):
             O[nm], O[nm + "_HEAD"] = body, head
     # reglages scene
     sc.render.fps = FPS
-    sc.frame_start, sc.frame_end = 0, TOTAL_FRAMES - 1
+    sc.frame_start, sc.frame_end = 0, TOTAL_FRAMES
     sc.unit_settings.system = "METRIC"
     return O
 
@@ -309,7 +322,7 @@ def setup_render(scene=None, engine="WORKBENCH", res=(360, 640)):
 
 if __name__ == "__main__":
     O = build_set()
-    need = ["CUP", "POT", "LID", "SPONGE", "PILE", "PASTE"] + ["PUFF_" + s for s in ("POP", "WIPE", "NOSE", "SNEEZE", "CUP")]
+    need = ["CUP", "POT", "LID", "SPONGE", "PILE", "PASTE", "STOOL", "TOWEL"] + ["PUFF_" + s for s in ("POP", "WIPE", "NOSE", "SNEEZE")]
     bad = [n for n in need if n not in O]
     print("objets :", len(O), "manquants :", bad)
     for n in ("CUP", "POT", "LID", "SPONGE", "TABLE"):
