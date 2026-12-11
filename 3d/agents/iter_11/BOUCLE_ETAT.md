@@ -1,1 +1,1 @@
-cycle=3 phase=1 reprise après limite API (nuit perdue) : 4A et 4B relancés 08h10 UTC, 30 min max. Ensuite: build --all, RENDU FINAL direct (out/run_final11.sh à créer depuis run_final9.sh).
+cycle=3 phase=5 RENDU FINAL lancé (out/run_final11.sh, ~4h50, début ~08h55 UTC). Si driver mort: rm *.part puis relancer out/run_final11.sh (idempotent). Ensuite phase 6 MONTAGE: build_film.py avec F=iter_11/final, sound_mix, envoyer vidéo + liste honnête des défauts, leçons MEMOIRE, stop boucle.
