@@ -1,0 +1,21 @@
+# P9b (images 408-455, 48 images, 2.00 s, 24 img/s, vertical 9:16 720x1280)
+
+ENTREE : video GUIDE EN BOITES (tasse_boxes_v2 ; passes mask et depth fournies). Chaque boite = UNE piece du decor/personnage ; la couleur identifie l'element (legende_boites.json).
+SCENE : Phil s'essuie le visage avec le torchon, Mila rit, le serpent groggy sort de la tasse et s'enfuit sous la table ; Mila repose la tasse en D.
+
+CE QUE REPRESENTENT LES BOITES (couleur -> matiere reelle) :
+- towel (RVB (10, 250, 255)) = torchon bleu-vert
+- cup (RVB (255, 255, 255)) = tasse en ceramique blanche (la boite est creuse et OUVERTE en haut : on voit dedans)
+- snake (RVB (128, 230, 0)) = serpent vert vif (8 boites + tete = UN corps souple qui suit la chaine)
+- mila_hand (RVB (255, 133, 178)) = main de Mila (5 doigts, la boite est la paume+doigts)
+- mila_farm (RVB (153, 18, 115)) = avant-bras de Mila (manche, poignet rouge)
+- mila_head (RVB (255, 191, 194)) = tete de Mila (peau, cheveux noirs/violets en chignon-tresses : AJOUTER les cheveux, ne pas les deviner dans la boite)
+- mila_nose (RVB (242, 13, 153)) = le nez de Mila ; cette petite boite pointe dans la direction du regard/visage (pas un objet)
+- mila_torso (RVB (255, 99, 3)) = veste orange + pull de Mila
+- phil_head (RVB (26, 76, 242)) = tete de Phil (creature bleue lisse, gros visage)
+- phil_nose (RVB (0, 217, 153)) = le nez de Phil ; pointe dans la direction de son regard
+- phil_torso (RVB (171, 242, 125)) = ventre rond / chemise jaune pale de Phil
+- table (RVB (255, 232, 173)) = table en bois clair (plateau + 4 pieds)
+
+REGLES : (1) Mila (ELLE) est A GAUCHE, Phil (LUI) A DROITE, ne jamais inverser. (2) Les personnages n'ont PAS de cheveux ni de vetements detailles dans le guide : ajouter cheveux (Mila : chignon + tresses ; Phil : petite touffe), visage, yeux, doigts ; la petite boite « nez » indique le sens de la tete. (3) Les boites fines (bras, avant-bras, mains) sont des membres : les epaissir en bras naturels sans depasser la boite de plus de 20 % ; la tasse est creuse (boite ouverte). (4) Suivre EXACTEMENT le timing du guide (456 images, 24 img/s, pas de re-echantillonnage). (5) Style : film d'animation 3D soigne, jungle colombienne, valleee degagee derriere, serpent vert, terrasse en bois. (6) Denoise bas (0,3-0,45), image de reference Mila/Phil (ref/mila.png, ref/phil.png), image cle toutes les 12 images.
+NEGATIF : pas de morsure, pas de sang, pas de gore, pas de texte, pas de doigts en trop, pas de mur de montagne continu.
