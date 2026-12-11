@@ -23,3 +23,11 @@ Défauts corrigés pendant la preuve : (1) repère miroir (x droite caméra + y 
 - snake_tasse_CAM_P8_f374 (15,6 s) : tete (jaune) dans la tasse C, corps qui monte en arc vers le haut gauche (queue qui s'agite) ; lisible.
 - Longueur du corps mesuree sur 456 images : 1,189 a 1,200 m. 8 images, 6 s de rendu au total.
 - [D] DEMANDE pour T/P (tasse_trajectoires / tasse_choreo) : (1) le pot lance par LUI doit etre au point d'impact serpent a 14,5 s : Blender (-0,10 ; +0,08 ; 1,02) = plan (-10 ; -8 ; 102) cm, vol natif 24 img/s de ~14,0 a 14,5 s ; apres le choc le pot RETOMBE SUR LA TABLE a cote de la tasse (ex. plan (-5 ; -12)), PAS en equilibre sur la tasse : le serpent occupe la tasse de 14,9 a 16,3 s. (T a aujourd'hui eternuement 12,7 / bord de tasse 13,2-14,8 : decale d'environ +1,5 s.) (2) cameras : `tasse_jungle.fix_cameras()` apres `tasse_cam.build_cameras()` (clip_end 20 -> 60 m). (3) apres `tasse_set.setup_render`, remettre `scene.world.color = tasse_jungle.COL["sky"]` (setup_render met un gris). (4) tasse_clay : une seule categorie « hill » pour montagnes/collines (palette unique) -> profondeur perdue en mode categorie ; ajouter hill_far / hill_mid si on veut des couches. (5) ELLE leve la tasse a 17,0 s : le serpent est hors de la tasse (tete sortie a 16,0 s, tombe de la table a gauche 16,9-17,5 s) : OK.
+
+## Agent P (choregraphie) - Workbench 360x640, out/tasse/test/P/
+- f072 table (F1, glissade D->C) : main D d'ELLE a plat au flanc de la tasse, lisible ; sonde : penetration doigts/tasse 26 mm (hors cible <= 3 mm).
+- f176 wide (H1, verse) : pot a la main de LUI, mais tete de LUI tournee du MAUVAIS cote (signe du lacet, corrige dans le code, non revu a l'image).
+- f252 wide (F2, coup d'eponge) : bras d'ELLE tendu vers LUI, tete de LUI baissee : lisible.
+- f322 wide (H2, atchoum) : LUI penche, pot en main gauche ; tete de nouveau du mauvais cote (meme cause).
+- f348 table (hasard) : bras de LUI jete vers -x, pot couche au-dessus de la table : lisible. Pot/serpent = agents T/D.
+- Axe image : camera au sud (y+) regardant -y => +x est a GAUCHE de l'image : LUI (x=+0,32) apparait a gauche. A trancher (miroir x ou camera).

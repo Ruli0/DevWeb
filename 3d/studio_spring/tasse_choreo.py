@@ -311,7 +311,7 @@ def lui_pose(ns, sp, t, z):
     hips = rig.matrix_world @ rig.data.bones["MSTR-Spine_Hips"].head_local
     axis = Vector((0, 0, 1)).cross(fwd).normalized()
     PP._rotate_about(rig, "MSTR-Spine_Chest", Vector(hips), axis, math.radians(sp["lean"](t)))
-    PP._rotate_about(rig, "MSTR-Spine_Chest", Vector(hips), Vector((0, 0, 1)), math.radians(sp["yaw"](t)))
+    PP._rotate_about(rig, "MSTR-Spine_Chest", Vector(hips), Vector((0, 0, 1)), math.radians(-sp["yaw"](t)))   # + = vers -x (ELLE) ; signe corrige apres image f176
     PP.look_at(rig, sp["look"](t), head_strength=0.9, max_head_deg=45.0)
     hp = sp["hpitch"](t)
     if abs(hp) > 0.01:
