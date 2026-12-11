@@ -150,12 +150,12 @@ def _patch_rack_glint():
     lumiere seule ne le supprime). Pas de cause isolee : on le recouvre d'une plaque mate couleur du mur, collee a 5 mm."""
     import bpy
     me = bpy.data.meshes.new("rack_glint_patch")
-    y0, y1, z0, z1, x = 2.55, 2.95, 2.62, 2.9, -3.595
+    y0, y1, z0, z1, x = 2.64, 2.82, 2.64, 2.88, -3.595
     me.from_pydata([(x, y0, z0), (x, y1, z0), (x, y1, z1), (x, y0, z1)], [], [(0, 1, 2, 3)])
     m = bpy.data.materials.new("rack_glint_patch_m")
     m.use_nodes = True
     b = [n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'][0]
-    b.inputs["Base Color"].default_value = (0.045, 0.026, 0.018, 1)
+    b.inputs["Base Color"].default_value = (0.075, 0.048, 0.034, 1)
     b.inputs["Roughness"].default_value = 1.0
     for k in ("Specular IOR Level",):
         if k in b.inputs:
