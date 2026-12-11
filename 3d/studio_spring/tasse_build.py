@@ -131,7 +131,10 @@ def build_scene(name, a, notes):
     if a.blend and os.path.exists(a.blend):          # scene de base deja construite (choregraphie lente) : on ne fait que changer de camera
         bpy.ops.wm.open_mainfile(filepath=a.blend)
         sc = bpy.context.scene
-        cam = _late("tasse_cam").use_shot(name, sc)
+        if a.cubes:
+            cam = sc.camera                              # decor provisoire : une seule camera
+        else:
+            cam = _late("tasse_cam").use_shot(name, sc)
         sc.frame_start, sc.frame_end = 0, SHOTS["P9"]["frames"][1]
         sc.render.resolution_x, sc.render.resolution_y = a.res
         notes.append("base ouverte : %s, camera %s" % (a.blend, cam.name))

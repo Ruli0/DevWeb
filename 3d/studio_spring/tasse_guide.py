@@ -221,7 +221,9 @@ def iou(argv):
             print("[GUIDE] IoU %s f%s : images mask/real absentes (tasse_build --layer mask / real)" % (n, f)); bad += 1; continue
         a = np.asarray(Image.open(m).convert("RGB")).astype(int)
         key = ((a[..., 0] > 200) & (a[..., 1] < 60) & (a[..., 2] < 60)) | ((a[..., 2] > 200) & (a[..., 0] < 60) & (a[..., 1] < 60))
-        b = np.asarray(Image.open(r).convert("RGBA"))[..., 3] > 127
+        ra = np.asarray(Image.open(r).convert("RGBA")).astype(int)
+        occ = (ra[..., 0] - ra[..., 1] > 60) & (ra[..., 2] - ra[..., 1] > 60) & (abs(ra[..., 0] - ra[..., 2]) < 60)   # occulteurs magenta
+        b = (ra[..., 3] > 127) & ~occ
         i = (key & b).sum(); u = (key | b).sum()
         v = i / max(u, 1)
         res.append(v); bad += v < mn

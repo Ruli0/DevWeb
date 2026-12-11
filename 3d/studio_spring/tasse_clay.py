@@ -336,8 +336,14 @@ def setup_real(sc):
         cat = classify(o)
         if cat in ("mila", "phil", "eye"):
             n += 1
-        elif o.type in ('MESH', 'CURVE', 'CURVES', 'SURFACE', 'META', 'FONT'):
+        elif cat == "hide":
             o.hide_render = True
+        elif o.type == 'MESH' and o.data is not None:
+            # occulteurs (table, objets) visibles mais MAGENTA plat : le test IoU les exclut (sinon jambes derriere la table comptees a tort)
+            o.data.materials.clear()
+            o.data.materials.append(_flat_material("REAL_occluder", (1.0, 0.0, 1.0)))
+            for p in o.data.polygons:
+                p.material_index = 0
     sc.render.engine = 'BLENDER_WORKBENCH'
     sh = sc.display.shading
     sh.light, sh.color_type = 'STUDIO', 'MATERIAL'
