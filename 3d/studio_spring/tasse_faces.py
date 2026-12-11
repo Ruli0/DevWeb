@@ -18,6 +18,8 @@ from __future__ import annotations
 import bpy
 from mathutils import Vector
 
+from studio_spring import tasse_times as TT
+
 UP_CLOSE = -0.012          # Z local paupiere sup. fermee (phil_anim.BLINK_UP_DZ)
 LOW_UP = 0.007             # paupiere inf. relevee (plissement) -- refine par calibrate (signe)
 JAW_MAX = 0.020            # ouverture machoire maximale (local, ~2,5 cm monde apres echelle 1,25)
@@ -134,3 +136,17 @@ def expression(rig, name, k=1.0, **over):
     kw = {a: (v * k) for a, v in EXPR[name].items()}
     kw.update(over)
     apply_face(rig, **kw)
+
+
+# budget visage de Phil (FINAL §6 Q4 : plans de face cumules <= 3 s) : images ou LUI est visible de face avec le visage lisible.
+FACE_SHOTS = ("P7", "P9b")           # gros plan nez/atchoum, puis rire a deux (tete ~160 px)
+FACE_BUDGET_S = 3.0
+
+
+def face_budget():
+    """{plan: secondes, 'total': s, 'ok': bool} d'apres TT.shot_bounds()."""
+    sb = TT.shot_bounds()
+    d = {k: sb[k][2] / float(TT.FPS) for k in FACE_SHOTS}
+    d["total"] = sum(d.values())
+    d["ok"] = d["total"] <= FACE_BUDGET_S
+    return d

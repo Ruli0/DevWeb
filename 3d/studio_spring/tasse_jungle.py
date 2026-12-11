@@ -29,12 +29,14 @@ import bmesh  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
 from studio_spring import tasse_set as S  # noqa: E402
+from studio_spring import tasse_times as TT  # noqa: E402
 
 # ----------------------------------------------------------------------------------------------- constantes (m, Blender)
 DECK_X = (-2.2, 2.2)
-DECK_Y = (-1.8, 1.35)              # front (camera) -> bord arriere (vallee)
-RAIL_Y, RAIL_TOP, RAIL_MID = 1.25, 0.80, 0.42
-TRUNK_SNAKE = Vector((-0.78, 1.55, 0.0))   # tronc de palmier a cote duquel le serpent apparait (repere partage avec tasse_serpent)
+DECK_Y = (-1.8, 1.00)              # front (camera) -> bord arriere (vallee)
+RAIL_Y, RAIL_TOP, RAIL_MID = -TT.RAIL_Y / 100.0, TT.RAIL_H / 100.0, 0.50      # plan y=-86 -> Blender +0,86 ; h 1,00
+POLE_SNAKE = Vector(TT.W_m(TT.SNAKE_POLE + (0,)))   # poteau du serpent (0,74 ; 0,86), h 1,00 : a DROITE, derriere LUI
+TRUNK_SNAKE = Vector((-0.78, 1.55, 0.0))   # palmier decoratif a gauche
 VALLEY_Z = -0.15
 SKY_Y = 18.0
 
@@ -154,7 +156,8 @@ def _river(name, y0, y1, z, key="river", seg=28):
         y = y0 + (y1 - y0) * u
         cx = 3.2 * math.sin(u * 5.2 + 0.6) - 1.0
         w = 1.0 + 1.4 * u
-        a, b = bm.verts.new((cx - w, y, z)), bm.verts.new((cx + w, y, z))
+        zz = ground_z(y) + 0.012
+        a, b = bm.verts.new((cx - w, y, zz)), bm.verts.new((cx + w, y, zz))
         if prev:
             bm.faces.new((prev[0], prev[1], b, a))
         prev = (a, b)
@@ -165,12 +168,25 @@ def _river(name, y0, y1, z, key="river", seg=28):
     return _mesh_obj(name, bm, _mat(key), smooth=False)
 
 
+GROUND_PROFILE = [(1.00, -2.60), (3.0, -2.40), (5.0, -0.30), (6.5, -0.10), (10.0, 0.30), (14.0, 0.70), (SKY_Y - 0.6, 1.00)]
+
+
+def ground_z(y):
+    """Altitude du sol de vallee a la distance y : rampe qui MONTE vers le fond (versant d'en face) : la lisse a 1,00 m cache
+    tout ce qui est a plus de 4,8 deg sous l'horizon ; un sol plat a z -0,15 serait invisible."""
+    pr = GROUND_PROFILE
+    if y <= pr[0][0]:
+        return pr[0][1]
+    for (y0, z0), (y1, z1) in zip(pr, pr[1:]):
+        if y <= y1:
+            return z0 + (z1 - z0) * (y - y0) / (y1 - y0)
+    return pr[-1][1]
+
+
 def _ground(name, key="valley"):
-    """Sol de vallee : rampe cachee (y 1,4 -> 5) puis plateau z VALLEY_Z jusqu'au fond ; grille 2 lignes x N profils."""
-    prof = [(1.40, -2.60), (3.0, -2.40), (5.0, VALLEY_Z - 0.02), (6.0, VALLEY_Z), (SKY_Y - 0.6, VALLEY_Z)]
     bm = bmesh.new()
     prev = None
-    for y, z in prof:
+    for y, z in GROUND_PROFILE:
         a, b = bm.verts.new((-16, y, z)), bm.verts.new((16, y, z))
         if prev:
             bm.faces.new((prev[0], prev[1], b, a))
@@ -192,12 +208,6 @@ def build_jungle(scene=None):
     """Ajoute le decor tropical a la scene courante (tasse_set.build_set deja fait). Retourne dict nom -> objet."""
     sc = scene or bpy.context.scene
     O = {}
-    for nm in ("FLOOR", "WALL"):                       # sol/mur de salle de T : remplaces par la terrasse + la vallee
-        o = bpy.data.objects.get(nm)
-        if o is not None:
-            o.hide_render = True
-            o.hide_viewport = True
-
     # --- terrasse : dalle + lames (alternance de deux hauteurs) + pilotis + balustrade
     x0, x1 = DECK_X
     y0, y1 = DECK_Y
@@ -207,32 +217,29 @@ def build_jungle(scene=None):
     for i in range(n_pl):                                  # lames le long de Y (jointives, leger relief)
         o = _box("terrace_plank_%02d" % i, (pw - 0.012, y1 - y0, 0.01), "deck", (x0 + pw * (i + 0.5), (y0 + y1) / 2, 0.003))
         O[o.name] = o
-    for i, (px, py) in enumerate([(-2.0, -1.6), (0.0, -1.6), (2.0, -1.6), (-2.0, 1.2), (0.0, 1.2), (2.0, 1.2), (-1.0, -0.2), (1.0, -0.2)]):
+    for i, (px, py) in enumerate([(-2.0, -1.6), (0.0, -1.6), (2.0, -1.6), (-2.0, 0.8), (0.0, 0.8), (2.0, 0.8), (-1.0, -0.2), (1.0, -0.2)]):
         O["terrace_pilotis_%d" % i] = _cyl("terrace_pilotis_%d" % i, 0.075, 2.6, "pilotis", (px, py, -2.62 + 0.0), 10)
-    O["terrace_beam_a"] = _box("terrace_beam_a", (x1 - x0, 0.10, 0.12), "pilotis", (0, 1.2, -0.18))
+    O["terrace_beam_a"] = _box("terrace_beam_a", (x1 - x0, 0.10, 0.12), "pilotis", (0, 0.8, -0.18))
     O["terrace_beam_b"] = _box("terrace_beam_b", (x1 - x0, 0.10, 0.12), "pilotis", (0, -1.6, -0.18))
     # balustrade (arriere) : poteaux + 2 lisses ; petit retour lateral a gauche/droite
-    for i, px in enumerate([-2.0 + 0.5 * k for k in range(9)]):
+    for i, px in enumerate([POLE_SNAKE.x + 0.5 * k for k in range(-5, 3) if k != 0]):
         O["terrace_post_%d" % i] = _box("terrace_post_%d" % i, (0.07, 0.07, RAIL_TOP), "rail", (px, RAIL_Y, RAIL_TOP / 2))
+    O["terrace_post_snake"] = _cyl("terrace_post_snake", 0.05, RAIL_TOP, "rail", (POLE_SNAKE.x, POLE_SNAKE.y, 0.0), 16)
     O["terrace_rail_top"] = _box("terrace_rail_top", (x1 - x0, 0.10, 0.05), "rail", (0, RAIL_Y, RAIL_TOP + 0.025))
     O["terrace_rail_mid"] = _box("terrace_rail_mid", (x1 - x0, 0.05, 0.04), "rail", (0, RAIL_Y, RAIL_MID))
     for sx in (-1, 1):
-        O["terrace_post_side_%d" % sx] = _box("terrace_post_side_%d" % sx, (0.07, 0.07, RAIL_TOP), "rail", (sx * 2.15, 0.2, RAIL_TOP / 2))
-        O["terrace_rail_side_%d" % sx] = _box("terrace_rail_side_%d" % sx, (0.10, 1.2, 0.05), "rail", (sx * 2.15, 0.7, RAIL_TOP + 0.025))
+        O["terrace_post_side_%d" % sx] = _box("terrace_post_side_%d" % sx, (0.07, 0.07, RAIL_TOP), "rail", (sx * 2.15, 0.04, RAIL_TOP / 2))
+        O["terrace_rail_side_%d" % sx] = _box("terrace_rail_side_%d" % sx, (0.10, 0.82, 0.05), "rail", (sx * 2.15, 0.45, RAIL_TOP + 0.025))
 
     # --- vallee : sol, riviere, collines etagees, montagnes lointaines (couleurs distinctes par couche)
     O["hill_valley"] = _ground("hill_valley")
-    O["river_main"] = _river("river_main", 7.0, SKY_Y - 1.0, VALLEY_Z + 0.012)
-    near = [(-9, 8.5, 5.5, 1.1), (-3, 9.5, 4.5, 0.9), (6, 8.8, 6.0, 1.2), (12, 9.5, 5.0, 1.0)]
-    for i, (x, y, r, h) in enumerate(near):
-        O["hill_near_%d" % i] = _cone("hill_near_%d" % i, r, r * 0.6, h + 2.4, "hill_near", (x, y), 20, 0.10, z0=VALLEY_Z - 2.2)
-    mid = [(-11, 13.0, 6.0, 2.0), (-4.5, 13.8, 5.5, 2.6), (3.0, 13.2, 6.0, 2.2), (11, 13.6, 6.5, 2.8)]
+    O["river_main"] = _river("river_main", 9.0, SKY_Y - 1.0, 0.0)
+    mid = [(-10, 12.0, 5.0, 0.9), (10.5, 12.5, 5.0, 1.0), (-4.5, 15.0, 4.0, 0.7), (5.0, 15.2, 4.0, 0.8)]   # cotes : le centre reste degage (riviere)
     for i, (x, y, r, h) in enumerate(mid):
-        O["hill_mid_%d" % i] = _cone("hill_mid_%d" % i, r, r * 0.5, h + 2.6, "hill_mid", (x, y), 20, 0.08, z0=VALLEY_Z - 2.6)
-    far = [(-12, 16.2, 7.5, 2.1), (-5.5, 16.6, 6.5, 2.6), (1.5, 16.4, 7.0, 2.3), (8.5, 16.7, 7.0, 2.8), (15, 16.4, 7.0, 2.2)]
+        O["hill_mid_%d" % i] = _cone("hill_mid_%d" % i, r, r * 0.5, h + 2.6, "hill_mid", (x, y), 20, 0.08, z0=ground_z(y) - 2.6 + 0.0)
+    far = [(-12, 16.2, 7.5, 2.4), (-5.5, 16.6, 6.5, 2.7), (1.5, 16.4, 7.0, 2.5), (8.5, 16.7, 7.0, 2.8), (15, 16.4, 7.0, 2.4)]
     for i, (x, y, r, h) in enumerate(far):
-        O["hill_far_%d" % i] = _cone("hill_far_%d" % i, r, r * 0.35, h + 2.0, "mount_far" if i % 2 == 0 else "mount_far2", (x, y), 22, 0.05, z0=VALLEY_Z - 2.0)
-
+        O["hill_far_%d" % i] = _cone("hill_far_%d" % i, r, r * 0.35, h, "mount_far" if i % 2 == 0 else "mount_far2", (x, y), 22, 0.05, z0=0.0)
     # --- ciel : grand plan plat + 3 nuages (volumes aplatis)
     # ciel = couleur de fond du monde (plan eclaire par le Workbench : gris terne) ; seuls les nuages sont des objets
     for i, (cx, cz, s) in enumerate([(-3.5, 3.4, 1.0), (4.0, 3.9, 1.3), (0.5, 4.6, 0.8)]):
@@ -259,7 +266,6 @@ def build_jungle(scene=None):
     if sc.world is None:
         sc.world = bpy.data.worlds.new("W")
     sc.world.color = COL["sky"]
-    fix_cameras()
     return O
 
 
