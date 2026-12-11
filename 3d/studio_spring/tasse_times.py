@@ -69,8 +69,8 @@ REACTIONS = [("POT_LAND", "SNAKE_COIL"), ("H2", "POT_RELEASE")]                 
 
 # ----------------------------------------------------------------------------------------------- geometrie (cm, plan)
 TABLE = dict(x=(-50, 50), y=(-30, 30), z=TABLE_Z)
-ELLE_FEET, LUI_FEET = (-30, -50), (32, -50)
-ELLE_HEAD, LUI_HEAD = (-30, -50, 122), (32, -50, 140)      # hypotheses de hauteur (a recaler sur les rigs)
+ELLE_FEET, LUI_FEET = (-27, -40), (32, -50)
+ELLE_HEAD, LUI_HEAD = (-27, -40, 122), (32, -50, 140)      # hypotheses de hauteur (a recaler sur les rigs)
 ELLE_SHOULDER_R = (-20.6, -51.5, 99)                         # mesure P iter.12 (epaule droite, vers D)
 LUI_HEAD_R, ELLE_HEAD_R = 13, 11                             # rayons de tete (hyp.)
 ZONE_D, ZONE_C, SPONGE_REST = (2, -5), (-20, -5), (-35, -15)
@@ -85,7 +85,7 @@ LUI_STAND = dict(hip_z=78, shoulder_z=123, head=LUI_HEAD)
 LUI_BENT = dict(lean=62, yaw=85, head=(87, -47, 107), shoulder_c=(72, -48, 99), shoulder_cam=(72, -28, 99),
                 palm_towel=(66, -38, 54))
 LUI_SHOULDER_L = (10, -53, 123)                              # epaule gauche debout (derivee : reproduit 82 %/92 % du FINAL)
-POT_PALM_RELEASE, POT_LAND_XYZ, POT_REST_XYZ = (-14, -26, 92), (-36, -24, 75), (-43, -24, 75)
+POT_PALM_RELEASE, POT_LAND_XYZ, POT_REST_XYZ = (-14, -26, 92), (-36, -26, 75), (-43, -26, 75)
 POT_FLIGHT = EV["POT_LAND"] - EV["POT_RELEASE"]              # 8 images
 ARM_LIMIT = {"ELLE_D": 0.90, "LUI_TOWEL": 0.85, "POT_PALM": 0.85}
 ELLE_ARM, ELLE_REACH_D_MEASURED = 51, 57.6                   # P iter.12 : 57,6 cm / 51 cm = 113 % (OUVERT, sonde Q0)
@@ -108,13 +108,13 @@ CLIP_END_M = 60
 MARGIN_X, MARGIN_Y = (8, 92), (12, 78)                      # % de l'image (zone sure TikTok)
 # points cles projetes (nom, point plan, plage x% attendue donnee par le FINAL ou None) : verification des marges
 KEY_POINTS = {
-    "P1": [("tabouret_bord_droit", (81, -40, 50)), ("poteau", (74, -86, 100)), ("ELLE", (-30, -50, 122)),
+    "P1": [("tabouret_bord_droit", (81, -40, 50)), ("poteau", (74, -86, 100)), ("ELLE", (-27, -40, 122)),
            ("torchon", (66, -40, 51.5))],
-    "P8": [("poteau", (74, -86, 112)), ("pot_lache", POT_PALM_RELEASE), ("tasse_C", (-20, -5, 81)), ("ELLE", (-30, -50, 122)),
+    "P8": [("poteau", (74, -86, 112)), ("pot_lache", POT_PALM_RELEASE), ("tasse_C", (-20, -5, 81)), ("ELLE", (-27, -40, 122)),
            ("LUI", (32, -50, 140)), ("torchon", (66, -40, 51.5))],
     "P9a": [("tasse_C", (-20, -5, 81)), ("tete_LUI_baissee", (87, -47, 107)), ("perchoir", (83, -94, 112)),
-            ("pot", POT_REST_XYZ), ("ELLE", (-30, -50, 122))],
-    "P9b": [("tete_ELLE", (-30, -50, 122)), ("tete_LUI", (32, -50, 140)), ("tasse_C", (-20, -5, 81))],
+            ("pot", POT_REST_XYZ), ("ELLE", (-27, -40, 122))],
+    "P9b": [("tete_ELLE", (-27, -40, 122)), ("tete_LUI", (32, -50, 140)), ("tasse_C", (-20, -5, 81))],
 }
 
 # ----------------------------------------------------------------------------------------------- conversion ecran UNIQUE
